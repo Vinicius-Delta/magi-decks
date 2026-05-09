@@ -1,13 +1,14 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
   Alert,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { HomeScreenProps } from '../navigation/types';
 import { decks, getDeckById } from '../data/decks';
 import type { DeckState } from '../types';
@@ -19,24 +20,55 @@ import {
   getArchivedResult,
 } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
+import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { SHADOWS } from '../theme/shadows';
+import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
+  const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const [deckStates, setDeckStates] = useState<Record<string, DeckState>>({});
   const [archivedResults, setArchivedResults] = useState<Record<string, boolean>>({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadAllStates = useCallback(async () => {
-    const states: Record<string, DeckState> = {};
-    const archived: Record<string, boolean> = {};
-    for (const deck of decks) {
-      const state = await loadDeckState(deck.id);
-      if (state) {
-        states[deck.id] = state;
-      }
-      const arch = await getArchivedResult(deck.id);
-      archived[deck.id] = !!arch;
+    setIsLoading(true);
+    setLoadError(null);
+
+    try {
+      const deckEntries = await Promise.all(
+        decks.map(async (deck) => {
+          const [state, archivedResult] = await Promise.all([
+            loadDeckState(deck.id),
+            getArchivedResult(deck.id),
+          ]);
+
+          return {
+            deckId: deck.id,
+            state,
+            hasArchived: !!archivedResult,
+          };
+        })
+      );
+
+      const states = Object.fromEntries(
+        deckEntries
+          .filter((entry): entry is typeof entry & { state: DeckState } => !!entry.state)
+          .map((entry) => [entry.deckId, entry.state])
+      );
+
+      const archived = Object.fromEntries(
+        deckEntries.map((entry) => [entry.deckId, entry.hasArchived])
+      );
+
+      setDeckStates(states);
+      setArchivedResults(archived);
+    } catch (error) {
+      console.error('Failed to load home screen state:', error);
+      setLoadError('Nao foi possivel carregar seu progresso agora.');
+    } finally {
+      setIsLoading(false);
     }
-    setDeckStates(states);
-    setArchivedResults(archived);
   }, []);
 
   useFocusEffect(
@@ -57,7 +89,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       navigation.navigate('Card', { deckId });
     } catch (error) {
       console.error('Failed to handle deck press:', error);
-      navigation.navigate('Card', { deckId });
+      setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
     }
   };
 
@@ -76,8 +108,13 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             const flaggedCards = Object.values(deckStates[deckId]?.answers || {})
               .filter((a) => a.response === 'preciso-melhorar')
               .map((a) => a.cardId);
-            await archiveResult(deckId, flaggedCards);
-            await loadAllStates();
+            try {
+              await archiveResult(deckId, flaggedCards);
+              await loadAllStates();
+            } catch (error) {
+              console.error('Failed to reset deck:', error);
+              setLoadError('Nao foi possivel reiniciar esta avaliacao agora.');
+            }
           },
         },
       ]
@@ -85,10 +122,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   };
 
   const getProgress = (deckId: string) => {
-    const state = deckStates[deckId];
-    if (!state) return { answered: 0, total: 0, percent: 0 };
     const deck = getDeckById(deckId);
     const total = deck?.cards.length || 0;
+    const state = deckStates[deckId];
+    if (!state) return { answered: 0, total, percent: 0 };
     const answered = Object.keys(state.answers).length;
     const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
     return { answered, total, percent };
@@ -102,9 +139,42 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     return Object.keys(state.answers).length >= deck.cards.length;
   };
 
+  if (isLoading) {
+    return <LoadingPlaceholder message="Carregando seus decks..." variant="home" />;
+  }
+
+  if (loadError) {
+    return (
+      <View style={styles.errorState}>
+        <Text style={styles.errorTitle}>Algo saiu do esperado</Text>
+        <Text style={styles.errorText}>{loadError}</Text>
+        <Pressable
+          onPress={loadAllStates}
+          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Tentar carregar os decks novamente"
+        >
+          <Text style={styles.retryButtonText}>Tentar novamente</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: Math.max(insets.top + SPACING.xxl, 60),
+          paddingBottom: insets.bottom + SPACING.section,
+        },
+      ]}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.header}>
+        <Text style={styles.kicker}>PRE-VOO DOS SEUS MATERIAIS</Text>
         <Text style={styles.title}>Gap Assessment</Text>
         <Text style={styles.subtitle}>Diagnóstico de portfólio e currículo</Text>
       </View>
@@ -117,10 +187,15 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
           return (
             <View key={deck.id} style={styles.deckCard}>
-              <TouchableOpacity
-                style={styles.deckMain}
+              <Pressable
+                style={({ pressed }) => [styles.deckMain, pressed && styles.pressed]}
                 onPress={() => handleDeckPress(deck.id)}
-                activeOpacity={0.7}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={`Abrir deck ${deck.title}`}
+                accessibilityHint={completed
+                  ? `Deck concluido com ${progress.percent}% verificado. Toque para revisar ou retomar.`
+                  : `${progress.answered} de ${progress.total} itens respondidos.`}
               >
                 <View style={styles.deckInfo}>
                   <Text style={styles.deckTitle}>{deck.title}</Text>
@@ -131,17 +206,21 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                   </Text>
                 </View>
                 <Text style={styles.deckArrow}>→</Text>
-              </TouchableOpacity>
+              </Pressable>
 
               {completed && (
-                <TouchableOpacity
-                  style={styles.refazerButton}
+                <Pressable
+                  style={({ pressed }) => [styles.refazerButton, pressed && styles.pressed]}
                   onPress={() => handleRefazer(deck.id)}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Reiniciar deck ${deck.title}`}
+                  accessibilityHint="Arquiva o resultado anterior e comeca uma nova avaliacao."
                 >
                   <Text style={styles.refazerText}>
                     {hasArchived ? 'Ver resultado anterior' : 'Refazer'}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               )}
             </View>
           );
@@ -150,7 +229,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          Sem login. Sem cloud. Dados locais apenas.
+          Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
         </Text>
       </View>
     </ScrollView>
@@ -160,77 +239,121 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: COLORS.canvas,
+  },
+  errorState: {
+    flex: 1,
+    backgroundColor: COLORS.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.xxxl,
+  },
+  errorTitle: {
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+    textAlign: 'center',
+  },
+  errorText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.textMuted,
+    lineHeight: 20,
+    textAlign: 'center',
+    marginBottom: SPACING.xl,
+  },
+  retryButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 18,
+    paddingVertical: SPACING.md,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  retryButtonText: {
+    color: COLORS.surface,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
   },
   content: {
-    padding: 24,
-    paddingTop: 60,
+    paddingHorizontal: SPACING.screen,
   },
   header: {
-    marginBottom: 32,
+    marginBottom: SPACING.xxxl,
+    gap: SPACING.sm,
+  },
+  kicker: {
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.primary,
+    letterSpacing: 0.8,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#1A1A1A',
-    marginBottom: 4,
+    fontSize: TYPE_SCALE.hero,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
   },
   subtitle: {
-    fontSize: 15,
-    color: '#666',
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.textMuted,
   },
   deckList: {
-    gap: 16,
+    gap: SPACING.lg,
+  },
+  pressed: {
+    opacity: 0.88,
   },
   deckCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    ...SHADOWS.deck,
   },
   deckMain: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
+    padding: SPACING.xl,
+    minHeight: 72,
   },
   deckInfo: {
     flex: 1,
   },
   deckTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1A1A1A',
-    marginBottom: 4,
+    fontSize: TYPE_SCALE.title,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.text,
+    marginBottom: SPACING.xs,
   },
   deckCount: {
-    fontSize: 14,
-    color: '#888',
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.textSecondary,
   },
   deckArrow: {
-    fontSize: 20,
-    color: '#CCC',
+    fontSize: TYPE_SCALE.headline,
+    color: COLORS.textSecondary,
   },
   refazerButton: {
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
-    padding: 14,
+    borderTopColor: COLORS.hairline,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.lg,
+    minHeight: 48,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   refazerText: {
-    fontSize: 14,
-    color: '#007AFF',
-    fontWeight: '500',
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.primary,
+    fontWeight: FONT_WEIGHT.medium,
   },
   footer: {
-    marginTop: 40,
+    marginTop: SPACING.section,
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 12,
-    color: '#AAA',
+    fontSize: TYPE_SCALE.sm,
+    color: COLORS.textSecondary,
+    lineHeight: 18,
+    textAlign: 'center',
   },
 });

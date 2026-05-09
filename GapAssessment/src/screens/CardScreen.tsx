@@ -1,11 +1,16 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   Dimensions,
+  BackHandler,
+  ScrollView,
+  Platform,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -18,48 +23,89 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
-import type { Card, CardResponse, DeckState } from '../types';
-import { loadDeckState, saveResponse, markDeckCompleted } from '../storage/deckStorage';
-import { recordCompletion } from '../storage/metricsStorage';
+import type { CardResponse } from '../types';
+import { loadDeckState, saveResponse } from '../storage/deckStorage';
+import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { SHADOWS } from '../theme/shadows';
+import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
+  const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { deckId } = route.params;
   const deck = getDeckById(deckId);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [deckState, setDeckState] = useState<DeckState | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [screenError, setScreenError] = useState<string | null>(null);
 
   const translateX = useSharedValue(0);
-  const cardOpacity = useSharedValue(1);
+  const handleBackNavigation = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return;
+    }
+
+    navigation.navigate('Home');
+  }, [navigation]);
 
   const loadState = useCallback(async () => {
-    const state = await loadDeckState(deckId);
-    if (state) {
-      setDeckState(state);
-      // Find first unanswered card
-      const deckData = getDeckById(deckId);
-      if (deckData) {
-        const firstUnanswered = deckData.cards.findIndex(
-          (c: Card) => !state.answers[c.id]
-        );
-        if (firstUnanswered >= 0) {
-          setCurrentIndex(firstUnanswered);
-        } else if (Object.keys(state.answers).length >= deckData.cards.length) {
-          // All answered - go to review
-          navigation.replace('Review', { deckId });
-        }
-      }
+    setIsLoading(true);
+    setScreenError(null);
+
+    if (!deck) {
+      setScreenError('Nao encontramos este deck. Volte para a tela inicial e tente novamente.');
+      setIsLoading(false);
+      return;
     }
-  }, [deckId, navigation]);
+
+    try {
+      const state = await loadDeckState(deckId);
+      if (!state) {
+        setScreenError('Nao foi possivel retomar este deck agora.');
+        return;
+      }
+
+      const answeredCount = Object.keys(state.answers).length;
+      if (answeredCount >= deck.cards.length) {
+        navigation.replace('Review', { deckId });
+        return;
+      }
+
+      const firstUnanswered = deck.cards.findIndex((card) => !state.answers[card.id]);
+      if (firstUnanswered >= 0) {
+        setCurrentIndex(firstUnanswered);
+      }
+    } catch (error) {
+      console.error('Failed to load deck state:', error);
+      setScreenError('Nao foi possivel carregar este deck agora.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [deck, deckId, navigation]);
+
+  const currentCard = deck?.cards[currentIndex] ?? null;
 
   useEffect(() => {
     loadState();
   }, [loadState]);
 
-  const currentCard: Card | null = deck?.cards[currentIndex] ?? null;
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== 'android') {
+        return undefined;
+      }
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        handleBackNavigation();
+        return true;
+      });
+
+      return () => subscription.remove();
+    }, [handleBackNavigation])
+  );
 
   const goToNext = useCallback(() => {
     if (!deck) return;
@@ -69,9 +115,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       navigation.replace('Review', { deckId });
     } else {
       setCurrentIndex(nextIndex);
+      translateX.value = 0;
       setIsAnimating(false);
     }
-  }, [currentIndex, deck, deckId, navigation]);
+  }, [currentIndex, deck, deckId, navigation, translateX]);
 
   const handleResponse = useCallback(
     async (response: CardResponse) => {
@@ -80,14 +127,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
       try {
         await saveResponse(deckId, currentCard.id, response);
-        await loadState();
         goToNext();
       } catch (error) {
         console.error('Failed to save response:', error);
         setIsAnimating(false);
+        setScreenError('Nao foi possivel salvar sua resposta.');
       }
     },
-    [currentCard, deckId, isAnimating, loadState, goToNext]
+    [currentCard, deckId, isAnimating, goToNext]
   );
 
   const animateSwipe = useCallback(
@@ -102,6 +149,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   );
 
   const panGesture = Gesture.Pan()
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-10, 10])
     .onUpdate((e) => {
       translateX.value = e.translationX;
     })
@@ -137,21 +186,78 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     ),
   }));
 
+  if (isLoading) {
+    return <LoadingPlaceholder message="Carregando deck..." variant="card" />;
+  }
+
+  if (screenError) {
+    return (
+      <View style={styles.centerState}>
+        <Text style={styles.stateTitle}>Nao foi possivel abrir este deck</Text>
+        <Text style={styles.stateText}>{screenError}</Text>
+        <View style={styles.stateActions}>
+          <Pressable
+            onPress={loadState}
+            style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Tentar carregar este deck novamente"
+          >
+            <Text style={styles.primaryActionText}>Tentar novamente</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => navigation.navigate('Home')}
+            style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar ao inicio"
+          >
+            <Text style={styles.secondaryActionText}>Voltar ao inicio</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   if (!deck || !currentCard) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Deck não encontrado</Text>
+      <View style={styles.centerState}>
+        <Text style={styles.stateTitle}>Deck nao encontrado</Text>
+        <Text style={styles.stateText}>Volte para a tela inicial e selecione um deck valido.</Text>
+        <Pressable
+          onPress={() => navigation.navigate('Home')}
+          style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar ao inicio"
+        >
+          <Text style={styles.primaryActionText}>Voltar ao inicio</Text>
+        </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: insets.top + SPACING.sm,
+          paddingBottom: insets.bottom + SPACING.lg,
+        },
+      ]}
+    >
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+        <Pressable
+          onPress={handleBackNavigation}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar para a tela inicial"
+        >
           <Text style={styles.backText}>← Voltar</Text>
-        </TouchableOpacity>
+        </Pressable>
         <Text style={styles.headerTitle}>
           {deck.title} — Card {currentIndex + 1} de {deck.cards.length}
         </Text>
@@ -168,7 +274,12 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             <Text style={styles.swipeLabelText}>😬 PRECISO MELHORAR</Text>
           </Animated.View>
 
-          <View style={styles.cardContent}>
+          <ScrollView
+            style={styles.cardContent}
+            contentContainerStyle={styles.cardContentInner}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={!isAnimating}
+          >
             <Text style={styles.affirmacao}>📋 {currentCard.affirmacao}</Text>
             <View style={styles.dicaBox}>
               <Text style={styles.dicaLabel}>💡 Dica</Text>
@@ -182,26 +293,42 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                 </Text>
               ))}
             </View>
-          </View>
+          </ScrollView>
 
           {/* Buttons */}
           <View style={styles.buttonRow}>
-            <TouchableOpacity
-              style={[styles.button, styles.precisoButton]}
+            <Pressable
+              style={({ pressed }) => [
+                styles.button,
+                styles.precisoButton,
+                pressed && styles.pressed,
+              ]}
               onPress={() => handleResponse('preciso-melhorar')}
               disabled={isAnimating}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Responder preciso melhorar"
+              accessibilityHint="Marca este item para revisao futura."
             >
               <Text style={styles.buttonEmoji}>😬</Text>
               <Text style={styles.buttonText}>Preciso melhorar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, styles.jaFizButton]}
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.button,
+                styles.jaFizButton,
+                pressed && styles.pressed,
+              ]}
               onPress={() => handleResponse('ja-fiz')}
               disabled={isAnimating}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Responder ja fiz"
+              accessibilityHint="Marca este item como concluido e avanca para o proximo card."
             >
               <Text style={styles.buttonEmoji}>✅</Text>
               <Text style={styles.buttonText}>Já fiz</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </Animated.View>
       </GestureDetector>
@@ -215,46 +342,108 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
-    paddingTop: 50,
+    backgroundColor: COLORS.canvas,
+  },
+  centerState: {
+    flex: 1,
+    backgroundColor: COLORS.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+  },
+  stateTitle: {
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
+    marginBottom: SPACING.sm,
+    textAlign: 'center',
+  },
+  stateText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginTop: SPACING.md,
+  },
+  stateActions: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+    marginTop: SPACING.xl,
+  },
+  primaryAction: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.pill,
+    paddingHorizontal: 18,
+    paddingVertical: SPACING.md,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  primaryActionText: {
+    color: COLORS.surface,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  secondaryAction: {
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    paddingHorizontal: 18,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.surface,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  secondaryActionText: {
+    color: COLORS.text,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+  },
+  pressed: {
+    opacity: 0.88,
   },
   backButton: {
-    padding: 8,
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    justifyContent: 'center',
+    borderRadius: RADII.md,
   },
   backText: {
     fontSize: 16,
-    color: '#007AFF',
+    color: COLORS.primary,
+    fontWeight: FONT_WEIGHT.semibold,
   },
   headerTitle: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.medium,
   },
   placeholder: {
     width: 60,
   },
   card: {
     flex: 1,
-    margin: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 4,
+    marginHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.xl,
     overflow: 'hidden',
+    ...SHADOWS.card,
   },
   cardContent: {
     flex: 1,
+  },
+  cardContentInner: {
     padding: 24,
+    paddingBottom: SPACING.lg,
   },
   swipeLabel: {
     position: 'absolute',
@@ -262,98 +451,95 @@ const styles = StyleSheet.create({
     zIndex: 10,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: RADII.sm,
   },
   jaFizLabel: {
     right: 20,
-    backgroundColor: '#D4EDDA',
+    backgroundColor: COLORS.successSurface,
   },
   precisoLabel: {
     left: 20,
-    backgroundColor: '#FFF3CD',
+    backgroundColor: COLORS.warningSurface,
   },
   swipeLabelText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
   },
   affirmacao: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1A1A1A',
-    marginBottom: 20,
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.text,
+    marginBottom: SPACING.xl,
     lineHeight: 28,
   },
   dicaBox: {
-    backgroundColor: '#F8F9FA',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 20,
+    backgroundColor: COLORS.infoSurface,
+    borderRadius: RADII.md,
+    padding: SPACING.lg,
+    marginBottom: SPACING.xl,
   },
   dicaLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#495057',
-    marginBottom: 8,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.bodySlate,
+    marginBottom: SPACING.sm,
   },
   dicaText: {
-    fontSize: 15,
-    color: '#495057',
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.bodySlate,
     lineHeight: 22,
   },
   passosBox: {
-    flex: 1,
+    gap: SPACING.xs,
   },
   passosLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#495057',
-    marginBottom: 12,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.bodySlate,
+    marginBottom: SPACING.md,
   },
   passoText: {
-    fontSize: 14,
-    color: '#495057',
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.bodySlate,
     lineHeight: 22,
     marginBottom: 6,
   },
   buttonRow: {
     flexDirection: 'row',
-    padding: 16,
-    gap: 12,
+    padding: SPACING.lg,
+    gap: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
+    borderTopColor: COLORS.hairline,
   },
   button: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-    gap: 8,
+    minHeight: 56,
+    paddingVertical: SPACING.lg,
+    borderRadius: RADII.md,
+    gap: SPACING.sm,
   },
   precisoButton: {
-    backgroundColor: '#FFF3CD',
+    backgroundColor: COLORS.warningSurface,
   },
   jaFizButton: {
-    backgroundColor: '#D4EDDA',
+    backgroundColor: COLORS.successSurface,
   },
   buttonEmoji: {
-    fontSize: 18,
+    fontSize: TYPE_SCALE.title,
   },
   buttonText: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.text,
   },
   swipeHint: {
     textAlign: 'center',
-    fontSize: 12,
-    color: '#AAA',
+    fontSize: TYPE_SCALE.sm,
+    color: COLORS.textSecondary,
     paddingBottom: 20,
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 40,
   },
 });
