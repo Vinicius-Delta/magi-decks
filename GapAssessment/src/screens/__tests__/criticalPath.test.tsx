@@ -148,7 +148,7 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Abrir deck Portf/i);
     await answerDeck(getByLabelText, getByText, 10, 'Responder ja fiz');
 
-    await waitFor(() => expect(getByText('Tudo certo!')).toBeTruthy());
+    await waitFor(() => expect(getByText('Nenhum item para revisar')).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
     await waitFor(() => expect(getByText('Gap Assessment')).toBeTruthy());

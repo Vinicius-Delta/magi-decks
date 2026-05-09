@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useRef } from 'react';
 import {
   View,
   Text,
@@ -40,8 +40,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [isAnimating, setIsAnimating] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const translateX = useSharedValue(0);
+  const isHovered = useSharedValue(0);
   const handleBackNavigation = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -148,25 +150,74 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     [handleResponse, translateX]
   );
 
-  const panGesture = Gesture.Pan()
-    .activeOffsetX([-20, 20])
-    .failOffsetY([-10, 10])
-    .onUpdate((e) => {
-      translateX.value = e.translationX;
-    })
-    .onEnd((e) => {
-      if (e.translationX > SWIPE_THRESHOLD) {
-        runOnJS(animateSwipe)('right');
-      } else if (e.translationX < -SWIPE_THRESHOLD) {
-        runOnJS(animateSwipe)('left');
-      } else {
-        translateX.value = withSpring(0);
-      }
-    });
+  const panGesture = Platform.OS === 'web'
+    ? Gesture.Pan()
+        .onBegin(() => {
+          runOnJS(setIsDragging)(true);
+        })
+        .onUpdate((e) => {
+          translateX.value = e.translationX;
+        })
+        .onEnd((e) => {
+          runOnJS(setIsDragging)(false);
+          if (e.translationX > SWIPE_THRESHOLD) {
+            runOnJS(animateSwipe)('right');
+          } else if (e.translationX < -SWIPE_THRESHOLD) {
+            runOnJS(animateSwipe)('left');
+          } else {
+            translateX.value = withSpring(0, {
+              stiffness: 300,
+              damping: 28,
+              mass: 0.8,
+            });
+          }
+        })
+        .onFinalize(() => {
+          runOnJS(setIsDragging)(false);
+        })
+    : Gesture.Pan()
+        .activeOffsetX([-20, 20])
+        .failOffsetY([-10, 10])
+        .onStart(() => {
+          runOnJS(setIsDragging)(true);
+        })
+        .onUpdate((e) => {
+          translateX.value = e.translationX;
+        })
+        .onEnd((e) => {
+          runOnJS(setIsDragging)(false);
+          if (e.translationX > SWIPE_THRESHOLD) {
+            runOnJS(animateSwipe)('right');
+          } else if (e.translationX < -SWIPE_THRESHOLD) {
+            runOnJS(animateSwipe)('left');
+          } else {
+            translateX.value = withSpring(0, {
+              stiffness: 300,
+              damping: 28,
+              mass: 0.8,
+            });
+          }
+        })
+        .onFinalize(() => {
+          runOnJS(setIsDragging)(false);
+        });
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
+    transform: [
+      { translateX: translateX.value },
+      {
+        rotate: `${interpolate(
+          translateX.value,
+          [-SCREEN_WIDTH * 0.5, 0, SCREEN_WIDTH * 0.5],
+          [-3, 0, 3],
+          Extrapolation.CLAMP
+        )}deg`,
+      },
+      { scale: 1 + isHovered.value * 0.01 },
+    ],
   }));
+
+
 
   const jaFizStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
@@ -187,7 +238,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }));
 
   if (isLoading) {
-    return <LoadingPlaceholder message="Carregando deck..." variant="card" />;
+    return <LoadingPlaceholder variant="card" />;
   }
 
   if (screenError) {
@@ -266,7 +317,27 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
       {/* Card */}
       <GestureDetector gesture={panGesture}>
-        <Animated.View style={[styles.card, cardAnimatedStyle]}>
+        <Animated.View
+          style={[
+            styles.card,
+            cardAnimatedStyle,
+            Platform.select({
+              web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' },
+              default: {},
+            }),
+          ]}
+          {...Platform.select({
+            web: {
+              onMouseEnter: () => {
+                isHovered.value = 1;
+              },
+              onMouseLeave: () => {
+                isHovered.value = 0;
+              },
+            },
+            default: {},
+          })}
+        >
           <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
             <Text style={styles.swipeLabelText}>✅ JÁ FIZ</Text>
           </Animated.View>
@@ -278,7 +349,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             style={styles.cardContent}
             contentContainerStyle={styles.cardContentInner}
             showsVerticalScrollIndicator={false}
-            scrollEnabled={!isAnimating}
+            scrollEnabled={!isAnimating && !isDragging}
           >
             <Text style={styles.affirmacao}>📋 {currentCard.affirmacao}</Text>
             <View style={styles.dicaBox}>
@@ -334,7 +405,12 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       </GestureDetector>
 
       {/* Swipe hint */}
-      <Text style={styles.swipeHint}>Swipe ← → para responder</Text>
+      <Text style={styles.swipeHint}>
+        {Platform.select({
+          web: 'Arraste ← → para responder',
+          default: 'Swipe ← → para responder',
+        })}
+      </Text>
     </View>
   );
 }
@@ -406,7 +482,8 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   pressed: {
-    opacity: 0.88,
+    opacity: 0.92,
+    transform: [{ scale: 0.97 }],
   },
   backButton: {
     minHeight: 44,

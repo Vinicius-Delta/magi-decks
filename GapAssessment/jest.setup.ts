@@ -48,8 +48,11 @@ jest.mock('react-native-gesture-handler', () => {
     const gesture = {
       activeOffsetX: () => gesture,
       failOffsetY: () => gesture,
+      onBegin: () => gesture,
+      onStart: () => gesture,
       onUpdate: () => gesture,
       onEnd: () => gesture,
+      onFinalize: () => gesture,
     };
 
     return gesture;

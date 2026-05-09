@@ -197,7 +197,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }, []);
 
   if (isLoading) {
-    return <LoadingPlaceholder message="Carregando resumo..." variant="review" />;
+    return <LoadingPlaceholder variant="review" />;
   }
 
   if (screenError) {
@@ -259,10 +259,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       >
         {flaggedCards.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>🎉</Text>
-            <Text style={styles.emptyTitle}>Tudo certo!</Text>
+            <Text style={styles.emptyEmoji}>✅</Text>
+            <Text style={styles.emptyTitle}>Nenhum item para revisar</Text>
             <Text style={styles.emptySubtitle}>
-              Você não marcou nenhum item como "preciso melhorar". Parabéns!
+              Seus materiais passaram em todos os criterios desta avaliacao.
             </Text>
           </View>
         ) : (
@@ -417,7 +417,8 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   pressed: {
-    opacity: 0.88,
+    opacity: 0.92,
+    transform: [{ scale: 0.97 }],
   },
   reviewItem: {
     backgroundColor: COLORS.surface,

@@ -140,7 +140,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   };
 
   if (isLoading) {
-    return <LoadingPlaceholder message="Carregando seus decks..." variant="home" />;
+    return <LoadingPlaceholder variant="home" />;
   }
 
   if (loadError) {
@@ -207,6 +207,17 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                 </View>
                 <Text style={styles.deckArrow}>→</Text>
               </Pressable>
+
+              {!completed && progress.answered > 0 && (
+                <View style={styles.progressBarTrack}>
+                  <View
+                    style={[
+                      styles.progressBarFill,
+                      { width: `${progress.percent}%` as `${number}%` },
+                    ]}
+                  />
+                </View>
+              )}
 
               {completed && (
                 <Pressable
@@ -301,7 +312,8 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
   },
   pressed: {
-    opacity: 0.88,
+    opacity: 0.92,
+    transform: [{ scale: 0.98 }],
   },
   deckCard: {
     backgroundColor: COLORS.surface,
@@ -331,6 +343,16 @@ const styles = StyleSheet.create({
   deckArrow: {
     fontSize: TYPE_SCALE.headline,
     color: COLORS.textSecondary,
+  },
+  progressBarTrack: {
+    height: 3,
+    backgroundColor: COLORS.hairline,
+    marginHorizontal: SPACING.xl,
+  },
+  progressBarFill: {
+    height: 3,
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.pill,
   },
   refazerButton: {
     borderTopWidth: 1,

@@ -6,7 +6,7 @@ import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../theme/tokens
 type LoadingVariant = 'home' | 'card' | 'review';
 
 interface LoadingPlaceholderProps {
-  message: string;
+  message?: string;
   variant: LoadingVariant;
 }
 
@@ -14,7 +14,26 @@ function PlaceholderLine({ width }: { width: string }) {
   return <View style={[styles.line, { width }]} />;
 }
 
+const VARIANT_MESSAGES: Record<LoadingVariant, string[]> = {
+  home: [
+    'Preparando seus decks...',
+    'Organizando os itens de diagnostico...',
+    'Verificando progresso salvo...',
+  ],
+  card: [
+    'Carregando itens do deck...',
+    'Preparando a proxima pergunta...',
+    'Montando o diagnostico...',
+  ],
+  review: [
+    'Organizando seus resultados...',
+    'Separando itens para melhorar...',
+    'Montando seu resumo...',
+  ],
+};
+
 export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps) {
+  const displayMessage = message ?? VARIANT_MESSAGES[variant][0];
   return (
     <View style={styles.container}>
       <View style={styles.headerBlock}>
@@ -69,7 +88,7 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
         </View>
       )}
 
-      <Text style={styles.message}>{message}</Text>
+      <Text style={styles.message}>{displayMessage}</Text>
     </View>
   );
 }
