@@ -328,7 +328,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   centerState: {
     flex: 1,
