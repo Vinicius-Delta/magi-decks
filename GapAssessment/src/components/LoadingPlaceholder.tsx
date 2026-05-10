@@ -70,14 +70,16 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
           <View style={styles.eyebrow} />
           <View style={styles.counterCapsule} />
         </View>
-        <PlaceholderLine width={variant === 'card' ? '78%' : '62%'} />
+        <PlaceholderLine width={variant === 'card' ? '78%' : '42%'} />
+        <PlaceholderLine width={variant === 'card' ? '92%' : '72%'} />
+        <PlaceholderLine width={variant === 'review' ? '42%' : '46%'} />
         <PlaceholderLine width={variant === 'review' ? '42%' : '54%'} />
         <View style={styles.headerRule} />
       </View>
 
       {variant === 'home' && (
         <View style={styles.stack}>
-          <View style={styles.card}>
+          <View style={styles.featureCard}>
             <View style={styles.badge} />
             <PlaceholderLine width="48%" />
             <PlaceholderLine width="36%" />

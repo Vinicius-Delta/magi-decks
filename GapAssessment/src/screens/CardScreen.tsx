@@ -366,13 +366,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           >
             <Text style={styles.backText}>VOLTAR</Text>
           </Pressable>
-          <View style={styles.counterCluster}>
-          <View style={styles.counterCapsule}>
-            <Text style={styles.counterCapsuleText}>
-              {String(currentIndex + 1).padStart(2, '0')}/{String(deck.cards.length).padStart(2, '0')}
-            </Text>
-          </View>
-          </View>
         </View>
       </View>
 
@@ -557,11 +550,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  counterCluster: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
   pressed: {
     opacity: 0.88,
   },
@@ -582,23 +570,6 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.8,
-  },
-  counterCapsule: {
-    minWidth: 78,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.compact,
-    borderWidth: 2,
-    borderColor: COLORS.heavyRule,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  counterCapsuleText: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
   },
   card: {
     flex: 1,

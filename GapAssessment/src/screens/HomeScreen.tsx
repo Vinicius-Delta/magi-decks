@@ -172,7 +172,6 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     return Object.keys(state.answers).length >= deck.cards.length;
   };
 
-  const completedDeckCount = decks.filter((deck) => isCompleted(deck.id)).length;
   const hasLoadedOnce = useRef(false);
 
   const card1Opacity = useSharedValue(0);
@@ -239,22 +238,9 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.title}>Baltazar</Text>
-          </View>
-          <View style={styles.headerCounter}>
-            <Text style={styles.headerCounterNumber}>
-              {String(completedDeckCount).padStart(2, '0')}
-            </Text>
-            <Text style={styles.headerCounterSlash}>/</Text>
-            <Text style={styles.headerCounterTotal}>
-              {String(decks.length).padStart(2, '0')}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.headerRule} />
-        <Text style={styles.subtitle}>Portfólio e currículo, local, direto e sem ruído.</Text>
+          <Text style={styles.title}>Baltazar</Text>
+          <Text style={styles.headerPreface}>Diagnóstico rápido de currículo e portfólio</Text>
+          <View style={styles.headerRule} />
         </View>
 
         <View style={styles.deckList}>
@@ -331,9 +317,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           })}
         </View>
 
-        <View style={styles.footer}>
-          <View style={styles.footerRule} />
-          <Text style={styles.footerText}>
+        <View style={styles.supportBlock}>
+          <Text style={styles.supportText}>
             Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
           </Text>
         </View>
@@ -400,59 +385,25 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.block,
     gap: SPACING.sm,
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
-  },
-  titleBlock: {
-    flex: 1,
-  },
   title: {
-    fontSize: 50,
+    fontSize: 44,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.serif,
-    letterSpacing: -2,
-    lineHeight: 50,
-  },
-  headerCounter: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 0,
-  },
-  headerCounterNumber: {
-    fontSize: TYPE_SCALE.heroTitle,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.serif,
-    letterSpacing: -1,
-  },
-  headerCounterSlash: {
-    fontSize: TYPE_SCALE.title,
-    fontWeight: FONT_WEIGHT.light,
-    color: COLORS.textMuted,
     fontFamily: FONT_FAMILIES.sansSerif,
-    marginHorizontal: 1,
-  },
-  headerCounterTotal: {
-    fontSize: TYPE_SCALE.title,
-    fontWeight: FONT_WEIGHT.medium,
-    color: COLORS.textMuted,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: -1.1,
+    lineHeight: 44,
   },
   headerRule: {
     height: 4,
     backgroundColor: COLORS.heavyRule,
   },
-  subtitle: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.medium,
+  headerPreface: {
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.sansSerif,
-    lineHeight: 21,
-    letterSpacing: 0.3,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   deckList: {
     gap: SPACING.dense,
@@ -496,8 +447,8 @@ const styles = StyleSheet.create({
   },
   deckTitle: {
     flex: 1,
-    fontSize: 28,
-    lineHeight: 30,
+    fontSize: 26,
+    lineHeight: 28,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
@@ -539,9 +490,11 @@ const styles = StyleSheet.create({
     color: COLORS.emberGlow,
   },
   deckIndex: {
-    fontSize: TYPE_SCALE.section,
+    fontSize: TYPE_SCALE.title,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.serif,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.6,
+    lineHeight: 24,
     minWidth: 36,
     textAlign: 'center',
   },
@@ -566,6 +519,20 @@ const styles = StyleSheet.create({
     color: COLORS.emberGlow,
     fontWeight: FONT_WEIGHT.medium,
     fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  supportBlock: {
+    marginTop: SPACING.xxxl,
+    paddingTop: SPACING.sm,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.hairline,
+  },
+  supportText: {
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.medium,
+    color: COLORS.bodySlate,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    textAlign: 'center',
   },
   footer: {
     marginTop: SPACING.xxxl,
