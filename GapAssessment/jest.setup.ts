@@ -33,7 +33,7 @@ jest.mock('expo-linear-gradient', () => {
   const { View } = require('react-native');
   return {
     __esModule: true,
-    LinearGradient: (props) => React.createElement(View, props, props.children),
+    LinearGradient: (props: React.ComponentProps<typeof View>) => React.createElement(View, props, props.children),
   };
 });
 
@@ -113,10 +113,13 @@ jest.mock('react-native-gesture-handler', () => {
 
 jest.mock('react-native-reanimated', () => {
   const React = jest.requireActual('react');
-  const { View } = jest.requireActual('react-native');
+  const { Text, View } = jest.requireActual('react-native');
 
-  const AnimatedView = React.forwardRef((props: React.ComponentProps<typeof View>, ref) =>
+  const AnimatedView = React.forwardRef((props: React.ComponentProps<typeof View>, ref: React.ComponentRef<typeof View>) =>
     React.createElement(View, { ...props, ref })
+  );
+  const AnimatedText = React.forwardRef((props: React.ComponentProps<typeof Text>, ref: React.ComponentRef<typeof Text>) =>
+    React.createElement(Text, { ...props, ref })
   );
 
   const interpolateValue = (
@@ -150,12 +153,23 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: {
       View: AnimatedView,
+      Text: AnimatedText,
     },
     Extrapolation: { CLAMP: 'clamp' },
     runOnJS: (fn: (...args: unknown[]) => unknown) => fn,
-    useSharedValue: (initial: number) => ({ value: initial }),
+    useSharedValue: (initial: number) => React.useRef({ value: initial }).current,
     useAnimatedStyle: (updater: () => unknown) => updater(),
-    withSpring: (value: number) => value,
+    withSpring: (
+      value: number,
+      _config?: unknown,
+      callback?: (finished: boolean) => void
+    ) => {
+      if (callback) {
+        callback(true);
+      }
+
+      return value;
+    },
     withRepeat: (value: number) => value,
     withSequence: (...values: number[]) => values[values.length - 1] ?? 0,
     withDelay: (_delayMs: number, value: number) => value,

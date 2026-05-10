@@ -1,7 +1,17 @@
+// Semantic token names describe the ritual role each color plays, not a literal hue.
 export const COLORS = {
   primary: '#171311',
   accentBar: '#171311',
   ink: '#171311',
+  ember: '#7A4D25',
+  emberSoft: '#88592C',
+  emberGlow: '#5E3816',
+  ash: '#6E685F',
+  ashCool: '#736C66',
+  singed: '#D9C3A5',
+  paperBurn: '#F6EFE5',
+  paperSinged: '#E8DDD0',
+  ritualPause: '#F5F0E8',
   inverseText: '#F7F2EA',
   darkSurface: '#1B1714',
   mutedSurface: '#F1ECE4',

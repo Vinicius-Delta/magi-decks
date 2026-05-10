@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, type DimensionValue } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -17,7 +17,7 @@ interface LoadingPlaceholderProps {
   variant: LoadingVariant;
 }
 
-function ShimmerLine({ width, delay = 0 }: { width: string; delay?: number }) {
+function ShimmerLine({ width, delay = 0 }: { width: DimensionValue; delay?: number }) {
   const shimmer = useSharedValue(0);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ function ShimmerLine({ width, delay = 0 }: { width: string; delay?: number }) {
   return <Animated.View style={[styles.line, { width }, style]} />;
 }
 
-function PlaceholderLine({ width }: { width: string }) {
+function PlaceholderLine({ width }: { width: DimensionValue }) {
   return <ShimmerLine width={width} />;
 }
 

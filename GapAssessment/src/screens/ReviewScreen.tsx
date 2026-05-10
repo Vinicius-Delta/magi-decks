@@ -129,6 +129,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
   const entranceProgress = useSharedValue(0);
+  const totalCards = deck?.cards.length ?? flaggedCards.length;
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
@@ -271,7 +272,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </Pressable>
           <View style={styles.counterCapsule}>
             <Text style={styles.counterCapsuleText}>
-              {String(flaggedCards.length).padStart(2, '0')}/{String(deck?.cards.length ?? flaggedCards.length).padStart(2, '0')}
+              {String(flaggedCards.length).padStart(2, '0')}/{String(totalCards).padStart(2, '0')}
             </Text>
           </View>
         </View>
@@ -284,6 +285,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       >
         {flaggedCards.length === 0 ? (
           <Animated.View style={[styles.emptyState, emptyStyle]}>
+            <View style={[styles.summaryPill, styles.summaryPillVerified]}>
+              <Text style={[styles.summaryPillText, styles.summaryPillTextVerified]}>
+                {String(totalCards).padStart(2, '0')} itens verificados
+              </Text>
+            </View>
             <Text style={styles.emptyTitle}>Nenhum item para melhorar</Text>
             <Text style={styles.emptySubtitle}>
               Seus materiais passaram em todos os criterios desta avaliacao.
@@ -292,6 +298,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         ) : (
           <>
             <Animated.Text style={[styles.title, titleStyle]}>Itens para melhorar</Animated.Text>
+            <View style={[styles.summaryPill, styles.summaryPillWarning]}>
+              <Text style={[styles.summaryPillText, styles.summaryPillTextWarning]}>
+                {flaggedCards.length} itens para trabalhar
+              </Text>
+            </View>
 
             <View style={styles.list}>
               {flaggedCards.map((card, index) => {
@@ -442,6 +453,7 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: SPACING.compact,
+    marginTop: SPACING.md,
   },
   pressed: {
     opacity: 0.88,
@@ -494,26 +506,26 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   dicaBox: {
-    backgroundColor: COLORS.mutedSurface,
+    backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.sm,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.hairline,
+    borderColor: COLORS.singed,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     marginBottom: 8,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.8,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.ember,
     borderRadius: 2,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.paperBurn,
   },
   dicaText: {
     fontSize: TYPE_SCALE.base,
@@ -560,14 +572,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.block,
     paddingBottom: SPACING.block,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.ember,
     borderRadius: RADII.md,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.paperBurn,
   },
   emptyTitle: {
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
+    color: COLORS.emberGlow,
     marginBottom: SPACING.sm,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
@@ -576,5 +588,33 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     lineHeight: 22,
     fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  summaryPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    marginBottom: SPACING.md,
+  },
+  summaryPillVerified: {
+    backgroundColor: COLORS.paperBurn,
+    borderColor: COLORS.ember,
+  },
+  summaryPillWarning: {
+    backgroundColor: COLORS.mutedSurface,
+    borderColor: COLORS.ash,
+  },
+  summaryPillText: {
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.5,
+  },
+  summaryPillTextVerified: {
+    color: COLORS.emberGlow,
+  },
+  summaryPillTextWarning: {
+    color: COLORS.ash,
   },
 });

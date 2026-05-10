@@ -7,6 +7,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -28,6 +29,18 @@ import {
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, FONT_FAMILIES } from '../theme/tokens';
+
+function withAlpha(hex: string, alpha: number) {
+  const normalized = hex.replace('#', '');
+  const value = normalized.length === 3
+    ? normalized.split('').map((char) => `${char}${char}`).join('')
+    : normalized;
+  const red = Number.parseInt(value.slice(0, 2), 16);
+  const green = Number.parseInt(value.slice(2, 4), 16);
+  const blue = Number.parseInt(value.slice(4, 6), 16);
+
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -194,20 +207,23 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
-          paddingBottom: insets.bottom + SPACING.section,
-        },
-      ]}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
+            paddingBottom: insets.bottom + SPACING.section,
+          },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text style={styles.title}>Baltazar</Text>
+          <View style={styles.titleBlock}>
+            <Text style={styles.title}>Baltazar</Text>
+          </View>
           <View style={styles.headerCounter}>
             <Text style={styles.headerCounterNumber}>
               {String(completedDeckCount).padStart(2, '0')}
@@ -220,88 +236,101 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         </View>
         <View style={styles.headerRule} />
         <Text style={styles.subtitle}>Portfólio e currículo, local, direto e sem ruído.</Text>
-      </View>
+        </View>
 
-      <View style={styles.deckList}>
-        {decks.map((deck, index) => {
-          const progress = getProgress(deck.id);
-          const completed = isCompleted(deck.id);
-          const hasArchived = archivedResults[deck.id];
-          const cardAnimStyle = index === 0 ? card1Style : card2Style;
+        <View style={styles.deckList}>
+          {decks.map((deck, index) => {
+            const progress = getProgress(deck.id);
+            const completed = isCompleted(deck.id);
+            const hasArchived = archivedResults[deck.id];
+            const cardAnimStyle = index === 0 ? card1Style : card2Style;
 
-          return (
-            <Animated.View
-              key={deck.id}
-              style={[styles.deckCard, completed ? styles.deckCardCompleted : styles.deckCardLight, cardAnimStyle]}
-            >
-              <Pressable
-                style={({ pressed }) => [styles.deckMain, pressed && styles.deckMainPressed]}
-                onPress={() => handleDeckPress(deck.id)}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={`Abrir deck ${deck.title}`}
-                accessibilityHint={completed
-                  ? `Deck concluido com ${progress.percent}% verificado. Toque para revisar ou retomar.`
-                  : `${progress.answered} de ${progress.total} itens respondidos.`}
+            return (
+              <Animated.View
+                key={deck.id}
+                style={[styles.deckCard, completed ? styles.deckCardCompleted : styles.deckCardLight, cardAnimStyle]}
               >
-                <View style={styles.deckInfo}>
-                  <View style={styles.deckTopRow}>
-                    <Text style={[styles.deckTitle, completed ? styles.deckTitleCompleted : styles.deckTitleLight]}>
-                      {deck.title}
-                    </Text>
-                    {completed && (
-                      <View style={styles.verifiedPill}>
-                        <Text style={styles.verifiedPillText}>Verificado</Text>
-                      </View>
-                    )}
-                  </View>
-                  <View style={styles.deckMetaRow}>
-                    <Text style={[styles.deckCount, completed ? styles.deckCountCompleted : styles.deckCountLight]}>
-                      {completed
-                        ? `${progress.percent}% verificado`
-                        : `${progress.answered}/${progress.total} verificados`}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={[styles.deckIndex, completed ? styles.deckIndexCompleted : styles.deckIndexDefault]}>
-                  {String(index + 1).padStart(2, '0')}
-                </Text>
-              </Pressable>
-
-              {completed && (
+                {completed && (
+                  <LinearGradient
+                    colors={[withAlpha(COLORS.ember, 0.6), COLORS.surface]}
+                    locations={[0, 1]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.completedEdge}
+                  />
+                )}
                 <Pressable
-                  style={({ pressed }) => [styles.refazerButton, pressed && styles.deckMainPressed]}
-                  onPress={() => handleRefazer(deck.id)}
+                  style={({ pressed }) => [styles.deckMain, pressed && styles.deckMainPressed]}
+                  onPress={() => handleDeckPress(deck.id)}
                   hitSlop={12}
                   accessibilityRole="button"
-                  accessibilityLabel={`Reiniciar deck ${deck.title}`}
-                  accessibilityHint="Arquiva o resultado anterior e comeca uma nova avaliacao."
+                  accessibilityLabel={`Abrir deck ${deck.title}`}
+                  accessibilityHint={completed
+                    ? `Deck concluido com ${progress.percent}% verificado. Toque para revisar ou retomar.`
+                    : `${progress.answered} de ${progress.total} itens respondidos.`}
                 >
-                  <Text style={styles.refazerText}>
-                    {hasArchived ? 'Ver resultado anterior' : 'Refazer avaliação'}
+                  <View style={styles.deckInfo}>
+                    <View style={styles.deckTopRow}>
+                      <Text style={[styles.deckTitle, completed ? styles.deckTitleCompleted : styles.deckTitleLight]}>
+                        {deck.title}
+                      </Text>
+                      {completed && (
+                        <View style={styles.verifiedPill}>
+                          <Text style={styles.verifiedPillText}>Verificado</Text>
+                        </View>
+                      )}
+                    </View>
+                    <View style={styles.deckMetaRow}>
+                      <Text style={[styles.deckCount, completed ? styles.deckCountCompleted : styles.deckCountLight]}>
+                        {completed
+                          ? `${progress.percent}% verificado`
+                          : `${progress.answered}/${progress.total} verificados`}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.deckIndex, completed ? styles.deckIndexCompleted : styles.deckIndexDefault]}>
+                    {String(index + 1).padStart(2, '0')}
                   </Text>
                 </Pressable>
-              )}
-            </Animated.View>
-          );
-        })}
-      </View>
 
-      <View style={styles.footer}>
-        <View style={styles.footerRule} />
-        <Text style={styles.footerText}>
-          Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
-        </Text>
-      </View>
+                {completed && (
+                  <Pressable
+                    style={({ pressed }) => [styles.refazerButton, pressed && styles.deckMainPressed]}
+                    onPress={() => handleRefazer(deck.id)}
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Reiniciar deck ${deck.title}`}
+                    accessibilityHint="Arquiva o resultado anterior e comeca uma nova avaliacao."
+                  >
+                    <Text style={styles.refazerText}>
+                      {hasArchived ? 'Ver resultado anterior' : 'Refazer avaliação'}
+                    </Text>
+                  </Pressable>
+                )}
+              </Animated.View>
+            );
+          })}
+        </View>
 
-    </ScrollView>
+        <View style={styles.footer}>
+          <View style={styles.footerRule} />
+          <Text style={styles.footerText}>
+            Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
+          </Text>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: COLORS.canvas,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: 'transparent',
   },
   errorState: {
     flex: 1,
@@ -358,8 +387,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.md,
   },
-  title: {
+  titleBlock: {
     flex: 1,
+  },
+  title: {
     fontSize: 50,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
@@ -417,8 +448,11 @@ const styles = StyleSheet.create({
     borderColor: COLORS.heavyRule,
   },
   deckCardCompleted: {
-    backgroundColor: COLORS.mutedSurface,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.paperBurn,
+    borderColor: COLORS.paperSinged,
+  },
+  completedEdge: {
+    height: 2,
   },
   deckMain: {
     flexDirection: 'row',
@@ -452,18 +486,20 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckTitleCompleted: {
-    color: COLORS.textSecondary,
+    color: COLORS.emberGlow,
   },
   verifiedPill: {
-    backgroundColor: COLORS.successSurface,
+    backgroundColor: COLORS.paperSinged,
     borderRadius: RADII.sm,
+    borderWidth: 1,
+    borderColor: COLORS.ember,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
   },
   verifiedPillText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.successFill,
+    color: COLORS.emberGlow,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.5,
   },
@@ -481,7 +517,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckCountCompleted: {
-    color: COLORS.textSecondary,
+    color: COLORS.emberGlow,
   },
   deckIndex: {
     fontSize: TYPE_SCALE.section,
@@ -494,12 +530,12 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckIndexCompleted: {
-    color: COLORS.textMuted,
+    color: COLORS.ember,
   },
   refazerButton: {
-    backgroundColor: COLORS.mutedSurface,
+    backgroundColor: COLORS.paperBurn,
     borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
+    borderTopColor: COLORS.singed,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
@@ -508,7 +544,7 @@ const styles = StyleSheet.create({
   },
   refazerText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     fontWeight: FONT_WEIGHT.medium,
     fontFamily: FONT_FAMILIES.sansSerif,
   },

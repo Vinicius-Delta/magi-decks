@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useRef } from 'react';
 import {
+  AccessibilityInfo,
   View,
   Text,
   StyleSheet,
@@ -40,9 +41,38 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then((enabled) => {
+          if (isMounted) {
+            setIsReducedMotion(enabled);
+          }
+        })
+        .catch(() => {
+          if (isMounted) {
+            setIsReducedMotion(false);
+          }
+        });
+    }
+
+    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
+      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
+      : null;
+
+    return () => {
+      isMounted = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
   const handleBackNavigation = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -87,11 +117,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     }
   }, [deck, deckId, navigation]);
 
-  const currentCard = deck?.cards[currentIndex] ?? null;
-
   useEffect(() => {
     loadState();
   }, [loadState]);
+
+  const currentCard = deck?.cards[currentIndex] ?? null;
 
   useFocusEffect(
     useCallback(() => {
@@ -109,16 +139,22 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   );
 
   const goToNext = useCallback(() => {
-    if (!deck) return;
-    const nextIndex = currentIndex + 1;
-    if (nextIndex >= deck.cards.length) {
-      // Deck complete - go to review
-      navigation.replace('Review', { deckId });
-    } else {
-      setCurrentIndex(nextIndex);
-      translateX.value = 0;
+    if (!deck) {
       setIsAnimating(false);
+      return;
     }
+
+    const nextIndex = currentIndex + 1;
+    translateX.value = 0;
+
+    if (nextIndex >= deck.cards.length) {
+      setIsAnimating(false);
+      navigation.replace('Review', { deckId });
+      return;
+    }
+
+    setCurrentIndex(nextIndex);
+    setIsAnimating(false);
   }, [currentIndex, deck, deckId, navigation, translateX]);
 
   const handleResponse = useCallback(
@@ -135,16 +171,13 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         setScreenError('Nao foi possivel salvar sua resposta.');
       }
     },
-    [currentCard, deckId, isAnimating, goToNext]
+    [goToNext, currentCard, deckId, isAnimating]
   );
 
   const animateSwipe = useCallback(
     (direction: 'left' | 'right') => {
-      const targetX = direction === 'right' ? SCREEN_WIDTH : -SCREEN_WIDTH;
-      translateX.value = withTiming(targetX, { duration: 200 }, () => {
-        runOnJS(handleResponse)(direction === 'right' ? 'ja-fiz' : 'preciso-melhorar');
-        translateX.value = direction === 'right' ? SCREEN_WIDTH : -SCREEN_WIDTH;
-      });
+      translateX.value = withTiming(0, { duration: 160 });
+      runOnJS(handleResponse)(direction === 'right' ? 'ja-fiz' : 'preciso-melhorar');
     },
     [handleResponse, translateX]
   );
@@ -309,10 +342,12 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           >
             <Text style={styles.backText}>VOLTAR</Text>
           </Pressable>
+          <View style={styles.counterCluster}>
           <View style={styles.counterCapsule}>
             <Text style={styles.counterCapsuleText}>
               {String(currentIndex + 1).padStart(2, '0')}/{String(deck.cards.length).padStart(2, '0')}
             </Text>
+          </View>
           </View>
         </View>
       </View>
@@ -341,69 +376,73 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           })}
         >
           <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-            <Text style={styles.swipeLabelText}>JA FIZ</Text>
+            <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>JA FIZ</Text>
           </Animated.View>
           <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-            <Text style={[styles.swipeLabelText, styles.swipeLabelTextDark]}>REVISAR</Text>
+            <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>REVISAR</Text>
           </Animated.View>
 
-          <ScrollView
-            style={styles.cardContent}
-            contentContainerStyle={styles.cardContentInner}
-            showsVerticalScrollIndicator={false}
-            scrollEnabled={!isAnimating && !isDragging}
-          >
-            <Text style={styles.cardEyebrow}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
-            <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
-            <View style={styles.dicaBox}>
-              <Text style={styles.sectionStamp}>DICA</Text>
-              <Text style={styles.dicaText}>{currentCard.dica}</Text>
-            </View>
-            <View style={styles.passosBox}>
-              <Text style={styles.sectionStamp}>PASSOS</Text>
-              {currentCard.passos.map((passo, idx) => (
-                <View key={idx} style={styles.passoRow}>
-                  <View style={styles.stepBadge}>
-                    <Text style={styles.stepBadgeText}>{idx + 1}</Text>
-                  </View>
-                  <Text style={styles.passoText}>{passo}</Text>
+          <View key={currentCard.id} style={styles.cardBody}>
+              <ScrollView
+                style={styles.cardContent}
+                contentContainerStyle={styles.cardContentInner}
+                showsVerticalScrollIndicator={false}
+                scrollEnabled={!isAnimating && !isDragging}
+              >
+                <Text style={styles.cardEyebrow}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
+                <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
+                <View style={styles.dicaBox}>
+                  <Text style={styles.sectionStamp}>DICA</Text>
+                  <Text style={styles.dicaText}>{currentCard.dica}</Text>
                 </View>
-              ))}
+                <View style={styles.passosBox}>
+                  <Text style={styles.sectionStamp}>PASSOS</Text>
+                  {currentCard.passos.map((passo, idx) => (
+                    <View key={idx} style={styles.passoRow}>
+                      <View style={styles.stepBadge}>
+                        <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+                      </View>
+                      <Text style={styles.passoText}>{passo}</Text>
+                    </View>
+                  ))}
+                </View>
+              </ScrollView>
             </View>
-          </ScrollView>
 
           {/* Buttons */}
           <View style={styles.buttonRow}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.precisoButton,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => handleResponse('preciso-melhorar')}
-              disabled={isAnimating}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel="Responder preciso melhorar"
-              accessibilityHint="Marca este item para revisao futura."
-            >
-              <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.jaFizButton,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => handleResponse('ja-fiz')}
-              disabled={isAnimating}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel="Responder ja fiz"
-              accessibilityHint="Marca este item como concluido e avanca para o proximo card."
-            >
-              <Text style={styles.buttonTextPrimary}>Já fiz</Text>
-            </Pressable>
+            {!isAnimating && (
+              <>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.precisoButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => handleResponse('preciso-melhorar')}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Responder preciso melhorar"
+                  accessibilityHint="Marca este item para revisao futura."
+                >
+                  <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.jaFizButton,
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={() => handleResponse('ja-fiz')}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Responder ja fez"
+                  accessibilityHint="Marca este item como concluido e avanca para o proximo card."
+                >
+                  <Text style={styles.buttonTextPrimary}>Já fiz</Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </Animated.View>
       </GestureDetector>
@@ -494,6 +533,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  counterCluster: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
   pressed: {
     opacity: 0.88,
   },
@@ -542,6 +586,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.heavyRule,
   },
+  cardBody: {
+    flex: 1,
+  },
   cardContent: {
     flex: 1,
   },
@@ -560,13 +607,13 @@ const styles = StyleSheet.create({
   },
   jaFizLabel: {
     right: SPACING.xl,
-    backgroundColor: COLORS.ink,
-    borderColor: COLORS.ink,
+    backgroundColor: COLORS.paperBurn,
+    borderColor: COLORS.ember,
   },
   precisoLabel: {
     left: SPACING.xl,
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.mutedSurface,
+    borderColor: COLORS.ash,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.xs,
@@ -574,6 +621,12 @@ const styles = StyleSheet.create({
     color: COLORS.inverseText,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.6,
+  },
+  swipeLabelTextWarm: {
+    color: COLORS.emberGlow,
+  },
+  swipeLabelTextCool: {
+    color: COLORS.ash,
   },
   cardEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -678,23 +731,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.mutedSurface,
+    borderColor: COLORS.ash,
   },
   jaFizButton: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.paperBurn,
+    borderColor: COLORS.ember,
   },
   buttonTextPrimary: {
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   buttonTextSecondary: {
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
+    color: COLORS.ash,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   swipeHint: {
@@ -704,8 +757,5 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.2,
-  },
-  swipeLabelTextDark: {
-    color: COLORS.ink,
   },
 });
