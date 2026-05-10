@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
+import type { RootStackParamList } from './src/navigation/types';
+
+const HOME_SMOKE_SCALE = 0.8;
+const CARD_SMOKE_SCALE = 2.0;
 
 const navigationTheme = {
   ...DefaultTheme,
@@ -14,10 +18,24 @@ const navigationTheme = {
 };
 
 export default function App() {
+  const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
+  const [backgroundScale, setBackgroundScale] = useState(HOME_SMOKE_SCALE);
+
+  const syncBackgroundScale = useCallback(() => {
+    const routeName = navigationRef.current?.getCurrentRoute()?.name;
+    setBackgroundScale(routeName === 'Card' ? CARD_SMOKE_SCALE : HOME_SMOKE_SCALE);
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ShaderBackground />
-      <NavigationContainer theme={navigationTheme} style={{ flex: 1, zIndex: 1 }}>
+      <ShaderBackground targetScale={backgroundScale} />
+      <NavigationContainer
+        ref={navigationRef}
+        theme={navigationTheme}
+        style={{ flex: 1, zIndex: 1 }}
+        onReady={syncBackgroundScale}
+        onStateChange={syncBackgroundScale}
+      >
         <StatusBar style="dark" />
         <RootNavigator />
       </NavigationContainer>

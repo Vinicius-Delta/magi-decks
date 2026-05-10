@@ -48,6 +48,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [archivedResults, setArchivedResults] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const screenOpacity = useSharedValue(1);
+  const screenTranslateX = useSharedValue(0);
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -92,7 +94,20 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   useFocusEffect(
     useCallback(() => {
       loadAllStates();
-    }, [loadAllStates])
+
+      if (hasLoadedOnce.current) {
+        screenOpacity.value = 0;
+        screenTranslateX.value = -16;
+        screenOpacity.value = withTiming(1, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+        screenTranslateX.value = withTiming(0, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+      }
+    }, [loadAllStates, screenOpacity, screenTranslateX])
   );
 
   const handleDeckPress = async (deckId: string) => {
@@ -183,6 +198,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     opacity: card2Opacity.value,
     transform: [{ translateY: card2Y.value }],
   }));
+  const screenTransitionStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+    transform: [{ translateX: screenTranslateX.value }],
+  }));
 
   if (isLoading) {
     return <LoadingPlaceholder variant="home" />;
@@ -207,7 +226,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   }
 
   return (
-    <View style={styles.screen}>
+    <Animated.View style={[styles.screen, screenTransitionStyle]}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={[
@@ -319,7 +338,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 

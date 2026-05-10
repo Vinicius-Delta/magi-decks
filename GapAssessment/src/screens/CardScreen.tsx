@@ -20,6 +20,7 @@ import Animated, {
   runOnJS,
   interpolate,
   Extrapolation,
+  Easing,
 } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
@@ -45,6 +46,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
+  const screenOpacity = useSharedValue(1);
+  const screenTranslateX = useSharedValue(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -125,6 +128,22 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   useFocusEffect(
     useCallback(() => {
+      if (isReducedMotion) {
+        screenOpacity.value = 1;
+        screenTranslateX.value = 0;
+      } else {
+        screenOpacity.value = 0;
+        screenTranslateX.value = 28;
+        screenOpacity.value = withTiming(1, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+        screenTranslateX.value = withTiming(0, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+      }
+
       if (Platform.OS !== 'android') {
         return undefined;
       }
@@ -135,7 +154,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       });
 
       return () => subscription.remove();
-    }, [handleBackNavigation])
+    }, [handleBackNavigation, isReducedMotion, screenOpacity, screenTranslateX])
   );
 
   const goToNext = useCallback(() => {
@@ -268,6 +287,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       Extrapolation.CLAMP
     ),
   }));
+  const screenTransitionStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+    transform: [{ translateX: screenTranslateX.value }],
+  }));
 
   if (isLoading) {
     return <LoadingPlaceholder variant="card" />;
@@ -321,9 +344,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.container,
+        screenTransitionStyle,
         {
           paddingTop: insets.top + SPACING.sm,
           paddingBottom: insets.bottom + SPACING.sm,
@@ -454,7 +478,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           default: 'Swipe ← → para responder',
         })}
       </Text>
-    </View>
+    </Animated.View>
   );
 }
 
