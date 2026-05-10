@@ -1,37 +1,54 @@
 export const COLORS = {
-  primary: '#0057D9',
-  successSurface: '#D4EDDA',
-  warningSurface: '#FFF3CD',
-  canvas: '#F5F5F5',
+  primary: '#171311',
+  accentBar: '#171311',
+  ink: '#171311',
+  inverseText: '#F7F2EA',
+  darkSurface: '#1B1714',
+  mutedSurface: '#F1ECE4',
+  heavyRule: '#1A1310',
+  successSurface: '#E8EDE3',
+  successFill: '#9CAF88',
+  warningSurface: '#F5EBD6',
+  warningFill: '#D4A574',
+  canvas: '#FBF8F3',
   surface: '#FFFFFF',
-  text: '#1A1A1A',
-  textMuted: '#666666',
-  textSecondary: '#555555',
-  textTertiary: '#666666',
-  bodySlate: '#495057',
-  infoSurface: '#F8F9FA',
-  hairline: '#F0F0F0',
-  borderSoft: '#D5DDE5',
-  shadow: '#000000',
+  text: '#1A1310',
+  textMuted: '#8B8680',
+  textSecondary: '#6B6660',
+  textTertiary: '#8B8680',
+  bodySlate: '#5D5650',
+  infoSurface: '#F8F5F0',
+  hairline: '#D9D1C8',
+  borderSoft: '#D9D1C8',
+  shadow: '#1A1310',
+  passoCircle: '#171311',
+  passoCircleText: '#F7F2EA',
+  swipeGlowSuccess: 'rgba(232, 237, 227, 0.4)',
+  swipeGlowWarning: 'rgba(245, 235, 214, 0.4)',
 } as const;
 
 export const SPACING = {
   xs: 4,
+  xxs: 6,
   sm: 8,
+  compact: 10,
   md: 12,
+  dense: 14,
   lg: 16,
+  inset: 18,
   xl: 20,
   xxl: 24,
+  block: 28,
   xxxl: 32,
   screen: 24,
   section: 40,
 } as const;
 
 export const RADII = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  sm: 4,
+  md: 8,
+  lg: 10,
+  xl: 12,
   pill: 999,
 } as const;
 
@@ -42,15 +59,38 @@ export const TYPE_SCALE = {
   body: 15,
   title: 18,
   headline: 20,
-  section: 22,
-  display: 28,
-  hero: 32,
+  section: 24,
+  display: 32,
+  hero: 36,
+  heroTitle: 36,
+} as const;
+
+export const FONT_FAMILIES = {
+  serif: 'Roboto Slab',
+  sansSerif: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif",
 } as const;
 
 export const FONT_WEIGHT = {
+  light: '400',
   medium: '500',
   semibold: '600',
   bold: '700',
+} as const;
+
+export const PROGRESS_BAR = {
+  height: 3,
+  borderRadius: 1.5,
+} as const;
+
+export const ACCENT_BAR = {
+  width: 2,
+  borderRadius: 1,
+} as const;
+
+export const PASSO_CIRCLE = {
+  size: 20,
+  fontSize: 11,
+  gap: 8,
 } as const;
 
 export const ZERO_INSETS = {

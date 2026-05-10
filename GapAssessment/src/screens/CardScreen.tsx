@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
@@ -26,8 +26,7 @@ import { getDeckById } from '../data/decks';
 import type { CardResponse } from '../types';
 import { loadDeckState, saveResponse } from '../storage/deckStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
-import { SHADOWS } from '../theme/shadows';
-import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
@@ -209,11 +208,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         rotate: `${interpolate(
           translateX.value,
           [-SCREEN_WIDTH * 0.5, 0, SCREEN_WIDTH * 0.5],
-          [-3, 0, 3],
+          [-1.2, 0, 1.2],
           Extrapolation.CLAMP
         )}deg`,
       },
-      { scale: 1 + isHovered.value * 0.01 },
+      { scale: 1 + isHovered.value * 0.004 },
     ],
   }));
 
@@ -294,25 +293,28 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         styles.container,
         {
           paddingTop: insets.top + SPACING.sm,
-          paddingBottom: insets.bottom + SPACING.lg,
+          paddingBottom: insets.bottom + SPACING.sm,
         },
       ]}
     >
       {/* Header */}
       <View style={styles.header}>
-        <Pressable
-          onPress={handleBackNavigation}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar para a tela inicial"
-        >
-          <Text style={styles.backText}>← Voltar</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>
-          {deck.title} — Card {currentIndex + 1} de {deck.cards.length}
-        </Text>
-        <View style={styles.placeholder} />
+        <View style={styles.headerTopRow}>
+          <Pressable
+            onPress={handleBackNavigation}
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para a tela inicial"
+          >
+            <Text style={styles.backText}>VOLTAR</Text>
+          </Pressable>
+          <View style={styles.counterCapsule}>
+            <Text style={styles.counterCapsuleText}>
+              {String(currentIndex + 1).padStart(2, '0')}/{String(deck.cards.length).padStart(2, '0')}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {/* Card */}
@@ -322,7 +324,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             styles.card,
             cardAnimatedStyle,
             Platform.select({
-              web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' },
+              web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
               default: {},
             }),
           ]}
@@ -339,10 +341,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           })}
         >
           <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-            <Text style={styles.swipeLabelText}>✅ JÁ FIZ</Text>
+            <Text style={styles.swipeLabelText}>JA FIZ</Text>
           </Animated.View>
           <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-            <Text style={styles.swipeLabelText}>😬 PRECISO MELHORAR</Text>
+            <Text style={[styles.swipeLabelText, styles.swipeLabelTextDark]}>REVISAR</Text>
           </Animated.View>
 
           <ScrollView
@@ -351,17 +353,21 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             showsVerticalScrollIndicator={false}
             scrollEnabled={!isAnimating && !isDragging}
           >
-            <Text style={styles.affirmacao}>📋 {currentCard.affirmacao}</Text>
+            <Text style={styles.cardEyebrow}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
+            <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
             <View style={styles.dicaBox}>
-              <Text style={styles.dicaLabel}>💡 Dica</Text>
+              <Text style={styles.sectionStamp}>DICA</Text>
               <Text style={styles.dicaText}>{currentCard.dica}</Text>
             </View>
             <View style={styles.passosBox}>
-              <Text style={styles.passosLabel}>👣 Passos</Text>
+              <Text style={styles.sectionStamp}>PASSOS</Text>
               {currentCard.passos.map((passo, idx) => (
-                <Text key={idx} style={styles.passoText}>
-                  {idx + 1}. {passo}
-                </Text>
+                <View key={idx} style={styles.passoRow}>
+                  <View style={styles.stepBadge}>
+                    <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+                  </View>
+                  <Text style={styles.passoText}>{passo}</Text>
+                </View>
               ))}
             </View>
           </ScrollView>
@@ -381,8 +387,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               accessibilityLabel="Responder preciso melhorar"
               accessibilityHint="Marca este item para revisao futura."
             >
-              <Text style={styles.buttonEmoji}>😬</Text>
-              <Text style={styles.buttonText}>Preciso melhorar</Text>
+              <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -397,8 +402,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               accessibilityLabel="Responder ja fiz"
               accessibilityHint="Marca este item como concluido e avanca para o proximo card."
             >
-              <Text style={styles.buttonEmoji}>✅</Text>
-              <Text style={styles.buttonText}>Já fiz</Text>
+              <Text style={styles.buttonTextPrimary}>Já fiz</Text>
             </Pressable>
           </View>
         </Animated.View>
@@ -425,7 +429,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: SPACING.block,
   },
   stateTitle: {
     fontSize: TYPE_SCALE.section,
@@ -433,6 +437,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   stateText: {
     fontSize: TYPE_SCALE.base,
@@ -440,6 +445,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     marginTop: SPACING.md,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   stateActions: {
     flexDirection: 'row',
@@ -447,23 +453,26 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xl,
   },
   primaryAction: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 18,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.md,
+    paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   primaryActionText: {
-    color: COLORS.surface,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   secondaryAction: {
-    borderRadius: RADII.pill,
+    borderRadius: RADII.md,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    paddingHorizontal: 18,
+    borderColor: COLORS.hairline,
+    paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.surface,
     minHeight: 48,
@@ -472,151 +481,231 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     color: COLORS.text,
     fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   header: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    gap: SPACING.compact,
+  },
+  headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
   },
   pressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.97 }],
+    opacity: 0.88,
   },
   backButton: {
     minHeight: 44,
     minWidth: 44,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.compact,
     justifyContent: 'center',
     borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
   },
   backText: {
-    fontSize: 16,
-    color: COLORS.primary,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontSize: TYPE_SCALE.sm,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.8,
   },
-  headerTitle: {
+  counterCapsule: {
+    minWidth: 78,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.compact,
+    borderWidth: 2,
+    borderColor: COLORS.heavyRule,
+    borderRadius: RADII.md,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  counterCapsuleText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.medium,
-  },
-  placeholder: {
-    width: 60,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   card: {
     flex: 1,
     marginHorizontal: SPACING.lg,
-    marginTop: SPACING.md,
+    marginTop: SPACING.sm,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.md,
     overflow: 'hidden',
-    ...SHADOWS.card,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   cardContent: {
     flex: 1,
   },
   cardContentInner: {
-    padding: 24,
-    paddingBottom: SPACING.lg,
+    padding: SPACING.xl,
+    paddingBottom: SPACING.md,
   },
   swipeLabel: {
     position: 'absolute',
-    top: 20,
+    top: SPACING.lg,
     zIndex: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADII.sm,
+    paddingHorizontal: SPACING.compact,
+    paddingVertical: SPACING.xs,
+    borderRadius: 2,
+    borderWidth: 1,
   },
   jaFizLabel: {
-    right: 20,
-    backgroundColor: COLORS.successSurface,
+    right: SPACING.xl,
+    backgroundColor: COLORS.ink,
+    borderColor: COLORS.ink,
   },
   precisoLabel: {
-    left: 20,
-    backgroundColor: COLORS.warningSurface,
+    left: SPACING.xl,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.heavyRule,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
+    color: COLORS.inverseText,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.6,
+  },
+  cardEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.8,
+    marginBottom: SPACING.compact,
   },
   affirmacao: {
-    fontSize: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontSize: 28,
+    fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    marginBottom: SPACING.xl,
-    lineHeight: 28,
+    marginBottom: SPACING.lg,
+    lineHeight: 30,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: -0.4,
   },
   dicaBox: {
-    backgroundColor: COLORS.infoSurface,
+    backgroundColor: COLORS.mutedSurface,
     borderRadius: RADII.md,
-    padding: SPACING.lg,
-    marginBottom: SPACING.xl,
+    padding: SPACING.dense,
+    marginBottom: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
   },
-  dicaLabel: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.bodySlate,
-    marginBottom: SPACING.sm,
+  sectionStamp: {
+    alignSelf: 'flex-start',
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    marginBottom: SPACING.compact,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    borderRadius: 2,
+    backgroundColor: COLORS.surface,
   },
   dicaText: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 22,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   passosBox: {
-    gap: SPACING.xs,
+    backgroundColor: COLORS.mutedSurface,
+    borderRadius: RADII.md,
+    padding: SPACING.dense,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    gap: SPACING.compact,
   },
-  passosLabel: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.bodySlate,
-    marginBottom: SPACING.md,
+  passoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+  },
+  stepBadge: {
+    minWidth: 22,
+    height: 22,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    borderRadius: 2,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  stepBadgeText: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   passoText: {
+    flex: 1,
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
-    lineHeight: 22,
-    marginBottom: 6,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   buttonRow: {
     flexDirection: 'row',
-    padding: SPACING.lg,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.md,
     gap: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: COLORS.hairline,
+    borderTopColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
   },
   button: {
     flex: 1,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 56,
-    paddingVertical: SPACING.lg,
+    minHeight: 48,
+    paddingVertical: SPACING.md,
     borderRadius: RADII.md,
-    gap: SPACING.sm,
+    borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.warningSurface,
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.heavyRule,
   },
   jaFizButton: {
-    backgroundColor: COLORS.successSurface,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.heavyRule,
   },
-  buttonEmoji: {
-    fontSize: TYPE_SCALE.title,
-  },
-  buttonText: {
+  buttonTextPrimary: {
     fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.text,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  buttonTextSecondary: {
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   swipeHint: {
     textAlign: 'center',
     fontSize: TYPE_SCALE.sm,
     color: COLORS.textSecondary,
-    paddingBottom: 20,
+    paddingBottom: 8,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.2,
+  },
+  swipeLabelTextDark: {
+    color: COLORS.ink,
   },
 });

@@ -28,6 +28,50 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   default: mockAsyncStorage,
 }));
 
+jest.mock('expo-linear-gradient', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    __esModule: true,
+    LinearGradient: (props) => React.createElement(View, props, props.children),
+  };
+});
+
+jest.mock('react-native-svg', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  const createSvgComponent = (displayName: string) => {
+    const Component = React.forwardRef((props: any, ref: any) =>
+      React.createElement(View, { ...props, ref, testID: props.testID ?? displayName })
+    );
+    Component.displayName = displayName;
+    return Component;
+  };
+
+  return {
+    __esModule: true,
+    default: createSvgComponent('Svg'),
+    Polygon: createSvgComponent('Polygon'),
+    Circle: createSvgComponent('Circle'),
+    Rect: createSvgComponent('Rect'),
+    Path: createSvgComponent('Path'),
+    Line: createSvgComponent('Line'),
+    G: createSvgComponent('G'),
+    Defs: createSvgComponent('Defs'),
+    ClipPath: createSvgComponent('ClipPath'),
+    Use: createSvgComponent('Use'),
+    SvgXml: createSvgComponent('SvgXml'),
+    SvgUri: createSvgComponent('SvgUri'),
+  };
+});
+
+jest.mock('expo-haptics', () => ({
+  __esModule: true,
+  ImpactFeedbackStyle: { Light: 'Light', Medium: 'Medium', Heavy: 'Heavy' },
+  impactAsync: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock('@react-navigation/native', () => {
   const actual = jest.requireActual('@react-navigation/native');
   const React = jest.requireActual('react');
@@ -112,6 +156,22 @@ jest.mock('react-native-reanimated', () => {
     useSharedValue: (initial: number) => ({ value: initial }),
     useAnimatedStyle: (updater: () => unknown) => updater(),
     withSpring: (value: number) => value,
+    withRepeat: (value: number) => value,
+    withSequence: (...values: number[]) => values[values.length - 1] ?? 0,
+    withDelay: (_delayMs: number, value: number) => value,
+    Easing: {
+      linear: 'linear',
+      ease: 'ease',
+      quad: 'quad',
+      cubic: 'cubic',
+      sin: 'sin',
+      circle: 'circle',
+      exp: 'exp',
+      inOut: (easing: unknown) => easing,
+      in: (easing: unknown) => easing,
+      out: (easing: unknown) => easing,
+      bezier: () => 'bezier',
+    },
     withTiming: (
       value: number,
       _config?: unknown,

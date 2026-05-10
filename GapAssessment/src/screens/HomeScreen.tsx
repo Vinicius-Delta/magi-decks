@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useState, useCallback, useContext, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,13 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withDelay,
+  Easing,
+} from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { HomeScreenProps } from '../navigation/types';
@@ -14,15 +21,13 @@ import { decks, getDeckById } from '../data/decks';
 import type { DeckState } from '../types';
 import {
   loadDeckState,
-  resetDeck,
   archiveResult,
   markDeckStarted,
   getArchivedResult,
 } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
-import { SHADOWS } from '../theme/shadows';
-import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, FONT_FAMILIES } from '../theme/tokens';
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -139,6 +144,33 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     return Object.keys(state.answers).length >= deck.cards.length;
   };
 
+  const completedDeckCount = decks.filter((deck) => isCompleted(deck.id)).length;
+  const hasLoadedOnce = useRef(false);
+
+  const card1Opacity = useSharedValue(0);
+  const card1Y = useSharedValue(8);
+  const card2Opacity = useSharedValue(0);
+  const card2Y = useSharedValue(8);
+
+  useEffect(() => {
+    if (!isLoading && !loadError && !hasLoadedOnce.current) {
+      hasLoadedOnce.current = true;
+      card1Opacity.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) });
+      card1Y.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) });
+      card2Opacity.value = withDelay(150, withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) }));
+      card2Y.value = withDelay(150, withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) }));
+    }
+  }, [isLoading, loadError]);
+
+  const card1Style = useAnimatedStyle(() => ({
+    opacity: card1Opacity.value,
+    transform: [{ translateY: card1Y.value }],
+  }));
+  const card2Style = useAnimatedStyle(() => ({
+    opacity: card2Opacity.value,
+    transform: [{ translateY: card2Y.value }],
+  }));
+
   if (isLoading) {
     return <LoadingPlaceholder variant="home" />;
   }
@@ -150,7 +182,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         <Text style={styles.errorText}>{loadError}</Text>
         <Pressable
           onPress={loadAllStates}
-          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Tentar carregar os decks novamente"
@@ -167,28 +199,43 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: Math.max(insets.top + SPACING.xxl, 60),
+          paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
           paddingBottom: insets.bottom + SPACING.section,
         },
       ]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.kicker}>PRE-VOO DOS SEUS MATERIAIS</Text>
-        <Text style={styles.title}>Gap Assessment</Text>
-        <Text style={styles.subtitle}>Diagnóstico de portfólio e currículo</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>Baltazar</Text>
+          <View style={styles.headerCounter}>
+            <Text style={styles.headerCounterNumber}>
+              {String(completedDeckCount).padStart(2, '0')}
+            </Text>
+            <Text style={styles.headerCounterSlash}>/</Text>
+            <Text style={styles.headerCounterTotal}>
+              {String(decks.length).padStart(2, '0')}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.headerRule} />
+        <Text style={styles.subtitle}>Portfólio e currículo, local, direto e sem ruído.</Text>
       </View>
 
       <View style={styles.deckList}>
-        {decks.map((deck) => {
+        {decks.map((deck, index) => {
           const progress = getProgress(deck.id);
           const completed = isCompleted(deck.id);
           const hasArchived = archivedResults[deck.id];
+          const cardAnimStyle = index === 0 ? card1Style : card2Style;
 
           return (
-            <View key={deck.id} style={styles.deckCard}>
+            <Animated.View
+              key={deck.id}
+              style={[styles.deckCard, completed ? styles.deckCardCompleted : styles.deckCardLight, cardAnimStyle]}
+            >
               <Pressable
-                style={({ pressed }) => [styles.deckMain, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.deckMain, pressed && styles.deckMainPressed]}
                 onPress={() => handleDeckPress(deck.id)}
                 hitSlop={12}
                 accessibilityRole="button"
@@ -198,30 +245,32 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                   : `${progress.answered} de ${progress.total} itens respondidos.`}
               >
                 <View style={styles.deckInfo}>
-                  <Text style={styles.deckTitle}>{deck.title}</Text>
-                  <Text style={styles.deckCount}>
-                    {completed
-                      ? `${progress.percent}% verificado ✅`
-                      : `${progress.answered}/${progress.total} verificados`}
-                  </Text>
+                  <View style={styles.deckTopRow}>
+                    <Text style={[styles.deckTitle, completed ? styles.deckTitleCompleted : styles.deckTitleLight]}>
+                      {deck.title}
+                    </Text>
+                    {completed && (
+                      <View style={styles.verifiedPill}>
+                        <Text style={styles.verifiedPillText}>Verificado</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View style={styles.deckMetaRow}>
+                    <Text style={[styles.deckCount, completed ? styles.deckCountCompleted : styles.deckCountLight]}>
+                      {completed
+                        ? `${progress.percent}% verificado`
+                        : `${progress.answered}/${progress.total} verificados`}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.deckArrow}>→</Text>
+                <Text style={[styles.deckIndex, completed ? styles.deckIndexCompleted : styles.deckIndexDefault]}>
+                  {String(index + 1).padStart(2, '0')}
+                </Text>
               </Pressable>
-
-              {!completed && progress.answered > 0 && (
-                <View style={styles.progressBarTrack}>
-                  <View
-                    style={[
-                      styles.progressBarFill,
-                      { width: `${progress.percent}%` as `${number}%` },
-                    ]}
-                  />
-                </View>
-              )}
 
               {completed && (
                 <Pressable
-                  style={({ pressed }) => [styles.refazerButton, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.refazerButton, pressed && styles.deckMainPressed]}
                   onPress={() => handleRefazer(deck.id)}
                   hitSlop={12}
                   accessibilityRole="button"
@@ -229,20 +278,22 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                   accessibilityHint="Arquiva o resultado anterior e comeca uma nova avaliacao."
                 >
                   <Text style={styles.refazerText}>
-                    {hasArchived ? 'Ver resultado anterior' : 'Refazer'}
+                    {hasArchived ? 'Ver resultado anterior' : 'Refazer avaliação'}
                   </Text>
                 </Pressable>
               )}
-            </View>
+            </Animated.View>
           );
         })}
       </View>
 
       <View style={styles.footer}>
+        <View style={styles.footerRule} />
         <Text style={styles.footerText}>
           Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
         </Text>
       </View>
+
     </ScrollView>
   );
 }
@@ -257,7 +308,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: SPACING.xxxl,
+    paddingHorizontal: SPACING.block,
   },
   errorTitle: {
     fontSize: TYPE_SCALE.section,
@@ -265,6 +316,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   errorText: {
     fontSize: TYPE_SCALE.base,
@@ -272,110 +324,209 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: SPACING.xl,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   retryButton: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 18,
+    backgroundColor: 'transparent',
+    borderRadius: RADII.md,
+    paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.ink,
+  },
+  retryButtonPressed: {
+    opacity: 0.88,
   },
   retryButtonText: {
-    color: COLORS.surface,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   content: {
     paddingHorizontal: SPACING.screen,
   },
   header: {
-    marginBottom: SPACING.xxxl,
+    marginBottom: SPACING.block,
     gap: SPACING.sm,
   },
-  kicker: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.primary,
-    letterSpacing: 0.8,
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
   },
   title: {
-    fontSize: TYPE_SCALE.hero,
+    flex: 1,
+    fontSize: 50,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.serif,
+    letterSpacing: -2,
+    lineHeight: 50,
+  },
+  headerCounter: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 0,
+  },
+  headerCounterNumber: {
+    fontSize: TYPE_SCALE.heroTitle,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.serif,
+    letterSpacing: -1,
+  },
+  headerCounterSlash: {
+    fontSize: TYPE_SCALE.title,
+    fontWeight: FONT_WEIGHT.light,
+    color: COLORS.textMuted,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    marginHorizontal: 1,
+  },
+  headerCounterTotal: {
+    fontSize: TYPE_SCALE.title,
+    fontWeight: FONT_WEIGHT.medium,
+    color: COLORS.textMuted,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  headerRule: {
+    height: 4,
+    backgroundColor: COLORS.heavyRule,
   },
   subtitle: {
     fontSize: TYPE_SCALE.body,
-    color: COLORS.textMuted,
+    fontWeight: FONT_WEIGHT.medium,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    lineHeight: 21,
+    letterSpacing: 0.3,
   },
   deckList: {
-    gap: SPACING.lg,
-  },
-  pressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.98 }],
+    gap: SPACING.dense,
   },
   deckCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.lg,
+    borderRadius: RADII.md,
     overflow: 'hidden',
-    ...SHADOWS.deck,
+    borderWidth: 1,
+  },
+  deckCardLight: {
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.heavyRule,
+  },
+  deckCardCompleted: {
+    backgroundColor: COLORS.mutedSurface,
+    borderColor: COLORS.borderSoft,
   },
   deckMain: {
     flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.xl,
-    minHeight: 72,
+    alignItems: 'flex-start',
+    padding: SPACING.inset,
+    minHeight: 96,
+    gap: SPACING.md,
+  },
+  deckMainPressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
   deckInfo: {
     flex: 1,
   },
+  deckTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+    marginBottom: SPACING.compact,
+  },
   deckTitle: {
-    fontSize: TYPE_SCALE.title,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.text,
-    marginBottom: SPACING.xs,
+    flex: 1,
+    fontSize: 28,
+    lineHeight: 30,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  deckTitleLight: {
+    color: COLORS.ink,
+  },
+  deckTitleCompleted: {
+    color: COLORS.textSecondary,
+  },
+  verifiedPill: {
+    backgroundColor: COLORS.successSurface,
+    borderRadius: RADII.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 2,
+  },
+  verifiedPillText: {
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.successFill,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.5,
+  },
+  deckMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
   },
   deckCount: {
     fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  deckCountLight: {
+    color: COLORS.ink,
+  },
+  deckCountCompleted: {
     color: COLORS.textSecondary,
   },
-  deckArrow: {
-    fontSize: TYPE_SCALE.headline,
-    color: COLORS.textSecondary,
+  deckIndex: {
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.serif,
+    minWidth: 36,
+    textAlign: 'center',
   },
-  progressBarTrack: {
-    height: 3,
-    backgroundColor: COLORS.hairline,
-    marginHorizontal: SPACING.xl,
+  deckIndexDefault: {
+    color: COLORS.ink,
   },
-  progressBarFill: {
-    height: 3,
-    backgroundColor: COLORS.primary,
-    borderRadius: RADII.pill,
+  deckIndexCompleted: {
+    color: COLORS.textMuted,
   },
   refazerButton: {
+    backgroundColor: COLORS.mutedSurface,
     borderTopWidth: 1,
-    borderTopColor: COLORS.hairline,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.lg,
+    borderTopColor: COLORS.borderSoft,
+    paddingHorizontal: SPACING.inset,
+    paddingVertical: SPACING.md,
     minHeight: 48,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
   },
   refazerText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.primary,
+    color: COLORS.ink,
     fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   footer: {
-    marginTop: SPACING.section,
-    alignItems: 'center',
+    marginTop: SPACING.xxxl,
+    paddingBottom: SPACING.sm,
+  },
+  footerRule: {
+    height: 2,
+    backgroundColor: COLORS.heavyRule,
+    marginBottom: SPACING.lg,
   },
   footerText: {
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.textSecondary,
-    lineHeight: 18,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.medium,
+    color: COLORS.bodySlate,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.sansSerif,
     textAlign: 'center',
   },
 });

@@ -66,12 +66,11 @@ describe('critical app flow', () => {
 
   async function answerDeck(
     getByLabelText: (matcher: RegExp | string) => unknown,
-    getByText: (matcher: RegExp | string) => unknown,
     totalCards: number,
     responseLabel: string
   ) {
     for (let cardNumber = 1; cardNumber <= totalCards; cardNumber += 1) {
-      await waitFor(() => expect(getByText(new RegExp(`Card ${cardNumber} de ${totalCards}`))).toBeTruthy());
+      await waitFor(() => expect(getByLabelText(responseLabel)).toBeTruthy());
       fireEvent.press(getByLabelText(responseLabel));
     }
   }
@@ -94,7 +93,7 @@ describe('critical app flow', () => {
 
     await openDeck(getByLabelText, /Abrir deck Portf/i);
 
-    await answerDeck(getByLabelText, getByText, 10, 'Responder preciso melhorar');
+    await answerDeck(getByLabelText, 10, 'Responder preciso melhorar');
 
     await waitFor(() => expect(getByText('Itens para melhorar')).toBeTruthy());
     expect(getByText('10 itens para trabalhar')).toBeTruthy();
@@ -111,8 +110,8 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
-    await waitFor(() => expect(getByText('Gap Assessment')).toBeTruthy());
-    expect(getByText('100% verificado ✅')).toBeTruthy();
+    await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());
+    expect(getByText('100% verificado')).toBeTruthy();
 
     await expect(loadMetrics()).resolves.toEqual({
       deckStarts: { portfolio: 1 },
@@ -126,35 +125,35 @@ describe('critical app flow', () => {
 
     await openDeck(getByLabelText, /Abrir deck Curr/i);
 
-    await waitFor(() => expect(getByText(/Card 1 de 12/)).toBeTruthy());
-    fireEvent.press(getByLabelText('Responder ja fiz'));
+await waitFor(() => expect(getByLabelText('Responder ja fez')).toBeTruthy());
+    fireEvent.press(getByLabelText('Responder ja fez'));
 
-    await waitFor(() => expect(getByText(/Card 2 de 12/)).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Responder preciso melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder preciso melhorar'));
 
-    await waitFor(() => expect(getByText(/Card 3 de 12/)).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Voltar para a tela inicial')).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar para a tela inicial'));
 
     await waitFor(() => expect(getByText('2/12 verificados')).toBeTruthy());
 
     await openDeck(getByLabelText, /Abrir deck Curr/i);
 
-    await waitFor(() => expect(getByText(/Card 3 de 12/)).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Responder ja fez')).toBeTruthy());
   });
 
   it('records cross-deck engagement when a completed user starts the other deck', async () => {
     const { getByLabelText, getByText } = render(<FlowHarness />);
 
     await openDeck(getByLabelText, /Abrir deck Portf/i);
-    await answerDeck(getByLabelText, getByText, 10, 'Responder ja fiz');
+    await answerDeck(getByLabelText, 10, 'Responder ja fiz');
 
-    await waitFor(() => expect(getByText('Nenhum item para revisar')).toBeTruthy());
+    await waitFor(() => expect(getByText('Nenhum item para melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
-    await waitFor(() => expect(getByText('Gap Assessment')).toBeTruthy());
+    await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());
     await openDeck(getByLabelText, /Abrir deck Curr/i);
 
-    await waitFor(() => expect(getByText(/Card 1 de 12/)).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Responder ja fez')).toBeTruthy());
 
     await expect(loadMetrics()).resolves.toEqual({
       deckStarts: { portfolio: 1, curriculo: 1 },

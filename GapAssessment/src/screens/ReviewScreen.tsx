@@ -1,15 +1,21 @@
-import React, { useEffect, useRef, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   ScrollView,
-  Animated,
   BackHandler,
-  Easing,
   Platform,
 } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+  interpolate,
+  Extrapolation,
+  runOnJS,
+} from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { ReviewScreenProps } from '../navigation/types';
@@ -18,8 +24,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
-import { SHADOWS } from '../theme/shadows';
-import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
   answer: CardAnswer;
@@ -32,7 +37,7 @@ interface ReviewItemProps {
 }
 
 function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
-  const progress = useRef(new Animated.Value(isExpanded ? 1 : 0)).current;
+  const expandProgress = useSharedValue(isExpanded ? 1 : 0);
   const [isDetailMounted, setIsDetailMounted] = useState(isExpanded);
 
   useEffect(() => {
@@ -40,46 +45,29 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
       setIsDetailMounted(true);
     }
 
-    const animation = Animated.timing(progress, {
-      toValue: isExpanded ? 1 : 0,
-      duration: 180,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: Platform.OS !== 'web',
-    });
-
-    animation.start(({ finished }) => {
-      if (finished && !isExpanded) {
-        setIsDetailMounted(false);
+    expandProgress.value = withSpring(
+      isExpanded ? 1 : 0,
+      { stiffness: 300, damping: 28, mass: 0.8 },
+      (finished) => {
+        if (finished && !isExpanded) {
+          runOnJS(setIsDetailMounted)(false);
+        }
       }
-    });
+    );
+  }, [isExpanded, expandProgress]);
 
-    return () => {
-      animation.stop();
-    };
-  }, [isExpanded, progress]);
-
-  const detailStyle = {
-    opacity: progress,
+  const detailStyle = useAnimatedStyle(() => ({
+    opacity: expandProgress.value,
     transform: [
-      {
-        translateY: progress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [-6, 0],
-        }),
-      },
+      { translateY: interpolate(expandProgress.value, [0, 1], [-3, 0], Extrapolation.CLAMP) },
     ],
-  };
+  }));
 
-  const iconStyle = {
+  const iconStyle = useAnimatedStyle(() => ({
     transform: [
-      {
-        rotate: progress.interpolate({
-          inputRange: [0, 1],
-          outputRange: ['0deg', '180deg'],
-        }),
-      },
+      { rotate: `${interpolate(expandProgress.value, [0, 1], [0, 180], Extrapolation.CLAMP)}deg` },
     ],
-  };
+  }));
 
   return (
     <Pressable
@@ -92,9 +80,9 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
       accessibilityState={{ expanded: isExpanded }}
     >
       <View style={styles.itemHeader}>
-        <Text style={styles.itemTitle}>📋 {card.affirmacao}</Text>
-        <Animated.View style={iconStyle}>
-          <Text style={styles.expandIcon}>▼</Text>
+        <Text style={styles.itemTitle}>{card.affirmacao}</Text>
+        <Animated.View style={[styles.expandIconWrap, iconStyle]}>
+          <Text style={styles.expandIcon}>+</Text>
         </Animated.View>
       </View>
       <Text style={styles.itemResumo}>{card.resumoDica}</Text>
@@ -102,15 +90,18 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
       {isDetailMounted && (
         <Animated.View style={[styles.expandedContent, detailStyle]}>
           <View style={styles.dicaBox}>
-            <Text style={styles.dicaLabel}>💡 Dica completa</Text>
+            <Text style={styles.sectionStamp}>DICA COMPLETA</Text>
             <Text style={styles.dicaText}>{card.dica}</Text>
           </View>
           <View style={styles.passosBox}>
-            <Text style={styles.passosLabel}>👣 Passos</Text>
+            <Text style={styles.sectionStamp}>PASSOS</Text>
             {card.passos.map((passo, idx) => (
-              <Text key={idx} style={styles.passoText}>
-                {idx + 1}. {passo}
-              </Text>
+              <View key={idx} style={styles.passoRow}>
+                <View style={styles.stepBadge}>
+                  <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+                </View>
+                <Text style={styles.passoText}>{passo}</Text>
+              </View>
             ))}
           </View>
         </Animated.View>
@@ -119,13 +110,25 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
   );
 }
 
+function StaggerItem({ index, children, progress }: { index: number; children: React.ReactNode; progress: { value: number } }) {
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3, 1], [0, 1, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3], [20, 0], Extrapolation.CLAMP) },
+    ],
+  }));
+  return <Animated.View style={style}>{children}</Animated.View>;
+}
+
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { deckId } = route.params;
+  const deck = getDeckById(deckId);
   const [flaggedCards, setFlaggedCards] = useState<FlaggedCard[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const entranceProgress = useSharedValue(0);
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
@@ -137,7 +140,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
     try {
       const state = await loadDeckState(deckId);
-      const deck = getDeckById(deckId);
       if (!state || !deck) {
         setScreenError('Nao foi possivel carregar o resumo desta avaliacao.');
         return;
@@ -163,13 +165,15 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         });
 
       setFlaggedCards(flagged);
+      entranceProgress.value = 0;
+      entranceProgress.value = withSpring(1, { stiffness: 180, damping: 24, mass: 0.8 });
     } catch (error) {
       console.error('Failed to load review screen:', error);
       setScreenError('Nao foi possivel carregar seus itens para revisar agora.');
     } finally {
       setIsLoading(false);
     }
-  }, [deckId]);
+  }, [deck, deckId, entranceProgress]);
 
   useEffect(() => {
     loadReview();
@@ -189,6 +193,20 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       return () => subscription.remove();
     }, [handleBackToHome])
   );
+
+  const titleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(entranceProgress.value, [0, 0.25, 1], [0, 1, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(entranceProgress.value, [0, 0.25], [16, 0], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const emptyStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(entranceProgress.value, [0, 0.4, 1], [0, 1, 1], Extrapolation.CLAMP),
+    transform: [
+      { scale: interpolate(entranceProgress.value, [0, 0.4], [0.92, 1], Extrapolation.CLAMP) },
+    ],
+  }));
 
   const toggleExpand = useCallback((cardId: string) => {
     setExpandedId((currentExpandedId) =>
@@ -241,15 +259,22 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Pressable
-          onPress={handleBackToHome}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar ao inicio"
-        >
-          <Text style={styles.backText}>← Voltar ao início</Text>
-        </Pressable>
+        <View style={styles.headerTopRow}>
+          <Pressable
+            onPress={handleBackToHome}
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar ao inicio"
+          >
+            <Text style={styles.backText}>VOLTAR</Text>
+          </Pressable>
+          <View style={styles.counterCapsule}>
+            <Text style={styles.counterCapsuleText}>
+              {String(flaggedCards.length).padStart(2, '0')}/{String(deck?.cards.length ?? flaggedCards.length).padStart(2, '0')}
+            </Text>
+          </View>
+        </View>
       </View>
 
       <ScrollView
@@ -258,36 +283,27 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         {flaggedCards.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>✅</Text>
-            <Text style={styles.emptyTitle}>Nenhum item para revisar</Text>
+          <Animated.View style={[styles.emptyState, emptyStyle]}>
+            <Text style={styles.emptyTitle}>Nenhum item para melhorar</Text>
             <Text style={styles.emptySubtitle}>
               Seus materiais passaram em todos os criterios desta avaliacao.
             </Text>
-          </View>
+          </Animated.View>
         ) : (
           <>
-            <Text style={styles.kicker}>RESUMO DA AVALIAÇÃO</Text>
-            <Text style={styles.title}>Itens para melhorar</Text>
-            <Text style={styles.subtitle}>
-              {flaggedCards.length} {flaggedCards.length === 1 ? 'item' : 'itens'} para trabalhar
-            </Text>
-            <View style={styles.infoNote}>
-              <Text style={styles.infoNoteText}>
-                Este resumo fica salvo apenas neste aparelho. Se voce apagar o app, este progresso sera removido.
-              </Text>
-            </View>
+            <Animated.Text style={[styles.title, titleStyle]}>Itens para melhorar</Animated.Text>
 
             <View style={styles.list}>
-              {flaggedCards.map((card) => {
+              {flaggedCards.map((card, index) => {
                 const isExpanded = expandedId === card.id;
                 return (
-                  <ReviewItem
-                    key={card.id}
-                    card={card}
-                    isExpanded={isExpanded}
-                    onPress={() => toggleExpand(card.id)}
-                  />
+                  <StaggerItem key={card.id} index={index} progress={entranceProgress}>
+                    <ReviewItem
+                      card={card}
+                      isExpanded={isExpanded}
+                      onPress={() => toggleExpand(card.id)}
+                    />
+                  </StaggerItem>
                 );
               })}
             </View>
@@ -308,7 +324,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: SPACING.block,
   },
   stateTitle: {
     fontSize: TYPE_SCALE.section,
@@ -316,6 +332,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   stateText: {
     fontSize: TYPE_SCALE.base,
@@ -323,6 +340,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     marginTop: SPACING.md,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   stateActions: {
     flexDirection: 'row',
@@ -330,23 +348,26 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xl,
   },
   primaryAction: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 18,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.md,
+    paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   primaryActionText: {
-    color: COLORS.surface,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   secondaryAction: {
-    borderRadius: RADII.pill,
+    borderRadius: RADII.md,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    paddingHorizontal: 18,
+    borderColor: COLORS.hairline,
+    paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.surface,
     minHeight: 48,
@@ -355,28 +376,54 @@ const styles = StyleSheet.create({
   secondaryActionText: {
     color: COLORS.text,
     fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   header: {
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.hairline,
-    backgroundColor: COLORS.surface,
+    gap: SPACING.compact,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   backButton: {
     alignSelf: 'flex-start',
     minHeight: 44,
     minWidth: 44,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.compact,
     justifyContent: 'center',
     borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
   },
   backText: {
-    fontSize: 16,
-    color: COLORS.primary,
-    fontWeight: FONT_WEIGHT.medium,
+    fontSize: TYPE_SCALE.sm,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.8,
+  },
+  counterCapsule: {
+    minWidth: 78,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.compact,
+    borderWidth: 2,
+    borderColor: COLORS.heavyRule,
+    borderRadius: RADII.md,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  counterCapsuleText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   scrollView: {
     flex: 1,
@@ -384,47 +431,27 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.xl,
   },
-  kicker: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.primary,
-    letterSpacing: 0.8,
-    marginBottom: SPACING.xs,
-  },
   title: {
-    fontSize: TYPE_SCALE.headline + 4,
+    fontSize: 46,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     marginBottom: SPACING.xs,
-  },
-  subtitle: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.lg,
-  },
-  infoNote: {
-    backgroundColor: COLORS.infoSurface,
-    borderRadius: RADII.md,
-    padding: SPACING.md,
-    marginBottom: SPACING.xl,
-  },
-  infoNoteText: {
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.bodySlate,
-    lineHeight: 18,
+    letterSpacing: -1.4,
+    lineHeight: 46,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   list: {
-    gap: SPACING.md,
+    gap: SPACING.compact,
   },
   pressed: {
-    opacity: 0.92,
-    transform: [{ scale: 0.97 }],
+    opacity: 0.88,
   },
   reviewItem: {
     backgroundColor: COLORS.surface,
     borderRadius: RADII.md,
-    padding: SPACING.lg,
-    ...SHADOWS.review,
+    padding: SPACING.inset,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   itemHeader: {
     flexDirection: 'row',
@@ -433,74 +460,121 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     flex: 1,
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontSize: 17,
+    fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 20,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  expandIconWrap: {
+    width: 28,
+    height: 28,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    borderRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.surface,
   },
   expandIcon: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   itemResumo: {
     fontSize: TYPE_SCALE.sm,
     color: COLORS.textSecondary,
-    marginTop: 6,
-    lineHeight: 18,
+    marginTop: 4,
+    lineHeight: 17,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   expandedContent: {
-    marginTop: SPACING.lg,
-    gap: SPACING.md,
+    marginTop: SPACING.md,
+    gap: SPACING.sm,
   },
   dicaBox: {
-    backgroundColor: COLORS.infoSurface,
+    backgroundColor: COLORS.mutedSurface,
     borderRadius: RADII.sm,
-    padding: SPACING.md,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
   },
-  dicaLabel: {
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.bodySlate,
-    marginBottom: 6,
+  sectionStamp: {
+    alignSelf: 'flex-start',
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    marginBottom: 8,
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.8,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    borderRadius: 2,
+    backgroundColor: COLORS.surface,
   },
   dicaText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
     lineHeight: 20,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   passosBox: {
-    gap: 4,
+    gap: SPACING.xxs,
   },
-  passosLabel: {
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.bodySlate,
-    marginBottom: 6,
+  passoRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+    marginBottom: 2,
+  },
+  stepBadge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 1,
+  },
+  stepBadgeText: {
+    fontSize: TYPE_SCALE.xs,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   passoText: {
     fontSize: TYPE_SCALE.sm,
     color: COLORS.bodySlate,
-    lineHeight: 18,
+    lineHeight: 17,
+    flex: 1,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   emptyState: {
-    alignItems: 'center',
-    paddingTop: 80,
-    paddingHorizontal: 40,
-  },
-  emptyEmoji: {
-    fontSize: 48,
-    marginBottom: SPACING.lg,
+    alignItems: 'flex-start',
+    paddingTop: SPACING.section + SPACING.sm,
+    paddingHorizontal: SPACING.block,
+    paddingBottom: SPACING.block,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    borderRadius: RADII.md,
+    backgroundColor: COLORS.surface,
   },
   emptyTitle: {
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     marginBottom: SPACING.sm,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
   emptySubtitle: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.textSecondary,
-    textAlign: 'center',
     lineHeight: 22,
+    fontFamily: FONT_FAMILIES.sansSerif,
   },
 });

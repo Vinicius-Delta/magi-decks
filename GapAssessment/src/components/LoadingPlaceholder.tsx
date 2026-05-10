@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  interpolate,
+} from 'react-native-reanimated';
 
-import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../theme/tokens';
 
 type LoadingVariant = 'home' | 'card' | 'review';
 
@@ -10,8 +17,30 @@ interface LoadingPlaceholderProps {
   variant: LoadingVariant;
 }
 
+function ShimmerLine({ width, delay = 0 }: { width: string; delay?: number }) {
+  const shimmer = useSharedValue(0);
+
+  useEffect(() => {
+    shimmer.value = withRepeat(
+      withTiming(1, { duration: 1200 }),
+      -1,
+      true
+    );
+  }, [shimmer]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      shimmer.value,
+      [0, 0.5, 1],
+      [0.35, 0.65, 0.35]
+    ),
+  }));
+
+  return <Animated.View style={[styles.line, { width }, style]} />;
+}
+
 function PlaceholderLine({ width }: { width: string }) {
-  return <View style={[styles.line, { width }]} />;
+  return <ShimmerLine width={width} />;
 }
 
 const VARIANT_MESSAGES: Record<LoadingVariant, string[]> = {
@@ -37,18 +66,24 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
   return (
     <View style={styles.container}>
       <View style={styles.headerBlock}>
-        <View style={styles.eyebrow} />
+        <View style={styles.headerRow}>
+          <View style={styles.eyebrow} />
+          <View style={styles.counterCapsule} />
+        </View>
         <PlaceholderLine width={variant === 'card' ? '78%' : '62%'} />
         <PlaceholderLine width={variant === 'review' ? '42%' : '54%'} />
+        <View style={styles.headerRule} />
       </View>
 
       {variant === 'home' && (
         <View style={styles.stack}>
           <View style={styles.card}>
+            <View style={styles.badge} />
             <PlaceholderLine width="48%" />
             <PlaceholderLine width="36%" />
           </View>
           <View style={styles.card}>
+            <View style={styles.badge} />
             <PlaceholderLine width="52%" />
             <PlaceholderLine width="40%" />
           </View>
@@ -57,10 +92,11 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
 
       {variant === 'card' && (
         <View style={styles.featureCard}>
+          <View style={styles.badge} />
           <PlaceholderLine width="82%" />
           <PlaceholderLine width="74%" />
           <View style={styles.infoBox}>
-            <PlaceholderLine width="28%" />
+            <View style={styles.badge} />
             <PlaceholderLine width="92%" />
             <PlaceholderLine width="76%" />
           </View>
@@ -74,14 +110,17 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
       {variant === 'review' && (
         <View style={styles.stack}>
           <View style={styles.reviewRow}>
+            <View style={styles.badge} />
             <PlaceholderLine width="70%" />
             <PlaceholderLine width="56%" />
           </View>
           <View style={styles.reviewRow}>
+            <View style={styles.badge} />
             <PlaceholderLine width="66%" />
             <PlaceholderLine width="44%" />
           </View>
           <View style={styles.reviewRow}>
+            <View style={styles.badge} />
             <PlaceholderLine width="72%" />
             <PlaceholderLine width="48%" />
           </View>
@@ -105,37 +144,61 @@ const styles = StyleSheet.create({
   headerBlock: {
     gap: SPACING.md,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+  },
   eyebrow: {
     width: 92,
-    height: 10,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.infoSurface,
+    height: SPACING.compact,
+    borderRadius: 2,
+    backgroundColor: COLORS.ink,
+  },
+  counterCapsule: {
+    width: 74,
+    height: 38,
+    borderRadius: RADII.md,
+    borderWidth: 2,
+    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
+  },
+  headerRule: {
+    height: 2,
+    backgroundColor: COLORS.heavyRule,
   },
   line: {
-    height: 14,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.infoSurface,
+    height: SPACING.dense,
+    borderRadius: 2,
+    backgroundColor: COLORS.mutedSurface,
   },
   stack: {
     gap: SPACING.lg,
   },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.lg,
+    borderRadius: RADII.md,
     padding: SPACING.xl,
     gap: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   featureCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.md,
     padding: SPACING.xxl,
     gap: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   infoBox: {
-    backgroundColor: COLORS.infoSurface,
+    backgroundColor: COLORS.mutedSurface,
     borderRadius: RADII.md,
     padding: SPACING.lg,
     gap: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -145,18 +208,32 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     borderRadius: RADII.md,
-    backgroundColor: COLORS.infoSurface,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
   },
   reviewRow: {
     backgroundColor: COLORS.surface,
     borderRadius: RADII.md,
     padding: SPACING.lg,
     gap: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+  },
+  badge: {
+    width: 72,
+    height: 24,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: COLORS.heavyRule,
+    backgroundColor: COLORS.surface,
   },
   message: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.textMuted,
-    fontWeight: FONT_WEIGHT.medium,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
+    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.2,
   },
 });

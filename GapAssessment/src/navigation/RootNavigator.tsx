@@ -18,7 +18,11 @@ export function RootNavigator() {
     >
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="Card" component={CardScreen} />
-      <Stack.Screen name="Review" component={ReviewScreen} />
+      <Stack.Screen
+        name="Review"
+        component={ReviewScreen}
+        options={{ animation: 'fade' }}
+      />
     </Stack.Navigator>
   );
 }
