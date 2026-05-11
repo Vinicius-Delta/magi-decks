@@ -1,28 +1,28 @@
 ---
 name: Gap Assessment
-description: Monochrome e-ink utility interface for portfolio and resume diagnostics
+description: Smoked olive diagnostic interface for portfolio and resume reviews
 colors:
-  primary: "#171311"
-  accent-bar: "#171311"
-  ink: "#171311"
-  inverse-text: "#F7F2EA"
-  dark-surface: "#1B1714"
-  muted-surface: "#F1ECE4"
-  heavy-rule: "#1A1310"
-  success-surface: "#E8EDE3"
-  success-fill: "#9CAF88"
-  warning-surface: "#F5EBD6"
-  warning-fill: "#D4A574"
-  canvas: "#FBF8F3"
-  surface: "#FFFFFF"
-  text: "#1A1310"
-  text-muted: "#8B8680"
-  text-secondary: "#6B6660"
-  text-tertiary: "#8B8680"
-  body-slate: "#5D5650"
-  info-surface: "#F8F5F0"
-  hairline: "#D9D1C8"
-  border-soft: "#D9D1C8"
+  primary: "#1F271C"
+  accent-bar: "#1F271C"
+  ink: "#1F271C"
+  inverse-text: "#F5F4EC"
+  dark-surface: "#242D20"
+  muted-surface: "#E8EDE0"
+  heavy-rule: "#273020"
+  success-surface: "#E3ECD8"
+  success-fill: "#7E9960"
+  warning-surface: "#F2E8D2"
+  warning-fill: "#BF9150"
+  canvas: "#F6F8F1"
+  surface: "#FCFDF8"
+  text: "#1F271C"
+  text-muted: "#7B8471"
+  text-secondary: "#656E5D"
+  text-tertiary: "#7B8471"
+  body-slate: "#535C4C"
+  info-surface: "#F0F4E9"
+  hairline: "#D4DDC8"
+  border-soft: "#D4DDC8"
 typography:
   display:
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
@@ -148,48 +148,55 @@ components:
 
 ## 1. Overview
 
-**Creative North Star: "Utilitário E-Ink Tático"**
+**Creative North Star: "Instrumento de Mata Fumegante"**
 
-This system should feel like a focused diagnostic utility running on paper-like hardware. It is direct, high-contrast, and tactile without becoming nostalgic theater. The UI is not trying to feel premium or expressive. It is trying to feel decisive, compressed, and legible at a glance.
+This system should feel like a focused diagnostic utility with a faint smoked-olive atmosphere, as if the interface has absorbed a little residue from repeated review cycles. It stays direct, high-contrast, and tactile without slipping into earthy lifestyle branding or coaching-app warmth. The UI is still an instrument first. The color shift exists to sharpen state recognition and give the product a more committed point of view.
 
-The tone is severe in a useful way: warm paper canvas, near-black rules, white and charcoal surfaces, oversized bold sans-serif headings, and metadata that reads like stamped utility labels. Color is secondary. Structure does the work.
+The tone is severe in a useful way: pale paper canvas, near-black olive rules, off-white surfaces, and a restrained but visible forest accent that appears when the system needs to signal completion, confidence, or progress. Warning states stay warm and dry, more ochre than orange. Structure still does most of the work, but color now carries more of the product's operational hierarchy.
 
 This system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It should never feel like an infinite product surface or a marketing page. It is a finite diagnostic instrument.
 
 **Key Characteristics:**
-- Warm paper canvas with heavy monochrome framing
+- Pale paper canvas with smoked olive framing
 - Large, assertive sans-serif headings
 - Border-led separation instead of soft shadow depth
-- Utility-card hierarchy through fill and rule weight
+- Utility-card hierarchy through fill, rule weight, and restrained semantic color
 - Short, diagnostic copy with compact metadata
 
 ## 2. Colors
 
-The palette is restrained and mostly monochrome. Warm off-white and near-black create the main hierarchy. The earlier accent-led system is no longer the organizing principle. Color appears only when meaning requires it.
+The palette is restrained-to-committed. Paper neutrals still carry most surfaces, but a smoked olive family now owns positive and confirmed states across the product. Warning states remain warm and separate so "review this" never collapses into the same family as "done".
 
 ### Primary
-- **Tinta Principal** (#171311): The structural ink of the system. Use it for major headings, borders, counters, stamps, and the strongest action labels.
+- **Tinta Estrutural** (#1F271C): The structural ink of the system. Use it for major headings, borders, counters, stamps, and the strongest action labels.
+
+### Accent
+- **Oliva de Confiança** (#627C44): The committed product accent. Use it for successful states, confirmed actions, and places where the interface should feel more decisive without turning theatrical.
 
 ### Secondary
-- **Superfície Escura** (#1B1714): Reserved for rare high-emphasis utility surfaces where a block of dark fill clarifies state faster than linework alone.
+- **Superfície Escura** (#242D20): Reserved for rare high-emphasis utility surfaces where a block of dark olive clarifies state faster than linework alone.
 
 ### Tertiary
-- **Superfície Muda** (#F1ECE4): A supportive neutral panel for counters, embedded notes, and secondary containment.
+- **Superfície Muda** (#E8EDE0): A supportive neutral panel for counters, embedded notes, and secondary containment.
 
 ### Neutral
-- **Canvas de Papel** (#FBF8F3): The base field behind all content surfaces.
-- **Branco de Superfície** (#FFFFFF): The default card and panel base.
-- **Regra Pesada** (#1A1310): Divider lines and structural framing.
-- **Texto Principal** (#1A1310): Headings and primary UI copy.
-- **Texto Inverso** (#F7F2EA): Text on dark utility surfaces.
-- **Texto Calmo** (#8B8680): Subtitles and quiet support copy.
-- **Texto Secundário** (#6B6660): Counts, secondary summaries, and utility notes.
-- **Slate Instrutivo** (#5D5650): Extended help text inside support surfaces.
-- **Superfície de Apoio** (#F8F5F0): Gentle nested notes where a second surface is truly necessary.
-- **Linha de Contorno** (#D9D1C8): Light structural borders when a full black rule would be too loud.
+- **Canvas de Papel** (#F6F8F1): The base field behind all content surfaces.
+- **Superfície Clara** (#FCFDF8): The default card and panel base.
+- **Regra Pesada** (#273020): Divider lines and structural framing.
+- **Texto Principal** (#1F271C): Headings and primary UI copy.
+- **Texto Inverso** (#F5F4EC): Text on dark utility surfaces.
+- **Texto Calmo** (#7B8471): Subtitles and quiet support copy.
+- **Texto Secundário** (#656E5D): Counts, secondary summaries, and utility notes.
+- **Slate Instrutivo** (#535C4C): Extended help text inside support surfaces.
+- **Superfície de Apoio** (#F0F4E9): Gentle nested notes where a second surface is truly necessary.
+- **Linha de Contorno** (#D4DDC8): Light structural borders when a full dark rule would be too loud.
+
+### Semantic
+- **Conclusão** (#E3ECD8 / #7E9960): Used for completed decks, successful answers, and verified summaries.
+- **Revisão** (#F2E8D2 / #BF9150): Used for items that still need work. Keep it drier and calmer than a generic orange alert.
 
 ### Named Rules
-**The Monochrome First Rule.** If hierarchy can be solved with black, white, paper, and border weight, solve it there first. Semantic color only appears when the interface is conveying status, not brand energy.
+**The Accent Earns Fill Rule.** Most surfaces stay paper-led. Smoked olive gets the stronger fill treatment only when the system is signaling completion, confirmation, or deliberate forward motion. Warning uses warm ochre only for "needs review" states, never for decoration.
 
 ## 3. Typography
 
@@ -256,11 +263,12 @@ Simple route framing.
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** keep the canvas warm and quiet with #FBF8F3 behind bordered white surfaces.
-- **Do** let hierarchy come from scale, border, and black-white contrast before reaching for color.
+- **Do** keep the canvas pale and quiet with #F6F8F1 behind bordered off-white surfaces.
+- **Do** let hierarchy come from scale, border, and dark-light contrast before reaching for color.
 - **Do** use compact counters, stamps, and utility labels when they improve scan speed.
 - **Do** keep copy short, direct, and diagnostic so the product feels like an instrument, not a guide.
-- **Do** use semantic green and warning fills only when the content earns them.
+- **Do** use smoked olive fills for successful or confirmed states only when the content earns them.
+- **Do** keep warning fills warm and separate so review states remain legible at a glance.
 
 ### Don't:
 - **Don't** make this feel like a course platform with stacked lesson modules, long educational panels, or tutorial chrome.

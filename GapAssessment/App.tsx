@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -29,16 +30,17 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ShaderBackground targetScale={backgroundScale} />
-      <NavigationContainer
-        ref={navigationRef}
-        theme={navigationTheme}
-        style={{ flex: 1, zIndex: 1 }}
-        onReady={syncBackgroundScale}
-        onStateChange={syncBackgroundScale}
-      >
-        <StatusBar style="dark" />
-        <RootNavigator />
-      </NavigationContainer>
+      <View style={{ flex: 1, zIndex: 1 }}>
+        <NavigationContainer
+          ref={navigationRef}
+          theme={navigationTheme}
+          onReady={syncBackgroundScale}
+          onStateChange={syncBackgroundScale}
+        >
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </NavigationContainer>
+      </View>
     </GestureHandlerRootView>
   );
 }

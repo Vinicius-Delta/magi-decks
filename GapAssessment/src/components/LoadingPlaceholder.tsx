@@ -187,12 +187,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.heavyRule,
   },
   featureCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.md,
     padding: SPACING.xxl,
     gap: SPACING.lg,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.singed,
   },
   infoBox: {
     backgroundColor: COLORS.mutedSurface,
@@ -227,8 +227,8 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 2,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    backgroundColor: COLORS.surface,
+    borderColor: COLORS.singed,
+    backgroundColor: COLORS.paperSinged,
   },
   message: {
     fontSize: TYPE_SCALE.base,

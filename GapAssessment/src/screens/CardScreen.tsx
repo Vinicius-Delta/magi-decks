@@ -125,6 +125,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }, [loadState]);
 
   const currentCard = deck?.cards[currentIndex] ?? null;
+  const totalCards = deck?.cards.length ?? 0;
 
   useFocusEffect(
     useCallback(() => {
@@ -366,6 +367,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           >
             <Text style={styles.backText}>VOLTAR</Text>
           </Pressable>
+          <View style={styles.counterCapsule}>
+            <Text style={styles.counterCapsuleText}>
+              {String(currentIndex + 1).padStart(2, '0')}/{String(totalCards).padStart(2, '0')}
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -509,14 +515,14 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xl,
   },
   primaryAction: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.successFill,
     borderRadius: RADII.md,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.successFill,
   },
   primaryActionText: {
     color: COLORS.ink,
@@ -571,6 +577,23 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.8,
   },
+  counterCapsule: {
+    minWidth: 78,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.compact,
+    borderWidth: 2,
+    borderColor: COLORS.singed,
+    borderRadius: RADII.md,
+    backgroundColor: COLORS.paperBurn,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  counterCapsuleText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.emberGlow,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.sansSerif,
+  },
   card: {
     flex: 1,
     marginHorizontal: SPACING.lg,
@@ -602,13 +625,13 @@ const styles = StyleSheet.create({
   },
   jaFizLabel: {
     right: SPACING.xl,
-    backgroundColor: COLORS.paperBurn,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
   },
   precisoLabel: {
     left: SPACING.xl,
-    backgroundColor: COLORS.mutedSurface,
-    borderColor: COLORS.ash,
+    backgroundColor: COLORS.warningSurface,
+    borderColor: COLORS.warningFill,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.xs,
@@ -618,10 +641,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   swipeLabelTextWarm: {
-    color: COLORS.emberGlow,
+    color: COLORS.ink,
   },
   swipeLabelTextCool: {
-    color: COLORS.ash,
+    color: COLORS.ink,
   },
   cardEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -726,23 +749,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.mutedSurface,
-    borderColor: COLORS.ash,
+    backgroundColor: COLORS.warningSurface,
+    borderColor: COLORS.warningFill,
   },
   jaFizButton: {
-    backgroundColor: COLORS.paperBurn,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
   },
   buttonTextPrimary: {
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.emberGlow,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   buttonTextSecondary: {
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ash,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   swipeHint: {

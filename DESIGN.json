@@ -6,81 +6,87 @@
     "colorMeta": {
       "primary": {
         "role": "primary",
-        "displayName": "Azul Sinal",
-        "canonical": "#007AFF",
-        "tonalRamp": ["#00264D", "#003B80", "#0051B3", "#0066E6", "#007AFF", "#338FFF", "#66B1FF", "#99CBFF"]
+        "displayName": "Tinta Estrutural",
+        "canonical": "#1F271C",
+        "tonalRamp": ["#0E120D", "#151B13", "#1F271C", "#2C3726", "#465A31", "#627C44", "#8EA477", "#CAD4BA"]
       },
       "success-surface": {
         "role": "secondary",
-        "displayName": "Verde Resolvido",
-        "canonical": "#D4EDDA",
-        "tonalRamp": ["#1B4332", "#2D6A4F", "#40916C", "#52B788", "#74C69D", "#95D5B2", "#B7E4C7", "#D4EDDA"]
+        "displayName": "Superfície Verificada",
+        "canonical": "#E3ECD8",
+        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#627C44", "#7E9960", "#A4B792", "#CAD4BA", "#E3ECD8"]
+      },
+      "success-fill": {
+        "role": "secondary",
+        "displayName": "Oliva de Confiança",
+        "canonical": "#7E9960",
+        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#627C44", "#7E9960", "#A4B792", "#CAD4BA", "#E3ECD8"]
       },
       "warning-surface": {
         "role": "tertiary",
-        "displayName": "Amarelo Atenção",
-        "canonical": "#FFF3CD",
-        "tonalRamp": ["#5F3B00", "#7A4C00", "#996100", "#B7791F", "#D69E2E", "#ECC94B", "#F6E05E", "#FFF3CD"]
+        "displayName": "Superfície de Revisão",
+        "canonical": "#F2E8D2",
+        "tonalRamp": ["#3F2D15", "#5E4321", "#7A582D", "#9A7240", "#BF9150", "#D5B17F", "#E5D1AF", "#F2E8D2"]
+      },
+      "warning-fill": {
+        "role": "tertiary",
+        "displayName": "Ocre de Revisão",
+        "canonical": "#BF9150",
+        "tonalRamp": ["#3F2D15", "#5E4321", "#7A582D", "#9A7240", "#BF9150", "#D5B17F", "#E5D1AF", "#F2E8D2"]
       },
       "canvas": {
         "role": "neutral",
-        "displayName": "Cinza de Mesa",
-        "canonical": "#F5F5F5",
-        "tonalRamp": ["#1F1F1F", "#353535", "#4C4C4C", "#666666", "#808080", "#B5B5B5", "#DCDCDC", "#F5F5F5"]
+        "displayName": "Canvas de Papel",
+        "canonical": "#F6F8F1",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5", "#F6F8F1"]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Branco de Superfície",
-        "canonical": "#FFFFFF",
-        "tonalRamp": ["#1A1A1A", "#333333", "#4D4D4D", "#666666", "#808080", "#BFBFBF", "#E6E6E6", "#FFFFFF"]
+        "displayName": "Superfície Clara",
+        "canonical": "#FCFDF8",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#F0F4E9", "#FCFDF8"]
       },
       "text": {
         "role": "neutral",
-        "displayName": "Grafite Objetivo",
-        "canonical": "#1A1A1A",
-        "tonalRamp": ["#0A0A0A", "#121212", "#1A1A1A", "#333333", "#555555", "#777777", "#BBBBBB", "#F2F2F2"]
+        "displayName": "Texto Principal",
+        "canonical": "#1F271C",
+        "tonalRamp": ["#0E120D", "#151B13", "#1F271C", "#2C3726", "#465A31", "#7B8471", "#CAD4BA", "#F5F4EC"]
       },
       "text-muted": {
         "role": "neutral",
-        "displayName": "Cinza de Leitura",
-        "canonical": "#666666",
-        "tonalRamp": ["#202020", "#383838", "#4D4D4D", "#666666", "#7A7A7A", "#999999", "#C2C2C2", "#EBEBEB"]
+        "displayName": "Texto Calmo",
+        "canonical": "#7B8471",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#656E5D", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5"]
       },
       "text-secondary": {
         "role": "neutral",
-        "displayName": "Cinza Secundário",
-        "canonical": "#888888",
-        "tonalRamp": ["#2B2B2B", "#424242", "#5B5B5B", "#747474", "#888888", "#A0A0A0", "#CACACA", "#F0F0F0"]
-      },
-      "text-tertiary": {
-        "role": "neutral",
-        "displayName": "Cinza de Respiro",
-        "canonical": "#AAAAAA",
-        "tonalRamp": ["#383838", "#4F4F4F", "#686868", "#818181", "#AAAAAA", "#BEBEBE", "#D9D9D9", "#F4F4F4"]
+        "displayName": "Texto Secundário",
+        "canonical": "#656E5D",
+        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#535C4C", "#656E5D", "#8D9684", "#CAD4BA", "#EDF1E5"]
       },
       "body-slate": {
         "role": "neutral",
         "displayName": "Slate Instrutivo",
-        "canonical": "#495057",
-        "tonalRamp": ["#1E2428", "#2C343A", "#3A444B", "#495057", "#62707A", "#8A969E", "#B9C0C4", "#E7EAEC"]
+        "canonical": "#535C4C",
+        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5"]
       },
       "info-surface": {
         "role": "neutral",
         "displayName": "Superfície de Apoio",
-        "canonical": "#F8F9FA",
-        "tonalRamp": ["#1D2024", "#31363B", "#454C53", "#5A636B", "#6F7B84", "#9EA7AE", "#CED4D9", "#F8F9FA"]
+        "canonical": "#F0F4E9",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#E3ECD8", "#F0F4E9"]
       },
       "hairline": {
         "role": "neutral",
-        "displayName": "Linha de Separação",
-        "canonical": "#F0F0F0",
-        "tonalRamp": ["#1B1B1B", "#303030", "#4A4A4A", "#666666", "#8A8A8A", "#B7B7B7", "#DEDEDE", "#F0F0F0"]
+        "displayName": "Linha de Contorno",
+        "canonical": "#D4DDC8",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#D4DDC8", "#EDF1E5"]
       },
       "border-soft": {
         "role": "neutral",
-        "displayName": "Borda Macia",
-        "canonical": "#D5DDE5",
-        "tonalRamp": ["#25313D", "#3A4C5E", "#536B82", "#6B859F", "#88A0B7", "#AABCCE", "#C3D0DC", "#D5DDE5"]
+        "displayName": "Borda Suave",
+        "canonical": "#D4DDC8",
+        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#D4DDC8", "#EDF1E5"]
       }
     },
     "typographyMeta": {
@@ -91,9 +97,9 @@
       "label": { "displayName": "Label", "purpose": "Buttons, status chips, and compact UI labels." }
     },
     "shadows": [
-      { "name": "deck-surface", "value": "0 2px 8px rgba(0, 0, 0, 0.05)", "purpose": "Grouped deck entry points on the home screen." },
-      { "name": "decision-surface", "value": "0 4px 16px rgba(0, 0, 0, 0.1)", "purpose": "The active assessment card during answer selection." },
-      { "name": "review-surface", "value": "0 1px 4px rgba(0, 0, 0, 0.05)", "purpose": "Compact review items and low-intensity supporting surfaces." }
+      { "name": "deck-surface", "value": "none", "purpose": "Deck cards separate through border weight and surface contrast, not drop shadow." },
+      { "name": "decision-surface", "value": "none", "purpose": "The active assessment card stays grounded and mechanical, with no floating elevation effect." },
+      { "name": "review-surface", "value": "none", "purpose": "Review items rely on outlines and spacing rather than shadow-based lift." }
     ],
     "motion": [
       { "name": "screen-slide", "value": "200ms ease-out", "purpose": "Native stack transition between Home, Card, and Review screens." },
@@ -105,9 +111,9 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Primary recovery and continue action for loading and error states.",
+      "description": "Recovery action with a bordered paper surface and soft olive emphasis.",
       "html": "<button class=\"ds-btn-primary\">Tentar novamente</button>",
-      "css": ".ds-btn-primary { background: #007AFF; color: #FFFFFF; padding: 12px 18px; border: none; border-radius: 999px; font: 600 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: transform 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); } .ds-btn-primary:hover { background: #006FE6; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); } .ds-btn-primary:focus-visible { outline: 2px solid #66B1FF; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }"
+      "css": ".ds-btn-primary { background: #EEF2E7; color: #465A31; padding: 12px 18px; border: 1px solid #627C44; border-radius: 8px; font: 700 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-btn-primary:hover { background: #E3ECD8; } .ds-btn-primary:focus-visible { outline: 2px solid #7E9960; outline-offset: 2px; } .ds-btn-primary:active { opacity: 0.9; }"
     },
     {
       "name": "Secondary Button",
@@ -115,23 +121,23 @@
       "refersTo": "button-secondary",
       "description": "Visible but deferential action used for back or cancel paths.",
       "html": "<button class=\"ds-btn-secondary\">Voltar ao início</button>",
-      "css": ".ds-btn-secondary { background: #FFFFFF; color: #1A1A1A; padding: 12px 18px; border: 1px solid #D5DDE5; border-radius: 999px; font: 600 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: transform 180ms ease-out, border-color 180ms ease-out, background-color 180ms ease-out; } .ds-btn-secondary:hover { background: #F8F9FA; border-color: #BAC7D3; transform: translateY(-1px); } .ds-btn-secondary:focus-visible { outline: 2px solid #66B1FF; outline-offset: 2px; } .ds-btn-secondary:active { transform: translateY(0); }"
+      "css": ".ds-btn-secondary { background: #FCFDF8; color: #1F271C; padding: 12px 18px; border: 1px solid #273020; border-radius: 8px; font: 700 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-btn-secondary:hover { background: #F0F4E9; } .ds-btn-secondary:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-btn-secondary:active { opacity: 0.9; }"
     },
     {
       "name": "Decision Button Warning",
       "kind": "button",
       "refersTo": "status-warning",
       "description": "Binary answer state for items that still need work.",
-      "html": "<button class=\"ds-decision-warning\"><span class=\"ds-emoji\">😬</span><span>Preciso melhorar</span></button>",
-      "css": ".ds-decision-warning { display: inline-flex; align-items: center; gap: 8px; background: #FFF3CD; color: #1A1A1A; padding: 16px 18px; border: none; border-radius: 12px; font: 600 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: transform 180ms ease-out, filter 180ms ease-out; } .ds-decision-warning:hover { filter: brightness(0.98); transform: translateY(-1px); } .ds-decision-warning:focus-visible { outline: 2px solid #D69E2E; outline-offset: 2px; } .ds-decision-warning:active { transform: translateY(0); } .ds-emoji { font-size: 18px; line-height: 1; }"
+      "html": "<button class=\"ds-decision-warning\"><span>Preciso melhorar</span></button>",
+      "css": ".ds-decision-warning { display: inline-flex; align-items: center; justify-content: center; background: #F2E8D2; color: #1F271C; padding: 12px 18px; border: 1px solid #BF9150; border-radius: 8px; font: 700 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-decision-warning:hover { background: #EAD9B6; } .ds-decision-warning:focus-visible { outline: 2px solid #BF9150; outline-offset: 2px; } .ds-decision-warning:active { opacity: 0.9; }"
     },
     {
       "name": "Decision Button Success",
       "kind": "button",
       "refersTo": "status-success",
       "description": "Binary answer state for items already completed.",
-      "html": "<button class=\"ds-decision-success\"><span class=\"ds-emoji\">✅</span><span>Já fiz</span></button>",
-      "css": ".ds-decision-success { display: inline-flex; align-items: center; gap: 8px; background: #D4EDDA; color: #1A1A1A; padding: 16px 18px; border: none; border-radius: 12px; font: 600 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: transform 180ms ease-out, filter 180ms ease-out; } .ds-decision-success:hover { filter: brightness(0.98); transform: translateY(-1px); } .ds-decision-success:focus-visible { outline: 2px solid #40916C; outline-offset: 2px; } .ds-decision-success:active { transform: translateY(0); } .ds-emoji { font-size: 18px; line-height: 1; }"
+      "html": "<button class=\"ds-decision-success\"><span>Já fiz</span></button>",
+      "css": ".ds-decision-success { display: inline-flex; align-items: center; justify-content: center; background: #E3ECD8; color: #1F271C; padding: 12px 18px; border: 1px solid #7E9960; border-radius: 8px; font: 700 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-decision-success:hover { background: #D8E4C9; } .ds-decision-success:focus-visible { outline: 2px solid #7E9960; outline-offset: 2px; } .ds-decision-success:active { opacity: 0.9; }"
     },
     {
       "name": "Deck Card",
@@ -139,23 +145,23 @@
       "refersTo": "deck-card",
       "description": "Home-screen container for each assessment deck and its progress state.",
       "html": "<article class=\"ds-deck-card\"><div class=\"ds-deck-main\"><div><h3>Currículo</h3><p>4/12 verificados</p></div><span class=\"ds-arrow\">→</span></div><button class=\"ds-card-link\">Refazer</button></article>",
-      "css": ".ds-deck-card { width: 280px; background: #FFFFFF; border-radius: 16px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); overflow: hidden; color: #1A1A1A; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; } .ds-deck-main { display: flex; align-items: center; justify-content: space-between; padding: 20px; gap: 16px; } .ds-deck-card h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; font-weight: 600; } .ds-deck-card p { margin: 0; font-size: 14px; line-height: 1.43; color: #888888; } .ds-arrow { font-size: 20px; color: #AAAAAA; } .ds-card-link { width: 100%; padding: 14px; border: none; border-top: 1px solid #F0F0F0; background: #FFFFFF; color: #007AFF; font: 500 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out; } .ds-card-link:hover { background: #F8F9FA; } .ds-card-link:focus-visible { outline: 2px solid #66B1FF; outline-offset: -2px; }"
+      "css": ".ds-deck-card { width: 280px; background: #FCFDF8; border-radius: 8px; border: 1px solid #273020; overflow: hidden; color: #1F271C; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; } .ds-deck-main { display: flex; align-items: center; justify-content: space-between; padding: 20px; gap: 16px; } .ds-deck-card h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; font-weight: 700; } .ds-deck-card p { margin: 0; font-size: 14px; line-height: 1.43; color: #656E5D; } .ds-arrow { font-size: 20px; color: #627C44; } .ds-card-link { width: 100%; padding: 14px; border: none; border-top: 1px solid #CAD4BA; background: #EEF2E7; color: #465A31; font: 500 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out; } .ds-card-link:hover { background: #E3ECD8; } .ds-card-link:focus-visible { outline: 2px solid #7E9960; outline-offset: -2px; }"
     },
     {
       "name": "Review Item",
       "kind": "custom",
       "refersTo": "review-item",
       "description": "Compact expandable review row with summary-at-rest behavior.",
-      "html": "<button class=\"ds-review-item\"><div class=\"ds-review-head\"><strong>📋 Meu currículo é visualmente simples</strong><span>▼</span></div><p>Visual simples comunica profissionalismo e evita problemas com ATS.</p></button>",
-      "css": ".ds-review-item { width: 320px; text-align: left; background: #FFFFFF; color: #1A1A1A; border: none; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: transform 180ms ease-out, box-shadow 180ms ease-out; } .ds-review-item:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07); } .ds-review-item:focus-visible { outline: 2px solid #66B1FF; outline-offset: 2px; } .ds-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ds-review-head strong { font-size: 15px; line-height: 1.33; font-weight: 600; } .ds-review-head span { font-size: 12px; color: #AAAAAA; } .ds-review-item p { margin: 0; font-size: 13px; line-height: 1.38; color: #888888; }"
+      "html": "<button class=\"ds-review-item\"><div class=\"ds-review-head\"><strong>Meu currículo é visualmente simples</strong><span>▼</span></div><p>Visual simples comunica profissionalismo e evita problemas com ATS.</p></button>",
+      "css": ".ds-review-item { width: 320px; text-align: left; background: #FCFDF8; color: #1F271C; border: 1px solid #273020; border-radius: 8px; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-review-item:hover { background: #F6F8F1; } .ds-review-item:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ds-review-head strong { font-size: 15px; line-height: 1.33; font-weight: 700; } .ds-review-head span { font-size: 12px; color: #656E5D; } .ds-review-item p { margin: 0; font-size: 13px; line-height: 1.38; color: #656E5D; }"
     },
     {
       "name": "Back Navigation",
       "kind": "nav",
       "refersTo": "button-primary",
       "description": "Minimal text-led back action that frames the task without introducing a toolbar system.",
-      "html": "<button class=\"ds-back-link\">← Voltar ao início</button>",
-      "css": ".ds-back-link { background: transparent; color: #007AFF; border: none; padding: 8px 0; font: 500 16px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: opacity 180ms ease-out, transform 180ms ease-out; } .ds-back-link:hover { opacity: 0.82; transform: translateX(-1px); } .ds-back-link:focus-visible { outline: 2px solid #66B1FF; outline-offset: 2px; border-radius: 8px; } .ds-back-link:active { transform: translateX(0); }"
+      "html": "<button class=\"ds-back-button\">VOLTAR</button>",
+      "css": ".ds-back-button { background: #FCFDF8; color: #1F271C; border: 1px solid #273020; padding: 10px 14px; border-radius: 8px; font: 700 13px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; letter-spacing: 0.8px; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-back-button:hover { background: #F0F4E9; } .ds-back-button:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-back-button:active { opacity: 0.9; }"
     },
     {
       "name": "Info Note",
@@ -163,30 +169,30 @@
       "refersTo": "info-note",
       "description": "Supporting privacy and context note that stays visually subordinate to the main task.",
       "html": "<aside class=\"ds-info-note\">Este resumo fica salvo apenas neste aparelho.</aside>",
-      "css": ".ds-info-note { width: 320px; background: #F8F9FA; color: #495057; border-radius: 12px; padding: 12px; font: 400 13px/1.38 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; }"
+      "css": ".ds-info-note { width: 320px; background: #F0F4E9; color: #535C4C; border-radius: 8px; border: 1px solid #D4DDC8; padding: 12px; font: 400 13px/1.38 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; }"
     }
   ],
   "narrative": {
-    "northStar": "Caderno de revisão",
-    "overview": "This system should feel like a practical review notebook that happens to live on a phone. It is quiet, readable, and fast to parse. The interface stays out of the way so the user can diagnose what is missing in a portfolio or resume without decorative noise or coaching theatrics.\n\nThe tone is practical, human, and lightly warm. White task surfaces sit on a soft gray canvas, one blue signal color marks the next useful action, and semantic fills do the emotional work only when the content has earned them. Rounded cards and pill actions make the product touch-friendly, but the overall impression remains objective rather than playful.\n\nThis system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It should never feel like an infinite product surface or a marketing page. It is a finite diagnostic instrument.",
+    "northStar": "Instrumento de Mata Fumegante",
+    "overview": "This system should feel like a focused diagnostic utility with a faint smoked-olive atmosphere, as if the interface has absorbed a little residue from repeated review cycles. It stays direct, high-contrast, and tactile without slipping into earthy lifestyle branding or coaching-app warmth. The UI remains an instrument first, not a companion product.\n\nThe tone is severe in a useful way: pale paper canvas, near-black olive rules, off-white surfaces, and a restrained forest accent that appears only when the product needs to signal completion, confidence, or progress. Warning states stay warm and dry, more ochre than orange. Structure still carries most of the hierarchy.\n\nThis system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It should never feel like an infinite product surface or a marketing page. It is a finite diagnostic instrument.",
     "keyCharacteristics": [
-      "Calm neutral canvas with one active accent",
-      "Native-feeling typography and controls",
-      "Soft ambient depth, not dramatic shadow theatre",
-      "Tactile and objective decision moments",
+      "Pale paper canvas with smoked olive framing",
+      "Large, assertive sans-serif hierarchy",
+      "Border-led separation instead of floating shadow depth",
+      "Restrained semantic color for completion and review states",
       "Short, diagnostic copy with clear state changes"
     ],
     "rules": [
-      { "name": "The One Signal Rule", "body": "Only Azul Sinal carries active intent. Success and warning colors stay semantic. They do not compete for primary attention.", "section": "colors" },
+      { "name": "The Accent Earns Fill Rule", "body": "Most surfaces stay paper-led. Smoked olive gets stronger fill treatment only when the system is signaling completion, confirmation, or deliberate forward motion. Warning uses warm ochre only for review states.", "section": "colors" },
       { "name": "The One Voice Rule", "body": "One sans family does all the work. Weight changes and spacing create emphasis, not a second expressive font.", "section": "typography" },
-      { "name": "The Ambient Lift Rule", "body": "Shadows clarify layers, they do not advertise themselves. If the shadow is the first thing you notice, it is too strong.", "section": "elevation" }
+      { "name": "The No Floating Objects Rule", "body": "If a surface looks like it is hovering, the separation system is wrong. Bring it back to borders, spacing, or contrast.", "section": "elevation" }
     ],
     "dos": [
-      "Do keep the canvas quiet with #F5F5F5 behind white task surfaces.",
-      "Do reserve #007AFF for active intent, navigation, and recovery actions.",
-      "Do use #D4EDDA and #FFF3CD as semantic answer surfaces, not as decorative accents.",
+      "Do keep the canvas pale and quiet with #F6F8F1 behind bordered off-white surfaces.",
+      "Do use smoked olive fills for successful or confirmed states only when the content earns them.",
+      "Do keep warning fills warm and separate so review states remain legible at a glance.",
       "Do keep copy short, direct, and diagnostic so the interface feels like a review tool, not a lesson.",
-      "Do use rounded 12px to 20px cards and 999px pill actions to support thumb-first interaction without making the product playful."
+      "Do let border weight, surface contrast, and spacing do more work than shadows or saturated fills."
     ],
     "donts": [
       "Don't make this feel like a course platform with stacked lesson modules, long educational panels, or tutorial chrome.",
@@ -197,7 +203,8 @@
       "Don't make it look like a portfolio builder with case-study grids, showcase covers, or visual-brand theater.",
       "Don't add fake progress systems, paywalls, or decorative gamification.",
       "Don't use vague or motivational language in status text, buttons, or empty states.",
-      "Don't use colored side stripes, gradient text, or decorative glass effects. They break the instrument feel of the product."
+      "Don't use colored side stripes, gradient text, or decorative glass effects. They break the instrument feel of the product.",
+      "Don't reintroduce blue accent chrome, pill buttons, hover lift, or emoji-led states from the previous system."
     ]
   }
 }

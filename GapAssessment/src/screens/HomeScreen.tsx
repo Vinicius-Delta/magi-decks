@@ -28,7 +28,16 @@ import {
 } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
-import { COLORS, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, FONT_FAMILIES } from '../theme/tokens';
+import {
+  COLORS,
+  FONT_WEIGHT,
+  RADII,
+  SPACING,
+  TYPE_SCALE,
+  ZERO_INSETS,
+  FONT_FAMILIES,
+  PROGRESS_BAR,
+} from '../theme/tokens';
 
 function withAlpha(hex: string, alpha: number) {
   const normalized = hex.replace('#', '');
@@ -158,10 +167,11 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     const deck = getDeckById(deckId);
     const total = deck?.cards.length || 0;
     const state = deckStates[deckId];
-    if (!state) return { answered: 0, total, percent: 0 };
+    if (!state) return { answered: 0, total, percent: 0, ratio: 0 };
     const answered = Object.keys(state.answers).length;
+    const ratio = total > 0 ? answered / total : 0;
     const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
-    return { answered, total, percent };
+    return { answered, total, percent, ratio };
   };
 
   const isCompleted = (deckId: string) => {
@@ -249,6 +259,9 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             const completed = isCompleted(deck.id);
             const hasArchived = archivedResults[deck.id];
             const cardAnimStyle = index === 0 ? card1Style : card2Style;
+            const progressWidth = progress.answered > 0
+              ? `${Math.max(progress.ratio * 100, 6)}%`
+              : '0%';
 
             return (
               <Animated.View
@@ -257,7 +270,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
               >
                 {completed && (
                   <LinearGradient
-                    colors={[withAlpha(COLORS.ember, 0.6), COLORS.surface]}
+                    colors={[withAlpha(COLORS.successFill, 0.72), COLORS.successSurface]}
                     locations={[0, 1]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -291,6 +304,24 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                           ? `${progress.percent}% verificado`
                           : `${progress.answered}/${progress.total} verificados`}
                       </Text>
+                    </View>
+                    <View
+                      accessible
+                      accessibilityRole="progressbar"
+                      accessibilityLabel={`Progresso do deck ${deck.title}`}
+                      accessibilityValue={{ min: 0, max: progress.total || 1, now: progress.answered }}
+                      style={[
+                        styles.deckProgressTrack,
+                        completed ? styles.deckProgressTrackCompleted : styles.deckProgressTrackActive,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.deckProgressFill,
+                          completed ? styles.deckProgressFillCompleted : styles.deckProgressFillActive,
+                          { width: progressWidth },
+                        ]}
+                      />
                     </View>
                   </View>
                   <Text style={[styles.deckIndex, completed ? styles.deckIndexCompleted : styles.deckIndexDefault]}>
@@ -360,20 +391,20 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   retryButton: {
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.md,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: COLORS.ink,
+    borderColor: COLORS.ember,
   },
   retryButtonPressed: {
     opacity: 0.88,
   },
   retryButtonText: {
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
@@ -418,8 +449,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.heavyRule,
   },
   deckCardCompleted: {
-    backgroundColor: COLORS.paperBurn,
-    borderColor: COLORS.paperSinged,
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
   },
   completedEdge: {
     height: 2,
@@ -456,20 +487,20 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckTitleCompleted: {
-    color: COLORS.emberGlow,
+    color: COLORS.ink,
   },
   verifiedPill: {
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.successFill,
     borderRadius: RADII.sm,
     borderWidth: 1,
-    borderColor: COLORS.ember,
+    borderColor: COLORS.successFill,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
   },
   verifiedPillText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.emberGlow,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.sansSerif,
     letterSpacing: 0.5,
   },
@@ -477,6 +508,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
+    marginBottom: SPACING.sm,
   },
   deckCount: {
     fontSize: TYPE_SCALE.base,
@@ -487,7 +519,31 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckCountCompleted: {
-    color: COLORS.emberGlow,
+    color: COLORS.bodySlate,
+  },
+  deckProgressTrack: {
+    height: PROGRESS_BAR.height + 3,
+    borderRadius: PROGRESS_BAR.borderRadius + 2,
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  deckProgressTrackActive: {
+    backgroundColor: COLORS.mutedSurface,
+    borderColor: COLORS.borderSoft,
+  },
+  deckProgressTrackCompleted: {
+    backgroundColor: withAlpha(COLORS.successFill, 0.16),
+    borderColor: withAlpha(COLORS.successFill, 0.3),
+  },
+  deckProgressFill: {
+    height: '100%',
+    borderRadius: PROGRESS_BAR.borderRadius + 2,
+  },
+  deckProgressFillActive: {
+    backgroundColor: COLORS.ember,
+  },
+  deckProgressFillCompleted: {
+    backgroundColor: COLORS.successFill,
   },
   deckIndex: {
     fontSize: TYPE_SCALE.title,
@@ -505,9 +561,9 @@ const styles = StyleSheet.create({
     color: COLORS.ember,
   },
   refazerButton: {
-    backgroundColor: COLORS.paperBurn,
+    backgroundColor: COLORS.paperSinged,
     borderTopWidth: 1,
-    borderTopColor: COLORS.singed,
+    borderTopColor: COLORS.successFill,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,

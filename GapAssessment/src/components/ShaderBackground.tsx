@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Platform, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SmokeRing } from '@paper-design/shaders-react';
+import { COLORS } from '../theme/tokens';
 
 const DEFAULT_SCALE = 0.8;
 const SCALE_ANIMATION_DURATION_MS = 420;
@@ -11,6 +12,18 @@ const CARD_LAYER_LIFT = -36;
 type ShaderBackgroundProps = {
   targetScale?: number;
 };
+
+function withAlpha(hex: string, alpha: number) {
+  const normalized = hex.replace('#', '');
+  const value = normalized.length === 3
+    ? normalized.split('').map((char) => `${char}${char}`).join('')
+    : normalized;
+  const red = Number.parseInt(value.slice(0, 2), 16);
+  const green = Number.parseInt(value.slice(2, 4), 16);
+  const blue = Number.parseInt(value.slice(4, 6), 16);
+
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
 
 function easeInOutCubic(progress: number) {
   if (progress < 0.5) {
@@ -27,9 +40,9 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
   const isWeb = Platform.OS === 'web';
   const enlargedBy = Math.max(0, scale - DEFAULT_SCALE);
   const layerOpacity = Math.min(0.4, 0.15 + enlargedBy * 0.16);
-  const layerOffsetY = HOME_LAYER_LIFT + enlargedBy * (168 + (CARD_LAYER_LIFT - HOME_LAYER_LIFT));
+  const layerOffsetY = HOME_LAYER_LIFT * 0.35 + enlargedBy * 54;
   const dramaticLayerOpacity = Math.min(0.24, enlargedBy * 0.18);
-  const dramaticLayerOffsetY = HOME_LAYER_LIFT * 0.45 + enlargedBy * 126;
+  const dramaticLayerOffsetY = HOME_LAYER_LIFT * 0.2 + enlargedBy * 36;
   const dramaticLayerOffsetX = -enlargedBy * 28;
   const dramaticLayerScale = 1 + enlargedBy * 0.08;
 
@@ -75,7 +88,11 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
     <View style={styles.container}>
       <View style={styles.paperWash} />
       <LinearGradient
-        colors={['rgba(110, 104, 95, 0.22)', 'rgba(110, 104, 95, 0.12)', 'rgba(110, 104, 95, 0.03)']}
+        colors={[
+          withAlpha(COLORS.ash, 0.22),
+          withAlpha(COLORS.ash, 0.12),
+          withAlpha(COLORS.ash, 0.03),
+        ]}
         locations={[0, 0.42, 1]}
         start={{ x: 0.16, y: 0 }}
         end={{ x: 0.72, y: 0.76 }}
@@ -83,7 +100,7 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
       />
       <View
         style={[
-          styles.lowerSmokeLayer,
+          styles.smokeLayer,
           {
             opacity: layerOpacity,
             transform: [{ translateY: layerOffsetY }, { scale }],
@@ -92,8 +109,8 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
       >
         <SmokeRing
           style={StyleSheet.absoluteFillObject}
-          colors={['#171311']}
-          colorBack="#F6EFE5"
+          colors={[COLORS.ink]}
+          colorBack={COLORS.paperBurn}
           noiseScale={3.05}
           noiseIterations={8}
           radius={0.25}
@@ -110,7 +127,7 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
       </View>
       <View
         style={[
-          styles.lowerSmokeLayer,
+          styles.smokeLayer,
           {
             opacity: dramaticLayerOpacity,
             transform: [
@@ -123,8 +140,8 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
       >
         <SmokeRing
           style={StyleSheet.absoluteFillObject}
-          colors={['#171311', '#6E685F']}
-          colorBack="#F6EFE5"
+          colors={[COLORS.ink, COLORS.ash]}
+          colorBack={COLORS.paperBurn}
           noiseScale={3.05}
           noiseIterations={8}
           radius={0.25}
@@ -139,13 +156,6 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
           minPixelRatio={1}
         />
       </View>
-      <LinearGradient
-        colors={['rgba(251, 248, 243, 0.7)', 'rgba(251, 248, 243, 0.36)', 'rgba(251, 248, 243, 0)']}
-        locations={[0, 0.28, 0.72]}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 1 }}
-        style={styles.topSoftener}
-      />
     </View>
   );
 }
@@ -162,25 +172,11 @@ const styles = StyleSheet.create({
     bottom: '-18%',
     left: '-18%',
   },
-  lowerSmokeLayer: {
-    position: 'absolute',
-    top: '14%',
-    right: '-18%',
-    bottom: '-22%',
-    left: '-18%',
-  },
   atmosphereVeil: {
     ...StyleSheet.absoluteFillObject,
   },
   paperWash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(110, 104, 95, 0.045)',
-  },
-  topSoftener: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    left: 0,
-    height: '42%',
+    backgroundColor: withAlpha(COLORS.ash, 0.045),
   },
 });
