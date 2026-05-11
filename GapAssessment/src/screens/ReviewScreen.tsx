@@ -130,6 +130,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [screenError, setScreenError] = useState<string | null>(null);
   const entranceProgress = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
+  const reviewedRatio = totalCards > 0 ? (totalCards - flaggedCards.length) / totalCards : 0;
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
@@ -276,6 +277,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             </Text>
           </View>
         </View>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${Math.min(reviewedRatio * 100, 100)}%` }]} />
+        </View>
       </View>
 
       <ScrollView
@@ -328,7 +332,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   centerState: {
     flex: 1,
@@ -360,7 +364,7 @@ const styles = StyleSheet.create({
   },
   primaryAction: {
     backgroundColor: COLORS.successFill,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
@@ -375,9 +379,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   secondaryAction: {
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.hairline,
+    borderColor: COLORS.borderSoft,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.surface,
@@ -392,8 +396,9 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    gap: SPACING.compact,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.md,
+    gap: SPACING.md,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -407,9 +412,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.compact,
     justifyContent: 'center',
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.borderSoft,
     backgroundColor: COLORS.surface,
   },
   backText: {
@@ -423,18 +428,29 @@ const styles = StyleSheet.create({
     minWidth: 78,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.compact,
-    borderWidth: 2,
-    borderColor: COLORS.successFill,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.successSurface,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    borderRadius: RADII.lg,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   counterCapsuleText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.emberGlow,
+    color: COLORS.text,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperSinged,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.ember,
   },
   scrollView: {
     flex: 1,
@@ -443,112 +459,106 @@ const styles = StyleSheet.create({
     padding: SPACING.xl,
   },
   title: {
-    fontSize: 46,
+    fontSize: 42,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    marginBottom: SPACING.xs,
-    letterSpacing: -1.4,
-    lineHeight: 46,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    marginBottom: SPACING.sm,
+    letterSpacing: -1.1,
+    lineHeight: 42,
+    fontFamily: FONT_FAMILIES.serif,
   },
   list: {
-    gap: SPACING.compact,
-    marginTop: SPACING.md,
+    gap: SPACING.md,
+    marginTop: SPACING.lg,
   },
   pressed: {
     opacity: 0.88,
   },
   reviewItem: {
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.md,
-    padding: SPACING.inset,
+    borderRadius: RADII.xl,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.inset,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.borderSoft,
   },
   itemHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: SPACING.sm,
+    gap: SPACING.md,
   },
   itemTitle: {
     flex: 1,
-    fontSize: 17,
+    fontSize: 24,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 22,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    lineHeight: 28,
+    fontFamily: FONT_FAMILIES.serif,
   },
   expandIconWrap: {
-    width: 28,
-    height: 28,
+    width: 30,
+    height: 30,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    borderRadius: 2,
+    borderColor: COLORS.singed,
+    borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.paperSinged,
   },
   expandIcon: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   itemResumo: {
-    fontSize: TYPE_SCALE.sm,
+    fontSize: TYPE_SCALE.base,
     color: COLORS.textSecondary,
-    marginTop: 4,
-    lineHeight: 17,
+    marginTop: SPACING.xs,
+    lineHeight: 20,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   expandedContent: {
-    marginTop: SPACING.md,
-    gap: SPACING.sm,
+    marginTop: SPACING.lg,
+    gap: SPACING.md,
   },
   dicaBox: {
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.sm,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: COLORS.singed,
+    paddingTop: SPACING.xs,
+    gap: SPACING.sm,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.emberGlow,
-    marginBottom: 8,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.ember,
-    borderRadius: 2,
-    backgroundColor: COLORS.paperBurn,
+    letterSpacing: 1.4,
   },
   dicaText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
-    lineHeight: 20,
+    lineHeight: 22,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   passosBox: {
-    gap: SPACING.xxs,
+    gap: SPACING.compact,
+    paddingTop: SPACING.lg,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSoft,
   },
   passoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: SPACING.sm,
-    marginBottom: 2,
+    gap: SPACING.md,
   },
   stepBadge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 2,
+    minWidth: 26,
+    height: 26,
+    borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    backgroundColor: COLORS.surface,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.paperBurn,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 1,
@@ -560,9 +570,9 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   passoText: {
-    fontSize: TYPE_SCALE.sm,
+    fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
-    lineHeight: 17,
+    lineHeight: 20,
     flex: 1,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
@@ -572,16 +582,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.block,
     paddingBottom: SPACING.block,
     borderWidth: 1,
-    borderColor: COLORS.successFill,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.borderSoft,
+    borderRadius: RADII.xl,
+    backgroundColor: COLORS.surface,
   },
   emptyTitle: {
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
     marginBottom: SPACING.sm,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.serif,
   },
   emptySubtitle: {
     fontSize: TYPE_SCALE.body,
@@ -598,11 +608,11 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   summaryPillVerified: {
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.successSurface,
     borderColor: COLORS.successFill,
   },
   summaryPillWarning: {
-    backgroundColor: COLORS.warningFill,
+    backgroundColor: COLORS.warningSurface,
     borderColor: COLORS.warningFill,
   },
   summaryPillText: {
@@ -612,9 +622,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   summaryPillTextVerified: {
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
   },
   summaryPillTextWarning: {
-    color: COLORS.ink,
+    color: COLORS.text,
   },
 });

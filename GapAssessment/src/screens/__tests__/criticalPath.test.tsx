@@ -82,8 +82,8 @@ describe('critical app flow', () => {
       fireEvent.press(getByLabelText(responseLabel));
 
       if (cardNumber < totalCards) {
-        const nextCounter = `${String(cardNumber + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
-        await waitFor(() => expect(getByText(nextCounter)).toBeTruthy());
+        const nextCardLabel = new RegExp(`CARTAO\\s*${String(cardNumber + 1).padStart(2, '0')}`);
+        await waitFor(() => expect(getByText(nextCardLabel)).toBeTruthy());
       }
     }
   }
@@ -136,8 +136,8 @@ describe('critical app flow', () => {
     });
   });
 
-  it('resumes an in-progress deck from the first unanswered card', async () => {
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+  it('resumes an in-progress deck from the first unanswered card after tapping the header area', async () => {
+    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
 
     await openDeck(getByLabelText, /Abrir deck Curr/i);
 
@@ -147,8 +147,8 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder preciso melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder preciso melhorar'));
 
-    await waitFor(() => expect(getByLabelText('Voltar para a tela inicial')).toBeTruthy());
-    fireEvent.press(getByLabelText('Voltar para a tela inicial'));
+    await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
+    fireEvent.press(getByTestId('card-header-progress-tap-target'));
 
     await waitFor(() => expect(getByText('2/12 verificados')).toBeTruthy());
 

@@ -278,7 +278,11 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                   />
                 )}
                 <Pressable
-                  style={({ pressed }) => [styles.deckMain, pressed && styles.deckMainPressed]}
+                  style={({ pressed }) => [
+                    styles.deckMain,
+                    completed ? styles.deckMainCompleted : styles.deckMainDefault,
+                    pressed && styles.deckMainPressed,
+                  ]}
                   onPress={() => handleDeckPress(deck.id)}
                   hitSlop={12}
                   accessibilityRole="button"
@@ -361,11 +365,11 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   errorState: {
     flex: 1,
@@ -391,20 +395,20 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   retryButton: {
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: COLORS.ember,
+    borderColor: COLORS.borderSoft,
   },
   retryButtonPressed: {
     opacity: 0.88,
   },
   retryButtonText: {
-    color: COLORS.emberGlow,
+    color: COLORS.text,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
@@ -414,53 +418,60 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: SPACING.block,
-    gap: SPACING.sm,
+    gap: SPACING.md,
   },
   title: {
     fontSize: 44,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.serif,
     letterSpacing: -1.1,
     lineHeight: 44,
   },
   headerRule: {
-    height: 4,
-    backgroundColor: COLORS.heavyRule,
+    height: 1,
+    backgroundColor: COLORS.borderSoft,
   },
   headerPreface: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   deckList: {
-    gap: SPACING.dense,
+    gap: SPACING.lg,
   },
   deckCard: {
-    borderRadius: RADII.md,
+    borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
   },
   deckCardLight: {
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.borderSoft,
   },
   deckCardCompleted: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
+    backgroundColor: COLORS.paperBurn,
+    borderColor: withAlpha(COLORS.successFill, 0.45),
   },
   completedEdge: {
-    height: 2,
+    height: 3,
   },
   deckMain: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    padding: SPACING.inset,
-    minHeight: 96,
-    gap: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.inset,
+    minHeight: 110,
+    gap: SPACING.lg,
+  },
+  deckMainDefault: {
+    backgroundColor: COLORS.surface,
+  },
+  deckMainCompleted: {
+    backgroundColor: COLORS.paperBurn,
   },
   deckMainPressed: {
     opacity: 0.88,
@@ -474,14 +485,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: SPACING.md,
-    marginBottom: SPACING.compact,
+    marginBottom: SPACING.sm,
   },
   deckTitle: {
     flex: 1,
-    fontSize: 26,
-    lineHeight: 28,
+    fontSize: 31,
+    lineHeight: 34,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.serif,
   },
   deckTitleLight: {
     color: COLORS.ink,
@@ -490,19 +501,19 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   verifiedPill: {
-    backgroundColor: COLORS.successFill,
-    borderRadius: RADII.sm,
+    backgroundColor: COLORS.paperBurn,
+    borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: COLORS.successFill,
     paddingHorizontal: SPACING.sm,
-    paddingVertical: 2,
+    paddingVertical: SPACING.xs,
   },
   verifiedPillText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
+    color: COLORS.emberGlow,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.5,
+    letterSpacing: 0.8,
   },
   deckMetaRow: {
     flexDirection: 'row',
@@ -519,21 +530,21 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   deckCountCompleted: {
-    color: COLORS.bodySlate,
+    color: COLORS.emberGlow,
   },
   deckProgressTrack: {
-    height: PROGRESS_BAR.height + 3,
+    height: PROGRESS_BAR.height + 2,
     borderRadius: PROGRESS_BAR.borderRadius + 2,
     overflow: 'hidden',
     borderWidth: 1,
   },
   deckProgressTrackActive: {
-    backgroundColor: COLORS.mutedSurface,
+    backgroundColor: COLORS.paperSinged,
     borderColor: COLORS.borderSoft,
   },
   deckProgressTrackCompleted: {
-    backgroundColor: withAlpha(COLORS.successFill, 0.16),
-    borderColor: withAlpha(COLORS.successFill, 0.3),
+    backgroundColor: withAlpha(COLORS.successFill, 0.1),
+    borderColor: withAlpha(COLORS.successFill, 0.18),
   },
   deckProgressFill: {
     height: '100%',
@@ -546,46 +557,53 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.successFill,
   },
   deckIndex: {
-    fontSize: TYPE_SCALE.title,
+    fontSize: 24,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.6,
+    fontFamily: FONT_FAMILIES.serif,
+    letterSpacing: -0.2,
     lineHeight: 24,
-    minWidth: 36,
+    minWidth: 34,
     textAlign: 'center',
   },
   deckIndexDefault: {
-    color: COLORS.ink,
+    color: COLORS.textSecondary,
   },
   deckIndexCompleted: {
-    color: COLORS.ember,
+    color: COLORS.emberGlow,
   },
   refazerButton: {
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.paperBurn,
     borderTopWidth: 1,
-    borderTopColor: COLORS.successFill,
-    paddingHorizontal: SPACING.inset,
+    borderTopColor: withAlpha(COLORS.successFill, 0.18),
+    paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
-    minHeight: 48,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
   },
   refazerText: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.sm,
     color: COLORS.emberGlow,
     fontWeight: FONT_WEIGHT.medium,
     fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.2,
   },
   supportBlock: {
-    marginTop: SPACING.xxxl,
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.hairline,
+    marginTop: SPACING.xxl,
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    borderRadius: RADII.xl,
+    backgroundColor: COLORS.surface,
   },
   supportText: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.sm,
     fontWeight: FONT_WEIGHT.medium,
-    color: COLORS.bodySlate,
+    color: COLORS.textSecondary,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.sansSerif,
     textAlign: 'center',

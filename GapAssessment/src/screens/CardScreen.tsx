@@ -9,6 +9,7 @@ import {
   BackHandler,
   ScrollView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -34,7 +35,9 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
+  const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { deckId } = route.params;
   const deck = getDeckById(deckId);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -126,6 +129,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
+  const progressRatio = totalCards > 0 ? (currentIndex + 1) / totalCards : 0;
+  const screenHorizontalInset = Math.round(windowWidth * 0.1);
+  const screenVerticalInset = Math.round(windowHeight * 0.1);
+  const screenBottomInset = screenVerticalInset + Math.round(windowHeight * 0.03);
 
   useFocusEffect(
     useCallback(() => {
@@ -259,13 +266,13 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       { translateX: translateX.value },
       {
         rotate: `${interpolate(
-          translateX.value,
+          isWeb ? 0 : translateX.value,
           [-SCREEN_WIDTH * 0.5, 0, SCREEN_WIDTH * 0.5],
           [-1.2, 0, 1.2],
           Extrapolation.CLAMP
         )}deg`,
       },
-      { scale: 1 + isHovered.value * 0.004 },
+      { scale: isWeb ? 1 : 1 + isHovered.value * 0.004 },
     ],
   }));
 
@@ -350,30 +357,24 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         styles.container,
         screenTransitionStyle,
         {
-          paddingTop: insets.top + SPACING.sm,
-          paddingBottom: insets.bottom + SPACING.sm,
+          paddingTop: insets.top + screenVerticalInset,
+          paddingBottom: insets.bottom + screenBottomInset,
+          paddingHorizontal: screenHorizontalInset,
         },
       ]}
     >
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTopRow}>
-          <Pressable
-            onPress={handleBackNavigation}
-            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para a tela inicial"
-          >
-            <Text style={styles.backText}>VOLTAR</Text>
-          </Pressable>
-          <View style={styles.counterCapsule}>
-            <Text style={styles.counterCapsuleText}>
-              {String(currentIndex + 1).padStart(2, '0')}/{String(totalCards).padStart(2, '0')}
-            </Text>
-          </View>
+      <Pressable
+        onPress={handleBackNavigation}
+        style={({ pressed }) => [styles.header, pressed && styles.pressed]}
+        hitSlop={8}
+        testID="card-header-progress-tap-target"
+        accessible={false}
+      >
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${Math.min(progressRatio * 100, 100)}%` }]} />
         </View>
-      </View>
+      </Pressable>
 
       {/* Card */}
       <GestureDetector gesture={panGesture}>
@@ -414,6 +415,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               >
                 <Text style={styles.cardEyebrow}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
                 <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
+                <View style={styles.cardDivider} />
                 <View style={styles.dicaBox}>
                   <Text style={styles.sectionStamp}>DICA</Text>
                   <Text style={styles.dicaText}>{currentCard.dica}</Text>
@@ -484,7 +486,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   centerState: {
     flex: 1,
@@ -547,62 +549,33 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   header: {
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    gap: SPACING.compact,
-  },
-  headerTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    paddingHorizontal: 0,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xl,
+    gap: SPACING.md,
   },
   pressed: {
     opacity: 0.88,
   },
-  backButton: {
-    minHeight: 44,
-    minWidth: 44,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.compact,
-    justifyContent: 'center',
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    backgroundColor: COLORS.surface,
+  progressTrack: {
+    height: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperSinged,
+    overflow: 'hidden',
   },
-  backText: {
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
-  },
-  counterCapsule: {
-    minWidth: 78,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.compact,
-    borderWidth: 2,
-    borderColor: COLORS.singed,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.paperBurn,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  counterCapsuleText: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.emberGlow,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+  progressFill: {
+    height: '100%',
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.ember,
   },
   card: {
     flex: 1,
-    marginHorizontal: SPACING.lg,
-    marginTop: SPACING.sm,
+    marginTop: 0,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.md,
+    borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
+    borderColor: COLORS.borderSoft,
   },
   cardBody: {
     flex: 1,
@@ -611,8 +584,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardContentInner: {
-    padding: SPACING.xl,
-    paddingBottom: SPACING.md,
+    paddingTop: SPACING.xxl,
+    paddingHorizontal: SPACING.xl,
+    paddingBottom: SPACING.xl,
   },
   swipeLabel: {
     position: 'absolute',
@@ -620,25 +594,25 @@ const styles = StyleSheet.create({
     zIndex: 10,
     paddingHorizontal: SPACING.compact,
     paddingVertical: SPACING.xs,
-    borderRadius: 2,
+    borderRadius: RADII.pill,
     borderWidth: 1,
   },
   jaFizLabel: {
     right: SPACING.xl,
-    backgroundColor: COLORS.successSurface,
+    backgroundColor: COLORS.surface,
     borderColor: COLORS.successFill,
   },
   precisoLabel: {
     left: SPACING.xl,
-    backgroundColor: COLORS.warningSurface,
+    backgroundColor: COLORS.surface,
     borderColor: COLORS.warningFill,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.inverseText,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.6,
+    letterSpacing: 0.8,
   },
   swipeLabelTextWarm: {
     color: COLORS.ink,
@@ -651,67 +625,64 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
-    marginBottom: SPACING.compact,
+    letterSpacing: 1.6,
+    marginBottom: SPACING.md,
+    textAlign: 'left',
   },
   affirmacao: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     marginBottom: SPACING.lg,
-    lineHeight: 30,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    lineHeight: 36,
+    fontFamily: FONT_FAMILIES.serif,
     letterSpacing: -0.4,
+    textAlign: 'left',
+  },
+  cardDivider: {
+    height: 1,
+    backgroundColor: COLORS.borderSoft,
+    marginBottom: SPACING.lg,
   },
   dicaBox: {
-    backgroundColor: COLORS.mutedSurface,
-    borderRadius: RADII.md,
-    padding: SPACING.dense,
+    paddingTop: SPACING.sm,
     marginBottom: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
+    gap: SPACING.md,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
-    marginBottom: SPACING.compact,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    borderRadius: 2,
-    backgroundColor: COLORS.surface,
+    letterSpacing: 1.4,
   },
   dicaText: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
-    lineHeight: 22,
+    lineHeight: 24,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   passosBox: {
-    backgroundColor: COLORS.mutedSurface,
-    borderRadius: RADII.md,
-    padding: SPACING.dense,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    gap: SPACING.compact,
+    paddingTop: SPACING.lg,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSoft,
+    gap: SPACING.sm,
   },
   passoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: SPACING.sm,
+    gap: SPACING.md,
+    paddingVertical: SPACING.xs,
   },
   stepBadge: {
-    minWidth: 22,
-    height: 22,
+    minWidth: 26,
+    height: 26,
     borderWidth: 1,
-    borderColor: COLORS.heavyRule,
-    borderRadius: 2,
-    backgroundColor: COLORS.surface,
+    borderColor: COLORS.borderSoft,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperBurn,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -726,34 +697,34 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
-    lineHeight: 20,
+    lineHeight: 22,
     fontFamily: FONT_FAMILIES.sansSerif,
   },
   buttonRow: {
     flexDirection: 'row',
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.md,
     paddingBottom: SPACING.md,
     gap: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: COLORS.heavyRule,
+    borderTopColor: COLORS.borderSoft,
     backgroundColor: COLORS.surface,
   },
   button: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 52,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.md,
+    borderRadius: RADII.lg,
     borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.paperBurn,
+    borderColor: COLORS.borderSoft,
   },
   jaFizButton: {
-    backgroundColor: COLORS.successSurface,
+    backgroundColor: COLORS.successFill,
     borderColor: COLORS.successFill,
   },
   buttonTextPrimary: {
@@ -772,8 +743,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: TYPE_SCALE.sm,
     color: COLORS.textSecondary,
-    paddingBottom: 8,
+    paddingTop: SPACING.sm,
+    paddingBottom: 0,
     fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
   },
 });
