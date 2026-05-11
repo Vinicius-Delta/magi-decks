@@ -63,17 +63,17 @@ export const RADII = {
 } as const;
 
 export const TYPE_SCALE = {
-  xs: 12,
-  sm: 13,
-  base: 14,
-  label: 14,
-  body: 15,
-  title: 32,
-  headline: 34,
-  section: 24,
-  display: 54,
-  hero: 36,
-  heroTitle: 36,
+  xs: 11,
+  sm: 12,
+  base: 13,
+  label: 13,
+  body: 14,
+  title: 28,
+  headline: 30,
+  section: 22,
+  display: 48,
+  hero: 32,
+  heroTitle: 32,
 } as const;
 
 export const FONT_FAMILIES = {
