@@ -7,14 +7,17 @@ import {
   ScrollView,
   BackHandler,
   Platform,
+  AccessibilityInfo,
 } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
+  withTiming,
   interpolate,
   Extrapolation,
   runOnJS,
+  Easing,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -132,7 +135,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
   const entranceProgress = useSharedValue(0);
+  const screenOpacity = useSharedValue(1);
+  const screenTranslateY = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
 
   const handleBackToHome = useCallback(() => {
@@ -184,8 +190,51 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     loadReview();
   }, [loadReview]);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then((enabled) => {
+          if (isMounted) {
+            setIsReducedMotion(enabled);
+          }
+        })
+        .catch(() => {
+          if (isMounted) {
+            setIsReducedMotion(false);
+          }
+        });
+    }
+
+    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
+      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
+      : null;
+
+    return () => {
+      isMounted = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
+      if (isReducedMotion) {
+        screenOpacity.value = 1;
+        screenTranslateY.value = 0;
+      } else {
+        screenOpacity.value = 0;
+        screenTranslateY.value = 16;
+        screenOpacity.value = withTiming(1, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+        screenTranslateY.value = withTiming(0, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+      }
+
       if (Platform.OS !== 'android') {
         return undefined;
       }
@@ -196,7 +245,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       });
 
       return () => subscription.remove();
-    }, [handleBackToHome])
+    }, [handleBackToHome, isReducedMotion, screenOpacity, screenTranslateY])
   );
 
   const titleStyle = useAnimatedStyle(() => ({
@@ -211,6 +260,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     transform: [
       { scale: interpolate(entranceProgress.value, [0, 0.4], [0.92, 1], Extrapolation.CLAMP) },
     ],
+  }));
+
+  const screenTransitionStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+    transform: [{ translateY: screenTranslateY.value }],
   }));
 
   const toggleExpand = useCallback((cardId: string) => {
@@ -253,13 +307,14 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.container,
         {
           paddingTop: insets.top + SPACING.sm,
           paddingBottom: insets.bottom + SPACING.lg,
         },
+        screenTransitionStyle,
       ]}
     >
       {/* Header */}
@@ -298,11 +353,21 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       >
         {flaggedCards.length === 0 ? (
           <Animated.View style={[styles.emptyState, emptyStyle]}>
-            <Text style={styles.itemEyebrow}>REVISAO CONCLUIDA</Text>
-            <Text style={styles.emptyTitle}>Nenhum item para melhorar</Text>
+            <View style={styles.resultHeaderRow}>
+              <Text style={styles.itemEyebrow}>RESULTADO</Text>
+              <View style={styles.approvedBadge}>
+                <Text style={styles.approvedBadgeText}>APROVADO</Text>
+              </View>
+            </View>
+            <View style={styles.resultReading}>
+              <Text style={styles.resultCount}>{String(totalCards).padStart(2, '0')}</Text>
+              <Text style={styles.resultCountSub}>
+                {totalCards === 1 ? 'item verificado' : 'itens verificados'}
+              </Text>
+            </View>
             <View style={styles.itemDivider} />
             <Text style={styles.emptySubtitle}>
-              Seus materiais passaram em todos os criterios desta avaliacao.
+              Nenhum ponto crítico identificado. Seus materiais passaram em todos os critérios desta avaliação.
             </Text>
           </Animated.View>
         ) : (
@@ -322,7 +387,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
         )}
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -395,7 +460,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xl,
-    gap: SPACING.lg,
+    gap: 0,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -574,15 +639,45 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.block,
     paddingBottom: SPACING.block,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.successSurface,
     borderRadius: RADII.xl,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.successSurface,
   },
-  emptyTitle: {
-    fontSize: TYPE_SCALE.section,
+  resultHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  approvedBadge: {
+    backgroundColor: COLORS.successFill,
+    borderRadius: RADII.sm,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+  },
+  approvedBadgeText: {
+    fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
+    color: COLORS.surface,
+    letterSpacing: 1.0,
+  },
+  resultReading: {
+    marginTop: SPACING.xl,
+    gap: SPACING.xs,
+  },
+  resultCount: {
+    fontSize: TYPE_SCALE.display,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    color: COLORS.ink,
+    lineHeight: TYPE_SCALE.display,
+    letterSpacing: -1.8,
+  },
+  resultCountSub: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.bodySlate,
+    fontFamily: FONT_FAMILIES.regular,
   },
   emptySubtitle: {
     fontSize: TYPE_SCALE.body,

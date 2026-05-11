@@ -14,6 +14,9 @@ export function RootNavigator() {
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',
+        animationDuration: 220,
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
       }}
     >
       <Stack.Screen name="Home" component={HomeScreen} />
@@ -21,7 +24,10 @@ export function RootNavigator() {
       <Stack.Screen
         name="Review"
         component={ReviewScreen}
-        options={{ animation: 'fade' }}
+        options={{
+          animation: 'fade',
+          animationDuration: 200,
+        }}
       />
     </Stack.Navigator>
   );

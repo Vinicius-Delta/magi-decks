@@ -52,6 +52,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const hintOpacity = useSharedValue(1);
+  const cardOpacity = useSharedValue(1);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -188,15 +189,25 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       return;
     }
 
+    cardOpacity.value = 0;
     setCurrentIndex(nextIndex);
     setIsAnimating(false);
-  }, [currentIndex, deck, deckId, navigation, translateX]);
 
-  const handleResponse = useCallback(
+    if (isReducedMotion) {
+      cardOpacity.value = 1;
+    } else {
+      setTimeout(() => {
+        cardOpacity.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.quad) });
+      }, 16);
+    }
+  }, [currentIndex, deck, deckId, isReducedMotion, navigation, translateX, cardOpacity]);
+
+  const doSaveAndAdvance = useCallback(
     async (response: CardResponse) => {
-      if (!currentCard || isAnimating) return;
-      setIsAnimating(true);
-
+      if (!currentCard) {
+        setIsAnimating(false);
+        return;
+      }
       try {
         await saveResponse(deckId, currentCard.id, response);
         goToNext();
@@ -206,15 +217,32 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         setScreenError('Nao foi possivel salvar sua resposta.');
       }
     },
-    [goToNext, currentCard, deckId, isAnimating]
+    [currentCard, deckId, goToNext]
+  );
+
+  const handleResponse = useCallback(
+    (response: CardResponse) => {
+      if (!currentCard || isAnimating) return;
+      setIsAnimating(true);
+
+      if (isReducedMotion) {
+        doSaveAndAdvance(response);
+        return;
+      }
+
+      const flyX = response === 'ja-fiz' ? SCREEN_WIDTH * 1.4 : -SCREEN_WIDTH * 1.4;
+      translateX.value = withTiming(flyX, { duration: 180, easing: Easing.bezier(0.4, 0, 1, 1) });
+      cardOpacity.value = withTiming(0, { duration: 150, easing: Easing.out(Easing.quad) });
+      setTimeout(() => { doSaveAndAdvance(response); }, 185);
+    },
+    [currentCard, isAnimating, isReducedMotion, doSaveAndAdvance, translateX, cardOpacity]
   );
 
   const animateSwipe = useCallback(
     (direction: 'left' | 'right') => {
-      translateX.value = withTiming(0, { duration: 160 });
-      runOnJS(handleResponse)(direction === 'right' ? 'ja-fiz' : 'preciso-melhorar');
+      handleResponse(direction === 'right' ? 'ja-fiz' : 'preciso-melhorar');
     },
-    [handleResponse, translateX]
+    [handleResponse]
   );
 
   const panGesture = Platform.OS === 'web'
@@ -270,6 +298,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         });
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: cardOpacity.value,
     transform: [
       { translateX: translateX.value },
       {
