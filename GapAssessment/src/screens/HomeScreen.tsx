@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   Alert,
+  type DimensionValue,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
@@ -259,7 +260,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             const completed = isCompleted(deck.id);
             const hasArchived = archivedResults[deck.id];
             const cardAnimStyle = index === 0 ? card1Style : card2Style;
-            const progressWidth = progress.answered > 0
+            const progressWidth: DimensionValue = progress.answered > 0
               ? `${Math.max(progress.ratio * 100, 6)}%`
               : '0%';
 
@@ -379,20 +380,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.block,
   },
   errorTitle: {
-    fontSize: TYPE_SCALE.section,
+    fontSize: TYPE_SCALE.headline,
+    lineHeight: 36,
+    letterSpacing: -1,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   errorText: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.regular,
     color: COLORS.textMuted,
-    lineHeight: 20,
+    lineHeight: 22,
     textAlign: 'center',
     marginBottom: SPACING.xl,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   retryButton: {
     backgroundColor: COLORS.surface,
@@ -409,9 +413,10 @@ const styles = StyleSheet.create({
   },
   retryButtonText: {
     color: COLORS.text,
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.6,
+    fontFamily: FONT_FAMILIES.bold,
   },
   content: {
     paddingHorizontal: SPACING.screen,
@@ -421,24 +426,23 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   title: {
-    fontSize: 44,
+    fontSize: TYPE_SCALE.display,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.serif,
-    letterSpacing: -1.1,
-    lineHeight: 44,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -1.8,
+    lineHeight: 54,
   },
   headerRule: {
     height: 1,
     backgroundColor: COLORS.borderSoft,
   },
   headerPreface: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.bold,
     color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.6,
   },
   deckList: {
     gap: SPACING.lg,
@@ -485,14 +489,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: SPACING.md,
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.xxs,
   },
   deckTitle: {
     flex: 1,
-    fontSize: 31,
+    fontSize: TYPE_SCALE.title,
     lineHeight: 34,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.serif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   deckTitleLight: {
     color: COLORS.ink,
@@ -509,11 +513,11 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xs,
   },
   verifiedPillText: {
-    fontSize: TYPE_SCALE.xs,
+    fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.emberGlow,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.6,
   },
   deckMetaRow: {
     flexDirection: 'row',
@@ -522,9 +526,10 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   deckCount: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    letterSpacing: 0.6,
+    fontFamily: FONT_FAMILIES.bold,
   },
   deckCountLight: {
     color: COLORS.ink,
@@ -557,11 +562,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.successFill,
   },
   deckIndex: {
-    fontSize: 24,
+    fontSize: TYPE_SCALE.title,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.serif,
-    letterSpacing: -0.2,
-    lineHeight: 24,
+    fontFamily: FONT_FAMILIES.bold,
+    lineHeight: 34,
     minWidth: 34,
     textAlign: 'center',
   },
@@ -582,11 +586,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   refazerText: {
-    fontSize: TYPE_SCALE.sm,
+    fontSize: TYPE_SCALE.label,
     color: COLORS.emberGlow,
-    fontWeight: FONT_WEIGHT.medium,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.2,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.6,
   },
   supportBlock: {
     marginTop: SPACING.xxl,
@@ -601,11 +605,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   supportText: {
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.medium,
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.regular,
     color: COLORS.textSecondary,
-    lineHeight: 20,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.regular,
     textAlign: 'center',
   },
   footer: {
@@ -618,11 +622,11 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   footerText: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.medium,
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.regular,
     color: COLORS.bodySlate,
-    lineHeight: 20,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.regular,
     textAlign: 'center',
   },
 });

@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 // Semantic token names describe the ritual role each color plays, not a literal hue.
 export const COLORS = {
   primary: '#2A231E',
@@ -68,27 +66,28 @@ export const TYPE_SCALE = {
   xs: 12,
   sm: 13,
   base: 14,
+  label: 14,
   body: 15,
-  title: 18,
-  headline: 20,
+  title: 32,
+  headline: 34,
   section: 24,
-  display: 32,
+  display: 54,
   hero: 36,
   heroTitle: 36,
 } as const;
 
 export const FONT_FAMILIES = {
-  serif: Platform.select({
-    ios: 'Georgia',
-    android: 'serif',
-    web: 'Iowan Old Style, Georgia, Times New Roman, serif',
-    default: 'serif',
-  }) as string,
-  sansSerif: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif",
+  regular: 'WorkSans_400Regular',
+  medium: 'WorkSans_500Medium',
+  semibold: 'WorkSans_600SemiBold',
+  bold: 'WorkSans_700Bold',
+  sansSerif: 'WorkSans_400Regular',
+  serif: 'WorkSans_700Bold',
 } as const;
 
 export const FONT_WEIGHT = {
   light: '400',
+  regular: '400',
   medium: '500',
   semibold: '600',
   bold: '700',

@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.2,
   },
 });

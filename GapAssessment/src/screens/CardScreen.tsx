@@ -51,6 +51,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const isHovered = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
+  const hintOpacity = useSharedValue(1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      hintOpacity.value = withTiming(0, { duration: 500 });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [hintOpacity]);
 
   useEffect(() => {
     let isMounted = true;
@@ -130,9 +138,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
   const progressRatio = totalCards > 0 ? (currentIndex + 1) / totalCards : 0;
-  const screenHorizontalInset = Math.round(windowWidth * 0.1);
-  const screenVerticalInset = Math.round(windowHeight * 0.1);
-  const screenBottomInset = screenVerticalInset + Math.round(windowHeight * 0.03);
+  const screenHorizontalInset = Math.round(windowWidth * 0.05);
+  const screenVerticalInset = Math.round(windowHeight * 0.025);
+  const screenBottomInset = Math.round(windowHeight * 0.025);
 
   useFocusEffect(
     useCallback(() => {
@@ -295,6 +303,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       Extrapolation.CLAMP
     ),
   }));
+
+  const hintAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: hintOpacity.value,
+  }));
+
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
     transform: [{ translateX: screenTranslateX.value }],
@@ -364,56 +377,87 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       ]}
     >
       {/* Header */}
-      <Pressable
-        onPress={handleBackNavigation}
-        style={({ pressed }) => [styles.header, pressed && styles.pressed]}
-        hitSlop={8}
-        testID="card-header-progress-tap-target"
-        accessible={false}
-      >
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.min(progressRatio * 100, 100)}%` }]} />
+      <View style={styles.headerContainer}>
+        <View style={styles.headerTopRow}>
+          <Pressable onPress={handleBackNavigation} hitSlop={16} style={styles.headerBackButton}>
+            <Text style={styles.headerBackIcon}>‹</Text>
+          </Pressable>
+          <View style={styles.headerTitleBlock}>
+            <Text style={styles.deckTitleText}>{deck.title}</Text>
+          </View>
+          <View style={styles.headerRightSpacer} />
         </View>
-      </Pressable>
+
+        <Pressable
+          onPress={handleBackNavigation}
+          style={({ pressed }) => [styles.progressTrackWrap, pressed && styles.pressed]}
+          hitSlop={8}
+          testID="card-header-progress-tap-target"
+          accessible={false}
+        >
+          <View style={styles.segmentedProgressContainer}>
+            {Array.from({ length: totalCards }).map((_, idx) => (
+              <View
+                key={idx}
+                style={[
+                  styles.segment,
+                  idx <= currentIndex && styles.segmentActive,
+                ]}
+              />
+            ))}
+          </View>
+        </Pressable>
+      </View>
 
       {/* Card */}
-      <GestureDetector gesture={panGesture}>
-        <Animated.View
-          style={[
-            styles.card,
-            cardAnimatedStyle,
-            Platform.select({
-              web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
+      <View style={styles.cardStackContainer}>
+        <View style={styles.decorativeCardBack} />
+        <View style={styles.decorativeCardFront} />
+        <GestureDetector gesture={panGesture}>
+          <Animated.View
+            style={[
+              styles.card,
+              cardAnimatedStyle,
+              Platform.select({
+                web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
+                default: {},
+              }),
+            ]}
+            {...Platform.select({
+              web: {
+                onMouseEnter: () => {
+                  isHovered.value = 1;
+                },
+                onMouseLeave: () => {
+                  isHovered.value = 0;
+                },
+              },
               default: {},
-            }),
-          ]}
-          {...Platform.select({
-            web: {
-              onMouseEnter: () => {
-                isHovered.value = 1;
-              },
-              onMouseLeave: () => {
-                isHovered.value = 0;
-              },
-            },
-            default: {},
-          })}
-        >
-          <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-            <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>JA FIZ</Text>
-          </Animated.View>
-          <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-            <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>REVISAR</Text>
-          </Animated.View>
+            })}
+          >
+            <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>JA FIZ</Text>
+            </Animated.View>
+            <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>REVISAR</Text>
+            </Animated.View>
 
-          <View key={currentCard.id} style={styles.cardBody}>
+            <View key={currentCard.id} style={styles.cardBody}>
               <ScrollView
-                style={styles.cardContent}
+                style={[
+                  styles.cardContent,
+                  Platform.select({
+                    web: styles.cardContentWeb,
+                    default: null,
+                  }),
+                ]}
                 contentContainerStyle={styles.cardContentInner}
-                showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={Platform.OS === 'web'}
                 scrollEnabled={!isAnimating && !isDragging}
               >
-                <Text style={styles.cardEyebrow}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
+                <View style={styles.cardEyebrowBadge}>
+                  <Text style={styles.cardEyebrowText}>CARTÃO {String(currentIndex + 1).padStart(2, '0')}</Text>
+                </View>
                 <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
                 <View style={styles.cardDivider} />
                 <View style={styles.dicaBox}>
@@ -433,52 +477,53 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                 </View>
               </ScrollView>
             </View>
+          </Animated.View>
+        </GestureDetector>
+      </View>
 
-          {/* Buttons */}
-          <View style={styles.buttonRow}>
-            {!isAnimating && (
-              <>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.button,
-                    styles.precisoButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => handleResponse('preciso-melhorar')}
-                  hitSlop={12}
-                  accessibilityRole="button"
-                  accessibilityLabel="Responder preciso melhorar"
-                  accessibilityHint="Marca este item para revisao futura."
-                >
-                  <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
-                </Pressable>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.button,
-                    styles.jaFizButton,
-                    pressed && styles.pressed,
-                  ]}
-                  onPress={() => handleResponse('ja-fiz')}
-                  hitSlop={12}
-                  accessibilityRole="button"
-                  accessibilityLabel="Responder ja fez"
-                  accessibilityHint="Marca este item como concluido e avanca para o proximo card."
-                >
-                  <Text style={styles.buttonTextPrimary}>Já fiz</Text>
-                </Pressable>
-              </>
-            )}
-          </View>
-        </Animated.View>
-      </GestureDetector>
+      {/* Detached Buttons */}
+      <View style={styles.detachedButtonRow}>
+        {!isAnimating && (
+          <>
+            <Pressable
+              style={({ pressed }) => [
+                styles.button,
+                styles.precisoButton,
+                pressed && styles.pressed,
+              ]}
+              onPress={() => handleResponse('preciso-melhorar')}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Responder preciso melhorar"
+              accessibilityHint="Marca este item para revisao futura."
+            >
+              <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [
+                styles.button,
+                styles.jaFizButton,
+                pressed && styles.pressed,
+              ]}
+              onPress={() => handleResponse('ja-fiz')}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Responder ja fez"
+              accessibilityHint="Marca este item como concluido e avanca para o proximo card."
+            >
+              <Text style={styles.buttonTextPrimary}>Já fiz</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
 
       {/* Swipe hint */}
-      <Text style={styles.swipeHint}>
+      <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
         {Platform.select({
           web: 'Arraste ← → para responder',
           default: 'Swipe ← → para responder',
         })}
-      </Text>
+      </Animated.Text>
     </Animated.View>
   );
 }
@@ -501,7 +546,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   stateText: {
     fontSize: TYPE_SCALE.base,
@@ -509,7 +554,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     marginTop: SPACING.md,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   stateActions: {
     flexDirection: 'row',
@@ -530,7 +575,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   secondaryAction: {
     borderRadius: RADII.md,
@@ -546,26 +591,98 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
-  header: {
+  headerContainer: {
     paddingHorizontal: 0,
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xl,
-    gap: SPACING.md,
+    gap: SPACING.lg,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerBackButton: {
+    padding: SPACING.xs,
+    width: 44,
+  },
+  headerBackIcon: {
+    fontSize: 28,
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.regular,
+    lineHeight: 32,
+  },
+  headerTitleBlock: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+  },
+  deckTitleText: {
+    fontSize: 16,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.bold,
+    textAlign: 'center',
+    letterSpacing: -0.1,
+  },
+  headerRightSpacer: {
+    width: 44,
+  },
+  progressTrackWrap: {
+    paddingHorizontal: SPACING.xs,
   },
   pressed: {
     opacity: 0.88,
   },
-  progressTrack: {
+  segmentedProgressContainer: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
     height: 6,
+    width: '100%',
+  },
+  cardStackContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  decorativeCardBack: {
+    position: 'absolute',
+    top: SPACING.lg,
+    right: SPACING.lg,
+    bottom: SPACING.lg,
+    left: SPACING.lg,
+    backgroundColor: COLORS.paperBurn,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    opacity: 0.8,
+    transform: [{ translateY: SPACING.section }],
+    pointerEvents: 'none',
+    zIndex: 1,
+  },
+  decorativeCardFront: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.sm,
+    bottom: SPACING.sm,
+    left: SPACING.sm,
+    backgroundColor: COLORS.ritualPause,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    opacity: 0.94,
+    transform: [{ translateY: SPACING.xl }],
+    pointerEvents: 'none',
+    zIndex: 2,
+  },
+  segment: {
+    flex: 1,
     borderRadius: RADII.pill,
     backgroundColor: COLORS.paperSinged,
-    overflow: 'hidden',
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: RADII.pill,
+  segmentActive: {
     backgroundColor: COLORS.ember,
   },
   card: {
@@ -576,6 +693,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
+    zIndex: 3,
   },
   cardBody: {
     flex: 1,
@@ -583,6 +701,10 @@ const styles = StyleSheet.create({
   cardContent: {
     flex: 1,
   },
+  cardContentWeb: {
+    scrollbarWidth: 'thin',
+    scrollbarColor: 'rgba(101, 110, 93, 0.22) transparent',
+  } as any,
   cardContentInner: {
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xl,
@@ -611,7 +733,7 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.8,
   },
   swipeLabelTextWarm: {
@@ -620,14 +742,17 @@ const styles = StyleSheet.create({
   swipeLabelTextCool: {
     color: COLORS.ink,
   },
-  cardEyebrow: {
+  cardEyebrowBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'transparent',
+    marginBottom: SPACING.lg,
+  },
+  cardEyebrowText: {
     fontSize: TYPE_SCALE.xs,
     color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.6,
-    marginBottom: SPACING.md,
-    textAlign: 'left',
   },
   affirmacao: {
     fontSize: 30,
@@ -635,7 +760,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.lg,
     lineHeight: 36,
-    fontFamily: FONT_FAMILIES.serif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: -0.4,
     textAlign: 'left',
   },
@@ -655,14 +780,14 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.textSecondary,
     marginBottom: SPACING.xs,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.4,
   },
   dicaText: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 24,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   passosBox: {
     paddingTop: SPACING.lg,
@@ -691,24 +816,20 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.xs,
     color: COLORS.ink,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   passoText: {
     flex: 1,
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
     lineHeight: 22,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
-  buttonRow: {
+  detachedButtonRow: {
     flexDirection: 'row',
-    paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.md,
+    paddingTop: SPACING.section,
     paddingBottom: SPACING.md,
     gap: SPACING.md,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
-    backgroundColor: COLORS.surface,
   },
   button: {
     flex: 1,
@@ -731,13 +852,13 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   buttonTextSecondary: {
     fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   swipeHint: {
     textAlign: 'center',
@@ -745,7 +866,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     paddingTop: SPACING.sm,
     paddingBottom: 0,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0.1,
   },
 });

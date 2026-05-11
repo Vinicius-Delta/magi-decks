@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { Card, CardAnswer } from '../types';
@@ -82,9 +83,12 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
       <View style={styles.itemHeader}>
         <Text style={styles.itemTitle}>{card.affirmacao}</Text>
         <Animated.View style={[styles.expandIconWrap, iconStyle]}>
-          <Text style={styles.expandIcon}>+</Text>
+          <Svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.ink} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <Path d="m6 9 6 6 6-6" />
+          </Svg>
         </Animated.View>
       </View>
+      <View style={styles.itemDivider} />
       <Text style={styles.itemResumo}>{card.resumoDica}</Text>
 
       {isDetailMounted && (
@@ -130,7 +134,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [screenError, setScreenError] = useState<string | null>(null);
   const entranceProgress = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
-  const reviewedRatio = totalCards > 0 ? (totalCards - flaggedCards.length) / totalCards : 0;
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
@@ -260,26 +263,32 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       ]}
     >
       {/* Header */}
-      <View style={styles.header}>
+      <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>
           <Pressable
             onPress={handleBackToHome}
-            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-            hitSlop={12}
+            style={({ pressed }) => [styles.headerBackButton, pressed && styles.pressed]}
+            hitSlop={16}
             accessibilityRole="button"
             accessibilityLabel="Voltar ao inicio"
           >
-            <Text style={styles.backText}>VOLTAR</Text>
+            <Text style={styles.headerBackIcon}>‹</Text>
           </Pressable>
-          <View style={styles.counterCapsule}>
-            <Text style={styles.counterCapsuleText}>
-              {String(flaggedCards.length).padStart(2, '0')}/{String(totalCards).padStart(2, '0')}
+          <View style={styles.headerTitleBlock}>
+            <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisao'}</Text>
+          </View>
+          <View style={styles.headerRightSpacer} />
+        </View>
+
+        <Animated.View style={[styles.headerBody, titleStyle]}>
+          <View style={styles.headerMetaRow}>
+            <Text style={styles.headerMetaPrimary}>
+              {flaggedCards.length === 0
+                ? `${String(totalCards).padStart(2, '0')} itens verificados`
+                : `${flaggedCards.length} itens para trabalhar`}
             </Text>
           </View>
-        </View>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.min(reviewedRatio * 100, 100)}%` }]} />
-        </View>
+        </Animated.View>
       </View>
 
       <ScrollView
@@ -289,40 +298,28 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       >
         {flaggedCards.length === 0 ? (
           <Animated.View style={[styles.emptyState, emptyStyle]}>
-            <View style={[styles.summaryPill, styles.summaryPillVerified]}>
-              <Text style={[styles.summaryPillText, styles.summaryPillTextVerified]}>
-                {String(totalCards).padStart(2, '0')} itens verificados
-              </Text>
-            </View>
+            <Text style={styles.itemEyebrow}>REVISAO CONCLUIDA</Text>
             <Text style={styles.emptyTitle}>Nenhum item para melhorar</Text>
+            <View style={styles.itemDivider} />
             <Text style={styles.emptySubtitle}>
               Seus materiais passaram em todos os criterios desta avaliacao.
             </Text>
           </Animated.View>
         ) : (
-          <>
-            <Animated.Text style={[styles.title, titleStyle]}>Itens para melhorar</Animated.Text>
-            <View style={[styles.summaryPill, styles.summaryPillWarning]}>
-              <Text style={[styles.summaryPillText, styles.summaryPillTextWarning]}>
-                {flaggedCards.length} itens para trabalhar
-              </Text>
-            </View>
-
-            <View style={styles.list}>
-              {flaggedCards.map((card, index) => {
-                const isExpanded = expandedId === card.id;
-                return (
-                  <StaggerItem key={card.id} index={index} progress={entranceProgress}>
-                    <ReviewItem
-                      card={card}
-                      isExpanded={isExpanded}
-                      onPress={() => toggleExpand(card.id)}
-                    />
-                  </StaggerItem>
-                );
-              })}
-            </View>
-          </>
+          <View style={styles.list}>
+            {flaggedCards.map((card, index) => {
+              const isExpanded = expandedId === card.id;
+              return (
+                <StaggerItem key={card.id} index={index} progress={entranceProgress}>
+                  <ReviewItem
+                    card={card}
+                    isExpanded={isExpanded}
+                    onPress={() => toggleExpand(card.id)}
+                  />
+                </StaggerItem>
+              );
+            })}
+          </View>
         )}
       </ScrollView>
     </View>
@@ -347,7 +344,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     marginBottom: SPACING.sm,
     textAlign: 'center',
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   stateText: {
     fontSize: TYPE_SCALE.base,
@@ -355,7 +352,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
     marginTop: SPACING.md,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   stateActions: {
     flexDirection: 'row',
@@ -376,7 +373,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   secondaryAction: {
     borderRadius: RADII.lg,
@@ -392,84 +389,73 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
-  header: {
+  headerContainer: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xs,
-    paddingBottom: SPACING.md,
-    gap: SPACING.md,
+    paddingBottom: SPACING.xl,
+    gap: SPACING.lg,
   },
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  backButton: {
-    alignSelf: 'flex-start',
-    minHeight: 44,
-    minWidth: 44,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.compact,
-    justifyContent: 'center',
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    backgroundColor: COLORS.surface,
+  headerBackButton: {
+    padding: SPACING.xs,
+    width: 44,
   },
-  backText: {
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.8,
+  headerBackIcon: {
+    fontSize: 28,
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.regular,
+    lineHeight: 32,
   },
-  counterCapsule: {
-    minWidth: 78,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.compact,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    borderRadius: RADII.lg,
-    backgroundColor: COLORS.surface,
+  headerTitleBlock: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  counterCapsuleText: {
-    fontSize: TYPE_SCALE.base,
+  deckTitleText: {
+    fontSize: 16,
     color: COLORS.text,
     fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
+    textAlign: 'center',
+    letterSpacing: -0.1,
   },
-  progressTrack: {
-    height: 6,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperSinged,
-    overflow: 'hidden',
+  headerRightSpacer: {
+    width: 44,
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
+  headerBody: {
+    gap: SPACING.sm,
+    alignItems: 'center',
+  },
+  headerMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.md,
+    flexWrap: 'wrap',
+  },
+  headerMetaPrimary: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1.1,
+    textTransform: 'uppercase',
   },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: SPACING.xl,
-  },
-  title: {
-    fontSize: 42,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
-    marginBottom: SPACING.sm,
-    letterSpacing: -1.1,
-    lineHeight: 42,
-    fontFamily: FONT_FAMILIES.serif,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.xs,
   },
   list: {
     gap: SPACING.md,
-    marginTop: SPACING.lg,
   },
   pressed: {
     opacity: 0.88,
@@ -478,45 +464,51 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderRadius: RADII.xl,
     paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.inset,
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.inset,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
   },
   itemHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: SPACING.md,
+  },
+  itemEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1.4,
   },
   itemTitle: {
     flex: 1,
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 28,
-    fontFamily: FONT_FAMILIES.serif,
+    lineHeight: 26,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  itemDivider: {
+    height: 1,
+    backgroundColor: COLORS.borderSoft,
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.lg,
   },
   expandIconWrap: {
-    width: 30,
-    height: 30,
-    borderWidth: 1,
-    borderColor: COLORS.singed,
+    width: 32,
+    height: 32,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.paperSinged,
-  },
-  expandIcon: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.emberGlow,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    backgroundColor: COLORS.infoSurface,
   },
   itemResumo: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.textSecondary,
-    marginTop: SPACING.xs,
     lineHeight: 20,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   expandedContent: {
     marginTop: SPACING.lg,
@@ -532,14 +524,14 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.textSecondary,
     marginBottom: SPACING.xs,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.4,
   },
   dicaText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
     lineHeight: 22,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   passosBox: {
     gap: SPACING.compact,
@@ -567,18 +559,18 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   passoText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
     lineHeight: 20,
     flex: 1,
-    fontFamily: FONT_FAMILIES.sansSerif,
+    fontFamily: FONT_FAMILIES.regular,
   },
   emptyState: {
     alignItems: 'flex-start',
-    paddingTop: SPACING.section + SPACING.sm,
+    paddingTop: SPACING.block,
     paddingHorizontal: SPACING.block,
     paddingBottom: SPACING.block,
     borderWidth: 1,
@@ -590,41 +582,12 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
-    marginBottom: SPACING.sm,
-    fontFamily: FONT_FAMILIES.serif,
+    fontFamily: FONT_FAMILIES.bold,
   },
   emptySubtitle: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.textSecondary,
     lineHeight: 22,
-    fontFamily: FONT_FAMILIES.sansSerif,
-  },
-  summaryPill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    marginBottom: SPACING.md,
-  },
-  summaryPillVerified: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
-  },
-  summaryPillWarning: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
-  },
-  summaryPillText: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.sansSerif,
-    letterSpacing: 0.5,
-  },
-  summaryPillTextVerified: {
-    color: COLORS.emberGlow,
-  },
-  summaryPillTextWarning: {
-    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.regular,
   },
 });
