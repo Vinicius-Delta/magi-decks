@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Platform, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SmokeRing } from '@paper-design/shaders-react';
@@ -38,6 +38,18 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
   const scaleRef = useRef(targetScale);
   const frameRef = useRef<number | null>(null);
   const isWeb = Platform.OS === 'web';
+  const supportsWebGl2 = useMemo(() => {
+    if (!isWeb || typeof document === 'undefined') {
+      return false;
+    }
+
+    try {
+      const canvas = document.createElement('canvas');
+      return canvas.getContext('webgl2') !== null;
+    } catch {
+      return false;
+    }
+  }, [isWeb]);
   const enlargedBy = Math.max(0, scale - DEFAULT_SCALE);
   const layerOpacity = Math.min(0.4, 0.15 + enlargedBy * 0.16);
   const layerOffsetY = HOME_LAYER_LIFT * 0.35 + enlargedBy * 54;
@@ -80,8 +92,23 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
     };
   }, [isWeb, targetScale]);
 
-  if (!isWeb) {
-    return null;
+  if (!supportsWebGl2) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.paperWash} />
+        <LinearGradient
+          colors={[
+            withAlpha(COLORS.ash, 0.22),
+            withAlpha(COLORS.ash, 0.12),
+            withAlpha(COLORS.ash, 0.03),
+          ]}
+          locations={[0, 0.42, 1]}
+          start={{ x: 0.16, y: 0 }}
+          end={{ x: 0.72, y: 0.76 }}
+          style={styles.atmosphereVeil}
+        />
+      </View>
+    );
   }
 
   return (

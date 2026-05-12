@@ -1,11 +1,12 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { Animated } from 'react-native';
+import { Alert, Animated } from 'react-native';
 
 import { HomeScreen } from '../HomeScreen';
 import { CardScreen } from '../CardScreen';
 import { ReviewScreen } from '../ReviewScreen';
+import { getArchivedResult, loadDeckState } from '../../storage/deckStorage';
 import { loadMetrics } from '../../storage/metricsStorage';
 
 jest.setTimeout(20000);
@@ -66,9 +67,9 @@ function FlowHarness() {
 }
 
 describe('critical app flow', () => {
-  async function openDeck(getByLabelText: (matcher: RegExp | string) => unknown, deckTitle: RegExp) {
-    await waitFor(() => expect(getByLabelText(deckTitle)).toBeTruthy());
-    fireEvent.press(getByLabelText(deckTitle));
+  async function openDeck(getByLabelText: (matcher: RegExp | string) => unknown, actionLabel: RegExp) {
+    await waitFor(() => expect(getByLabelText(actionLabel)).toBeTruthy());
+    fireEvent.press(getByLabelText(actionLabel));
   }
 
   async function answerDeck(
@@ -88,6 +89,17 @@ describe('critical app flow', () => {
     }
   }
 
+  async function completeDeck(
+    getByLabelText: (matcher: RegExp | string) => unknown,
+    getByText: (matcher: RegExp | string) => unknown,
+    deckTitle: RegExp,
+    totalCards: number,
+    responseLabel: RegExp | string
+  ) {
+    await openDeck(getByLabelText, deckTitle);
+    await answerDeck(getByLabelText, getByText, totalCards, responseLabel);
+  }
+
   beforeEach(async () => {
     jest.restoreAllMocks();
     jest.spyOn(Animated, 'timing').mockImplementation(((value, config) => ({
@@ -102,11 +114,12 @@ describe('critical app flow', () => {
   });
 
   it('completes a deck, expands review details, and returns home with updated progress', async () => {
-    const { getAllByLabelText, getByLabelText, getByText, queryByText } = render(<FlowHarness />);
+    const { getAllByLabelText, getByLabelText, getByText, queryByLabelText, queryByText } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());
+    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    expect(getByText('Cada deck avalia uma parte da candidatura.')).toBeTruthy();
 
-    await openDeck(getByLabelText, /Abrir deck Portf/i);
+    await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await answerDeck(getByLabelText, getByText, 10, 'Responder preciso melhorar');
 
@@ -124,9 +137,10 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
-    await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());
-    expect(getByText('Verificado')).toBeTruthy();
-    expect(getByText('100% verificado')).toBeTruthy();
+    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    expect(getByText('10/10 itens checados')).toBeTruthy();
+    expect(getByText('Ver resumo')).toBeTruthy();
+    expect(queryByLabelText('Refazer avaliação')).toBeNull();
 
     await expect(loadMetrics()).resolves.toEqual({
       deckStarts: { portfolio: 1 },
@@ -138,7 +152,7 @@ describe('critical app flow', () => {
   it('resumes an in-progress deck from the first unanswered card after tapping the header area', async () => {
     const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
 
-    await openDeck(getByLabelText, /Abrir deck Curr/i);
+    await openDeck(getByLabelText, /Começar deck Curr/i);
 
   await waitFor(() => expect(getByLabelText(/Responder ja f(i|e)z/i)).toBeTruthy());
   fireEvent.press(getByLabelText(/Responder ja f(i|e)z/i));
@@ -151,9 +165,9 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     fireEvent.press(getByTestId('card-header-progress-tap-target'));
 
-    await waitFor(() => expect(getByText('2/12 verificados')).toBeTruthy());
+    await waitFor(() => expect(getByText('2/12 itens checados')).toBeTruthy());
 
-    await openDeck(getByLabelText, /Abrir deck Curr/i);
+    await openDeck(getByLabelText, /Continuar deck Curr/i);
 
     await waitFor(() => expect(getByLabelText('Responder ja fez')).toBeTruthy());
   });
@@ -161,14 +175,14 @@ describe('critical app flow', () => {
   it('records cross-deck engagement when a completed user starts the other deck', async () => {
     const { getByLabelText, getByText } = render(<FlowHarness />);
 
-    await openDeck(getByLabelText, /Abrir deck Portf/i);
+    await openDeck(getByLabelText, /Começar deck Portf/i);
     await answerDeck(getByLabelText, getByText, 10, /Responder ja f(i|e)z/i);
 
     await waitFor(() => expect(getByText(/Nenhum ponto crítico identificado/)).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
-    await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());
-    await openDeck(getByLabelText, /Abrir deck Curr/i);
+    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    await openDeck(getByLabelText, /Começar deck Curr/i);
 
     await waitFor(() => expect(getByLabelText('Responder ja fez')).toBeTruthy());
 
@@ -177,5 +191,83 @@ describe('critical app flow', () => {
       deckCompletions: { portfolio: 1 },
       crossDeckEngagements: 1,
     });
+  });
+
+  it('reopens review from a completed deck without archiving or resetting answers', async () => {
+    const { getByLabelText, getByText } = render(<FlowHarness />);
+
+    await completeDeck(getByLabelText, getByText, /Começar deck Portf/i, 10, 'Responder preciso melhorar');
+
+    await waitFor(() => expect(getByText('10 itens para trabalhar')).toBeTruthy());
+    fireEvent.press(getByLabelText('Voltar ao inicio'));
+
+    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    fireEvent.press(getByLabelText(/Ver resumo deck Portf/i));
+
+    await waitFor(() => expect(getByText('10 itens para trabalhar')).toBeTruthy());
+
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      deckId: 'portfolio',
+      completedAt: expect.any(Number),
+    });
+    await expect(getArchivedResult('portfolio')).resolves.toBeNull();
+  });
+
+  it('retakes a completed deck only after confirmation and archives the previous result from review', async () => {
+    const { getByLabelText, getByText } = render(<FlowHarness />);
+
+    await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder preciso melhorar');
+
+    await waitFor(() => expect(getByText('12 itens para trabalhar')).toBeTruthy());
+
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      const confirmAction = buttons?.find((button) => button.text === 'Refazer');
+      confirmAction?.onPress?.();
+    });
+
+    fireEvent.press(getByLabelText('Refazer avaliação'));
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    await waitFor(async () => {
+      await expect(getArchivedResult('curriculo')).resolves.toMatchObject({
+        deckId: 'curriculo',
+        flaggedCards: expect.any(Array),
+        archivedAt: expect.any(Number),
+      });
+    });
+    await waitFor(async () => {
+      await expect(loadDeckState('curriculo')).resolves.toEqual({
+        deckId: 'curriculo',
+        answers: {},
+        startedAt: null,
+        completedAt: null,
+        archivedAt: null,
+      });
+    });
+
+    await waitFor(() => expect(getByText('0/12 itens checados')).toBeTruthy());
+  });
+
+  it('keeps the saved review result when the user cancels retake from review', async () => {
+    const { getByLabelText, getByText } = render(<FlowHarness />);
+
+    await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder preciso melhorar');
+
+    await waitFor(() => expect(getByText('12 itens para trabalhar')).toBeTruthy());
+
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      const cancelAction = buttons?.find((button) => button.text === 'Cancelar');
+      cancelAction?.onPress?.();
+    });
+
+    fireEvent.press(getByLabelText('Refazer avaliação'));
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    await waitFor(() => expect(getByText('12 itens para trabalhar')).toBeTruthy());
+    await expect(loadDeckState('curriculo')).resolves.toMatchObject({
+      deckId: 'curriculo',
+      completedAt: expect.any(Number),
+    });
+    await expect(getArchivedResult('curriculo')).resolves.toBeNull();
   });
 });

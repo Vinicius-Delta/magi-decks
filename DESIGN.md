@@ -1,61 +1,69 @@
 ---
 name: Gap Assessment
-description: Smoked olive diagnostic interface for portfolio and resume reviews
+description: Warm paper diagnostic interface for curriculum and portfolio reviews
 colors:
-  primary: "#1F271C"
-  accent-bar: "#1F271C"
-  ink: "#1F271C"
-  inverse-text: "#F5F4EC"
-  dark-surface: "#242D20"
-  muted-surface: "#E8EDE0"
-  heavy-rule: "#273020"
-  success-surface: "#E3ECD8"
-  success-fill: "#7E9960"
-  warning-surface: "#F2E8D2"
-  warning-fill: "#BF9150"
-  canvas: "#F6F8F1"
-  surface: "#FCFDF8"
-  text: "#1F271C"
-  text-muted: "#7B8471"
-  text-secondary: "#656E5D"
-  text-tertiary: "#7B8471"
-  body-slate: "#535C4C"
-  info-surface: "#F0F4E9"
-  hairline: "#D4DDC8"
-  border-soft: "#D4DDC8"
+  primary: "#2A231E"
+  accent-bar: "#2A231E"
+  ink: "#2A231E"
+  ember: "#7FA89B"
+  ember-soft: "#C5DFCB"
+  ember-glow: "#5C7F78"
+  ash: "#8A7E72"
+  ash-cool: "#978B80"
+  singed: "#D8CCBC"
+  paper-burn: "#F4ECE0"
+  paper-singed: "#EEE2D4"
+  ritual-pause: "#FAF4EB"
+  inverse-text: "#F7F1E7"
+  dark-surface: "#302722"
+  muted-surface: "#F1E6D8"
+  heavy-rule: "#332A24"
+  success-surface: "#C5DFCB"
+  success-fill: "#7FA89B"
+  warning-surface: "#F1E5D6"
+  warning-fill: "#B6926E"
+  canvas: "#F7F0E6"
+  surface: "#FFF9F2"
+  text: "#2A231E"
+  text-muted: "#7C6F63"
+  text-secondary: "#695D52"
+  text-tertiary: "#695D52"
+  body-slate: "#544A42"
+  info-surface: "#F6EEE3"
+  hairline: "#DDD0C0"
+  border-soft: "#DDD0C0"
 typography:
   display:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
-    fontSize: "54px"
+    fontFamily: "WorkSans_700Bold"
+    fontSize: "48px"
     fontWeight: 700
-    lineHeight: 1
+    lineHeight: 1.125
     letterSpacing: "-1.8px"
   headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
-    fontSize: "34px"
+    fontFamily: "WorkSans_700Bold"
+    fontSize: "30px"
     fontWeight: 700
-    lineHeight: 1.06
+    lineHeight: 1.2
     letterSpacing: "-1px"
   title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
-    fontSize: "32px"
+    fontFamily: "WorkSans_700Bold"
+    fontSize: "28px"
     fontWeight: 700
-    lineHeight: 1.06
-    letterSpacing: "normal"
+    lineHeight: 1.214
+    letterSpacing: "-0.8px"
   body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
-    fontSize: "15px"
+    fontFamily: "WorkSans_400Regular"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: 1.47
+    lineHeight: 1.57
     letterSpacing: "normal"
   label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif"
-    fontSize: "14px"
+    fontFamily: "WorkSans_700Bold"
+    fontSize: "13px"
     fontWeight: 700
-    lineHeight: 1.43
+    lineHeight: 1.385
     letterSpacing: "0.6px"
 rounded:
-  xs: "2px"
   sm: "4px"
   md: "8px"
   lg: "10px"
@@ -63,221 +71,208 @@ rounded:
   pill: "999px"
 spacing:
   xs: "4px"
+  xxs: "6px"
   sm: "8px"
+  compact: "10px"
   md: "12px"
+  dense: "14px"
   lg: "16px"
+  inset: "18px"
   xl: "20px"
-  2xl: "24px"
-  3xl: "32px"
-  4xl: "40px"
+  xxl: "24px"
+  block: "28px"
+  xxxl: "32px"
+  screen: "24px"
+  section: "40px"
 components:
   button-primary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.success-fill}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
     padding: "12px 18px"
   button-secondary:
-    backgroundColor: "{colors.surface}"
+    backgroundColor: "{colors.paper-burn}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    typography: "{typography.body}"
+    rounded: "{rounded.lg}"
     padding: "12px 18px"
-  deck-card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "20px"
-    border: "1px solid {colors.heavy-rule}"
-  deck-card-active:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "20px"
-    border: "1px solid {colors.heavy-rule}"
-  counter-capsule:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "10px 12px"
-    border: "2px solid {colors.heavy-rule}"
-  utility-chip:
-    backgroundColor: "{colors.ink}"
+  deck-card-lead:
+    backgroundColor: "{colors.dark-surface}"
     textColor: "{colors.inverse-text}"
-    typography: "{typography.label}"
-    rounded: "{rounded.xs}"
-    padding: "6px 8px"
-  utility-chip-muted:
-    backgroundColor: "{colors.surface}"
+    typography: "{typography.title}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  deck-card-muted:
+    backgroundColor: "{colors.muted-surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.xs}"
-    padding: "6px 8px"
-    border: "1px solid {colors.heavy-rule}"
-  review-item:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "16px"
-    border: "1px solid {colors.heavy-rule}"
-  status-warning:
-    backgroundColor: "{colors.warning-surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.xs}"
-    padding: "6px 8px"
-  status-success:
+    typography: "{typography.title}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  deck-card-complete:
     backgroundColor: "{colors.success-surface}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.xs}"
-    padding: "6px 8px"
-  info-note:
-    backgroundColor: "{colors.muted-surface}"
-    textColor: "{colors.body-slate}"
+    typography: "{typography.title}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
+  review-item:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "12px"
+    rounded: "{rounded.xl}"
+    padding: "20px"
+  progress-segment-active:
+    backgroundColor: "{colors.ember}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "6px"
+  progress-segment-idle:
+    backgroundColor: "{colors.paper-singed}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "6px"
+  result-badge:
+    backgroundColor: "{colors.success-fill}"
+    textColor: "{colors.surface}"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "3px 8px"
+  loading-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-muted}"
+    typography: "{typography.body}"
+    rounded: "{rounded.xl}"
+    padding: "24px"
 ---
 
 # Design System: Gap Assessment
 
 ## 1. Overview
 
-**Creative North Star: "Instrumento de Mata Fumegante"**
+**Creative North Star: "The Warm Diagnostic Stack"**
 
-This system should feel like a focused diagnostic utility with a faint smoked-olive atmosphere, as if the interface has absorbed a little residue from repeated review cycles. It stays direct, high-contrast, and tactile without slipping into earthy lifestyle branding or coaching-app warmth. The UI is still an instrument first. The color shift exists to sharpen state recognition and give the product a more committed point of view.
+Gap Assessment should feel like a mobile-first diagnostic tool built from paper, ink, and restrained signals. The interface is warm rather than clinical, but it stays operational and unsentimental. Every screen should read like a compact assessment surface that helps the user decide what to fix next.
 
-The tone is severe in a useful way: pale paper canvas, near-black olive rules, off-white surfaces, and a restrained but visible forest accent that appears when the system needs to signal completion, confidence, or progress. Warning states stay warm and dry, more ochre than orange. Structure still does most of the work, but color now carries more of the product's operational hierarchy.
+The implemented system relies on pale paper backgrounds, dark brown-black framing, muted ash copy, and a single ember-green success accent. Warning states stay dry and subdued. The product never tries to feel luxurious, motivational, or coach-like. It should feel finite, specific, and trustworthy on a phone screen first, with a slightly atmospheric web treatment through the smoke-ring background.
 
-This system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It should never feel like an infinite product surface or a marketing page. It is a finite diagnostic instrument.
+This system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It is not an endless productivity surface. It is a short diagnostic pass with clear results.
 
 **Key Characteristics:**
-- Pale paper canvas with smoked olive framing
-- Large, assertive sans-serif headings
-- Border-led separation instead of soft shadow depth
-- Utility-card hierarchy through fill, rule weight, and restrained semantic color
-- Short, diagnostic copy with compact metadata
+- Warm paper canvas with dark ink structure
+- One sans family with compact, forceful hierarchy
+- Mostly flat surfaces separated by rules and tonal shifts
+- Success and review states carried by muted semantic fills, not loud alerts
+- Screen patterns built around stacked cards, segmented progress, and expandable review items
 
 ## 2. Colors
 
-The palette is restrained-to-committed. Paper neutrals still carry most surfaces, but a smoked olive family now owns positive and confirmed states across the product. Warning states remain warm and separate so "review this" never collapses into the same family as "done".
+The palette is warm, dry, and restrained. Most of the UI lives in paper neutrals, while ember-green appears only when the system needs to confirm progress, completion, or a successful state.
 
 ### Primary
-- **Tinta Estrutural** (#1F271C): The structural ink of the system. Use it for major headings, borders, counters, stamps, and the strongest action labels.
-
-### Accent
-- **Oliva de Confiança** (#627C44): The committed product accent. Use it for successful states, confirmed actions, and places where the interface should feel more decisive without turning theatrical.
+- **Dark Ink** (#2A231E): The structural anchor of the system. Use it for major headings, primary text, icons, and the strongest frame lines.
 
 ### Secondary
-- **Superfície Escura** (#242D20): Reserved for rare high-emphasis utility surfaces where a block of dark olive clarifies state faster than linework alone.
+- **Soft Ember** (#7FA89B): The main positive accent. Use it for active progress segments, primary completion actions, success badges, and completed deck states.
 
 ### Tertiary
-- **Superfície Muda** (#E8EDE0): A supportive neutral panel for counters, embedded notes, and secondary containment.
+- **Weathered Ash** (#8A7E72): A supporting neutral accent for atmospheric shading, quiet depth, and subtle tonal variation in the web background treatment.
 
 ### Neutral
-- **Canvas de Papel** (#F6F8F1): The base field behind all content surfaces.
-- **Superfície Clara** (#FCFDF8): The default card and panel base.
-- **Regra Pesada** (#273020): Divider lines and structural framing.
-- **Texto Principal** (#1F271C): Headings and primary UI copy.
-- **Texto Inverso** (#F5F4EC): Text on dark utility surfaces.
-- **Texto Calmo** (#7B8471): Subtitles and quiet support copy.
-- **Texto Secundário** (#656E5D): Counts, secondary summaries, and utility notes.
-- **Slate Instrutivo** (#535C4C): Extended help text inside support surfaces.
-- **Superfície de Apoio** (#F0F4E9): Gentle nested notes where a second surface is truly necessary.
-- **Linha de Contorno** (#D4DDC8): Light structural borders when a full dark rule would be too loud.
-
-### Semantic
-- **Conclusão** (#E3ECD8 / #7E9960): Used for completed decks, successful answers, and verified summaries.
-- **Revisão** (#F2E8D2 / #BF9150): Used for items that still need work. Keep it drier and calmer than a generic orange alert.
+- **Paper Canvas** (#F7F0E6): The app-wide background surface.
+- **Lifted Surface** (#FFF9F2): The default card and content surface.
+- **Muted Surface** (#F1E6D8): Secondary deck and support surfaces.
+- **Paper Burn** (#F4ECE0): Soft inset surface for detached secondary actions and numbered steps.
+- **Paper Singed** (#EEE2D4): Idle progress and placeholder tone.
+- **Ritual Pause** (#FAF4EB): The intermediate paper layer in the stacked card treatment.
+- **Hairline Rule** (#DDD0C0): Quiet dividers and light borders.
+- **Heavy Rule** (#332A24): Stronger structural borders when the surface needs firmer containment.
+- **Body Slate** (#544A42): Long-form explanatory copy and steps.
+- **Muted Copy** (#7C6F63): Secondary summaries and loading text.
+- **Utility Copy** (#695D52): Eyebrows, stamps, hints, and compact metadata.
+- **Inverse Paper** (#F7F1E7): Text on dark surfaces.
 
 ### Named Rules
-**The Accent Earns Fill Rule.** Most surfaces stay paper-led. Smoked olive gets the stronger fill treatment only when the system is signaling completion, confirmation, or deliberate forward motion. Warning uses warm ochre only for "needs review" states, never for decoration.
+**The Accent Must Confirm Rule.** Ember-green should signal completion, verified progress, or a confirmed forward action. It is not a decorative accent to spread across the whole screen.
+
+**The Paper Does Most Of The Work Rule.** Warm neutrals carry the interface by default. If a screen feels colorful before it feels structured, the balance is wrong.
 
 ## 3. Typography
 
-**Display Font:** -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, sans-serif
-**Body Font:** -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica Neue, sans-serif
-**Label Font:** The same system sans is used everywhere, with stronger tracking on compact utility labels.
+**Display Font:** Work Sans Bold
+**Body Font:** Work Sans Regular
+**Label Font:** Work Sans Bold, with extra tracking for stamps and compact metadata
 
-**Character:** The type system should feel compressed, blunt, and contemporary. One sans family carries the whole interface, but scale does more of the work than before. Headings should feel oversized and unmistakable. Labels should feel stamped, not conversational.
+**Character:** The type system is blunt, compact, and mobile-first. It uses a single sans family, then creates hierarchy through tight size jumps, bold weights, and tracked utility labels rather than decorative font mixing.
 
 ### Hierarchy
-- **Display** (700, 54px, 1.0): Home anchors and top-level section openers. This should dominate the frame.
-- **Headline** (700, 34px, 1.06): Section labels such as home group headings.
-- **Title** (700, 32px, 1.06): Deck names and strong decision text.
-- **Body** (400, 15px, 1.47): Guidance, summaries, and support copy. Keep paragraphs short.
-- **Label** (700, 14px, 0.6px tracking): Counters, utility chips, compact actions, and structural metadata.
+- **Display** (700, 48px, 1.125): Reserved for the home title and the strongest result counts.
+- **Headline** (700, 30px, 1.2): Used for major error states and large screen-level messages.
+- **Title** (700, 28px, 1.214): Used for deck titles and primary card prompts.
+- **Body** (400, 14px, 1.57): Used for advice, summaries, review details, and action support copy.
+- **Label** (700, 13px, 0.6px tracking): Used for pills, compact actions, metadata, and most short utility text.
 
 ### Named Rules
-**The Compression Rule.** Use scale and weight aggressively at the top of the hierarchy, then collapse quickly into compact utility text. Avoid mid-weight, mid-size ambiguity.
+**The Stamped Utility Rule.** Eyebrows, progress labels, and section stamps should feel marked and intentional through tracking and weight, not through extra decoration.
+
+**The Fast Read Rule.** Body copy stays short and scannable. Even when a card includes a tip and steps, it should feel like an efficient diagnostic read, not a long article.
 
 ## 4. Elevation
 
-This system does not rely on shadow depth as a primary language. Separation comes from border weight, fill contrast, and controlled spacing. Surfaces should read like printed blocks and controls, not floating cards.
-
-### Separation Vocabulary
-- **Heavy Rule** (`1px` to `2px` near-black border): Primary structural framing, counters, and strong group boundaries.
-- **Light Rule** (`1px` warm neutral border): Secondary outlines where the heavy rule would overpower the content.
-- **Fill Contrast** (white vs. charcoal surface): Reserved for moments where state must read instantly.
+This system is flat by default. Depth comes from paper layering, border contrast, and tonal shifts rather than visible shadows. On the card screen, the stacked back layers create the sense of a physical assessment deck, but they still read as paper sheets rather than floating glass panels. On web, the smoke-ring background adds atmosphere behind the UI without changing the flat surface behavior of the actual components.
 
 ### Named Rules
-**The No Floating Objects Rule.** If a surface looks like it is hovering, the separation system is wrong. Bring it back to borders, spacing, or contrast.
+**The Stack, Not Shadow Rule.** If a surface needs depth, prefer layered paper tones and border contrast before introducing stronger shadow behavior.
+
+**The Surface Must Sit Still Rule.** Cards should feel planted and readable. Motion supports state change, but resting surfaces should not look like they hover.
 
 ## 5. Components
 
 ### Buttons
-Tactile and structural.
-- **Shape:** Squared-off rounded rectangles, usually 8px corners or tighter.
-- **Primary:** White or muted surface with a strong dark border and dark text. The border, not a saturated fill, carries the action.
-- **Hover / Focus:** Opacity or contrast shift only. No glow, blur, or theatrical motion.
-- **Secondary / Ghost / Tertiary:** Usually identical in structure to primary, but with quieter placement or lighter border use rather than a new visual language.
+Direct and compact.
+- **Shape:** Rounded rectangles with 8px to 10px corners for most actions.
+- **Primary:** Ember-green fill with dark ink text, 48px minimum height, used for confirmation and retry actions.
+- **Secondary:** Warm paper fill with a light border, same core structure as primary, used for back or review actions.
+- **Detached Response Buttons:** On the card screen, the answer buttons sit below the main card as a separate control row, with "Preciso melhorar" on `paper-burn` and "Já fiz" on `success-fill`.
 
-### Status Labels
-Fast semantic cues.
-- **Style:** Tight rectangular chips with 2px corners, 6px by 8px padding, uppercase or near-uppercase label weight.
-- **State:** Use only when a state truly helps the scan. Do not add default labels like “novo” or “em curso” if progress text already says enough.
+### Chips
+Sparse and purposeful.
+- **Verified Pill:** Capsule badge on completed decks with soft ember tint, subtle border, and dark green text.
+- **Result Badge:** Tight rectangular success badge with stronger fill, used for the review success state.
+- **Swipe Labels:** Small pill overlays pinned to the card edges during drag feedback.
 
 ### Cards / Containers
-Task surfaces, not decorative objects.
-- **Corner Style:** Mostly 8px, with tighter 2px corners for labels and stamps.
-- **Background:** Branco de Superfície for the default state, charcoal only when a block needs unmistakable emphasis.
-- **Separation Strategy:** Borders first, fill contrast second, spacing third. Shadows are not part of the primary system.
-- **Border:** Use Regra Pesada for main deck and review surfaces. Use Linha de Contorno where quieter grouping is needed.
-- **Internal Padding:** 20px to 24px on major surfaces, 12px to 16px on embedded notes and compact rows.
-
-### Review Items
-Compact and expandable.
-- **Style:** White card with strong outline, compact summary, and clear expansion affordance.
-- **Expanded State:** Minimal motion. Expansion should feel mechanical and immediate.
-- **Iconography:** Avoid decorative emoji. Prefer text, rules, and simple shape contrast.
+Paper-led and stacked.
+- **Home Deck Cards:** Three implemented states. The lead deck uses `dark-surface` with inverse text, the secondary deck uses `muted-surface`, and completed decks use `success-surface`.
+- **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps.
+- **Review Item:** Expandable `surface` card with a header, divider, summary, and hidden detail body.
+- **Loading Placeholders:** Skeleton cards use the same surface shapes and borders as the live UI, with singed-paper shimmer lines.
 
 ### Navigation
-Simple route framing.
-- **Style, typography, default/hover/active states, mobile treatment:** Navigation should feel like a labeled utility control, not an app chrome system. Counters, back actions, and top rules should read as part of the instrument frame.
+Utility-first and compact.
+- **Home Header:** Large product title, small preface, and a thin dividing rule.
+- **Card Header:** Back control, centered deck title, and segmented progress track used as a compact frame element.
+- **Review Header:** Back control, centered title, and uppercase meta summary.
+- **Mobile Treatment:** Navigation stays light and close to content, with no heavy app chrome or tab patterns.
+
+### Signature Component
+**The Diagnostic Deck.** The core signature pattern is the stacked card flow: a large prompt card with detached binary actions, segmented progress, stamped sections, and numbered steps. This is the clearest expression of the product's finite diagnostic behavior and should remain the most distinctive pattern in the app.
 
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** keep the canvas pale and quiet with #F6F8F1 behind bordered off-white surfaces.
-- **Do** let hierarchy come from scale, border, and dark-light contrast before reaching for color.
-- **Do** use compact counters, stamps, and utility labels when they improve scan speed.
-- **Do** keep copy short, direct, and diagnostic so the product feels like an instrument, not a guide.
-- **Do** use smoked olive fills for successful or confirmed states only when the content earns them.
-- **Do** keep warning fills warm and separate so review states remain legible at a glance.
+- **Do** keep the main canvas on `#F7F0E6` with lighter paper surfaces layered on top.
+- **Do** reserve `#7FA89B` for confirmation, completion, and active progress.
+- **Do** use tracked utility labels for short metadata such as stamps, counters, and result markers.
+- **Do** build separation with borders, dividers, and tonal paper shifts before considering heavier visual effects.
+- **Do** preserve the stacked-paper treatment on the card screen, since it is one of the clearest implemented signatures.
+- **Do** keep copy short, direct, and diagnostic so the interface feels like an assessment instrument.
 
 ### Don't:
-- **Don't** make this feel like a course platform with stacked lesson modules, long educational panels, or tutorial chrome.
-- **Don't** make this feel like a template library with showcase tiles, ornamental resume thumbnails, or gallery-style browsing.
-- **Don't** mimic an AI writing assistant with chat bubbles, generated-copy affordances, or assistant framing.
-- **Don't** turn it into a coaching app with celebratory gradients, encouragement banners, or emotionally loaded empty states.
-- **Don't** style it like a job tracker with pipelines, kanban-style stages, dense filters, or management dashboards.
-- **Don't** make it look like a portfolio builder with case-study grids, showcase covers, or visual-brand theater.
-- **Don't** add fake progress systems, paywalls, or decorative gamification.
-- **Don't** use vague or motivational language in status text, buttons, or empty states.
-- **Don't** use colored side stripes, gradient text, or decorative glass effects. They break the instrument feel of the product.
-- **Don't** default to soft shadows, pill buttons, serif typography, or blue-accent chrome. That belongs to the previous aesthetic, not this one.
+- **Don't** make this feel like a course platform with lesson modules, long tutorial panels, or educational dashboard chrome.
+- **Don't** make this feel like a template library with showcase browsing, resume gallery tiles, or ornamental previews.
+- **Don't** mimic an AI writing assistant with chat bubbles, generated-text framing, or assistant-like empty states.
+- **Don't** turn it into a coaching app with celebratory gradients, motivational banners, or emotionally padded copy.
+- **Don't** style it like a job tracker with pipeline boards, management dashboards, or dense filtering chrome.
+- **Don't** make it look like a portfolio builder with case-study cover grids or brand-showcase theatrics.
+- **Don't** replace the current paper-and-ink system with the older smoked-olive language. The implemented screens are warmer, lighter, and more ember-led.
+- **Don't** add glass effects, neon accents, or decorative color spreads that compete with the diagnostic reading flow.

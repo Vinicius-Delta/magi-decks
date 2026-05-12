@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   useFonts,
   WorkSans_400Regular,
@@ -27,10 +28,67 @@ const navigationTheme = {
   },
 };
 
+type AppErrorBoundaryState = {
+  error: Error | null;
+};
+
+class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppErrorBoundaryState> {
+  state: AppErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): AppErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('App shell render failed:', error);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: COLORS.canvas,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: 24,
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.text,
+              fontSize: 18,
+              fontWeight: '700',
+              marginBottom: 12,
+              textAlign: 'center',
+            }}
+          >
+            The app hit a startup error.
+          </Text>
+          <Text
+            selectable
+            style={{
+              color: COLORS.textSecondary,
+              fontSize: 14,
+              lineHeight: 20,
+              textAlign: 'center',
+            }}
+          >
+            {this.state.error.message}
+          </Text>
+        </View>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
   const [backgroundScale, setBackgroundScale] = useState(HOME_SMOKE_SCALE);
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     WorkSans_400Regular,
     WorkSans_500Medium,
     WorkSans_600SemiBold,
@@ -68,24 +126,34 @@ export default function App() {
     };
   }, []);
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    if (fontError) {
+      console.error('Failed to load app fonts:', fontError);
+    }
+  }, [fontError]);
+
+  if (!fontsLoaded && !fontError) {
     return <View style={{ flex: 1, backgroundColor: COLORS.canvas }} />;
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ShaderBackground targetScale={backgroundScale} />
-      <View style={{ flex: 1, zIndex: 1 }}>
-        <NavigationContainer
-          ref={navigationRef}
-          theme={navigationTheme}
-          onReady={syncBackgroundScale}
-          onStateChange={syncBackgroundScale}
-        >
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </NavigationContainer>
-      </View>
-    </GestureHandlerRootView>
+    <AppErrorBoundary>
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <ShaderBackground targetScale={backgroundScale} />
+          <View style={{ flex: 1, zIndex: 1 }}>
+            <NavigationContainer
+              ref={navigationRef}
+              theme={navigationTheme}
+              onReady={syncBackgroundScale}
+              onStateChange={syncBackgroundScale}
+            >
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </NavigationContainer>
+          </View>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </AppErrorBoundary>
   );
 }

@@ -8,6 +8,7 @@ import {
   BackHandler,
   Platform,
   AccessibilityInfo,
+  Alert,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -25,7 +26,7 @@ import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { Card, CardAnswer } from '../types';
-import { loadDeckState, markDeckCompleted } from '../storage/deckStorage';
+import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
@@ -146,6 +147,29 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
   }, [navigation]);
+
+  const handleRetake = useCallback(() => {
+    Alert.alert(
+      'Refazer avaliação',
+      'Isso vai arquivar o resultado anterior e começar uma nova avaliação. Continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Refazer',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await archiveResult(deckId, flaggedCards.map((card) => card.id));
+              navigation.navigate('Home');
+            } catch (error) {
+              console.error('Failed to retake deck from review:', error);
+              setScreenError('Nao foi possivel reiniciar esta avaliacao agora.');
+            }
+          },
+        },
+      ]
+    );
+  }, [deckId, flaggedCards, navigation]);
 
   const loadReview = useCallback(async () => {
     setIsLoading(true);
@@ -388,6 +412,17 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             })}
           </View>
         )}
+
+        <Pressable
+          onPress={handleRetake}
+          style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Refazer avaliação"
+          accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
+        >
+          <Text style={styles.retakeActionText}>Refazer avaliação</Text>
+        </Pressable>
       </ScrollView>
     </Animated.View>
   );
@@ -520,6 +555,24 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xs,
+  },
+  retakeAction: {
+    minHeight: 48,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.inset,
+    paddingVertical: SPACING.md,
+    marginTop: SPACING.xl,
+  },
+  retakeActionText: {
+    color: COLORS.text,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
   },
   list: {
     gap: SPACING.md,
