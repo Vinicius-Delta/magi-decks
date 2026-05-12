@@ -156,6 +156,7 @@ jest.mock('react-native-reanimated', () => {
       Text: AnimatedText,
     },
     Extrapolation: { CLAMP: 'clamp' },
+    cancelAnimation: () => undefined,
     runOnJS: (fn: (...args: unknown[]) => unknown) => fn,
     useSharedValue: (initial: number) => React.useRef({ value: initial }).current,
     useAnimatedStyle: (updater: () => unknown) => updater(),

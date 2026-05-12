@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, type DimensionValue } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  type DimensionValue,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,6 +22,7 @@ type LoadingVariant = 'home' | 'card' | 'review';
 interface LoadingPlaceholderProps {
   message?: string;
   variant: LoadingVariant;
+  style?: StyleProp<ViewStyle>;
 }
 
 function ShimmerLine({ width, delay = 0 }: { width: DimensionValue; delay?: number }) {
@@ -61,10 +69,10 @@ const VARIANT_MESSAGES: Record<LoadingVariant, string[]> = {
   ],
 };
 
-export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps) {
+export function LoadingPlaceholder({ message, variant, style }: LoadingPlaceholderProps) {
   const displayMessage = message ?? VARIANT_MESSAGES[variant][0];
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <View style={styles.headerBlock}>
         <View style={styles.headerRow}>
           <View style={styles.eyebrow} />

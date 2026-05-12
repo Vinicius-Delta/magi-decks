@@ -1,16 +1,23 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Platform, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SmokeRing } from '@paper-design/shaders-react';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { COLORS } from '../theme/tokens';
 
-const DEFAULT_SCALE = 0.8;
+const DEFAULT_SCALE = 1.04;
 const SCALE_ANIMATION_DURATION_MS = 420;
-const HOME_LAYER_LIFT = -72;
-const CARD_LAYER_LIFT = -36;
 
 type ShaderBackgroundProps = {
   targetScale?: number;
+  isReducedMotion?: boolean;
 };
 
 function withAlpha(hex: string, alpha: number) {
@@ -25,137 +32,137 @@ function withAlpha(hex: string, alpha: number) {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
-function easeInOutCubic(progress: number) {
-  if (progress < 0.5) {
-    return 4 * progress * progress * progress;
-  }
-
-  return 1 - Math.pow(-2 * progress + 2, 3) / 2;
-}
-
-export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgroundProps) {
-  const [scale, setScale] = useState(targetScale);
-  const scaleRef = useRef(targetScale);
-  const frameRef = useRef<number | null>(null);
-  const isWeb = Platform.OS === 'web';
-  const enlargedBy = Math.max(0, scale - DEFAULT_SCALE);
-  const layerOpacity = Math.min(0.4, 0.15 + enlargedBy * 0.16);
-  const layerOffsetY = HOME_LAYER_LIFT * 0.35 + enlargedBy * 54;
-  const dramaticLayerOpacity = Math.min(0.24, enlargedBy * 0.18);
-  const dramaticLayerOffsetY = HOME_LAYER_LIFT * 0.2 + enlargedBy * 36;
-  const dramaticLayerOffsetX = -enlargedBy * 28;
-  const dramaticLayerScale = 1 + enlargedBy * 0.08;
+export function ShaderBackground({
+  targetScale = DEFAULT_SCALE,
+  isReducedMotion = false,
+}: ShaderBackgroundProps) {
+  const globalScale = useSharedValue(targetScale);
+  const northDrift = useSharedValue(0);
+  const middleDrift = useSharedValue(0);
 
   useEffect(() => {
-    if (!isWeb) {
+    globalScale.value = withTiming(targetScale, {
+      duration: isReducedMotion ? 0 : SCALE_ANIMATION_DURATION_MS,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    });
+  }, [globalScale, isReducedMotion, targetScale]);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      cancelAnimation(northDrift);
+      cancelAnimation(middleDrift);
+      northDrift.value = 0.42;
+      middleDrift.value = 0.56;
       return undefined;
     }
 
-    if (Math.abs(scaleRef.current - targetScale) < 0.001) {
-      return undefined;
-    }
-
-    const startScale = scaleRef.current;
-    const animationStart = performance.now();
-
-    const animate = (now: number) => {
-      const progress = Math.min((now - animationStart) / SCALE_ANIMATION_DURATION_MS, 1);
-      const nextScale = startScale + (targetScale - startScale) * easeInOutCubic(progress);
-
-      scaleRef.current = nextScale;
-      setScale(nextScale);
-
-      if (progress < 1) {
-        frameRef.current = requestAnimationFrame(animate);
-      }
-    };
-
-    frameRef.current = requestAnimationFrame(animate);
+    northDrift.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 18000, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 18000, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+    middleDrift.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 22000, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: 22000, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
 
     return () => {
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-        frameRef.current = null;
-      }
+      cancelAnimation(northDrift);
+      cancelAnimation(middleDrift);
     };
-  }, [isWeb, targetScale]);
+  }, [isReducedMotion, middleDrift, northDrift]);
 
-  if (!isWeb) {
-    return null;
-  }
+  const northFieldStyle = useAnimatedStyle(() => ({
+    opacity: 0.88 - northDrift.value * 0.08,
+    transform: [
+      { translateX: -14 + northDrift.value * 26 },
+      { translateY: -64 + northDrift.value * 18 },
+      { scale: globalScale.value * (1.02 + northDrift.value * 0.04) },
+    ],
+  }));
+
+  const middleFieldStyle = useAnimatedStyle(() => ({
+    opacity: 0.52 - middleDrift.value * 0.06,
+    transform: [
+      { translateX: 10 - middleDrift.value * 20 },
+      { translateY: -48 + middleDrift.value * 20 },
+      { scale: globalScale.value * (1 + middleDrift.value * 0.04) },
+    ],
+  }));
 
   return (
-    <View style={styles.container}>
+    <View pointerEvents="none" style={styles.container}>
       <View style={styles.paperWash} />
       <LinearGradient
         colors={[
-          withAlpha(COLORS.ash, 0.22),
-          withAlpha(COLORS.ash, 0.12),
-          withAlpha(COLORS.ash, 0.03),
+          withAlpha(COLORS.paperBurn, 0.96),
+          withAlpha(COLORS.canvas, 0.9),
+          withAlpha(COLORS.ritualPause, 0.82),
         ]}
-        locations={[0, 0.42, 1]}
-        start={{ x: 0.16, y: 0 }}
-        end={{ x: 0.72, y: 0.76 }}
+        locations={[0, 0.46, 1]}
+        start={{ x: 0.08, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
         style={styles.atmosphereVeil}
       />
-      <View
-        style={[
-          styles.smokeLayer,
-          {
-            opacity: layerOpacity,
-            transform: [{ translateY: layerOffsetY }, { scale }],
-          },
+      <LinearGradient
+        colors={[
+          withAlpha(COLORS.ink, 0.08),
+          withAlpha(COLORS.ash, 0.03),
+          'transparent',
         ]}
-      >
-        <SmokeRing
-          style={StyleSheet.absoluteFillObject}
-          colors={[COLORS.ink]}
-          colorBack={COLORS.paperBurn}
-          noiseScale={3.05}
-          noiseIterations={8}
-          radius={0.25}
-          thickness={0.71}
-          innerShape={1.14}
-          speed={1.34}
-          scale={DEFAULT_SCALE}
-          rotation={36}
-          offsetX={0}
-          offsetY={0}
-          maxPixelCount={800000}
-          minPixelRatio={1}
-        />
+        locations={[0, 0.38, 1]}
+        start={{ x: 0.12, y: 0 }}
+        end={{ x: 0.88, y: 0.72 }}
+        style={styles.structureVeil}
+      />
+      <View style={styles.focusBand}>
+        <Animated.View style={[styles.field, styles.northField, northFieldStyle]}>
+          <LinearGradient
+            colors={[
+              withAlpha(COLORS.emberSoft, 0.28),
+              withAlpha(COLORS.ember, 0.14),
+              withAlpha(COLORS.paperBurn, 0),
+            ]}
+            locations={[0, 0.56, 1]}
+            start={{ x: 0.08, y: 0.14 }}
+            end={{ x: 0.92, y: 0.86 }}
+            style={styles.fieldFill}
+          />
+        </Animated.View>
+
+        <Animated.View style={[styles.field, styles.middleField, middleFieldStyle]}>
+          <LinearGradient
+            colors={[
+              withAlpha(COLORS.paperSinged, 0.28),
+              withAlpha(COLORS.ashCool, 0.12),
+              withAlpha(COLORS.paperBurn, 0),
+            ]}
+            locations={[0.04, 0.54, 1]}
+            start={{ x: 0.18, y: 0.1 }}
+            end={{ x: 0.84, y: 0.92 }}
+            style={styles.fieldFill}
+          />
+        </Animated.View>
       </View>
-      <View
-        style={[
-          styles.smokeLayer,
-          {
-            opacity: dramaticLayerOpacity,
-            transform: [
-              { translateX: dramaticLayerOffsetX },
-              { translateY: dramaticLayerOffsetY },
-              { scale: dramaticLayerScale },
-            ],
-          },
+      <LinearGradient
+        colors={[
+          'transparent',
+          withAlpha(COLORS.canvas, 0.58),
+          withAlpha(COLORS.canvas, 0.9),
+          COLORS.canvas,
         ]}
-      >
-        <SmokeRing
-          style={StyleSheet.absoluteFillObject}
-          colors={[COLORS.ink, COLORS.ash]}
-          colorBack={COLORS.paperBurn}
-          noiseScale={3.05}
-          noiseIterations={8}
-          radius={0.25}
-          thickness={0.71}
-          innerShape={1.14}
-          speed={1.34}
-          scale={DEFAULT_SCALE}
-          rotation={48}
-          offsetX={0.03}
-          offsetY={-0.04}
-          maxPixelCount={800000}
-          minPixelRatio={1}
-        />
-      </View>
+        locations={[0.24, 0.5, 0.68, 1]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        style={styles.falloffVeil}
+      />
     </View>
   );
 }
@@ -163,20 +170,47 @@ export function ShaderBackground({ targetScale = DEFAULT_SCALE }: ShaderBackgrou
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
-    pointerEvents: 'none',
   },
-  smokeLayer: {
-    position: 'absolute',
-    top: '-18%',
-    right: '-18%',
-    bottom: '-18%',
-    left: '-18%',
+  paperWash: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: withAlpha(COLORS.ash, 0.035),
   },
   atmosphereVeil: {
     ...StyleSheet.absoluteFillObject,
   },
-  paperWash: {
+  structureVeil: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: withAlpha(COLORS.ash, 0.045),
+  },
+  focusBand: {
+    position: 'absolute',
+    top: '-4%',
+    left: 0,
+    right: 0,
+    height: '42%',
+    overflow: 'hidden',
+  },
+  falloffVeil: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  field: {
+    position: 'absolute',
+    overflow: 'hidden',
+  },
+  fieldFill: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  northField: {
+    top: '-30%',
+    left: '-20%',
+    width: '126%',
+    height: '44%',
+    borderRadius: 999,
+  },
+  middleField: {
+    top: '-2%',
+    right: '-12%',
+    width: '96%',
+    height: '26%',
+    borderRadius: 999,
   },
 });

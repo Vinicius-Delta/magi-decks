@@ -34,6 +34,7 @@ import {
 } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { ShaderBackground } from '../components/ShaderBackground';
 import {
   COLORS,
   FONT_WEIGHT,
@@ -64,6 +65,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
+  const [backgroundScaleTarget, setBackgroundScaleTarget] = useState(1.06);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
 
@@ -162,6 +164,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
 
       if (!isReducedMotion) {
+        setBackgroundScaleTarget(0.985);
         scale.value = withTiming(0.96, { duration: 100, easing: Easing.out(Easing.quad) });
         opacity.value = withTiming(0.85, { duration: 100, easing: Easing.out(Easing.quad) });
       }
@@ -179,6 +182,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         } catch (error) {
           console.error('Failed to handle deck press:', error);
           setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
+          setBackgroundScaleTarget(1);
           scale.value = withSpring(1, { stiffness: 300, damping: 28 });
           opacity.value = withTiming(1, { duration: 150 });
           setIsNavigating(false);
@@ -280,6 +284,25 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     }
   }, [isLoading, loadError, isReducedMotion]);
 
+  useEffect(() => {
+    if (isReducedMotion) {
+      setBackgroundScaleTarget(1);
+      return;
+    }
+
+    if (isLoading) {
+      setBackgroundScaleTarget(1.06);
+      return;
+    }
+
+    if (loadError) {
+      setBackgroundScaleTarget(1.02);
+      return;
+    }
+
+    setBackgroundScaleTarget(1);
+  }, [isLoading, isReducedMotion, loadError]);
+
   const card1Style = useAnimatedStyle(() => ({
     opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.55], [0, 1], Extrapolation.CLAMP),
     transform: [
@@ -307,34 +330,53 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       card1PressOpacity.value = withTiming(1, { duration: 150 });
       card2PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card2PressOpacity.value = withTiming(1, { duration: 150 });
+      setBackgroundScaleTarget(isReducedMotion ? 1 : 1.02);
       setIsNavigating(false);
-    }, [card1PressScale, card1PressOpacity, card2PressScale, card2PressOpacity])
+    }, [card1PressScale, card1PressOpacity, card2PressScale, card2PressOpacity, isReducedMotion])
   );
 
   if (isLoading) {
-    return <LoadingPlaceholder variant="home" />;
+    return (
+      <View style={styles.screen}>
+        <ShaderBackground
+          targetScale={backgroundScaleTarget}
+          isReducedMotion={isReducedMotion}
+        />
+        <LoadingPlaceholder variant="home" style={styles.loadingPlaceholder} />
+      </View>
+    );
   }
 
   if (loadError) {
     return (
-      <View style={styles.errorState}>
-        <Text style={styles.errorTitle}>Algo saiu do esperado</Text>
-        <Text style={styles.errorText}>{loadError}</Text>
-        <Pressable
-          onPress={loadAllStates}
-          style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Tentar carregar os decks novamente"
-        >
-          <Text style={styles.retryButtonText}>Tentar novamente</Text>
-        </Pressable>
+      <View style={styles.screen}>
+        <ShaderBackground
+          targetScale={backgroundScaleTarget}
+          isReducedMotion={isReducedMotion}
+        />
+        <View style={styles.errorState}>
+          <Text style={styles.errorTitle}>Algo saiu do esperado</Text>
+          <Text style={styles.errorText}>{loadError}</Text>
+          <Pressable
+            onPress={loadAllStates}
+            style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Tentar carregar os decks novamente"
+          >
+            <Text style={styles.retryButtonText}>Tentar novamente</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
+      <ShaderBackground
+        targetScale={backgroundScaleTarget}
+        isReducedMotion={isReducedMotion}
+      />
       <ScrollView
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
@@ -432,11 +474,11 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   errorState: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,
@@ -483,6 +525,9 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.screen,
   },
+  loadingPlaceholder: {
+    backgroundColor: 'transparent',
+  },
   header: {
     marginBottom: SPACING.block,
     gap: SPACING.md,
@@ -497,7 +542,7 @@ const styles = StyleSheet.create({
   },
   headerRule: {
     height: 1,
-    backgroundColor: COLORS.borderSoft,
+    backgroundColor: withAlpha(COLORS.heavyRule, 0.18),
   },
   headerPreface: {
     fontSize: TYPE_SCALE.label,
