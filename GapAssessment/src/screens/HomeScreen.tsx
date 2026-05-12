@@ -6,12 +6,19 @@ import {
   Pressable,
   ScrollView,
   Alert,
+  AccessibilityInfo,
+  Platform,
 } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
   withDelay,
+  withSpring,
+  withSequence,
+  interpolate,
+  Extrapolation,
+  runOnJS,
   Easing,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
@@ -55,6 +62,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [archivedResults, setArchivedResults] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
 
@@ -98,6 +107,33 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     }
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then((enabled) => {
+          if (isMounted) {
+            setIsReducedMotion(enabled);
+          }
+        })
+        .catch(() => {
+          if (isMounted) {
+            setIsReducedMotion(false);
+          }
+        });
+    }
+
+    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
+      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
+      : null;
+
+    return () => {
+      isMounted = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadAllStates();
@@ -117,23 +153,39 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     }, [loadAllStates, screenOpacity, screenTranslateX])
   );
 
-  const handleDeckPress = async (deckId: string) => {
-    try {
-      await markDeckStarted(deckId);
-      const metrics = await loadMetrics();
-      const otherDeck = decks.find((d) => d.id !== deckId);
-      if (otherDeck && metrics.deckCompletions[otherDeck.id] > 0) {
-        await recordCrossDeckEngagement();
-      }
-      await recordStart(deckId);
-      navigation.navigate('Card', { deckId });
-    } catch (error) {
-      console.error('Failed to handle deck press:', error);
-      setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
+  const handleDeckPress = async (deckId: string, index: number) => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+
+    const scale = index === 0 ? card1PressScale : card2PressScale;
+    const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
+
+    if (!isReducedMotion) {
+      scale.value = withTiming(0.96, { duration: 100, easing: Easing.out(Easing.quad) });
+      opacity.value = withTiming(0.85, { duration: 100, easing: Easing.out(Easing.quad) });
     }
+
+    setTimeout(async () => {
+      try {
+        await markDeckStarted(deckId);
+        const metrics = await loadMetrics();
+        const otherDeck = decks.find((d) => d.id !== deckId);
+        if (otherDeck && metrics.deckCompletions[otherDeck.id] > 0) {
+          await recordCrossDeckEngagement();
+        }
+        await recordStart(deckId);
+        navigation.navigate('Card', { deckId });
+      } catch (error) {
+        console.error('Failed to handle deck press:', error);
+        setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
+        scale.value = withSpring(1, { stiffness: 300, damping: 28 });
+        opacity.value = withTiming(1, { duration: 150 });
+        setIsNavigating(false);
+      }
+    }, isReducedMotion ? 0 : 120);
   };
 
-  const handleRefazer = async (deckId: string) => {
+  const handleRefazer = async (deckId: string, index: number) => {
     Alert.alert(
       'Refazer avaliação',
       'Isso vai arquivar o resultado anterior e começar uma nova avaliação. Continuar?',
@@ -148,13 +200,25 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             const flaggedCards = Object.values(deckStates[deckId]?.answers || {})
               .filter((a) => a.response === 'preciso-melhorar')
               .map((a) => a.cardId);
-            try {
-              await archiveResult(deckId, flaggedCards);
-              await loadAllStates();
-            } catch (error) {
-              console.error('Failed to reset deck:', error);
-              setLoadError('Nao foi possivel reiniciar esta avaliacao agora.');
+
+            if (!isReducedMotion) {
+              const scale = index === 0 ? card1PressScale : card2PressScale;
+              scale.value = withSequence(
+                withTiming(0.97, { duration: 80 }),
+                withTiming(1.02, { duration: 100 }),
+                withSpring(1, { stiffness: 300, damping: 20 })
+              );
             }
+
+            setTimeout(async () => {
+              try {
+                await archiveResult(deckId, flaggedCards);
+                await loadAllStates();
+              } catch (error) {
+                console.error('Failed to reset deck:', error);
+                setLoadError('Nao foi possivel reiniciar esta avaliacao agora.');
+              }
+            }, isReducedMotion ? 0 : 250);
           },
         },
       ]
@@ -182,33 +246,56 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
   const hasLoadedOnce = useRef(false);
 
-  const card1Opacity = useSharedValue(0);
-  const card1Y = useSharedValue(8);
-  const card2Opacity = useSharedValue(0);
-  const card2Y = useSharedValue(8);
+  const cardEnterProgress = useSharedValue(0);
+  const card1PressScale = useSharedValue(1);
+  const card1PressOpacity = useSharedValue(1);
+  const card2PressScale = useSharedValue(1);
+  const card2PressOpacity = useSharedValue(1);
 
   useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
       hasLoadedOnce.current = true;
-      card1Opacity.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) });
-      card1Y.value = withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) });
-      card2Opacity.value = withDelay(150, withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) }));
-      card2Y.value = withDelay(150, withTiming(0, { duration: 200, easing: Easing.out(Easing.quad) }));
+      if (isReducedMotion) {
+        cardEnterProgress.value = 1;
+      } else {
+        cardEnterProgress.value = withTiming(1, {
+          duration: 500,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+      }
     }
-  }, [isLoading, loadError]);
+  }, [isLoading, loadError, isReducedMotion]);
 
   const card1Style = useAnimatedStyle(() => ({
-    opacity: card1Opacity.value,
-    transform: [{ translateY: card1Y.value }],
+    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.55], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(cardEnterProgress.value, [0, 0.55], [28, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.55], [-1.5, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card1PressScale.value },
+    ],
   }));
   const card2Style = useAnimatedStyle(() => ({
-    opacity: card2Opacity.value,
-    transform: [{ translateY: card2Y.value }],
+    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.12, 0.65], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(cardEnterProgress.value, [0.12, 0.65], [18, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.12, 0.65], [1.2, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card2PressScale.value },
+    ],
   }));
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
     transform: [{ translateX: screenTranslateX.value }],
   }));
+
+  useFocusEffect(
+    useCallback(() => {
+      card1PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
+      card1PressOpacity.value = withTiming(1, { duration: 150 });
+      card2PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
+      card2PressOpacity.value = withTiming(1, { duration: 150 });
+      setIsNavigating(false);
+    }, [card1PressScale, card1PressOpacity, card2PressScale, card2PressOpacity])
+  );
 
   if (isLoading) {
     return <LoadingPlaceholder variant="home" />;
@@ -274,7 +361,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                     styles.deckMain,
                     pressed && styles.deckMainPressed,
                   ]}
-                  onPress={() => handleDeckPress(deck.id)}
+                  onPress={() => handleDeckPress(deck.id, index)}
+                  disabled={isNavigating}
                   hitSlop={12}
                   accessibilityRole="button"
                   accessibilityLabel={`Abrir deck ${deck.title}`}
@@ -308,7 +396,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                 {completed && (
                   <Pressable
                     style={({ pressed }) => [styles.refazerButton, pressed && styles.deckMainPressed]}
-                    onPress={() => handleRefazer(deck.id)}
+                    onPress={() => handleRefazer(deck.id, index)}
                     hitSlop={12}
                     accessibilityRole="button"
                     accessibilityLabel={`Reiniciar deck ${deck.title}`}
