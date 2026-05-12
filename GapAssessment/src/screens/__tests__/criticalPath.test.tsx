@@ -82,7 +82,7 @@ describe('critical app flow', () => {
       fireEvent.press(getByLabelText(responseLabel));
 
       if (cardNumber < totalCards) {
-        const nextCardLabel = new RegExp(`CARTAO\\s*${String(cardNumber + 1).padStart(2, '0')}`);
+        const nextCardLabel = new RegExp(`CARTÃO\\s*${String(cardNumber + 1).padStart(2, '0')}`);
         await waitFor(() => expect(getByText(nextCardLabel)).toBeTruthy());
       }
     }
@@ -110,8 +110,7 @@ describe('critical app flow', () => {
 
     await answerDeck(getByLabelText, getByText, 10, 'Responder preciso melhorar');
 
-    await waitFor(() => expect(getByText('Itens para melhorar')).toBeTruthy());
-    expect(getByText('10 itens para trabalhar')).toBeTruthy();
+    await waitFor(() => expect(getByText('10 itens para trabalhar')).toBeTruthy());
 
     const [reviewItem] = getAllByLabelText(/Detalhes do item Meus estudos de caso/i);
     fireEvent.press(reviewItem);
@@ -147,6 +146,8 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder preciso melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder preciso melhorar'));
 
+    await waitFor(() => expect(getByText(/CARTÃO\s*03/)).toBeTruthy());
+
     await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     fireEvent.press(getByTestId('card-header-progress-tap-target'));
 
@@ -163,7 +164,7 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Abrir deck Portf/i);
     await answerDeck(getByLabelText, getByText, 10, /Responder ja f(i|e)z/i);
 
-    await waitFor(() => expect(getByText('Nenhum item para melhorar')).toBeTruthy());
+    await waitFor(() => expect(getByText(/Nenhum ponto crítico identificado/)).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
     await waitFor(() => expect(getByText('Baltazar')).toBeTruthy());

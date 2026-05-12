@@ -232,8 +232,15 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
       const flyX = response === 'ja-fiz' ? SCREEN_WIDTH * 1.4 : -SCREEN_WIDTH * 1.4;
       translateX.value = withTiming(flyX, { duration: 180, easing: Easing.bezier(0.4, 0, 1, 1) });
-      cardOpacity.value = withTiming(0, { duration: 150, easing: Easing.out(Easing.quad) });
-      setTimeout(() => { doSaveAndAdvance(response); }, 185);
+      cardOpacity.value = withTiming(
+        0,
+        { duration: 150, easing: Easing.out(Easing.quad) },
+        (finished) => {
+          if (finished) {
+            runOnJS(doSaveAndAdvance)(response);
+          }
+        }
+      );
     },
     [currentCard, isAnimating, isReducedMotion, doSaveAndAdvance, translateX, cardOpacity]
   );

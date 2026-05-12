@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useContext, useEffect, useRef, useMemo } from 'react';
 import {
   View,
   Text,
@@ -153,79 +153,85 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     }, [loadAllStates, screenOpacity, screenTranslateX])
   );
 
-  const handleDeckPress = async (deckId: string, index: number) => {
-    if (isNavigating) return;
-    setIsNavigating(true);
+  const handleDeckPress = useCallback(
+    async (deckId: string, index: number) => {
+      if (isNavigating) return;
+      setIsNavigating(true);
 
-    const scale = index === 0 ? card1PressScale : card2PressScale;
-    const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
+      const scale = index === 0 ? card1PressScale : card2PressScale;
+      const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
 
-    if (!isReducedMotion) {
-      scale.value = withTiming(0.96, { duration: 100, easing: Easing.out(Easing.quad) });
-      opacity.value = withTiming(0.85, { duration: 100, easing: Easing.out(Easing.quad) });
-    }
-
-    setTimeout(async () => {
-      try {
-        await markDeckStarted(deckId);
-        const metrics = await loadMetrics();
-        const otherDeck = decks.find((d) => d.id !== deckId);
-        if (otherDeck && metrics.deckCompletions[otherDeck.id] > 0) {
-          await recordCrossDeckEngagement();
-        }
-        await recordStart(deckId);
-        navigation.navigate('Card', { deckId });
-      } catch (error) {
-        console.error('Failed to handle deck press:', error);
-        setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
-        scale.value = withSpring(1, { stiffness: 300, damping: 28 });
-        opacity.value = withTiming(1, { duration: 150 });
-        setIsNavigating(false);
+      if (!isReducedMotion) {
+        scale.value = withTiming(0.96, { duration: 100, easing: Easing.out(Easing.quad) });
+        opacity.value = withTiming(0.85, { duration: 100, easing: Easing.out(Easing.quad) });
       }
-    }, isReducedMotion ? 0 : 120);
-  };
 
-  const handleRefazer = async (deckId: string, index: number) => {
-    Alert.alert(
-      'Refazer avaliação',
-      'Isso vai arquivar o resultado anterior e começar uma nova avaliação. Continuar?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Refazer',
-          style: 'destructive',
-          onPress: async () => {
-            const deck = getDeckById(deckId);
-            if (!deck) return;
-            const flaggedCards = Object.values(deckStates[deckId]?.answers || {})
-              .filter((a) => a.response === 'preciso-melhorar')
-              .map((a) => a.cardId);
+      setTimeout(async () => {
+        try {
+          await markDeckStarted(deckId);
+          const metrics = await loadMetrics();
+          const otherDeck = decks.find((d) => d.id !== deckId);
+          if (otherDeck && metrics.deckCompletions[otherDeck.id] > 0) {
+            await recordCrossDeckEngagement();
+          }
+          await recordStart(deckId);
+          navigation.navigate('Card', { deckId });
+        } catch (error) {
+          console.error('Failed to handle deck press:', error);
+          setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
+          scale.value = withSpring(1, { stiffness: 300, damping: 28 });
+          opacity.value = withTiming(1, { duration: 150 });
+          setIsNavigating(false);
+        }
+      }, isReducedMotion ? 0 : 120);
+    },
+    [isNavigating, isReducedMotion, navigation]
+  );
 
-            if (!isReducedMotion) {
-              const scale = index === 0 ? card1PressScale : card2PressScale;
-              scale.value = withSequence(
-                withTiming(0.97, { duration: 80 }),
-                withTiming(1.02, { duration: 100 }),
-                withSpring(1, { stiffness: 300, damping: 20 })
-              );
-            }
+  const handleRefazer = useCallback(
+    async (deckId: string, index: number) => {
+      Alert.alert(
+        'Refazer avaliação',
+        'Isso vai arquivar o resultado anterior e começar uma nova avaliação. Continuar?',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Refazer',
+            style: 'destructive',
+            onPress: async () => {
+              const deck = getDeckById(deckId);
+              if (!deck) return;
+              const flaggedCards = Object.values(deckStates[deckId]?.answers || {})
+                .filter((a) => a.response === 'preciso-melhorar')
+                .map((a) => a.cardId);
 
-            setTimeout(async () => {
-              try {
-                await archiveResult(deckId, flaggedCards);
-                await loadAllStates();
-              } catch (error) {
-                console.error('Failed to reset deck:', error);
-                setLoadError('Nao foi possivel reiniciar esta avaliacao agora.');
+              if (!isReducedMotion) {
+                const scale = index === 0 ? card1PressScale : card2PressScale;
+                scale.value = withSequence(
+                  withTiming(0.97, { duration: 80 }),
+                  withTiming(1.02, { duration: 100 }),
+                  withSpring(1, { stiffness: 300, damping: 20 })
+                );
               }
-            }, isReducedMotion ? 0 : 250);
-          },
-        },
-      ]
-    );
-  };
 
-  const getProgress = (deckId: string) => {
+              setTimeout(async () => {
+                try {
+                  await archiveResult(deckId, flaggedCards);
+                  await loadAllStates();
+                } catch (error) {
+                  console.error('Failed to reset deck:', error);
+                  setLoadError('Nao foi possivel reiniciar esta avaliacao agora.');
+                }
+              }, isReducedMotion ? 0 : 250);
+            },
+          },
+        ]
+      );
+    },
+    [isReducedMotion, deckStates, loadAllStates]
+  );
+
+  const getProgress = useCallback((deckId: string) => {
     const deck = getDeckById(deckId);
     const total = deck?.cards.length || 0;
     const state = deckStates[deckId];
@@ -234,15 +240,15 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     const ratio = total > 0 ? answered / total : 0;
     const percent = total > 0 ? Math.round((answered / total) * 100) : 0;
     return { answered, total, percent, ratio };
-  };
+  }, [deckStates]);
 
-  const isCompleted = (deckId: string) => {
+  const isCompleted = useCallback((deckId: string) => {
     const state = deckStates[deckId];
     if (!state) return false;
     const deck = getDeckById(deckId);
     if (!deck) return false;
     return Object.keys(state.answers).length >= deck.cards.length;
-  };
+  }, [deckStates]);
 
   const hasLoadedOnce = useRef(false);
 
@@ -251,6 +257,14 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const card1PressOpacity = useSharedValue(1);
   const card2PressScale = useSharedValue(1);
   const card2PressOpacity = useSharedValue(1);
+
+  const scrollContentStyle = React.useMemo(
+    () => ({
+      paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
+      paddingBottom: insets.bottom + SPACING.section,
+    }),
+    [insets.top, insets.bottom]
+  );
 
   useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
@@ -323,13 +337,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
-            paddingBottom: insets.bottom + SPACING.section,
-          },
-        ]}
+        contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -412,11 +420,6 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           })}
         </View>
 
-        <View style={styles.supportBlock}>
-          <Text style={styles.supportText}>
-            Sem login, sem cloud. Seus dados ficam apenas neste aparelho e somem se o app for desinstalado.
-          </Text>
-        </View>
       </ScrollView>
     </Animated.View>
   );
@@ -616,26 +619,6 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.6,
-  },
-  supportBlock: {
-    marginTop: SPACING.xxl,
-    width: '100%',
-    maxWidth: 640,
-    alignSelf: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.lg,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    borderRadius: RADII.xl,
-    backgroundColor: COLORS.surface,
-  },
-  supportText: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.regular,
-    color: COLORS.textSecondary,
-    lineHeight: 22,
-    fontFamily: FONT_FAMILIES.regular,
-    textAlign: 'center',
   },
   footer: {
     marginTop: SPACING.xxxl,

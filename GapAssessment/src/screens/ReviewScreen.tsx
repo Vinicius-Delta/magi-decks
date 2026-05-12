@@ -37,12 +37,14 @@ interface FlaggedCard extends Card {
 interface ReviewItemProps {
   card: FlaggedCard;
   isExpanded: boolean;
-  onPress: () => void;
+  onToggle: (cardId: string) => void;
 }
 
-function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
+const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }: ReviewItemProps) {
   const expandProgress = useSharedValue(isExpanded ? 1 : 0);
   const [isDetailMounted, setIsDetailMounted] = useState(isExpanded);
+
+  const handlePress = useCallback(() => onToggle(card.id), [onToggle, card.id]);
 
   useEffect(() => {
     if (isExpanded) {
@@ -76,7 +78,7 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
   return (
     <Pressable
       style={({ pressed }) => [styles.reviewItem, pressed && styles.pressed]}
-      onPress={onPress}
+      onPress={handlePress}
       hitSlop={12}
       accessibilityRole="button"
       accessibilityLabel={`Detalhes do item ${card.affirmacao}`}
@@ -115,7 +117,7 @@ function ReviewItem({ card, isExpanded, onPress }: ReviewItemProps) {
       )}
     </Pressable>
   );
-}
+});
 
 function StaggerItem({ index, children, progress }: { index: number; children: React.ReactNode; progress: { value: number } }) {
   const style = useAnimatedStyle(() => ({
@@ -379,7 +381,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   <ReviewItem
                     card={card}
                     isExpanded={isExpanded}
-                    onPress={() => toggleExpand(card.id)}
+                    onToggle={toggleExpand}
                   />
                 </StaggerItem>
               );
