@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   AccessibilityInfo,
+  Platform,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -33,6 +34,24 @@ import {
   ZERO_INSETS,
   FONT_FAMILIES,
 } from '../theme/tokens';
+
+const WEB_HOME_CONTENT_FRAME = Platform.OS === 'web' && typeof document !== 'undefined'
+  ? ({
+      width: 'calc(100vw - 48px)',
+      maxWidth: 432,
+    } as any)
+  : null;
+const WEB_STRETCH_CARD = Platform.OS === 'web' && typeof document !== 'undefined'
+  ? ({
+      width: '100%',
+      minWidth: 0,
+    } as any)
+  : null;
+const WEB_SHRINK_FLEX_CHILD = Platform.OS === 'web' && typeof document !== 'undefined'
+  ? ({
+      minWidth: 0,
+    } as any)
+  : null;
 
 function withAlpha(hex: string, alpha: number) {
   const normalized = hex.replace('#', '');
@@ -289,14 +308,14 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
           <Text style={styles.headerEyebrow}>Baltazar</Text>
           <Text style={styles.title}>Decks de diagnóstico</Text>
           <Text style={styles.headerPreface}>Cada deck avalia uma parte da candidatura.</Text>
           <View style={styles.headerRule} />
         </View>
 
-        <View style={styles.deckList}>
+        <View style={[styles.deckList, WEB_HOME_CONTENT_FRAME]}>
           {decks.map((deck, index) => {
             const progress = getProgress(deck.id);
             const completed = isCompleted(deck.id);
@@ -329,6 +348,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
                 <Pressable
                   style={({ pressed }) => [
                     styles.deckCard,
+                    WEB_STRETCH_CARD,
                     cardSurfaceStyle,
                     pressed && styles.deckMainPressed,
                   ]}
@@ -350,7 +370,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
                     <View style={styles.deckDivider} />
 
-                    <View style={styles.deckBody}>
+                    <View style={[styles.deckBody, WEB_SHRINK_FLEX_CHILD]}>
                       <View>
                         <Text style={styles.deckTitle}>{deck.title}</Text>
                         <Text style={styles.deckCount}>
@@ -380,15 +400,15 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   errorState: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,

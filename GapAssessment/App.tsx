@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { DefaultTheme, NavigationContainer, type NavigationContainerRef } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -13,11 +13,9 @@ import {
 } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
-import type { RootStackParamList } from './src/navigation/types';
 import { COLORS } from './src/theme/tokens';
 
-const HOME_SMOKE_SCALE = 0.8;
-const CARD_SMOKE_SCALE = 2.0;
+const WEB_CONTENT_MAX_WIDTH = 480;
 const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
 
 const navigationTheme = {
@@ -86,19 +84,13 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 }
 
 export default function App() {
-  const navigationRef = useRef<NavigationContainerRef<RootStackParamList>>(null);
-  const [backgroundScale, setBackgroundScale] = useState(HOME_SMOKE_SCALE);
+  const { width: windowWidth } = useWindowDimensions();
   const [fontsLoaded, fontError] = useFonts({
     WorkSans_400Regular,
     WorkSans_500Medium,
     WorkSans_600SemiBold,
     WorkSans_700Bold,
   });
-
-  const syncBackgroundScale = useCallback(() => {
-    const routeName = navigationRef.current?.getCurrentRoute()?.name;
-    setBackgroundScale(routeName === 'Card' ? CARD_SMOKE_SCALE : HOME_SMOKE_SCALE);
-  }, []);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -139,15 +131,16 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <ShaderBackground targetScale={backgroundScale} />
-          <View style={{ flex: 1, zIndex: 1 }}>
-            <NavigationContainer
-              ref={navigationRef}
-              theme={navigationTheme}
-              onReady={syncBackgroundScale}
-              onStateChange={syncBackgroundScale}
-            >
+        <GestureHandlerRootView style={styles.appShell}>
+          <View
+            style={[
+              styles.appContent,
+              Platform.OS === 'web' && styles.webAppContent,
+              Platform.OS === 'web' && { maxWidth: Math.min(windowWidth, WEB_CONTENT_MAX_WIDTH) },
+            ]}
+          >
+            <ShaderBackground />
+            <NavigationContainer theme={navigationTheme}>
               <StatusBar style="dark" />
               <RootNavigator />
             </NavigationContainer>
@@ -157,3 +150,21 @@ export default function App() {
     </AppErrorBoundary>
   );
 }
+
+const styles = StyleSheet.create({
+  appShell: {
+    flex: 1,
+    backgroundColor: COLORS.paperSinged,
+  },
+  appContent: {
+    flex: 1,
+    zIndex: 1,
+    backgroundColor: COLORS.canvas,
+    overflow: 'hidden',
+  },
+  webAppContent: {
+    width: '100%',
+    maxWidth: WEB_CONTENT_MAX_WIDTH,
+    alignSelf: 'center',
+  },
+});

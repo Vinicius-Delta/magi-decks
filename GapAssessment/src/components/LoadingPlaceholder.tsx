@@ -137,7 +137,7 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
     paddingHorizontal: SPACING.screen,
     paddingVertical: SPACING.xxl,
     justifyContent: 'center',
