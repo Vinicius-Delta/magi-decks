@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+﻿import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,6 @@ import {
   BackHandler,
   Platform,
   AccessibilityInfo,
-  Alert,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -37,17 +36,31 @@ interface FlaggedCard extends Card {
 
 interface ReviewItemProps {
   card: FlaggedCard;
+  index: number;
   isExpanded: boolean;
+  isReducedMotion: boolean;
   onToggle: (cardId: string) => void;
 }
 
-const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }: ReviewItemProps) {
+const ReviewItem = React.memo(function ReviewItem({
+  card,
+  index,
+  isExpanded,
+  isReducedMotion,
+  onToggle,
+}: ReviewItemProps) {
   const expandProgress = useSharedValue(isExpanded ? 1 : 0);
   const [isDetailMounted, setIsDetailMounted] = useState(isExpanded);
 
   const handlePress = useCallback(() => onToggle(card.id), [onToggle, card.id]);
 
   useEffect(() => {
+    if (isReducedMotion) {
+      setIsDetailMounted(isExpanded);
+      expandProgress.value = isExpanded ? 1 : 0;
+      return;
+    }
+
     if (isExpanded) {
       setIsDetailMounted(true);
     }
@@ -61,7 +74,7 @@ const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }
         }
       }
     );
-  }, [isExpanded, expandProgress]);
+  }, [expandProgress, isExpanded, isReducedMotion]);
 
   const detailStyle = useAnimatedStyle(() => ({
     opacity: expandProgress.value,
@@ -86,6 +99,14 @@ const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }
       accessibilityHint="Expande ou recolhe a dica completa e os passos deste item."
       accessibilityState={{ expanded: isExpanded }}
     >
+      <View style={styles.itemMetaRow}>
+        <Text style={styles.itemEyebrow}>ITEM {String(index + 1).padStart(2, '0')}</Text>
+        {index === 0 ? (
+          <View style={styles.priorityBadge}>
+            <Text style={styles.priorityBadgeText}>COMECE POR AQUI</Text>
+          </View>
+        ) : null}
+      </View>
       <View style={styles.itemHeader}>
         <Text style={styles.itemTitle}>{card.affirmacao}</Text>
         <Animated.View style={[styles.expandIconWrap, iconStyle]}>
@@ -100,11 +121,11 @@ const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }
       {isDetailMounted && (
         <Animated.View style={[styles.expandedContent, detailStyle]}>
           <View style={styles.dicaBox}>
-            <Text style={styles.sectionStamp}>DICA COMPLETA</Text>
+            <Text style={styles.sectionStamp}>POR QUE ISSO IMPORTA</Text>
             <Text style={styles.dicaText}>{card.dica}</Text>
           </View>
           <View style={styles.passosBox}>
-            <Text style={styles.sectionStamp}>Como fazer</Text>
+            <Text style={styles.sectionStamp}>COMO FAZER</Text>
             {card.passos.map((passo, idx) => (
               <View key={idx} style={styles.passoRow}>
                 <View style={styles.stepBadge}>
@@ -120,11 +141,27 @@ const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }
   );
 });
 
-function StaggerItem({ index, children, progress }: { index: number; children: React.ReactNode; progress: { value: number } }) {
+function StaggerItem({
+  index,
+  children,
+  progress,
+  isReducedMotion,
+}: {
+  index: number;
+  children: React.ReactNode;
+  progress: { value: number };
+  isReducedMotion: boolean;
+}) {
   const style = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3, 1], [0, 1, 1], Extrapolation.CLAMP),
+    opacity: isReducedMotion
+      ? 1
+      : interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3, 1], [0, 1, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3], [20, 0], Extrapolation.CLAMP) },
+      {
+        translateY: isReducedMotion
+          ? 0
+          : interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3], [20, 0], Extrapolation.CLAMP),
+      },
     ],
   }));
   return <Animated.View style={style}>{children}</Animated.View>;
@@ -138,42 +175,60 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState<boolean | null>(null);
+  const [isRetakeConfirming, setIsRetakeConfirming] = useState(false);
+  const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
+  const [retakeError, setRetakeError] = useState<string | null>(null);
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
+  const prefersReducedMotion = isReducedMotion !== false;
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
   }, [navigation]);
 
   const handleRetake = useCallback(() => {
-    Alert.alert(
-      'Refazer avaliação',
-      'Isso vai arquivar o resultado anterior e começar uma nova avaliação. Continuar?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Refazer',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await archiveResult(deckId, flaggedCards.map((card) => card.id));
-              navigation.navigate('Home');
-            } catch (error) {
-              console.error('Failed to retake deck from review:', error);
-              setScreenError('Nao foi possivel reiniciar esta avaliacao agora.');
-            }
-          },
-        },
-      ]
-    );
-  }, [deckId, flaggedCards, navigation]);
+    setRetakeError(null);
+    setIsRetakeConfirming(true);
+  }, []);
+
+  const handleCancelRetake = useCallback(() => {
+    if (isRetakeSubmitting) {
+      return;
+    }
+
+    setIsRetakeConfirming(false);
+    setRetakeError(null);
+  }, [isRetakeSubmitting]);
+
+  const handleConfirmRetake = useCallback(async () => {
+    if (isRetakeSubmitting) {
+      return;
+    }
+
+    setIsRetakeSubmitting(true);
+    setRetakeError(null);
+
+    try {
+      await archiveResult(deckId, flaggedCards.map((card) => card.id));
+      setIsRetakeConfirming(false);
+      navigation.navigate('Home');
+    } catch (error) {
+      console.error('Failed to retake deck from review:', error);
+      setRetakeError('Nao foi possivel reiniciar esta avaliacao agora. Tente novamente em instantes.');
+    } finally {
+      setIsRetakeSubmitting(false);
+    }
+  }, [deckId, flaggedCards, isRetakeSubmitting, navigation]);
 
   const loadReview = useCallback(async () => {
     setIsLoading(true);
     setScreenError(null);
+    setIsRetakeConfirming(false);
+    setIsRetakeSubmitting(false);
+    setRetakeError(null);
 
     try {
       const state = await loadDeckState(deckId);
@@ -202,15 +257,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         });
 
       setFlaggedCards(flagged);
-      entranceProgress.value = 0;
-      entranceProgress.value = withSpring(1, { stiffness: 180, damping: 24, mass: 0.8 });
+      if (prefersReducedMotion) {
+        entranceProgress.value = 1;
+      } else {
+        entranceProgress.value = 0;
+        entranceProgress.value = withSpring(1, { stiffness: 180, damping: 24, mass: 0.8 });
+      }
     } catch (error) {
       console.error('Failed to load review screen:', error);
       setScreenError('Nao foi possivel carregar seus itens para revisar agora.');
     } finally {
       setIsLoading(false);
     }
-  }, [deck, deckId, entranceProgress]);
+  }, [deck, deckId, entranceProgress, prefersReducedMotion]);
 
   useEffect(() => {
     loadReview();
@@ -243,9 +302,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!prefersReducedMotion) {
+      return;
+    }
+
+    entranceProgress.value = 1;
+    screenOpacity.value = 1;
+    screenTranslateY.value = 0;
+  }, [entranceProgress, prefersReducedMotion, screenOpacity, screenTranslateY]);
+
   useFocusEffect(
     useCallback(() => {
-      if (isReducedMotion) {
+      if (prefersReducedMotion) {
         screenOpacity.value = 1;
         screenTranslateY.value = 0;
       } else {
@@ -271,7 +340,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       });
 
       return () => subscription.remove();
-    }, [handleBackToHome, isReducedMotion, screenOpacity, screenTranslateY])
+    }, [handleBackToHome, prefersReducedMotion, screenOpacity, screenTranslateY])
   );
 
   const titleStyle = useAnimatedStyle(() => ({
@@ -336,53 +405,65 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     <Animated.View
       style={[
         styles.container,
-        {
-          paddingTop: insets.top + SPACING.sm,
-          paddingBottom: insets.bottom + SPACING.lg,
-        },
         screenTransitionStyle,
       ]}
     >
-      {/* Header */}
-      <View style={styles.headerContainer}>
-        <View style={styles.headerTopRow}>
-          <Pressable
-            onPress={handleBackToHome}
-            style={({ pressed }) => [styles.headerBackButton, pressed && styles.pressed]}
-            hitSlop={16}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar ao inicio"
-          >
-            <Text style={styles.headerBackIcon}>‹</Text>
-          </Pressable>
-          <View style={styles.headerTitleBlock}>
-            <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisao'}</Text>
-          </View>
-          <View style={styles.headerRightSpacer} />
-        </View>
-
-        <Animated.View style={[styles.headerBody, titleStyle]}>
-          <View style={styles.headerMetaRow}>
-            <Text style={styles.headerMetaPrimary}>
-              {flaggedCards.length === 0
-                ? `${String(totalCards).padStart(2, '0')} itens verificados`
-                : `${flaggedCards.length} itens para trabalhar`}
-            </Text>
-          </View>
-        </Animated.View>
-      </View>
-
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + SPACING.section }]}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: insets.top + SPACING.sm,
+            paddingBottom: insets.bottom + SPACING.section,
+          },
+        ]}
         showsVerticalScrollIndicator={false}
       >
+        <View style={styles.headerContainer}>
+          <View style={styles.headerTopRow}>
+            <Pressable
+              onPress={handleBackToHome}
+              style={({ pressed }) => [styles.headerBackButton, pressed && styles.pressed]}
+              hitSlop={16}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar ao inicio"
+            >
+              <Text style={styles.headerBackIcon}>‹</Text>
+            </Pressable>
+            <View style={styles.headerTitleBlock}>
+              <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisao'}</Text>
+            </View>
+            <View style={styles.headerRightSpacer} />
+          </View>
+
+          <Animated.View style={[styles.headerBody, titleStyle]}>
+            <Text style={styles.headerEyebrow}>Resumo da avaliação</Text>
+            <Text style={styles.headerTitle}>
+              {flaggedCards.length === 0
+                ? 'Nenhum ponto crítico nesta rodada.'
+                : 'Revise estes pontos antes da próxima candidatura.'}
+            </Text>
+            <View style={styles.headerMetaRow}>
+              {flaggedCards.length === 0 ? (
+                <Text style={styles.headerMetaPrimary}>
+                  {`${String(totalCards).padStart(2, '0')} itens verificados`}
+                </Text>
+              ) : null}
+            </View>
+            {flaggedCards.length === 0 ? (
+              <Text style={styles.headerSupportText}>
+                Seu material passou por todos os critérios desta rodada de revisão.
+              </Text>
+            ) : null}
+          </Animated.View>
+        </View>
+
         {flaggedCards.length === 0 ? (
           <Animated.View style={[styles.emptyState, emptyStyle]}>
             <View style={styles.resultHeaderRow}>
               <Text style={styles.itemEyebrow}>RESULTADO</Text>
               <View style={styles.approvedBadge}>
-                <Text style={styles.approvedBadgeText}>APROVADO</Text>
+                <Text style={styles.approvedBadgeText}>SEM PONTOS CRITICOS</Text>
               </View>
             </View>
             <View style={styles.resultReading}>
@@ -393,7 +474,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             </View>
             <View style={styles.itemDivider} />
             <Text style={styles.emptySubtitle}>
-              Nenhum ponto crítico identificado. Seus materiais passaram em todos os critérios desta avaliação.
+              Nenhum ponto crítico identificado nesta rodada. Seu material passou pelos critérios desta avaliação.
             </Text>
           </Animated.View>
         ) : (
@@ -401,10 +482,12 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             {flaggedCards.map((card, index) => {
               const isExpanded = expandedId === card.id;
               return (
-                <StaggerItem key={card.id} index={index} progress={entranceProgress}>
+                <StaggerItem key={card.id} index={index} progress={entranceProgress} isReducedMotion={prefersReducedMotion}>
                   <ReviewItem
                     card={card}
+                    index={index}
                     isExpanded={isExpanded}
+                    isReducedMotion={prefersReducedMotion}
                     onToggle={toggleExpand}
                   />
                 </StaggerItem>
@@ -413,16 +496,58 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
         )}
 
-        <Pressable
-          onPress={handleRetake}
-          style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Refazer avaliação"
-          accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
-        >
-          <Text style={styles.retakeActionText}>Refazer avaliação</Text>
-        </Pressable>
+        {isRetakeConfirming ? (
+          <View style={styles.retakeConfirmCard} accessible accessibilityRole="alert">
+            <Text style={styles.retakeConfirmTitle}>Refazer avaliação?</Text>
+            <Text style={styles.retakeConfirmText}>
+              Isso vai arquivar o resultado anterior e começar uma nova avaliação.
+            </Text>
+            {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
+            <View style={styles.retakeConfirmActions}>
+              <Pressable
+                onPress={handleCancelRetake}
+                disabled={isRetakeSubmitting}
+                style={({ pressed }) => [
+                  styles.retakeCancelAction,
+                  pressed && styles.pressed,
+                  isRetakeSubmitting && styles.disabledAction,
+                ]}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel="Cancelar refazer avaliação"
+              >
+                <Text style={styles.retakeCancelActionText}>Cancelar</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleConfirmRetake}
+                disabled={isRetakeSubmitting}
+                style={({ pressed }) => [
+                  styles.retakeConfirmAction,
+                  pressed && styles.pressed,
+                  isRetakeSubmitting && styles.disabledAction,
+                ]}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel="Confirmar refazer avaliação"
+              >
+                <Text style={styles.retakeConfirmActionText}>
+                  {isRetakeSubmitting ? 'Refazendo...' : 'Refazer'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable
+            onPress={handleRetake}
+            style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Refazer avaliação"
+            accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
+          >
+            <Text style={styles.retakeActionText}>Refazer avaliação</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </Animated.View>
   );
@@ -532,12 +657,29 @@ const styles = StyleSheet.create({
   },
   headerBody: {
     gap: SPACING.sm,
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    marginTop: SPACING.lg,
+  },
+  headerEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  headerTitle: {
+    fontSize: TYPE_SCALE.section,
+    color: COLORS.text,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    lineHeight: 28,
+    maxWidth: '95%',
   },
   headerMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: SPACING.md,
     flexWrap: 'wrap',
   },
@@ -548,6 +690,13 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
+  },
+  headerSupportText: {
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.bodySlate,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.regular,
+    maxWidth: '96%',
   },
   scrollView: {
     flex: 1,
@@ -574,11 +723,82 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },
+  retakeConfirmCard: {
+    marginTop: SPACING.xl,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.warningSurface,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.inset,
+    gap: SPACING.md,
+  },
+  retakeConfirmTitle: {
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.text,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  retakeConfirmText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.bodySlate,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  retakeErrorText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.text,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  retakeConfirmActions: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  retakeCancelAction: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.inset,
+    paddingVertical: SPACING.md,
+  },
+  retakeCancelActionText: {
+    color: COLORS.text,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  retakeConfirmAction: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.warningFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.inset,
+    paddingVertical: SPACING.md,
+  },
+  retakeConfirmActionText: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
   list: {
     gap: SPACING.md,
   },
   pressed: {
     opacity: 0.88,
+  },
+  disabledAction: {
+    opacity: 0.6,
   },
   reviewItem: {
     backgroundColor: COLORS.surface,
@@ -589,9 +809,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
   },
+  itemMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
+  },
   itemHeader: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.md,
   },
@@ -601,6 +828,21 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.4,
+  },
+  priorityBadge: {
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xxs,
+    backgroundColor: COLORS.emberSoft,
+    borderWidth: 1,
+    borderColor: COLORS.ember,
+  },
+  priorityBadgeText: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.emberGlow,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.8,
   },
   itemTitle: {
     flex: 1,
@@ -623,6 +865,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.infoSurface,
+    marginTop: 2,
+    flexShrink: 0,
   },
   itemResumo: {
     fontSize: TYPE_SCALE.base,
@@ -741,3 +985,5 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
   },
 });
+
+

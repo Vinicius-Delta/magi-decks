@@ -139,7 +139,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
-  const screenHorizontalInset = Math.round(windowWidth * 0.05);
+  const foregroundWidth = isWeb ? Math.min(windowWidth, 480) : windowWidth;
+  const screenHorizontalInset = Math.round(foregroundWidth * 0.05);
   const screenVerticalInset = Math.round(windowHeight * 0.025);
   const screenBottomInset = Math.round(windowHeight * 0.025);
 
