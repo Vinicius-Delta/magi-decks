@@ -239,10 +239,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       cardOpacity.value = withTiming(
         0,
         { duration: 150, easing: Easing.out(Easing.quad) },
-        (finished) => {
-          if (finished) {
-            runOnJS(doSaveAndAdvance)(response);
-          }
+        () => {
+          runOnJS(doSaveAndAdvance)(response);
         }
       );
     },

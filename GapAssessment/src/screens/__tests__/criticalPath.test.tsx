@@ -2,6 +2,7 @@ import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Alert, Animated } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import { HomeScreen } from '../HomeScreen';
 import { CardScreen } from '../CardScreen';
@@ -195,6 +196,27 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Continuar deck Curr/i);
 
     await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
+  });
+
+  it('advances after a response even when the fade animation is cancelled', async () => {
+    jest.spyOn(Reanimated, 'withTiming').mockImplementation(((value, _config, callback) => {
+      callback?.(false);
+      return value;
+    }) as typeof Reanimated.withTiming);
+
+    const { getByLabelText, getByText } = render(<FlowHarness />);
+
+    await openDeck(getByLabelText, /Começar deck Portf/i);
+
+    await waitFor(() => expect(getByText('01/10')).toBeTruthy());
+    fireEvent.press(getByLabelText('Responder está claro'));
+
+    await waitFor(() => expect(getByText('02/10')).toBeTruthy());
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      answers: {
+        'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),
+      },
+    });
   });
 
   it('records cross-deck engagement when a completed user starts the other deck', async () => {
