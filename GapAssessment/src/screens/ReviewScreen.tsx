@@ -104,7 +104,7 @@ const ReviewItem = React.memo(function ReviewItem({ card, isExpanded, onToggle }
             <Text style={styles.dicaText}>{card.dica}</Text>
           </View>
           <View style={styles.passosBox}>
-            <Text style={styles.sectionStamp}>PASSOS</Text>
+            <Text style={styles.sectionStamp}>Como fazer</Text>
             {card.passos.map((passo, idx) => (
               <View key={idx} style={styles.passoRow}>
                 <View style={styles.stepBadge}>

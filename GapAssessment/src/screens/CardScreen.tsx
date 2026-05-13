@@ -429,8 +429,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           </Pressable>
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
-            <Text style={styles.progressText}>{progressText}</Text>
           </View>
+          <Text style={styles.progressText}>{progressText}</Text>
         </View>
 
         <Pressable
@@ -499,16 +499,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                     {currentCard.affirmacao}
                   </Text>
                   <Text style={styles.dicaText}>{currentCard.dica}</Text>
-                </View>
-                <View style={styles.evidenceBlock}>
-                  <View style={styles.cardDivider} />
-                  <Text style={styles.sectionStamp}>EVIDENCIAS</Text>
-                  {currentCard.passos.map((passo, idx) => (
-                    <View key={idx} style={styles.passoRow}>
-                      <Text style={styles.passoBullet}>{String(idx + 1).padStart(2, '0')}</Text>
-                      <Text style={styles.passoText}>{passo}</Text>
-                    </View>
-                  ))}
                 </View>
               </View>
             </View>
@@ -635,9 +625,12 @@ const styles = StyleSheet.create({
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
+    justifyContent: 'center',
+    minHeight: 44,
   },
   headerBackButton: {
+    position: 'absolute',
+    left: 0,
     padding: SPACING.xs,
     width: 44,
     height: 44,
@@ -653,22 +646,20 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   headerTitleBlock: {
-    flex: 1,
-    flexDirection: 'row',
+    maxWidth: '64%',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
   },
   deckTitleText: {
-    flex: 1,
     fontSize: 16,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     fontFamily: FONT_FAMILIES.bold,
-    textAlign: 'left',
+    textAlign: 'center',
     letterSpacing: -0.1,
   },
   progressText: {
+    position: 'absolute',
+    right: 0,
     fontSize: TYPE_SCALE.sm,
     color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
@@ -747,7 +738,7 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xl,
     paddingBottom: SPACING.xl,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     gap: SPACING.md,
   },
   swipeLabel: {
@@ -814,42 +805,6 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 23,
-    fontFamily: FONT_FAMILIES.regular,
-  },
-  evidenceBlock: {
-    gap: SPACING.xs,
-  },
-  cardDivider: {
-    height: 1,
-    backgroundColor: COLORS.borderSoft,
-  },
-  sectionStamp: {
-    alignSelf: 'flex-start',
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.4,
-  },
-  passoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: SPACING.sm,
-  },
-  passoBullet: {
-    minWidth: 20,
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.8,
-    paddingTop: 1,
-  },
-  passoText: {
-    flex: 1,
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.bodySlate,
-    lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
   },
   detachedButtonRow: {

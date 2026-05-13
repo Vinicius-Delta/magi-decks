@@ -8,34 +8,34 @@ The system SHALL display a review screen containing all cards from the completed
 - **THEN** the review screen displays only the cards marked "Preciso melhorar" in the order they appeared in the deck
 
 #### Scenario: User completes deck with no flagged cards
-- **WHEN** the user marks all cards as "JÃ¡ fiz"
+- **WHEN** the user marks all cards as "JÃƒÂ¡ fiz"
 - **THEN** the review screen displays an empty state or confirmation message
 
 ### Requirement: Review items are expandable
-The system SHALL allow the user to tap any item in the review list to expand it and reveal the full dica and the list of passos for that flagged card. For cards marked "Preciso melhorar", the review summary SHALL remain the canonical place where the deferred guidance becomes fully available after the assessment is complete.
+The system SHALL allow the user to tap any item in the review list to expand it and reveal the review-only action steps for that flagged card under a section labeled `Como fazer`. The expanded guidance SHALL keep the full dica available and SHALL include the list of passos for the flagged card. For cards marked "Preciso melhorar", the review summary SHALL remain the canonical place where the actionable passos become fully available after the assessment is complete.
 
 #### Scenario: User expands a review item
 - **WHEN** the user taps a collapsed review item
-- **THEN** the item expands to show the complete dica and all passos
+- **THEN** the item expands to show the complete dica and a `Como fazer` section containing all passos
 
 #### Scenario: User collapses a review item
 - **WHEN** the user taps an expanded review item
 - **THEN** the item collapses back to title and resumo
 
 ### Requirement: Navigation returns to home screen
-The system SHALL provide a "Voltar ao inÃ­cio" button on the review screen that returns the user to the home screen, where updated progress and completion badges are visible.
+The system SHALL provide a "Voltar ao inÃƒÂ­cio" button on the review screen that returns the user to the home screen, where updated progress and completion badges are visible.
 
 #### Scenario: User returns home from review
-- **WHEN** the user taps "Voltar ao inÃ­cio"
+- **WHEN** the user taps "Voltar ao inÃƒÂ­cio"
 - **THEN** the app navigates to the home screen and the completed deck shows a completion badge
 
 ### Requirement: Review screen allows confirmed retake
-The system SHALL provide a secondary "Refazer avaliaÃ§Ã£o" action on the review screen for a completed deck. Activating this action SHALL require user confirmation before archiving the previous result and resetting the deck progress. Canceling the confirmation SHALL leave the saved result unchanged.
+The system SHALL provide a secondary "Refazer avaliaÃƒÂ§ÃƒÂ£o" action on the review screen for a completed deck. Activating this action SHALL require user confirmation before archiving the previous result and resetting the deck progress. Canceling the confirmation SHALL leave the saved result unchanged.
 
 #### Scenario: User confirms retake from review
-- **WHEN** the user activates "Refazer avaliaÃ§Ã£o" on the review screen and confirms the prompt
+- **WHEN** the user activates "Refazer avaliaÃƒÂ§ÃƒÂ£o" on the review screen and confirms the prompt
 - **THEN** the previous result is archived and the deck progress resets to zero
 
 #### Scenario: User cancels retake from review
-- **WHEN** the user activates "Refazer avaliaÃ§Ã£o" on the review screen and cancels the prompt
+- **WHEN** the user activates "Refazer avaliaÃƒÂ§ÃƒÂ£o" on the review screen and cancels the prompt
 - **THEN** the saved result remains unchanged

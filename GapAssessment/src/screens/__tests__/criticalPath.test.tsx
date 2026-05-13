@@ -124,7 +124,7 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await waitFor(() => expect(getByText('01/10')).toBeTruthy());
-    expect(getByText('EVIDENCIAS')).toBeTruthy();
+    expect(queryByText('EVIDENCIAS')).toBeNull();
     expect(getByText('Precisa melhorar')).toBeTruthy();
     expect(getByText('Está claro')).toBeTruthy();
 
@@ -137,9 +137,9 @@ describe('critical app flow', () => {
     expect(
       getByText('Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.')
     ).toBeTruthy();
-    expect(getByText('Contexto ou pesquisa')).toBeTruthy();
-    expect(getByText('Alternativas exploradas')).toBeTruthy();
-    expect(getByText('Decisões e iterações')).toBeTruthy();
+    expect(queryByText('Contexto ou pesquisa')).toBeNull();
+    expect(queryByText('Alternativas exploradas')).toBeNull();
+    expect(queryByText('Decisões e iterações')).toBeNull();
 
     await answerDeck(getByLabelText, getByText, 8, 'Responder precisa melhorar', 3);
 
@@ -149,11 +149,16 @@ describe('critical app flow', () => {
     fireEvent.press(reviewItem);
 
     await waitFor(() => expect(getByText(/DICA COMPLETA/i)).toBeTruthy());
+    expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByText(/Sem uma narrativa clara/i)).toBeTruthy();
+    expect(getByText('Abra cada case com uma frase de contexto: O problema era...')).toBeTruthy();
+    expect(getByText('Siga com seu processo de forma sequencial')).toBeTruthy();
+    expect(getByText('Termine com resultados mensuráveis')).toBeTruthy();
 
     fireEvent.press(reviewItem);
 
     await waitFor(() => expect(queryByText(/DICA COMPLETA/i)).toBeNull());
+    expect(queryByText(/Como fazer/i)).toBeNull();
 
     fireEvent.press(getByLabelText('Voltar ao inicio'));
 
