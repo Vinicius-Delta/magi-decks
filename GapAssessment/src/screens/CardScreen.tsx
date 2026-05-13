@@ -425,7 +425,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>
           <Pressable onPress={handleBackNavigation} hitSlop={16} style={styles.headerBackButton}>
-            <Text style={styles.headerBackIcon}>{'<'}</Text>
+            <View style={styles.headerBackChevron} />
           </Pressable>
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
@@ -640,12 +640,17 @@ const styles = StyleSheet.create({
   headerBackButton: {
     padding: SPACING.xs,
     width: 44,
+    height: 44,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
   },
-  headerBackIcon: {
-    fontSize: 28,
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.regular,
-    lineHeight: 32,
+  headerBackChevron: {
+    width: 13,
+    height: 13,
+    borderLeftWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: COLORS.ink,
+    transform: [{ rotate: '45deg' }],
   },
   headerTitleBlock: {
     flex: 1,
