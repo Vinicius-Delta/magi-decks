@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   AccessibilityInfo,
   View,
@@ -7,7 +7,6 @@ import {
   Pressable,
   Dimensions,
   BackHandler,
-  ScrollView,
   Platform,
   useWindowDimensions,
 } from 'react-native';
@@ -46,6 +45,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [screenError, setScreenError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [useCompactAffirmation, setUseCompactAffirmation] = useState(false);
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
@@ -138,10 +138,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
-  const progressRatio = totalCards > 0 ? (currentIndex + 1) / totalCards : 0;
+  const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const screenHorizontalInset = Math.round(windowWidth * 0.05);
   const screenVerticalInset = Math.round(windowHeight * 0.025);
   const screenBottomInset = Math.round(windowHeight * 0.025);
+
+  useEffect(() => {
+    setUseCompactAffirmation(false);
+  }, [currentIndex]);
 
   useFocusEffect(
     useCallback(() => {
@@ -320,8 +324,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     ],
   }));
 
-
-
   const jaFizStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       translateX.value,
@@ -348,6 +350,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     opacity: screenOpacity.value,
     transform: [{ translateX: screenTranslateX.value }],
   }));
+
+  const handleAffirmationLayout = useCallback(
+    ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
+      const shouldUseCompact = nativeEvent.lines.length > 3;
+      setUseCompactAffirmation((previous) => (previous === shouldUseCompact ? previous : shouldUseCompact));
+    },
+    []
+  );
 
   if (isLoading) {
     return <LoadingPlaceholder variant="card" />;
@@ -412,16 +422,15 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         },
       ]}
     >
-      {/* Header */}
       <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>
           <Pressable onPress={handleBackNavigation} hitSlop={16} style={styles.headerBackButton}>
-            <Text style={styles.headerBackIcon}>‹</Text>
+            <Text style={styles.headerBackIcon}>{'<'}</Text>
           </Pressable>
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
+            <Text style={styles.progressText}>{progressText}</Text>
           </View>
-          <View style={styles.headerRightSpacer} />
         </View>
 
         <Pressable
@@ -445,7 +454,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         </Pressable>
       </View>
 
-      {/* Card */}
       <View style={styles.cardStackContainer}>
         <View style={styles.decorativeCardBack} />
         <View style={styles.decorativeCardFront} />
@@ -472,52 +480,42 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             })}
           >
             <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>JA FIZ</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>ESTÁ CLARO</Text>
             </Animated.View>
             <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>REVISAR</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>PRECISA MELHORAR</Text>
             </Animated.View>
 
             <View key={currentCard.id} style={styles.cardBody}>
-              <ScrollView
-                style={[
-                  styles.cardContent,
-                  Platform.select({
-                    web: styles.cardContentWeb,
-                    default: null,
-                  }),
-                ]}
-                contentContainerStyle={styles.cardContentInner}
-                showsVerticalScrollIndicator={Platform.OS === 'web'}
-                scrollEnabled={!isAnimating && !isDragging}
-              >
+              <View style={styles.cardContent}>
                 <View style={styles.cardEyebrowBadge}>
-                  <Text style={styles.cardEyebrowText}>CARTÃO {String(currentIndex + 1).padStart(2, '0')}</Text>
+                  <Text style={styles.cardEyebrowText}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
                 </View>
-                <Text style={styles.affirmacao}>{currentCard.affirmacao}</Text>
-                <View style={styles.cardDivider} />
-                <View style={styles.dicaBox}>
-                  <Text style={styles.sectionStamp}>DICA</Text>
+                <View style={styles.cardIntroBlock}>
+                  <Text
+                    onTextLayout={handleAffirmationLayout}
+                    style={[styles.affirmacao, useCompactAffirmation && styles.affirmacaoCompact]}
+                  >
+                    {currentCard.affirmacao}
+                  </Text>
                   <Text style={styles.dicaText}>{currentCard.dica}</Text>
                 </View>
-                <View style={styles.passosBox}>
-                  <Text style={styles.sectionStamp}>PASSOS</Text>
+                <View style={styles.evidenceBlock}>
+                  <View style={styles.cardDivider} />
+                  <Text style={styles.sectionStamp}>EVIDENCIAS</Text>
                   {currentCard.passos.map((passo, idx) => (
                     <View key={idx} style={styles.passoRow}>
-                      <View style={styles.stepBadge}>
-                        <Text style={styles.stepBadgeText}>{idx + 1}</Text>
-                      </View>
+                      <Text style={styles.passoBullet}>{String(idx + 1).padStart(2, '0')}</Text>
                       <Text style={styles.passoText}>{passo}</Text>
                     </View>
                   ))}
                 </View>
-              </ScrollView>
+              </View>
             </View>
           </Animated.View>
         </GestureDetector>
       </View>
 
-      {/* Detached Buttons */}
       <View style={styles.detachedButtonRow}>
         {!isAnimating && (
           <>
@@ -530,10 +528,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               onPress={() => handleResponse('preciso-melhorar')}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Responder preciso melhorar"
+              accessibilityLabel="Responder precisa melhorar"
               accessibilityHint="Marca este item para revisao futura."
             >
-              <Text style={styles.buttonTextSecondary}>Preciso melhorar</Text>
+              <Text style={styles.buttonTextSecondary}>Precisa melhorar</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -544,20 +542,19 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               onPress={() => handleResponse('ja-fiz')}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Responder ja fez"
-              accessibilityHint="Marca este item como concluido e avanca para o proximo card."
+              accessibilityLabel="Responder está claro"
+              accessibilityHint="Marca este item como claro e avanca para o proximo card."
             >
-              <Text style={styles.buttonTextPrimary}>Já fiz</Text>
+              <Text style={styles.buttonTextPrimary}>Está claro</Text>
             </Pressable>
           </>
         )}
       </View>
 
-      {/* Swipe hint */}
       <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
         {Platform.select({
-          web: 'Arraste ← → para responder',
-          default: 'Swipe ← → para responder',
+          web: 'Arraste para os lados para responder',
+          default: 'Deslize para os lados para responder',
         })}
       </Animated.Text>
     </Animated.View>
@@ -638,7 +635,7 @@ const styles = StyleSheet.create({
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: SPACING.sm,
   },
   headerBackButton: {
     padding: SPACING.xs,
@@ -652,20 +649,26 @@ const styles = StyleSheet.create({
   },
   headerTitleBlock: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.xs,
+    justifyContent: 'space-between',
+    gap: SPACING.md,
   },
   deckTitleText: {
+    flex: 1,
     fontSize: 16,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
     fontFamily: FONT_FAMILIES.bold,
-    textAlign: 'center',
+    textAlign: 'left',
     letterSpacing: -0.1,
   },
-  headerRightSpacer: {
-    width: 44,
+  progressText: {
+    fontSize: TYPE_SCALE.sm,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.6,
   },
   progressTrackWrap: {
     paddingHorizontal: SPACING.xs,
@@ -736,15 +739,11 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     flex: 1,
-  },
-  cardContentWeb: {
-    scrollbarWidth: 'thin',
-    scrollbarColor: 'rgba(101, 110, 93, 0.22) transparent',
-  } as any,
-  cardContentInner: {
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xl,
     paddingBottom: SPACING.xl,
+    justifyContent: 'space-between',
+    gap: SPACING.md,
   },
   swipeLabel: {
     position: 'absolute',
@@ -781,7 +780,6 @@ const styles = StyleSheet.create({
   cardEyebrowBadge: {
     alignSelf: 'flex-start',
     backgroundColor: 'transparent',
-    marginBottom: SPACING.lg,
   },
   cardEyebrowText: {
     fontSize: TYPE_SCALE.xs,
@@ -790,75 +788,63 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.6,
   },
+  cardIntroBlock: {
+    gap: SPACING.md,
+    paddingTop: SPACING.md,
+  },
   affirmacao: {
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    marginBottom: SPACING.lg,
-    lineHeight: 36,
+    lineHeight: 34,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: -0.4,
     textAlign: 'left',
   },
+  affirmacaoCompact: {
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  dicaText: {
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.bodySlate,
+    lineHeight: 23,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  evidenceBlock: {
+    gap: SPACING.xs,
+  },
   cardDivider: {
     height: 1,
     backgroundColor: COLORS.borderSoft,
-    marginBottom: SPACING.lg,
-  },
-  dicaBox: {
-    paddingTop: SPACING.sm,
-    marginBottom: SPACING.lg,
-    gap: SPACING.md,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.textSecondary,
-    marginBottom: SPACING.xs,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.4,
-  },
-  dicaText: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.bodySlate,
-    lineHeight: 24,
-    fontFamily: FONT_FAMILIES.regular,
-  },
-  passosBox: {
-    paddingTop: SPACING.lg,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
-    gap: SPACING.sm,
   },
   passoRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: SPACING.md,
-    paddingVertical: SPACING.xs,
+    gap: SPACING.sm,
   },
-  stepBadge: {
-    minWidth: 26,
-    height: 26,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperBurn,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 1,
-  },
-  stepBadgeText: {
+  passoBullet: {
+    minWidth: 20,
     fontSize: TYPE_SCALE.xs,
-    color: COLORS.ink,
+    color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.8,
+    paddingTop: 1,
   },
   passoText: {
     flex: 1,
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
-    lineHeight: 22,
+    lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
   },
   detachedButtonRow: {
@@ -877,8 +863,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.paperBurn,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.hairline,
   },
   jaFizButton: {
     backgroundColor: COLORS.successFill,

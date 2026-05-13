@@ -29,16 +29,14 @@ export const portfolioCards: Card[] = [
   },
   {
     id: 'portfolio-3',
-    affirmacao: 'Meus cases mostram o processo de design (pesquisa, ideação, prototipação, testes)',
-    dica: 'Processo é o que diferencia designers de quem apenas faz design. Mostrar seu raciocínio demonstra capacidade e credibiliza os resultados apresentados.',
+    affirmacao: 'Seu case mostra processo, não só resultado?',
+    dica: 'Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.',
     passos: [
-      'Documente as etapas do seu processo real',
-      'Inclua evidências: fotos de workshops, affinity maps, wireframes',
-      'Mostre iterations e decisões de design',
-      'Documente testes e aprendizados',
-      'Evite apresentar apenas o resultado final polido',
+      'Contexto ou pesquisa',
+      'Alternativas exploradas',
+      'Decisões e iterações',
     ],
-    resumoDica: 'Mostrar processo credibiliza resultados e demonstra capacidade.',
+    resumoDica: 'Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.',
   },
   {
     id: 'portfolio-4',

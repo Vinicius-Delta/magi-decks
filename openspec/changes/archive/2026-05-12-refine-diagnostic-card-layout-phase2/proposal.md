@@ -21,6 +21,7 @@ The current assessment card still behaves like a small document viewer: it uses 
 
 ## Impact
 
+- `GapAssessment/src/data/decks/portfolio.ts` - compact card copy updates needed to support the fixed non-scroll layout for the targeted Portfolio content
 - `GapAssessment/src/screens/CardScreen.tsx` - header progress text, card content structure, section separators, and removal of the internal card scroll region
 - `GapAssessment/src/screens/__tests__/criticalPath.test.tsx` - updated assertions for visible progress text and revised card copy/layout expectations
 - `openspec/specs/deck-assessment/spec.md` - requirement delta for the revised card presentation behavior
