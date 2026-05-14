@@ -310,15 +310,18 @@ describe('critical app flow', () => {
   });
 
   it('retakes a completed deck only after confirmation and archives the previous result from review', async () => {
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText } = render(<FlowHarness />);
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
     await waitFor(() => expect(getByText('Revise estes pontos antes da próxima candidatura.')).toBeTruthy());
+    expect(queryByText('Refazer avaliação?')).toBeNull();
+    expect(queryByText('Cancelar')).toBeNull();
 
     fireEvent.press(getByLabelText('Refazer avaliação'));
 
-    await waitFor(() => expect(getByText(/Isso vai arquivar o resultado anterior/i)).toBeTruthy());
+    await waitFor(() => expect(getByText('Refazer avaliação?')).toBeTruthy());
+    expect(getByText(/Isso arquiva o resultado anterior e reinicia este deck/i)).toBeTruthy();
     fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
 
     await waitFor(async () => {
@@ -350,11 +353,12 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Refazer avaliação'));
 
-    await waitFor(() => expect(getByText(/Isso vai arquivar o resultado anterior/i)).toBeTruthy());
+    await waitFor(() => expect(getByText('Refazer avaliação?')).toBeTruthy());
     fireEvent.press(getByLabelText('Cancelar refazer avaliação'));
 
     await waitFor(() => expect(getByText('Revise estes pontos antes da próxima candidatura.')).toBeTruthy());
-    expect(queryByText(/Isso vai arquivar o resultado anterior/i)).toBeNull();
+    expect(queryByText('Refazer avaliação?')).toBeNull();
+    expect(queryByText(/Isso arquiva o resultado anterior e reinicia este deck/i)).toBeNull();
     await expect(loadDeckState('curriculo')).resolves.toMatchObject({
       deckId: 'curriculo',
       completedAt: expect.any(Number),
@@ -373,13 +377,13 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByText('Revise estes pontos antes da próxima candidatura.')).toBeTruthy());
 
     fireEvent.press(getByLabelText('Refazer avaliação'));
-    await waitFor(() => expect(getByText(/Isso vai arquivar o resultado anterior/i)).toBeTruthy());
+    await waitFor(() => expect(getByText('Refazer avaliação?')).toBeTruthy());
 
     fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
 
     await waitFor(() => expect(getByText(/Nao foi possivel reiniciar esta avaliacao agora/i)).toBeTruthy());
     expect(getByText('Revise estes pontos antes da próxima candidatura.')).toBeTruthy();
-    expect(getByText(/Isso vai arquivar o resultado anterior/i)).toBeTruthy();
+    expect(getByText(/Isso arquiva o resultado anterior e reinicia este deck/i)).toBeTruthy();
   });
 });
 

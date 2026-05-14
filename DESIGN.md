@@ -121,6 +121,12 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.xl}"
     padding: "20px"
+  review-priority-pill:
+    backgroundColor: "{colors.ember-soft}"
+    textColor: "{colors.ember-glow}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 8px"
   progress-segment-active:
     backgroundColor: "{colors.ember}"
     textColor: "{colors.ink}"
@@ -163,6 +169,7 @@ This system explicitly rejects the look of a course platform, template library, 
 - Mostly flat surfaces separated by rules and tonal shifts
 - Success and review states carried by muted semantic fills, not loud alerts
 - Screen patterns built around stacked cards, segmented progress, and expandable review items
+- Review summaries framed as scrolling tactical plans, not fixed report chrome
 
 ## 2. Colors
 
@@ -238,20 +245,22 @@ Direct and compact.
 Sparse and purposeful.
 - **Verified Pill:** Capsule badge on completed decks with soft ember tint, subtle border, and dark green text.
 - **Result Badge:** Tight rectangular success badge with stronger fill, used for the review success state.
+- **Review Priority Pill:** Small ember-soft capsule with darker ember text, reserved for the single `COMECE POR AQUI` cue on the first flagged item in the review list. It marks sequence, not severity.
 - **Swipe Labels:** Small pill overlays pinned to the card edges during drag feedback.
 
 ### Cards / Containers
 Paper-led and stacked.
 - **Home Deck Cards:** Three implemented states. The lead deck uses `dark-surface` with inverse text, the secondary deck uses `muted-surface`, and completed decks use `success-surface`.
 - **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps.
-- **Review Item:** Expandable `surface` card with a header, divider, summary, and hidden detail body.
+- **Review Item:** Expandable `surface` card with an item index, an optional first-item priority cue, a multi-line title paired with a circular chevron control, a divider, a terse summary-at-rest, and a hidden detail body. The row should scan as a checklist item first, not as a disclosure widget.
+- **Review Detail Body:** Expanded review content is split into two stamped sections, `POR QUE ISSO IMPORTA` and `COMO FAZER`. The first explains the hiring relevance of the gap; the second turns it into concrete follow-up steps.
 - **Loading Placeholders:** Skeleton cards use the same surface shapes and borders as the live UI, with singed-paper shimmer lines.
 
 ### Navigation
 Utility-first and compact.
 - **Home Header:** Large product title, small preface, and a thin dividing rule.
 - **Card Header:** Back control, centered deck title, and segmented progress track used as a compact frame element.
-- **Review Header:** Back control, centered title, and uppercase meta summary.
+- **Review Header:** Back control, centered title, uppercase review eyebrow, and a bold tactical heading. This header belongs to the review document itself and must scroll with the content instead of behaving like fixed app chrome.
 - **Mobile Treatment:** Navigation stays light and close to content, with no heavy app chrome or tab patterns.
 
 ### Signature Component
@@ -263,8 +272,10 @@ Utility-first and compact.
 - **Do** keep the main canvas on `#F7F0E6` with lighter paper surfaces layered on top.
 - **Do** reserve `#7FA89B` for confirmation, completion, and active progress.
 - **Do** use tracked utility labels for short metadata such as stamps, counters, and result markers.
+- **Do** use the ember-soft review pill only for the single `COMECE POR AQUI` prioritization cue, never as a repeated badge system or a severity taxonomy.
 - **Do** build separation with borders, dividers, and tonal paper shifts before considering heavier visual effects.
 - **Do** preserve the stacked-paper treatment on the card screen, since it is one of the clearest implemented signatures.
+- **Do** let the review summary scroll as one continuous reading surface, including its header, so the screen behaves like a tactical checklist you read top-to-bottom rather than fixed chrome over a list.
 - **Do** keep copy short, direct, and diagnostic so the interface feels like an assessment instrument.
 
 ### Don't:
@@ -275,4 +286,5 @@ Utility-first and compact.
 - **Don't** style it like a job tracker with pipeline boards, management dashboards, or dense filtering chrome.
 - **Don't** make it look like a portfolio builder with case-study cover grids or brand-showcase theatrics.
 - **Don't** replace the current paper-and-ink system with the older smoked-olive language. The implemented screens are warmer, lighter, and more ember-led.
+- **Don't** pin the review heading as fixed chrome above the list. The review surface should move as one document.
 - **Don't** add glass effects, neon accents, or decorative color spreads that compete with the diagnostic reading flow.

@@ -29,8 +29,16 @@ The app supports both native and web execution. A confirmation mechanism that de
   - Rationale: `archiveResult(deckId, flaggedCards)` already archives the current result and resets the deck state, and existing storage tests cover that behavior.
   - Alternative considered: split archiving and reset into separate calls. Rejected because it would widen the change and duplicate already-correct storage behavior.
 
-- **Render confirmation inline near the retake action.**
-  - Rationale: Keeping the confirmation close to the destructive control makes the consequence legible without introducing new navigation or overlay infrastructure.
+- **Render confirmation by replacing the retake action region in place.**
+  - Rationale: The confirmation should feel like a temporary destructive state of the existing review action zone, not like a new review-content card appended to the document. This keeps the review readable while making the destructive choice explicit.
+  - The idle state shows a single secondary `Refazer avaliacao` action.
+  - After activation, that same bottom action region swaps to a compact confirmation layout with:
+    - title: `Refazer avaliacao?`
+    - support copy: `Isso arquiva o resultado anterior e reinicia este deck.`
+    - actions: `Cancelar` and destructive `Refazer`
+  - While submitting, both actions stay visible but disabled, and the confirm label changes to `Refazendo...`.
+  - If the archive/reset action fails, the inline error remains inside this same confirmation region.
+  - Alternative considered: append a separate confirmation card below the review content. Rejected because it makes the confirmation read like another document block instead of a temporary action state.
   - Alternative considered: navigate to a separate confirmation screen. Rejected because it adds route complexity for a single localized action.
 
 ## Risks / Trade-offs

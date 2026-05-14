@@ -496,58 +496,67 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
         )}
 
-        {isRetakeConfirming ? (
-          <View style={styles.retakeConfirmCard} accessible accessibilityRole="alert">
-            <Text style={styles.retakeConfirmTitle}>Refazer avaliação?</Text>
-            <Text style={styles.retakeConfirmText}>
-              Isso vai arquivar o resultado anterior e começar uma nova avaliação.
-            </Text>
-            {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
-            <View style={styles.retakeConfirmActions}>
-              <Pressable
-                onPress={handleCancelRetake}
-                disabled={isRetakeSubmitting}
-                style={({ pressed }) => [
-                  styles.retakeCancelAction,
-                  pressed && styles.pressed,
-                  isRetakeSubmitting && styles.disabledAction,
-                ]}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel="Cancelar refazer avaliação"
-              >
-                <Text style={styles.retakeCancelActionText}>Cancelar</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleConfirmRetake}
-                disabled={isRetakeSubmitting}
-                style={({ pressed }) => [
-                  styles.retakeConfirmAction,
-                  pressed && styles.pressed,
-                  isRetakeSubmitting && styles.disabledAction,
-                ]}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel="Confirmar refazer avaliação"
-              >
-                <Text style={styles.retakeConfirmActionText}>
-                  {isRetakeSubmitting ? 'Refazendo...' : 'Refazer'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : (
-          <Pressable
-            onPress={handleRetake}
-            style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel="Refazer avaliação"
-            accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
-          >
-            <Text style={styles.retakeActionText}>Refazer avaliação</Text>
-          </Pressable>
-        )}
+        <View
+          style={[
+            styles.retakeZone,
+            isRetakeConfirming && styles.retakeZoneConfirming,
+          ]}
+          accessible={isRetakeConfirming}
+          accessibilityRole={isRetakeConfirming ? 'alert' : undefined}
+        >
+          {isRetakeConfirming ? (
+            <>
+              <Text style={styles.retakeConfirmTitle}>Refazer avaliação?</Text>
+              <Text style={styles.retakeConfirmText}>
+                Isso arquiva o resultado anterior e reinicia este deck.
+              </Text>
+              {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
+              <View style={styles.retakeConfirmActions}>
+                <Pressable
+                  onPress={handleCancelRetake}
+                  disabled={isRetakeSubmitting}
+                  style={({ pressed }) => [
+                    styles.retakeCancelAction,
+                    pressed && styles.pressed,
+                    isRetakeSubmitting && styles.disabledAction,
+                  ]}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancelar refazer avaliação"
+                >
+                  <Text style={styles.retakeCancelActionText}>Cancelar</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleConfirmRetake}
+                  disabled={isRetakeSubmitting}
+                  style={({ pressed }) => [
+                    styles.retakeConfirmAction,
+                    pressed && styles.pressed,
+                    isRetakeSubmitting && styles.disabledAction,
+                  ]}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Confirmar refazer avaliação"
+                >
+                  <Text style={styles.retakeConfirmActionText}>
+                    {isRetakeSubmitting ? 'Refazendo...' : 'Refazer'}
+                  </Text>
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <Pressable
+              onPress={handleRetake}
+              style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Refazer avaliação"
+              accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
+            >
+              <Text style={styles.retakeActionText}>Refazer avaliação</Text>
+            </Pressable>
+          )}
+        </View>
       </ScrollView>
     </Animated.View>
   );
@@ -705,6 +714,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xs,
   },
+  retakeZone: {
+    marginTop: SPACING.xl,
+  },
+  retakeZoneConfirming: {
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSoft,
+    paddingTop: SPACING.inset,
+  },
   retakeAction: {
     minHeight: 48,
     borderRadius: RADII.lg,
@@ -715,7 +732,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
-    marginTop: SPACING.xl,
   },
   retakeActionText: {
     color: COLORS.text,
@@ -723,37 +739,31 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },
-  retakeConfirmCard: {
-    marginTop: SPACING.xl,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.warningFill,
-    backgroundColor: COLORS.warningSurface,
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.inset,
-    gap: SPACING.md,
-  },
   retakeConfirmTitle: {
-    fontSize: TYPE_SCALE.body,
+    fontSize: TYPE_SCALE.label,
     color: COLORS.text,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.4,
   },
   retakeConfirmText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.bodySlate,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
+    marginTop: SPACING.xxs,
   },
   retakeErrorText: {
     fontSize: TYPE_SCALE.base,
     color: COLORS.text,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
+    marginTop: SPACING.sm,
   },
   retakeConfirmActions: {
     flexDirection: 'row',
     gap: SPACING.md,
+    marginTop: SPACING.md,
   },
   retakeCancelAction: {
     flex: 1,
@@ -779,7 +789,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.lg,
     borderWidth: 1,
     borderColor: COLORS.warningFill,
-    backgroundColor: COLORS.warningFill,
+    backgroundColor: COLORS.warningSurface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.inset,
