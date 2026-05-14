@@ -106,7 +106,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       setDeckStates(states);
     } catch (error) {
       console.error('Failed to load home screen state:', error);
-      setLoadError('Nao foi possivel carregar seu progresso agora.');
+      setLoadError('Não foi possível carregar seu progresso agora.');
     } finally {
       setIsLoading(false);
     }
@@ -213,7 +213,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           navigation.navigate('Card', { deckId });
         } catch (error) {
           console.error('Failed to handle deck press:', error);
-          setLoadError('Nao foi possivel abrir este deck agora. Tente novamente.');
+          setLoadError('Não foi possível abrir este deck agora. Tente novamente.');
           scale.value = withSpring(1, { stiffness: 300, damping: 28 });
           opacity.value = withTiming(1, { duration: 150 });
           setIsNavigating(false);

@@ -113,7 +113,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     setActionError(null);
 
     if (!deck) {
-      setScreenError('Nao encontramos este deck. Volte para a tela inicial e tente novamente.');
+      setScreenError('Não encontramos este deck. Volte para a tela inicial e tente novamente.');
       setIsLoading(false);
       return;
     }
@@ -121,7 +121,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     try {
       const state = await loadDeckState(deckId);
       if (!state) {
-        setScreenError('Nao foi possivel retomar este deck agora.');
+        setScreenError('Não foi possível retomar este deck agora.');
         return;
       }
 
@@ -138,7 +138,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
     } catch (error) {
       console.error('Failed to load deck state:', error);
-      setScreenError('Nao foi possivel carregar este deck agora.');
+      setScreenError('Não foi possível carregar este deck agora.');
     } finally {
       setIsLoading(false);
     }
@@ -235,7 +235,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       } catch (error) {
         console.error('Failed to save response:', error);
         setIsAnimating(false);
-        setActionError('Nao foi possivel salvar sua resposta. Tente novamente.');
+        setActionError('Não foi possível salvar sua resposta. Tente novamente.');
       }
     },
     [currentCard, deckId, goToNext]
@@ -262,7 +262,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       setIsAnimating(false);
     } catch (error) {
       console.error('Failed to undo response:', error);
-      setActionError('Nao foi possivel desfazer sua resposta. Tente novamente.');
+      setActionError('Não foi possível desfazer sua resposta. Tente novamente.');
     } finally {
       setIsUndoSubmitting(false);
     }
@@ -410,7 +410,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (screenError) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Nao foi possivel abrir este deck</Text>
+        <Text style={styles.stateTitle}>Não foi possível abrir este deck</Text>
         <Text style={styles.stateText}>{screenError}</Text>
         <View style={styles.stateActions}>
           <Pressable
@@ -427,9 +427,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao inicio"
+            accessibilityLabel="Voltar ao início"
           >
-            <Text style={styles.secondaryActionText}>Voltar ao inicio</Text>
+            <Text style={styles.secondaryActionText}>Voltar ao início</Text>
           </Pressable>
         </View>
       </View>
@@ -439,16 +439,16 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (!deck || !currentCard) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Deck nao encontrado</Text>
-        <Text style={styles.stateText}>Volte para a tela inicial e selecione um deck valido.</Text>
+        <Text style={styles.stateTitle}>Deck não encontrado</Text>
+        <Text style={styles.stateText}>Volte para a tela inicial e selecione um deck válido.</Text>
         <Pressable
           onPress={() => navigation.navigate('Home')}
           style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Voltar ao inicio"
+          accessibilityLabel="Voltar ao início"
         >
-          <Text style={styles.primaryActionText}>Voltar ao inicio</Text>
+          <Text style={styles.primaryActionText}>Voltar ao início</Text>
         </Pressable>
       </View>
     );
@@ -473,7 +473,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             hitSlop={16}
             style={styles.headerBackButton}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao inicio"
+            accessibilityLabel="Voltar ao início"
           >
             <Text style={styles.headerBackIcon}>‹</Text>
             <Text style={styles.headerBackLabel}>Voltar</Text>
@@ -489,8 +489,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           hitSlop={8}
           testID="card-header-progress-tap-target"
           accessibilityRole="button"
-          accessibilityLabel={`Progresso do deck: ${progressText}. Toque para voltar ao inicio.`}
-          accessibilityHint="Mostra quantos cards ja foram respondidos neste deck."
+          accessibilityLabel={`Progresso do deck: ${progressText}. Toque para voltar ao início.`}
+          accessibilityHint="Mostra quantos cards já foram respondidos neste deck."
         >
           <View style={styles.segmentedProgressContainer}>
             {Array.from({ length: totalCards }).map((_, idx) => (
@@ -572,7 +572,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder precisa melhorar"
-              accessibilityHint="Marca este item para revisao futura."
+              accessibilityHint="Marca este item para revisão futura."
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
               <Text style={styles.buttonTextSecondary}>Precisa melhorar</Text>
@@ -589,7 +589,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder está claro"
-              accessibilityHint="Marca este item como claro e avanca para o proximo card."
+              accessibilityHint="Marca este item como claro e avança para o próximo card."
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
               <Text style={styles.buttonTextPrimary}>Está claro</Text>
@@ -604,7 +604,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           disabled={isUndoSubmitting}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Desfazer ultima resposta"
+          accessibilityLabel="Desfazer última resposta"
           accessibilityHint="Volta para o card anterior e remove a resposta mais recente."
           accessibilityState={{ disabled: isUndoSubmitting, busy: isUndoSubmitting }}
           style={({ pressed }) => [
@@ -630,7 +630,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
           {Platform.select({
             web: 'Toque para responder. Arraste se preferir.',
-            default: 'Toque em um botão para responder. Deslize se preferir.',
+            default: 'Toque para responder. Deslize se preferir.',
           })}
         </Animated.Text>
       ) : null}

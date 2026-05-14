@@ -161,7 +161,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy());
     expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByText(/Sem uma narrativa clara/i)).toBeTruthy();
-    expect(getByText('Abra cada case com uma frase de contexto: O problema era...')).toBeTruthy();
+    expect(getByText('Abra cada case com uma frase de contexto: o problema era...')).toBeTruthy();
     expect(getByText('Siga com seu processo de forma sequencial')).toBeTruthy();
     expect(getByText('Termine com resultados mensuráveis')).toBeTruthy();
 
@@ -180,7 +180,7 @@ describe('critical app flow', () => {
     expect(queryByText(/Sem uma narrativa clara/i)).toBeNull();
     expect(queryByText('Abra cada case com uma frase de contexto: O problema era...')).toBeNull();
 
-    fireEvent.press(getByLabelText('Voltar ao inicio'));
+    fireEvent.press(getByLabelText('Voltar ao início'));
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     expect(getByText('10/10 itens checados')).toBeTruthy();
@@ -261,17 +261,17 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
-    expect(queryByLabelText('Desfazer ultima resposta')).toBeNull();
+    expect(queryByLabelText('Desfazer última resposta')).toBeNull();
 
     fireEvent.press(getByLabelText('Responder está claro'));
 
     await waitFor(() => expect(getByText('02')).toBeTruthy());
-    expect(getByLabelText('Desfazer ultima resposta')).toBeTruthy();
+    expect(getByLabelText('Desfazer última resposta')).toBeTruthy();
 
-    fireEvent.press(getByLabelText('Desfazer ultima resposta'));
+    fireEvent.press(getByLabelText('Desfazer última resposta'));
 
     await waitFor(() => expect(getByText('01')).toBeTruthy());
-    expect(queryByLabelText('Desfazer ultima resposta')).toBeNull();
+    expect(queryByLabelText('Desfazer última resposta')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {},
     });
@@ -289,9 +289,9 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText('Responder está claro'));
 
     await waitFor(() => expect(getByText('02')).toBeTruthy());
-    fireEvent.press(getByLabelText('Desfazer ultima resposta'));
+    fireEvent.press(getByLabelText('Desfazer última resposta'));
 
-    await waitFor(() => expect(getByText(/Nao foi possivel desfazer sua resposta/i)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Não foi possível desfazer sua resposta/i)).toBeTruthy());
     expect(getByText('02')).toBeTruthy();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
@@ -353,7 +353,7 @@ describe('critical app flow', () => {
     await answerDeck(getByLabelText, getByText, 10, 'Responder está claro');
 
     await waitFor(() => expect(getByText(/Nenhum ponto crítico identificado nesta rodada/)).toBeTruthy());
-    fireEvent.press(getByLabelText('Voltar ao inicio'));
+    fireEvent.press(getByLabelText('Voltar ao início'));
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     await openDeck(getByLabelText, /Começar deck Curr/i);
@@ -373,7 +373,7 @@ describe('critical app flow', () => {
     await completeDeck(getByLabelText, getByText, /Começar deck Portf/i, 10, 'Responder precisa melhorar');
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
-    fireEvent.press(getByLabelText('Voltar ao inicio'));
+    fireEvent.press(getByLabelText('Voltar ao início'));
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     fireEvent.press(getByLabelText(/Ver resumo deck Portf/i));
@@ -459,7 +459,7 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
 
-    await waitFor(() => expect(getByText(/Nao foi possivel reiniciar esta avaliacao agora/i)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Não foi possível reiniciar esta avaliação agora/i)).toBeTruthy());
     expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy();
     expect(getByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeTruthy();
   });

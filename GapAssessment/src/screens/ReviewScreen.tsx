@@ -290,7 +290,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       navigation.navigate('Home');
     } catch (error) {
       console.error('Failed to retake deck from review:', error);
-      setRetakeError('Nao foi possivel reiniciar esta avaliacao agora. Tente novamente em instantes.');
+      setRetakeError('Não foi possível reiniciar esta avaliação agora. Tente novamente em instantes.');
     } finally {
       setIsRetakeSubmitting(false);
     }
@@ -306,7 +306,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     try {
       const state = await loadDeckState(deckId);
       if (!state || !deck) {
-        setScreenError('Nao foi possivel carregar o resumo desta avaliacao.');
+        setScreenError('Não foi possível carregar o resumo desta avaliação.');
         return;
       }
 
@@ -339,7 +339,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       }
     } catch (error) {
       console.error('Failed to load review screen:', error);
-      setScreenError('Nao foi possivel carregar seus itens para revisar agora.');
+      setScreenError('Não foi possível carregar seus itens para revisar agora.');
     } finally {
       setIsLoading(false);
     }
@@ -447,7 +447,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   if (screenError) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Nao foi possivel abrir a revisao</Text>
+        <Text style={styles.stateTitle}>Não foi possível abrir a revisão</Text>
         <Text style={styles.stateText}>{screenError}</Text>
         <View style={styles.stateActions}>
           <Pressable
@@ -455,7 +455,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Tentar carregar a revisao novamente"
+            accessibilityLabel="Tentar carregar a revisão novamente"
           >
             <Text style={styles.primaryActionText}>Tentar novamente</Text>
           </Pressable>
@@ -464,9 +464,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao inicio"
+            accessibilityLabel="Voltar ao início"
           >
-            <Text style={styles.secondaryActionText}>Voltar ao inicio</Text>
+            <Text style={styles.secondaryActionText}>Voltar ao início</Text>
           </Pressable>
         </View>
       </View>
@@ -498,13 +498,13 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               style={({ pressed }) => [styles.headerBackButton, pressed && styles.pressed]}
               hitSlop={16}
               accessibilityRole="button"
-              accessibilityLabel="Voltar ao inicio"
+              accessibilityLabel="Voltar ao início"
             >
               <Text style={styles.headerBackIcon}>‹</Text>
               <Text style={styles.headerBackLabel}>Voltar</Text>
             </Pressable>
             <View style={styles.headerTitleBlock}>
-              <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisao'}</Text>
+              <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisão'}</Text>
             </View>
             <View style={styles.headerRightSpacer} />
           </View>
