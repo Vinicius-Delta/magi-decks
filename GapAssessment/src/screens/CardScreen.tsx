@@ -629,7 +629,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       {answeredCount === 0 ? (
         <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
           {Platform.select({
-            web: 'Toque em um botao para responder. Arraste se preferir.',
+            web: 'Toque para responder. Arraste se preferir.',
             default: 'Toque em um botão para responder. Deslize se preferir.',
           })}
         </Animated.Text>

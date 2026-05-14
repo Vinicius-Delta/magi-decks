@@ -510,11 +510,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
 
           <Animated.View style={[styles.headerBody, titleStyle]}>
-            <Text style={styles.headerEyebrow}>Resumo da avaliação</Text>
+            <Text style={styles.headerEyebrow}>Resumo do deck</Text>
             <Text style={styles.headerTitle}>
               {flaggedCards.length === 0
                 ? 'Nenhum ponto crítico nesta rodada.'
-                : `Revise estes ${flaggedCards.length} pontos antes da próxima candidatura.`}
+                : `Revise estes ${flaggedCards.length} pontos antes de se candidatar novamente.`}
             </Text>
             {flaggedCards.length === 0 ? (
               <View style={styles.headerMetaRow}>
@@ -599,9 +599,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         >
           {isRetakeConfirming ? (
             <>
-              <Text style={styles.retakeConfirmTitle}>Refazer avaliação?</Text>
+              <Text style={styles.retakeConfirmTitle}>Refazer deck?</Text>
               <Text style={styles.retakeConfirmText}>
-                Isso arquiva o resultado anterior e reinicia este deck.
+                Isso arquiva este resultado e reinicia o deck.
               </Text>
               {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
               <View style={styles.retakeConfirmActions}>
@@ -643,10 +643,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Refazer avaliação"
-              accessibilityHint="Arquiva o resultado anterior e reinicia este deck após confirmação."
+              accessibilityLabel="Refazer deck"
+              accessibilityHint="Arquiva este resultado e reinicia o deck após confirmação."
             >
-              <Text style={styles.retakeActionText}>Refazer avaliação</Text>
+              <Text style={styles.retakeActionText}>Refazer deck</Text>
             </Pressable>
           )}
         </View>

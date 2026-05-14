@@ -286,7 +286,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   if (loadError) {
     return (
       <View style={styles.errorState}>
-        <Text style={styles.errorTitle}>Algo saiu do esperado</Text>
+        <Text style={styles.errorTitle}>Não foi possível carregar os decks</Text>
         <Text style={styles.errorText}>{loadError}</Text>
         <Pressable
           onPress={loadAllStates}
@@ -310,7 +310,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       >
         <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
           <Text style={styles.title}>Decks de diagnóstico</Text>
-          <Text style={styles.headerPreface}>Cada deck avalia uma parte da candidatura.</Text>
+          <Text style={styles.headerPreface}>Cada deck revisa uma parte da sua candidatura.</Text>
           <View style={styles.headerRule} />
         </View>
 
