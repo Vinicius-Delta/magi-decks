@@ -88,7 +88,7 @@ describe('critical app flow', () => {
       fireEvent.press(getByLabelText(responseLabel));
 
       if (cardNumber < endingCardNumber) {
-        await waitFor(() => expect(getByText(new RegExp(`${String(cardNumber + 1).padStart(2, '0')}/`))).toBeTruthy());
+        await waitFor(() => expect(getByText(new RegExp(`^${String(cardNumber + 1).padStart(2, '0')}/\\d{2}$`))).toBeTruthy());
       }
     }
   }
@@ -118,7 +118,7 @@ describe('critical app flow', () => {
   });
 
   it('completes a deck, expands review details, and returns home with updated progress', async () => {
-    const { getAllByLabelText, getByLabelText, getByText, queryByLabelText, queryByText } = render(<FlowHarness />);
+    const { getAllByLabelText, getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     expect(getByText('Cada deck avalia uma parte da candidatura.')).toBeTruthy();
@@ -129,9 +129,19 @@ describe('critical app flow', () => {
     expect(queryByText('EVIDENCIAS')).toBeNull();
     expect(getByText('Precisa melhorar')).toBeTruthy();
     expect(getByText('Está claro')).toBeTruthy();
+    expect(getByTestId('card-stack-back-secondary')).toBeTruthy();
+    expect(getByTestId('card-stack-back-primary')).toBeTruthy();
+    expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
 
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
     await waitFor(() => expect(getByText('02/10')).toBeTruthy());
+    expect(getByText('02/10')).toBeTruthy();
+    expect(getByText('Cada case começa com o problema claramente definido')).toBeTruthy();
+    expect(
+      getByText(
+        'Casos sem problema definido parecem exercícios vazios. Definições claras de problema justificam todo o processo que se segue e demonstram pensamento estratégico.'
+      )
+    ).toBeTruthy();
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
     await waitFor(() => expect(getByText('03/10')).toBeTruthy());
 

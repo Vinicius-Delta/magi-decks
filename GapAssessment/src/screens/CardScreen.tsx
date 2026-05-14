@@ -143,6 +143,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenHorizontalInset = Math.round(foregroundWidth * 0.05);
   const screenVerticalInset = Math.round(windowHeight * 0.025);
   const screenBottomInset = Math.round(windowHeight * 0.025);
+  const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
 
   useEffect(() => {
     setUseCompactAffirmation(false);
@@ -429,7 +430,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
           </View>
-          <Text style={styles.progressText}>{progressText}</Text>
         </View>
 
         <Pressable
@@ -453,13 +453,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         </Pressable>
       </View>
 
-      <View style={styles.cardStackContainer}>
-        <View style={styles.decorativeCardBack} />
-        <View style={styles.decorativeCardFront} />
+      <View style={[styles.cardStackContainer, { height: cardStackHeight }]}>
+        <View testID="card-stack-back-secondary" style={styles.decorativeCardBack} />
+        <View testID="card-stack-back-primary" style={styles.decorativeCardFront} />
         <GestureDetector gesture={panGesture}>
           <Animated.View
             style={[
               styles.card,
+              { minHeight: cardStackHeight, maxHeight: cardStackHeight },
               cardAnimatedStyle,
               Platform.select({
                 web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
@@ -488,7 +489,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             <View key={currentCard.id} style={styles.cardBody}>
               <View style={styles.cardContent}>
                 <View style={styles.cardEyebrowBadge}>
-                  <Text style={styles.cardEyebrowText}>CARTAO {String(currentIndex + 1).padStart(2, '0')}</Text>
+                  <Text style={styles.cardEyebrowText}>{progressText}</Text>
                 </View>
                 <View style={styles.cardIntroBlock}>
                   <Text
@@ -619,7 +620,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xl,
-    gap: SPACING.lg,
+    gap: SPACING.xl,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -656,17 +657,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: -0.1,
   },
-  progressText: {
-    position: 'absolute',
-    right: 0,
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.6,
-  },
   progressTrackWrap: {
     paddingHorizontal: SPACING.xs,
+    paddingTop: SPACING.xs,
   },
   pressed: {
     opacity: 0.88,
@@ -678,56 +671,66 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   cardStackContainer: {
-    flex: 1,
     position: 'relative',
+    justifyContent: 'flex-start',
+    width: '100%',
   },
   decorativeCardBack: {
     position: 'absolute',
-    top: SPACING.lg,
-    right: SPACING.lg,
-    bottom: SPACING.lg,
-    left: SPACING.lg,
+    top: 0,
+    right: SPACING.sm,
+    left: SPACING.sm,
+    bottom: SPACING.sm,
     backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.xl,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
-    opacity: 0.8,
-    transform: [{ translateY: SPACING.section }],
+    opacity: 0.68,
+    transform: [{ translateY: -2 }],
     pointerEvents: 'none',
     zIndex: 1,
   },
   decorativeCardFront: {
     position: 'absolute',
-    top: SPACING.sm,
-    right: SPACING.sm,
-    bottom: SPACING.sm,
-    left: SPACING.sm,
+    top: 0,
+    right: SPACING.xxs,
+    left: SPACING.xxs,
+    bottom: SPACING.xxs,
     backgroundColor: COLORS.ritualPause,
     borderRadius: RADII.xl,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
-    opacity: 0.94,
-    transform: [{ translateY: SPACING.xl }],
+    opacity: 0.84,
+    transform: [{ translateY: -1 }],
     pointerEvents: 'none',
     zIndex: 2,
   },
   segment: {
     flex: 1,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.singed,
+    opacity: 0.68,
   },
   segmentActive: {
     backgroundColor: COLORS.ember,
+    opacity: 1,
   },
   card: {
-    flex: 1,
     marginTop: 0,
     backgroundColor: COLORS.surface,
     borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: '#E8DDD0',
     zIndex: 3,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    elevation: 1,
   },
   cardBody: {
     flex: 1,
@@ -735,36 +738,36 @@ const styles = StyleSheet.create({
   cardContent: {
     flex: 1,
     paddingTop: SPACING.xxl,
-    paddingHorizontal: SPACING.xl,
-    paddingBottom: SPACING.xl,
+    paddingHorizontal: SPACING.xxl,
+    paddingBottom: SPACING.lg,
     justifyContent: 'flex-start',
     gap: SPACING.md,
   },
   swipeLabel: {
     position: 'absolute',
-    top: SPACING.lg,
+    bottom: SPACING.lg,
     zIndex: 10,
-    paddingHorizontal: SPACING.compact,
-    paddingVertical: SPACING.xs,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderRadius: RADII.pill,
     borderWidth: 1,
   },
   jaFizLabel: {
-    right: SPACING.xl,
+    left: SPACING.xl,
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.emberSoft,
   },
   precisoLabel: {
-    left: SPACING.xl,
+    right: SPACING.xl,
     backgroundColor: COLORS.surface,
     borderColor: COLORS.warningFill,
   },
   swipeLabelText: {
-    fontSize: TYPE_SCALE.xs,
+    fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
   },
   swipeLabelTextWarm: {
     color: COLORS.ink,
@@ -781,34 +784,36 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.6,
+    letterSpacing: 1.4,
   },
   cardIntroBlock: {
     gap: SPACING.md,
     paddingTop: SPACING.md,
   },
   affirmacao: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 34,
+    lineHeight: 32,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -0.4,
+    letterSpacing: -0.3,
     textAlign: 'left',
+    maxWidth: '92%',
   },
   affirmacaoCompact: {
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
   },
   dicaText: {
-    fontSize: TYPE_SCALE.body,
+    fontSize: 15,
     color: COLORS.bodySlate,
-    lineHeight: 23,
+    lineHeight: 25,
     fontFamily: FONT_FAMILIES.regular,
+    maxWidth: '94%',
   },
   detachedButtonRow: {
     flexDirection: 'row',
-    paddingTop: SPACING.section,
+    paddingTop: SPACING.xl,
     paddingBottom: SPACING.md,
     gap: SPACING.md,
   },
@@ -816,30 +821,32 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 52,
-    paddingVertical: SPACING.md,
+    minHeight: 92,
+    paddingVertical: SPACING.lg,
     borderRadius: RADII.lg,
     borderWidth: 1,
   },
   precisoButton: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.hairline,
+    backgroundColor: COLORS.ritualPause,
+    borderColor: COLORS.borderSoft,
+    borderWidth: 1,
   },
   jaFizButton: {
-    backgroundColor: COLORS.successFill,
-    borderColor: COLORS.successFill,
+    backgroundColor: '#D2E3D2',
+    borderColor: '#BCD2BC',
+    borderWidth: 1,
   },
   buttonTextPrimary: {
     fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.bold,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.bold,
+    fontFamily: FONT_FAMILIES.semibold,
   },
   buttonTextSecondary: {
     fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.bold,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.bold,
+    fontFamily: FONT_FAMILIES.semibold,
   },
   swipeHint: {
     textAlign: 'center',
