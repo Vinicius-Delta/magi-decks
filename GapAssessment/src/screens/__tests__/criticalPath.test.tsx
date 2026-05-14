@@ -88,7 +88,7 @@ describe('critical app flow', () => {
       fireEvent.press(getByLabelText(responseLabel));
 
       if (cardNumber < endingCardNumber) {
-        await waitFor(() => expect(getByText(new RegExp(`^${String(cardNumber + 1).padStart(2, '0')}/\\d{2}$`))).toBeTruthy());
+        await waitFor(() => expect(getByText(new RegExp(`^0*${cardNumber + 1}$`))).toBeTruthy());
       }
     }
   }
@@ -125,7 +125,7 @@ describe('critical app flow', () => {
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
-    await waitFor(() => expect(getByText('01/10')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     expect(queryByText('EVIDENCIAS')).toBeNull();
     expect(getByText('Precisa melhorar')).toBeTruthy();
     expect(getByText('Está claro')).toBeTruthy();
@@ -134,8 +134,8 @@ describe('critical app flow', () => {
     expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
 
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
-    await waitFor(() => expect(getByText('02/10')).toBeTruthy());
-    expect(getByText('02/10')).toBeTruthy();
+    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    expect(getByText('02')).toBeTruthy();
     expect(getByText('Cada case começa com o problema claramente definido')).toBeTruthy();
     expect(
       getByText(
@@ -143,7 +143,7 @@ describe('critical app flow', () => {
       )
     ).toBeTruthy();
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
-    await waitFor(() => expect(getByText('03/10')).toBeTruthy());
+    await waitFor(() => expect(getByText('03')).toBeTruthy());
 
     expect(getByText('Seu case mostra processo, não só resultado?')).toBeTruthy();
     expect(
@@ -199,7 +199,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
 
-    await waitFor(() => expect(getByText('03/12')).toBeTruthy());
+    await waitFor(() => expect(getByText('03')).toBeTruthy());
 
     await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     fireEvent.press(getByTestId('card-header-progress-tap-target'));
@@ -221,10 +221,10 @@ describe('critical app flow', () => {
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
-    await waitFor(() => expect(getByText('01/10')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder está claro'));
 
-    await waitFor(() => expect(getByText('02/10')).toBeTruthy());
+    await waitFor(() => expect(getByText('02')).toBeTruthy());
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
         'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),

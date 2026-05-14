@@ -456,8 +456,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.screen,
   },
   header: {
-    marginBottom: SPACING.block,
-    gap: SPACING.md,
+    marginBottom: SPACING.screen,
+    gap: SPACING.sm,
   },
   headerEyebrow: {
     fontSize: TYPE_SCALE.label,
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'stretch',
     paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.xl,
+    paddingVertical: SPACING.xxl,
     minHeight: 158,
     gap: SPACING.lg,
   },
@@ -601,9 +601,9 @@ const styles = StyleSheet.create({
   deckCount: {
     marginTop: SPACING.sm,
     fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.medium,
+    fontWeight: FONT_WEIGHT.regular,
     letterSpacing: 0.2,
-    fontFamily: FONT_FAMILIES.medium,
+    fontFamily: FONT_FAMILIES.regular,
     color: COLORS.textMuted,
   },
   deckRule: {
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   deckActionTextBase: {
-    fontSize: TYPE_SCALE.label,
+    fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.5,

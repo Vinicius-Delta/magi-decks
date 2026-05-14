@@ -138,10 +138,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
+  const cardNumberText = String(currentIndex + 1).padStart(2, '0');
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, 480) : windowWidth;
   const screenHorizontalInset = Math.round(foregroundWidth * 0.05);
-  const screenVerticalInset = Math.round(windowHeight * 0.025);
+  const screenVerticalInset = Math.max(SPACING.xxl, Math.round(windowHeight * 0.025));
   const screenBottomInset = Math.round(windowHeight * 0.025);
   const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
 
@@ -488,9 +489,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
             <View key={currentCard.id} style={styles.cardBody}>
               <View style={styles.cardContent}>
-                <View style={styles.cardEyebrowBadge}>
-                  <Text style={styles.cardEyebrowText}>{progressText}</Text>
-                </View>
+                <Text style={styles.cardNumberGhost}>{cardNumberText}</Text>
                 <View style={styles.cardIntroBlock}>
                   <Text
                     onTextLayout={handleAffirmationLayout}
@@ -626,7 +625,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 36,
   },
   headerBackButton: {
     position: 'absolute',
@@ -650,12 +649,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deckTitleText: {
-    fontSize: 16,
-    fontWeight: FONT_WEIGHT.bold,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.text,
-    fontFamily: FONT_FAMILIES.bold,
+    fontFamily: FONT_FAMILIES.semibold,
     textAlign: 'center',
-    letterSpacing: -0.1,
+    letterSpacing: -0.2,
   },
   progressTrackWrap: {
     paddingHorizontal: SPACING.xs,
@@ -667,7 +666,7 @@ const styles = StyleSheet.create({
   segmentedProgressContainer: {
     flexDirection: 'row',
     gap: SPACING.xs,
-    height: 6,
+    height: 8,
     width: '100%',
   },
   cardStackContainer: {
@@ -739,9 +738,21 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xxl,
-    paddingBottom: SPACING.lg,
+    paddingBottom: SPACING.xxl,
     justifyContent: 'flex-start',
-    gap: SPACING.md,
+    gap: SPACING.sm,
+  },
+  cardNumberGhost: {
+    position: 'absolute',
+    top: -15,
+    right: -14,
+    fontSize: 120,
+    lineHeight: 120,
+    color: 'rgba(244, 236, 224, 0.75)',
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    letterSpacing: -4.5,
+    zIndex: 0,
   },
   swipeLabel: {
     position: 'absolute',
@@ -775,41 +786,31 @@ const styles = StyleSheet.create({
   swipeLabelTextCool: {
     color: COLORS.ink,
   },
-  cardEyebrowBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'transparent',
-  },
-  cardEyebrowText: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.4,
-  },
   cardIntroBlock: {
+    zIndex: 1,
     gap: SPACING.md,
-    paddingTop: SPACING.md,
+    paddingTop: 42,
   },
   affirmacao: {
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 32,
+    lineHeight: 30,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -0.3,
+    letterSpacing: -0.9,
     textAlign: 'left',
-    maxWidth: '92%',
+    maxWidth: 340,
   },
   affirmacaoCompact: {
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 20,
+    lineHeight: 26,
   },
   dicaText: {
     fontSize: 15,
-    color: COLORS.bodySlate,
-    lineHeight: 25,
+    color: COLORS.textMuted,
+    lineHeight: 24,
     fontFamily: FONT_FAMILIES.regular,
-    maxWidth: '94%',
+    maxWidth: 340,
   },
   detachedButtonRow: {
     flexDirection: 'row',
@@ -837,13 +838,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   buttonTextPrimary: {
-    fontSize: TYPE_SCALE.body,
+    fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
   },
   buttonTextSecondary: {
-    fontSize: TYPE_SCALE.body,
+    fontSize: 24,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
