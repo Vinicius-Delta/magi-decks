@@ -309,7 +309,6 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
-          <Text style={styles.headerEyebrow}>Baltazar</Text>
           <Text style={styles.title}>Decks de diagnóstico</Text>
           <Text style={styles.headerPreface}>Cada deck avalia uma parte da candidatura.</Text>
           <View style={styles.headerRule} />
