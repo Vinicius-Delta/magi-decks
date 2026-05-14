@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   archiveResult,
+  deleteResponse,
   getArchivedResult,
   initDeckState,
   loadDeckState,
@@ -21,6 +22,32 @@ describe('deckStorage', () => {
 
     await initDeckState('curriculo');
     await saveResponse('curriculo', 'card-1', 'ja-fiz');
+
+    await expect(loadDeckState('curriculo')).resolves.toEqual({
+      deckId: 'curriculo',
+      answers: {
+        'card-1': {
+          cardId: 'card-1',
+          response: 'ja-fiz',
+          timestamp: 1700000000000,
+        },
+      },
+      startedAt: null,
+      completedAt: null,
+      archivedAt: null,
+    });
+  });
+
+  it('deletes a saved response from a deck', async () => {
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValueOnce(1700000000000)
+      .mockReturnValueOnce(1700000000100);
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', 'card-1', 'ja-fiz');
+    await saveResponse('curriculo', 'card-2', 'preciso-melhorar');
+    await deleteResponse('curriculo', 'card-2');
 
     await expect(loadDeckState('curriculo')).resolves.toEqual({
       deckId: 'curriculo',

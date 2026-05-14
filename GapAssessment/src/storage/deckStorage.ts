@@ -30,6 +30,21 @@ export async function saveResponse(
   }
 }
 
+export async function deleteResponse(deckId: string, cardId: string): Promise<void> {
+  try {
+    const state = await loadDeckState(deckId);
+    if (!state) {
+      throw new Error(`Deck state not found for ${deckId}`);
+    }
+
+    delete state.answers[cardId];
+    await AsyncStorage.setItem(DECK_STATE_KEY(deckId), JSON.stringify(state));
+  } catch (error) {
+    console.error('Failed to delete response:', error);
+    throw error;
+  }
+}
+
 export async function loadDeckState(deckId: string): Promise<DeckState | null> {
   try {
     const raw = await AsyncStorage.getItem(DECK_STATE_KEY(deckId));

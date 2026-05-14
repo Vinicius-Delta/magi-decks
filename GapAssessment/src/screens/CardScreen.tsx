@@ -26,7 +26,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { CardResponse } from '../types';
-import { loadDeckState, saveResponse } from '../storage/deckStorage';
+import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
@@ -41,12 +41,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const deck = getDeckById(deckId);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isUndoSubmitting, setIsUndoSubmitting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [useCompactAffirmation, setUseCompactAffirmation] = useState(false);
-  const [hasAnsweredDeck, setHasAnsweredDeck] = useState(false);
+  const [answeredCount, setAnsweredCount] = useState(0);
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
@@ -56,7 +58,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const cardOpacity = useSharedValue(1);
 
   useEffect(() => {
-    if (!hasAnsweredDeck) {
+    if (answeredCount === 0) {
       hintOpacity.value = 1;
       return;
     }
@@ -67,7 +69,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     }
 
     hintOpacity.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
-  }, [hasAnsweredDeck, hintOpacity, isReducedMotion]);
+  }, [answeredCount, hintOpacity, isReducedMotion]);
 
   useEffect(() => {
     let isMounted = true;
@@ -108,6 +110,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const loadState = useCallback(async () => {
     setIsLoading(true);
     setScreenError(null);
+    setActionError(null);
 
     if (!deck) {
       setScreenError('Nao encontramos este deck. Volte para a tela inicial e tente novamente.');
@@ -122,9 +125,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         return;
       }
 
-      const answeredCount = Object.keys(state.answers).length;
-      setHasAnsweredDeck(answeredCount > 0);
-      if (answeredCount >= deck.cards.length) {
+      const nextAnsweredCount = Object.keys(state.answers).length;
+      setAnsweredCount(nextAnsweredCount);
+      if (nextAnsweredCount >= deck.cards.length) {
         navigation.replace('Review', { deckId });
         return;
       }
@@ -225,21 +228,49 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         return;
       }
       try {
+        setActionError(null);
         await saveResponse(deckId, currentCard.id, response);
-        setHasAnsweredDeck(true);
+        setAnsweredCount((count) => count + 1);
         goToNext();
       } catch (error) {
         console.error('Failed to save response:', error);
         setIsAnimating(false);
-        setScreenError('Nao foi possivel salvar sua resposta.');
+        setActionError('Nao foi possivel salvar sua resposta. Tente novamente.');
       }
     },
     [currentCard, deckId, goToNext]
   );
 
+  const handleUndoResponse = useCallback(async () => {
+    if (!deck || isAnimating || isUndoSubmitting || currentIndex === 0) {
+      return;
+    }
+
+    const previousCard = deck.cards[currentIndex - 1];
+    if (!previousCard) {
+      return;
+    }
+
+    try {
+      setActionError(null);
+      setIsUndoSubmitting(true);
+      await deleteResponse(deckId, previousCard.id);
+      setAnsweredCount((count) => Math.max(0, count - 1));
+      translateX.value = 0;
+      cardOpacity.value = 1;
+      setCurrentIndex(currentIndex - 1);
+      setIsAnimating(false);
+    } catch (error) {
+      console.error('Failed to undo response:', error);
+      setActionError('Nao foi possivel desfazer sua resposta. Tente novamente.');
+    } finally {
+      setIsUndoSubmitting(false);
+    }
+  }, [cardOpacity, currentIndex, deck, deckId, isAnimating, isUndoSubmitting, translateX]);
+
   const handleResponse = useCallback(
     (response: CardResponse) => {
-      if (!currentCard || isAnimating) return;
+      if (!currentCard || isAnimating || isUndoSubmitting) return;
       setIsAnimating(true);
 
       if (isReducedMotion) {
@@ -257,7 +288,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         }
       );
     },
-    [currentCard, isAnimating, isReducedMotion, doSaveAndAdvance, translateX, cardOpacity]
+    [currentCard, isAnimating, isReducedMotion, isUndoSubmitting, doSaveAndAdvance, translateX, cardOpacity]
   );
 
   const animateSwipe = useCallback(
@@ -362,6 +393,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     transform: [{ translateX: screenTranslateX.value }],
   }));
 
+  const canUndoResponse = currentIndex > 0 && answeredCount >= currentIndex && !isAnimating && !isUndoSubmitting;
+
   const handleAffirmationLayout = useCallback(
     ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
       const shouldUseCompact = nativeEvent.lines.length > 3;
@@ -435,8 +468,15 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     >
       <View style={styles.headerContainer}>
         <View style={styles.headerTopRow}>
-          <Pressable onPress={handleBackNavigation} hitSlop={16} style={styles.headerBackButton}>
-            <View style={styles.headerBackChevron} />
+          <Pressable
+            onPress={handleBackNavigation}
+            hitSlop={16}
+            style={styles.headerBackButton}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar ao inicio"
+          >
+            <Text style={styles.headerBackIcon}>‹</Text>
+            <Text style={styles.headerBackLabel}>Voltar</Text>
           </Pressable>
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
@@ -448,7 +488,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           style={({ pressed }) => [styles.progressTrackWrap, pressed && styles.pressed]}
           hitSlop={8}
           testID="card-header-progress-tap-target"
-          accessible={false}
+          accessibilityRole="button"
+          accessibilityLabel={`Progresso do deck: ${progressText}. Toque para voltar ao inicio.`}
+          accessibilityHint="Mostra quantos cards ja foram respondidos neste deck."
         >
           <View style={styles.segmentedProgressContainer}>
             {Array.from({ length: totalCards }).map((_, idx) => (
@@ -522,13 +564,16 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               style={({ pressed }) => [
                 styles.button,
                 styles.precisoButton,
+                isUndoSubmitting && styles.buttonDisabled,
                 pressed && styles.pressed,
               ]}
               onPress={() => handleResponse('preciso-melhorar')}
+              disabled={isUndoSubmitting}
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder precisa melhorar"
               accessibilityHint="Marca este item para revisao futura."
+              accessibilityState={{ disabled: isUndoSubmitting }}
             >
               <Text style={styles.buttonTextSecondary}>Precisa melhorar</Text>
             </Pressable>
@@ -536,13 +581,16 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               style={({ pressed }) => [
                 styles.button,
                 styles.jaFizButton,
+                isUndoSubmitting && styles.buttonDisabled,
                 pressed && styles.pressed,
               ]}
               onPress={() => handleResponse('ja-fiz')}
+              disabled={isUndoSubmitting}
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder está claro"
               accessibilityHint="Marca este item como claro e avanca para o proximo card."
+              accessibilityState={{ disabled: isUndoSubmitting }}
             >
               <Text style={styles.buttonTextPrimary}>Está claro</Text>
             </Pressable>
@@ -550,7 +598,35 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         )}
       </View>
 
-      {!hasAnsweredDeck ? (
+      {canUndoResponse ? (
+        <Pressable
+          onPress={handleUndoResponse}
+          disabled={isUndoSubmitting}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Desfazer ultima resposta"
+          accessibilityHint="Volta para o card anterior e remove a resposta mais recente."
+          accessibilityState={{ disabled: isUndoSubmitting, busy: isUndoSubmitting }}
+          style={({ pressed }) => [
+            styles.undoButton,
+            isUndoSubmitting && styles.undoButtonDisabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.undoButtonText}>{isUndoSubmitting ? 'Desfazendo...' : 'Desfazer'}</Text>
+        </Pressable>
+      ) : null}
+
+      {actionError ? (
+        <Text
+          style={styles.inlineErrorText}
+          accessibilityLiveRegion="polite"
+        >
+          {actionError}
+        </Text>
+      ) : null}
+
+      {answeredCount === 0 ? (
         <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
           {Platform.select({
             web: 'Toque em um botao para responder. Arraste se preferir.',
@@ -642,19 +718,26 @@ const styles = StyleSheet.create({
   headerBackButton: {
     position: 'absolute',
     left: 0,
-    padding: SPACING.xs,
-    width: 44,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.xs,
     height: 44,
-    alignItems: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: SPACING.sm,
   },
-  headerBackChevron: {
-    width: 13,
-    height: 13,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: COLORS.ink,
-    transform: [{ rotate: '45deg' }],
+  headerBackIcon: {
+    fontSize: TYPE_SCALE.section,
+    lineHeight: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  headerBackLabel: {
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
   },
   headerTitleBlock: {
     maxWidth: '64%',
@@ -827,7 +910,7 @@ const styles = StyleSheet.create({
   detachedButtonRow: {
     flexDirection: 'row',
     paddingTop: SPACING.xl,
-    paddingBottom: SPACING.md,
+    paddingBottom: SPACING.sm,
     gap: SPACING.md,
   },
   button: {
@@ -859,6 +942,42 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  buttonDisabled: {
+    opacity: 0.56,
+  },
+  undoButton: {
+    alignSelf: 'center',
+    minHeight: 44,
+    marginTop: SPACING.xs,
+    paddingHorizontal: SPACING.inset,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.paperBurn,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  undoButtonDisabled: {
+    opacity: 0.62,
+  },
+  undoButtonText: {
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.3,
+    textAlign: 'center',
+  },
+  inlineErrorText: {
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.block,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: COLORS.warningFill,
     fontFamily: FONT_FAMILIES.semibold,
   },
   swipeHint: {

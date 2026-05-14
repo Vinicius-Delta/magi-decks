@@ -255,6 +255,51 @@ describe('critical app flow', () => {
     );
   });
 
+  it('lets the user undo the latest answer and return to the previous card', async () => {
+    const { getByLabelText, getByText, queryByLabelText } = render(<FlowHarness />);
+
+    await openDeck(getByLabelText, /Começar deck Portf/i);
+
+    await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
+    expect(queryByLabelText('Desfazer ultima resposta')).toBeNull();
+
+    fireEvent.press(getByLabelText('Responder está claro'));
+
+    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    expect(getByLabelText('Desfazer ultima resposta')).toBeTruthy();
+
+    fireEvent.press(getByLabelText('Desfazer ultima resposta'));
+
+    await waitFor(() => expect(getByText('01')).toBeTruthy());
+    expect(queryByLabelText('Desfazer ultima resposta')).toBeNull();
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      answers: {},
+    });
+  });
+
+  it('keeps the current card visible when undo fails and shows the error inline', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(require('../../storage/deckStorage'), 'deleteResponse').mockRejectedValueOnce(new Error('boom'));
+
+    const { getByLabelText, getByText } = render(<FlowHarness />);
+
+    await openDeck(getByLabelText, /Começar deck Portf/i);
+
+    await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
+    fireEvent.press(getByLabelText('Responder está claro'));
+
+    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    fireEvent.press(getByLabelText('Desfazer ultima resposta'));
+
+    await waitFor(() => expect(getByText(/Nao foi possivel desfazer sua resposta/i)).toBeTruthy());
+    expect(getByText('02')).toBeTruthy();
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      answers: {
+        'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),
+      },
+    });
+  });
+
   it('defaults to the reduced-motion path until the accessibility preference is resolved', async () => {
     const reduceMotionPromise = new Promise<boolean>(() => {});
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockReturnValue(reduceMotionPromise);

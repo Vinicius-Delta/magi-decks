@@ -501,6 +501,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               accessibilityLabel="Voltar ao inicio"
             >
               <Text style={styles.headerBackIcon}>‹</Text>
+              <Text style={styles.headerBackLabel}>Voltar</Text>
             </Pressable>
             <View style={styles.headerTitleBlock}>
               <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisao'}</Text>
@@ -731,14 +732,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerBackButton: {
-    padding: SPACING.xs,
-    width: 44,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.xs,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
   },
   headerBackIcon: {
-    fontSize: 28,
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.regular,
-    lineHeight: 32,
+    fontSize: TYPE_SCALE.section,
+    lineHeight: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  headerBackLabel: {
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
   },
   headerTitleBlock: {
     flex: 1,
@@ -754,7 +766,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
   },
   headerRightSpacer: {
-    width: 44,
+    width: 78,
   },
   headerBody: {
     gap: SPACING.sm,
