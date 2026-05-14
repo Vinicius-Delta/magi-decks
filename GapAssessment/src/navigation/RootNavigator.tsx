@@ -13,20 +13,35 @@ export function RootNavigator() {
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        animation: 'slide_from_right',
-        animationDuration: 220,
+        animation: 'fade',
+        animationDuration: 180,
+        animationMatchesGesture: true,
         gestureEnabled: true,
         fullScreenGestureEnabled: true,
       }}
     >
-      <Stack.Screen name="Home" component={HomeScreen} />
-      <Stack.Screen name="Card" component={CardScreen} />
+      <Stack.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          animation: 'fade',
+          animationDuration: 180,
+        }}
+      />
+      <Stack.Screen
+        name="Card"
+        component={CardScreen}
+        options={{
+          animation: 'simple_push',
+          animationDuration: 240,
+        }}
+      />
       <Stack.Screen
         name="Review"
         component={ReviewScreen}
         options={{
-          animation: 'fade',
-          animationDuration: 200,
+          animation: 'fade_from_bottom',
+          animationDuration: 220,
         }}
       />
     </Stack.Navigator>

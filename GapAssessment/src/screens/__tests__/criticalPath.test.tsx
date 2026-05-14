@@ -283,6 +283,28 @@ describe('critical app flow', () => {
     });
   });
 
+  it('lets the user undo the latest "precisa melhorar" answer and return to the previous card', async () => {
+    const { getByLabelText, getByText, queryByLabelText } = render(<FlowHarness />);
+
+    await openDeck(getByLabelText, /Começar deck Portf/i);
+
+    await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
+    expect(queryByLabelText('Desfazer última resposta')).toBeNull();
+
+    fireEvent.press(getByLabelText('Responder precisa melhorar'));
+
+    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    expect(getByLabelText('Desfazer última resposta')).toBeTruthy();
+
+    fireEvent.press(getByLabelText('Desfazer última resposta'));
+
+    await waitFor(() => expect(getByText('01')).toBeTruthy());
+    expect(queryByLabelText('Desfazer última resposta')).toBeNull();
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      answers: {},
+    });
+  });
+
   it('keeps the current card visible when undo fails and shows the error inline', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(require('../../storage/deckStorage'), 'deleteResponse').mockRejectedValueOnce(new Error('boom'));

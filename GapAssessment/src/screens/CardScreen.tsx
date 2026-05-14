@@ -254,19 +254,43 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     try {
       setActionError(null);
       setIsUndoSubmitting(true);
+      setIsAnimating(true);
+      const previousResponse = (await loadDeckState(deckId))?.answers[previousCard.id]?.response;
       await deleteResponse(deckId, previousCard.id);
       setAnsweredCount((count) => Math.max(0, count - 1));
-      translateX.value = 0;
-      cardOpacity.value = 1;
+
+      if (isReducedMotion) {
+        translateX.value = 0;
+        cardOpacity.value = 1;
+        setCurrentIndex(currentIndex - 1);
+        setIsAnimating(false);
+        return;
+      }
+
+      const undoOffset = Math.min(SCREEN_WIDTH * 0.18, 72);
+      translateX.value = previousResponse === 'ja-fiz' ? undoOffset : -undoOffset;
+      cardOpacity.value = 0;
       setCurrentIndex(currentIndex - 1);
-      setIsAnimating(false);
+
+      setTimeout(() => {
+        translateX.value = withTiming(0, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+        cardOpacity.value = withTiming(1, {
+          duration: 200,
+          easing: Easing.out(Easing.quad),
+        });
+        setIsAnimating(false);
+      }, 16);
     } catch (error) {
       console.error('Failed to undo response:', error);
+      setIsAnimating(false);
       setActionError('Não foi possível desfazer sua resposta. Tente novamente.');
     } finally {
       setIsUndoSubmitting(false);
     }
-  }, [cardOpacity, currentIndex, deck, deckId, isAnimating, isUndoSubmitting, translateX]);
+  }, [cardOpacity, currentIndex, deck, deckId, isAnimating, isReducedMotion, isUndoSubmitting, translateX]);
 
   const handleResponse = useCallback(
     (response: CardResponse) => {

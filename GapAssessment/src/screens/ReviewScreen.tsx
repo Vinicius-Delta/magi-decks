@@ -15,6 +15,7 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
+  withDelay,
   interpolate,
   Extrapolation,
   runOnJS,
@@ -211,25 +212,37 @@ const ReviewItem = React.memo(function ReviewItem({
 function StaggerItem({
   index,
   children,
-  progress,
   isReducedMotion,
   isFeatured,
 }: {
   index: number;
   children: React.ReactNode;
-  progress: { value: number };
   isReducedMotion: boolean;
   isFeatured: boolean;
 }) {
+  const itemProgress = useSharedValue(isReducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      itemProgress.value = 1;
+      return;
+    }
+
+    itemProgress.value = 0;
+    itemProgress.value = withDelay(
+      index * 95,
+      withTiming(1, {
+        duration: 260,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+      })
+    );
+  }, [index, isReducedMotion, itemProgress]);
+
   const style = useAnimatedStyle(() => ({
-    opacity: isReducedMotion
-      ? 1
-      : interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3, 1], [0, 1, 1], Extrapolation.CLAMP),
+    opacity: interpolate(itemProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
     transform: [
       {
-        translateY: isReducedMotion
-          ? 0
-          : interpolate(progress.value, [index * 0.08, index * 0.08 + 0.3], [20, 0], Extrapolation.CLAMP),
+        translateY: interpolate(itemProgress.value, [0, 1], [22, 0], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -568,7 +581,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 <StaggerItem
                   key={card.id}
                   index={index}
-                  progress={entranceProgress}
                   isReducedMotion={prefersReducedMotion}
                   isFeatured={expandedId === card.id}
                 >
