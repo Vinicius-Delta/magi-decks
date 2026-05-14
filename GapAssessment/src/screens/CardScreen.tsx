@@ -46,6 +46,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [useCompactAffirmation, setUseCompactAffirmation] = useState(false);
+  const [hasAnsweredDeck, setHasAnsweredDeck] = useState(false);
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
@@ -55,11 +56,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const cardOpacity = useSharedValue(1);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      hintOpacity.value = withTiming(0, { duration: 500 });
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [hintOpacity]);
+    if (!hasAnsweredDeck) {
+      hintOpacity.value = 1;
+      return;
+    }
+
+    if (isReducedMotion) {
+      hintOpacity.value = 0;
+      return;
+    }
+
+    hintOpacity.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
+  }, [hasAnsweredDeck, hintOpacity, isReducedMotion]);
 
   useEffect(() => {
     let isMounted = true;
@@ -115,6 +123,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
 
       const answeredCount = Object.keys(state.answers).length;
+      setHasAnsweredDeck(answeredCount > 0);
       if (answeredCount >= deck.cards.length) {
         navigation.replace('Review', { deckId });
         return;
@@ -217,6 +226,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
       try {
         await saveResponse(deckId, currentCard.id, response);
+        setHasAnsweredDeck(true);
         goToNext();
       } catch (error) {
         console.error('Failed to save response:', error);
@@ -540,12 +550,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         )}
       </View>
 
-      <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
-        {Platform.select({
-          web: 'Arraste para os lados para responder',
-          default: 'Deslize para os lados para responder',
-        })}
-      </Animated.Text>
+      {!hasAnsweredDeck ? (
+        <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
+          {Platform.select({
+            web: 'Toque em um botao para responder. Arraste se preferir.',
+            default: 'Toque em um botão para responder. Deslize se preferir.',
+          })}
+        </Animated.Text>
+      ) : null}
     </Animated.View>
   );
 }
@@ -749,8 +761,8 @@ const styles = StyleSheet.create({
     fontSize: 120,
     lineHeight: 120,
     color: 'rgba(244, 236, 224, 0.75)',
-    fontWeight: FONT_WEIGHT.regular,
-    fontFamily: FONT_FAMILIES.regular,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -4.5,
     zIndex: 0,
   },
@@ -844,7 +856,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
   },
   buttonTextSecondary: {
-    fontSize: 24,
+    fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,

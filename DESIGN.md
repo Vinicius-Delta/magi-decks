@@ -122,11 +122,11 @@ components:
     rounded: "{rounded.xl}"
     padding: "20px"
   review-priority-pill:
-    backgroundColor: "{colors.ember-soft}"
-    textColor: "{colors.ember-glow}"
+    backgroundColor: "{colors.info-surface}"
+    textColor: "{colors.text-secondary}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
-    padding: "6px 8px"
+    padding: "4px 6px"
   progress-segment-active:
     backgroundColor: "{colors.ember}"
     textColor: "{colors.ink}"
@@ -245,14 +245,14 @@ Direct and compact.
 Sparse and purposeful.
 - **Verified Pill:** Capsule badge on completed decks with soft ember tint, subtle border, and dark green text.
 - **Result Badge:** Tight rectangular success badge with stronger fill, used for the review success state.
-- **Review Priority Pill:** Small ember-soft capsule with darker ember text, reserved for the single `COMECE POR AQUI` cue on the first flagged item in the review list. It marks sequence, not severity.
+- **Review Priority Pill:** Quiet fused metadata pill on the first flagged item, combining `ITEM 01` and `COMECE POR AQUI`. It uses the softer paper surface and border language so the cue marks sequence, not severity, and remains visible when the first item is collapsed.
 - **Swipe Labels:** Small pill overlays pinned to the card edges during drag feedback.
 
 ### Cards / Containers
 Paper-led and stacked.
 - **Home Deck Cards:** Three implemented states. The lead deck uses `dark-surface` with inverse text, the secondary deck uses `muted-surface`, and completed decks use `success-surface`.
 - **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps.
-- **Review Item:** Expandable `surface` card with an item index, an optional first-item priority cue, a multi-line title paired with a circular chevron control, a divider, a terse summary-at-rest, and a hidden detail body. The row should scan as a checklist item first, not as a disclosure widget.
+- **Review Item:** Expandable `surface` card with an item index, a fused first-item priority cue, a multi-line title, a divider, a terse summary-at-rest, and a hidden detail body. Active items stack above the previous collapsed item when selected from lower in the list; the final collapsed item may be shorter to finish the stack cleanly. The row should scan as a checklist item first, not as a disclosure widget.
 - **Review Detail Body:** Expanded review content is split into two stamped sections, `POR QUE ISSO IMPORTA` and `COMO FAZER`. The first explains the hiring relevance of the gap; the second turns it into concrete follow-up steps.
 - **Loading Placeholders:** Skeleton cards use the same surface shapes and borders as the live UI, with singed-paper shimmer lines.
 
@@ -272,7 +272,7 @@ Utility-first and compact.
 - **Do** keep the main canvas on `#F7F0E6` with lighter paper surfaces layered on top.
 - **Do** reserve `#7FA89B` for confirmation, completion, and active progress.
 - **Do** use tracked utility labels for short metadata such as stamps, counters, and result markers.
-- **Do** use the ember-soft review pill only for the single `COMECE POR AQUI` prioritization cue, never as a repeated badge system or a severity taxonomy.
+- **Do** use the quiet fused review priority pill only for the single `ITEM 01 / COMECE POR AQUI` prioritization cue, never as a repeated badge system or a severity taxonomy.
 - **Do** build separation with borders, dividers, and tonal paper shifts before considering heavier visual effects.
 - **Do** preserve the stacked-paper treatment on the card screen, since it is one of the clearest implemented signatures.
 - **Do** let the review summary scroll as one continuous reading surface, including its header, so the screen behaves like a tactical checklist you read top-to-bottom rather than fixed chrome over a list.

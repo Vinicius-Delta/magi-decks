@@ -8,6 +8,7 @@ import {
   BackHandler,
   Platform,
   AccessibilityInfo,
+  type LayoutChangeEvent,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -21,7 +22,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { Card, CardAnswer } from '../types';
@@ -36,45 +36,63 @@ interface FlaggedCard extends Card {
 
 interface ReviewItemProps {
   card: FlaggedCard;
-  index: number;
-  isExpanded: boolean;
+  itemNumber: number;
+  isFeatured: boolean;
+  isFeaturedBelowPrevious: boolean;
+  isLastCollapsed: boolean;
+  stackDepth: number;
+  hasExpandedCardAbove: boolean;
   isReducedMotion: boolean;
-  onToggle: (cardId: string) => void;
+  onPress: (cardId: string) => void;
 }
 
 const ReviewItem = React.memo(function ReviewItem({
   card,
-  index,
-  isExpanded,
+  itemNumber,
+  isFeatured,
+  isFeaturedBelowPrevious,
+  isLastCollapsed,
+  stackDepth,
+  hasExpandedCardAbove,
   isReducedMotion,
-  onToggle,
+  onPress,
 }: ReviewItemProps) {
-  const expandProgress = useSharedValue(isExpanded ? 1 : 0);
-  const [isDetailMounted, setIsDetailMounted] = useState(isExpanded);
+  const expandProgress = useSharedValue(isFeatured ? 1 : 0);
+  const stackProgress = useSharedValue(stackDepth);
+  const [isDetailMounted, setIsDetailMounted] = useState(isFeatured);
+  const [expandedBodyHeight, setExpandedBodyHeight] = useState(0);
+  const cardNumberText = String(itemNumber).padStart(2, '0');
+  const isPriorityCard = itemNumber === 1;
 
-  const handlePress = useCallback(() => onToggle(card.id), [onToggle, card.id]);
+  const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
+  const handleExpandedBodyLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextHeight = Math.ceil(event.nativeEvent.layout.height);
+    setExpandedBodyHeight((currentHeight) => (currentHeight === nextHeight ? currentHeight : nextHeight));
+  }, []);
 
   useEffect(() => {
     if (isReducedMotion) {
-      setIsDetailMounted(isExpanded);
-      expandProgress.value = isExpanded ? 1 : 0;
+      setIsDetailMounted(isFeatured);
+      expandProgress.value = isFeatured ? 1 : 0;
+      stackProgress.value = stackDepth;
       return;
     }
 
-    if (isExpanded) {
+    if (isFeatured) {
       setIsDetailMounted(true);
     }
 
     expandProgress.value = withSpring(
-      isExpanded ? 1 : 0,
+      isFeatured ? 1 : 0,
       { stiffness: 300, damping: 28, mass: 0.8 },
       (finished) => {
-        if (finished && !isExpanded) {
+        if (finished && !isFeatured) {
           runOnJS(setIsDetailMounted)(false);
         }
       }
     );
-  }, [expandProgress, isExpanded, isReducedMotion]);
+    stackProgress.value = withSpring(stackDepth, { stiffness: 240, damping: 28, mass: 0.9 });
+  }, [expandProgress, isFeatured, isReducedMotion, stackDepth, stackProgress]);
 
   const detailStyle = useAnimatedStyle(() => ({
     opacity: expandProgress.value,
@@ -83,61 +101,110 @@ const ReviewItem = React.memo(function ReviewItem({
     ],
   }));
 
-  const iconStyle = useAnimatedStyle(() => ({
+  const shellStyle = useAnimatedStyle(() => ({
     transform: [
-      { rotate: `${interpolate(expandProgress.value, [0, 1], [0, 180], Extrapolation.CLAMP)}deg` },
+      {
+        translateY: interpolate(stackProgress.value, [0, 1, 2, 3], [0, 0, 10, 16], Extrapolation.CLAMP),
+      },
     ],
   }));
 
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.reviewItem, pressed && styles.pressed]}
-      onPress={handlePress}
-      hitSlop={12}
-      accessibilityRole="button"
-      accessibilityLabel={`Detalhes do item ${card.affirmacao}`}
-      accessibilityHint="Expande ou recolhe a dica completa e os passos deste item."
-      accessibilityState={{ expanded: isExpanded }}
-    >
-      <View style={styles.itemMetaRow}>
-        <Text style={styles.itemEyebrow}>ITEM {String(index + 1).padStart(2, '0')}</Text>
-        {index === 0 ? (
-          <View style={styles.priorityBadge}>
-            <Text style={styles.priorityBadgeText}>COMECE POR AQUI</Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.itemHeader}>
-        <Text style={styles.itemTitle}>{card.affirmacao}</Text>
-        <Animated.View style={[styles.expandIconWrap, iconStyle]}>
-          <Svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={COLORS.ink} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <Path d="m6 9 6 6 6-6" />
-          </Svg>
-        </Animated.View>
-      </View>
-      <View style={styles.itemDivider} />
-      <Text style={styles.itemResumo}>{card.resumoDica}</Text>
+  const accordionBodyStyle = useAnimatedStyle(() => ({
+    height: expandedBodyHeight * expandProgress.value,
+    opacity: interpolate(expandProgress.value, [0, 0.15, 1], [0, 0.6, 1], Extrapolation.CLAMP),
+  }));
 
-      {isDetailMounted && (
-        <Animated.View style={[styles.expandedContent, detailStyle]}>
-          <View style={styles.dicaBox}>
-            <Text style={styles.sectionStamp}>POR QUE ISSO IMPORTA</Text>
-            <Text style={styles.dicaText}>{card.dica}</Text>
+  return (
+    <Animated.View
+      style={[
+        styles.reviewItemShell,
+        isFeatured ? styles.reviewItemShellFeatured : null,
+        isFeatured && isFeaturedBelowPrevious ? styles.reviewItemFeaturedStacked : null,
+        !isFeatured && stackDepth === 1 ? styles.reviewItemShellSecond : null,
+        !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
+        !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
+        !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
+        shellStyle,
+      ]}
+    >
+      <Pressable
+        style={({ pressed }) => [
+          styles.reviewItem,
+          isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
+          isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
+          !isFeatured && stackDepth > 0 && stackDepth % 2 === 1 ? styles.reviewItemStackedOdd : null,
+          !isFeatured && stackDepth > 0 && stackDepth % 2 === 0 ? styles.reviewItemStackedEven : null,
+          !isFeatured && pressed && styles.pressed,
+        ]}
+        onPress={isFeatured ? undefined : handlePress}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel={`Detalhes do item ${card.affirmacao}`}
+        accessibilityHint={
+          isFeatured
+            ? 'Este é o item em destaque da revisão. Toque no título para minimizar.'
+            : 'Traz este item para frente e revela a orientação completa.'
+        }
+        accessibilityState={{ expanded: isFeatured }}
+      >
+        <Text style={styles.cardNumberGhost}>{cardNumberText}</Text>
+        <View style={styles.itemMetaRow}>
+          {isPriorityCard ? (
+            <View style={styles.priorityMetaPill}>
+              <Text style={styles.priorityMetaIndexText}>ITEM {cardNumberText}</Text>
+              <View style={styles.priorityMetaDivider} />
+              <Text style={styles.priorityBadgeText}>COMECE POR AQUI</Text>
+            </View>
+          ) : (
+            <Text style={styles.itemIndexEyebrow}>ITEM {cardNumberText}</Text>
+          )}
+        </View>
+        {isFeatured ? (
+          <Pressable
+            onPress={handlePress}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Minimizar item ${card.affirmacao}`}
+            accessibilityHint="Recolhe este cartão mantendo os demais na mesma posição."
+            style={({ pressed }) => [styles.itemHeaderPressable, pressed && styles.pressed]}
+          >
+            <View style={styles.itemHeader}>
+              <Text style={styles.itemTitle}>{card.affirmacao}</Text>
+            </View>
+          </Pressable>
+        ) : (
+          <View style={styles.itemHeader}>
+            <Text style={styles.itemTitle}>{card.affirmacao}</Text>
           </View>
-          <View style={styles.passosBox}>
-            <Text style={styles.sectionStamp}>COMO FAZER</Text>
-            {card.passos.map((passo, idx) => (
-              <View key={idx} style={styles.passoRow}>
-                <View style={styles.stepBadge}>
-                  <Text style={styles.stepBadgeText}>{idx + 1}</Text>
-                </View>
-                <Text style={styles.passoText}>{passo}</Text>
+        )}
+
+        {isDetailMounted ? (
+          <Animated.View style={[styles.accordionWrap, accordionBodyStyle]}>
+            <Animated.View
+              style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
+              onLayout={handleExpandedBodyLayout}
+            >
+              <Text style={styles.itemResumo}>{card.resumoDica}</Text>
+              <View style={styles.dicaBox}>
+                <Text style={styles.sectionStamp}>POR QUE ISSO IMPORTA</Text>
+                <Text style={styles.dicaText}>{card.dica}</Text>
               </View>
-            ))}
-          </View>
-        </Animated.View>
-      )}
-    </Pressable>
+              <View style={styles.passosBox}>
+                <Text style={styles.sectionStamp}>COMO FAZER</Text>
+                {card.passos.map((passo, idx) => (
+                  <View key={idx} style={styles.passoRow}>
+                    <View style={styles.stepBadge}>
+                      <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+                    </View>
+                    <Text style={styles.passoText}>{passo}</Text>
+                  </View>
+                ))}
+              </View>
+            </Animated.View>
+          </Animated.View>
+        ) : null}
+      </Pressable>
+    </Animated.View>
   );
 });
 
@@ -146,11 +213,13 @@ function StaggerItem({
   children,
   progress,
   isReducedMotion,
+  isFeatured,
 }: {
   index: number;
   children: React.ReactNode;
   progress: { value: number };
   isReducedMotion: boolean;
+  isFeatured: boolean;
 }) {
   const style = useAnimatedStyle(() => ({
     opacity: isReducedMotion
@@ -164,7 +233,11 @@ function StaggerItem({
       },
     ],
   }));
-  return <Animated.View style={style}>{children}</Animated.View>;
+  return (
+    <Animated.View style={[styles.staggerItem, isFeatured ? styles.staggerItemFeatured : null, style]}>
+      {children}
+    </Animated.View>
+  );
 }
 
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
@@ -257,6 +330,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         });
 
       setFlaggedCards(flagged);
+      setExpandedId(flagged[0]?.id ?? null);
       if (prefersReducedMotion) {
         entranceProgress.value = 1;
       } else {
@@ -362,10 +436,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     transform: [{ translateY: screenTranslateY.value }],
   }));
 
-  const toggleExpand = useCallback((cardId: string) => {
-    setExpandedId((currentExpandedId) =>
-      currentExpandedId === cardId ? null : cardId
-    );
+  const handleExpandCard = useCallback((cardId: string) => {
+    setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
   if (isLoading) {
@@ -441,15 +513,15 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             <Text style={styles.headerTitle}>
               {flaggedCards.length === 0
                 ? 'Nenhum ponto crítico nesta rodada.'
-                : 'Revise estes pontos antes da próxima candidatura.'}
+                : `Revise estes ${flaggedCards.length} pontos antes da próxima candidatura.`}
             </Text>
-            <View style={styles.headerMetaRow}>
-              {flaggedCards.length === 0 ? (
+            {flaggedCards.length === 0 ? (
+              <View style={styles.headerMetaRow}>
                 <Text style={styles.headerMetaPrimary}>
                   {`${String(totalCards).padStart(2, '0')} itens verificados`}
                 </Text>
-              ) : null}
-            </View>
+              </View>
+            ) : null}
             {flaggedCards.length === 0 ? (
               <Text style={styles.headerSupportText}>
                 Seu material passou por todos os critérios desta rodada de revisão.
@@ -480,15 +552,35 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         ) : (
           <View style={styles.list}>
             {flaggedCards.map((card, index) => {
-              const isExpanded = expandedId === card.id;
+              const expandedIndex = flaggedCards.findIndex((flaggedCard) => flaggedCard.id === expandedId);
+              const hasExpandedCardAbove = expandedIndex >= 0 && index > expandedIndex;
+              const previewDepth =
+                expandedIndex === -1
+                  ? index
+                  : index < expandedIndex
+                    ? index
+                    : expandedIndex >= 0 && index > expandedIndex
+                      ? index - expandedIndex
+                      : 0;
+
               return (
-                <StaggerItem key={card.id} index={index} progress={entranceProgress} isReducedMotion={prefersReducedMotion}>
+                <StaggerItem
+                  key={card.id}
+                  index={index}
+                  progress={entranceProgress}
+                  isReducedMotion={prefersReducedMotion}
+                  isFeatured={expandedId === card.id}
+                >
                   <ReviewItem
                     card={card}
-                    index={index}
-                    isExpanded={isExpanded}
+                    itemNumber={index + 1}
+                    isFeatured={expandedId === card.id}
+                    isFeaturedBelowPrevious={expandedId === card.id && index > 0}
+                    isLastCollapsed={expandedId !== card.id && index === flaggedCards.length - 1}
+                    stackDepth={previewDepth}
+                    hasExpandedCardAbove={hasExpandedCardAbove}
                     isReducedMotion={prefersReducedMotion}
-                    onToggle={toggleExpand}
+                    onPress={handleExpandCard}
                   />
                 </StaggerItem>
               );
@@ -672,8 +764,8 @@ const styles = StyleSheet.create({
   headerEyebrow: {
     fontSize: TYPE_SCALE.xs,
     color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
@@ -715,7 +807,7 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xs,
   },
   retakeZone: {
-    marginTop: SPACING.xl,
+    marginTop: SPACING.section,
   },
   retakeZoneConfirming: {
     borderTopWidth: 1,
@@ -802,7 +894,32 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   list: {
-    gap: SPACING.md,
+    gap: 0,
+  },
+  staggerItem: {
+    position: 'relative',
+    zIndex: 1,
+  },
+  staggerItemFeatured: {
+    zIndex: 100,
+  },
+  reviewItemShell: {
+    position: 'relative',
+  },
+  reviewItemShellFeatured: {
+    zIndex: 30,
+    elevation: 2,
+  },
+  reviewItemFeaturedStacked: {
+    marginTop: -72,
+  },
+  reviewItemShellSecond: {
+    zIndex: 20,
+    elevation: 1,
+  },
+  reviewItemShellTrailing: {
+    zIndex: 10,
+    elevation: 0,
   },
   pressed: {
     opacity: 0.88,
@@ -811,6 +928,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   reviewItem: {
+    position: 'relative',
     backgroundColor: COLORS.surface,
     borderRadius: RADII.xl,
     paddingHorizontal: SPACING.xl,
@@ -818,6 +936,38 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.inset,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
+    overflow: 'hidden',
+    minHeight: 212,
+  },
+  reviewItemFeatured: {
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    elevation: 1,
+  },
+  reviewItemCollapsed: {
+    justifyContent: 'flex-start',
+    paddingBottom: 88,
+  },
+  reviewItemCollapsedTrailing: {
+    minHeight: 172,
+    paddingTop: SPACING.inset,
+    paddingBottom: SPACING.block,
+  },
+  reviewItemBelowExpanded: {
+    marginTop: SPACING.md,
+    marginHorizontal: 0,
+  },
+  reviewItemStacked: {
+    marginTop: -72,
+    marginHorizontal: 0,
+  },
+  reviewItemStackedOdd: {
+    backgroundColor: COLORS.ritualPause,
+  },
+  reviewItemStackedEven: {
+    backgroundColor: COLORS.paperBurn,
   },
   itemMetaRow: {
     flexDirection: 'row',
@@ -832,35 +982,74 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: SPACING.md,
   },
+  itemHeaderPressable: {
+    alignSelf: 'stretch',
+  },
   itemEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.emberGlow,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: 1.4,
+  },
+  itemIndexEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: 1.4,
+  },
+  priorityMetaPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.xxs,
+    paddingVertical: SPACING.xs,
+    backgroundColor: COLORS.infoSurface,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    gap: SPACING.xs,
+  },
+  priorityMetaIndexText: {
+    fontSize: TYPE_SCALE.xs,
+    color: COLORS.textSecondary,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: 1.4,
+  },
+  priorityMetaDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: COLORS.borderSoft,
+  },
+  priorityBadgeText: {
     fontSize: TYPE_SCALE.xs,
     color: COLORS.textSecondary,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.4,
-  },
-  priorityBadge: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xxs,
-    backgroundColor: COLORS.emberSoft,
-    borderWidth: 1,
-    borderColor: COLORS.ember,
-  },
-  priorityBadgeText: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.emberGlow,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
   },
   itemTitle: {
     flex: 1,
-    fontSize: 20,
-    fontWeight: FONT_WEIGHT.bold,
+    fontSize: 18,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.text,
-    lineHeight: 26,
-    fontFamily: FONT_FAMILIES.bold,
+    lineHeight: 20.7,
+    fontFamily: FONT_FAMILIES.semibold,
+    maxWidth: '82%',
+  },
+  cardNumberGhost: {
+    position: 'absolute',
+    top: -15,
+    right: -14,
+    fontSize: 120,
+    lineHeight: 120,
+    color: 'rgba(244, 236, 224, 0.75)',
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -4.5,
+    zIndex: 0,
   },
   itemDivider: {
     height: 1,
@@ -868,33 +1057,31 @@ const styles = StyleSheet.create({
     marginTop: SPACING.lg,
     marginBottom: SPACING.lg,
   },
-  expandIconWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: RADII.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.infoSurface,
-    marginTop: 2,
-    flexShrink: 0,
+  accordionWrap: {
+    overflow: 'hidden',
   },
   itemResumo: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.body,
     color: COLORS.textSecondary,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
+    paddingTop: SPACING.lg,
   },
   expandedContent: {
-    marginTop: SPACING.lg,
     gap: SPACING.md,
   },
+  expandedContentInner: {
+    paddingTop: 0,
+  },
   dicaBox: {
-    paddingTop: SPACING.xs,
+    paddingTop: SPACING.lg,
     gap: SPACING.sm,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.borderSoft,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
-    fontSize: TYPE_SCALE.xs,
+    fontSize: 14,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.textSecondary,
     marginBottom: SPACING.xs,
@@ -902,7 +1089,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.4,
   },
   dicaText: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
@@ -936,8 +1123,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   passoText: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.bodySlate,
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.textSecondary,
     lineHeight: 20,
     flex: 1,
     fontFamily: FONT_FAMILIES.regular,

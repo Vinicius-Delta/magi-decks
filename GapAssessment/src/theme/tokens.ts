@@ -5,7 +5,7 @@ export const COLORS = {
   ink: '#2A231E',
   ember: '#7FA89B',
   emberSoft: '#C5DFCB',
-  emberGlow: '#5C7F78',
+  emberGlow: 'rgba(92, 127, 120, 1)',
   ash: '#8A7E72',
   ashCool: '#978B80',
   singed: '#D8CCBC',
