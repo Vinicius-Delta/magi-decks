@@ -310,7 +310,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       >
         <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
           <Text style={styles.title}>Decks de diagnóstico</Text>
-          <Text style={styles.headerPreface}>Cada deck revisa uma parte da sua candidatura.</Text>
+          <Text style={styles.headerPreface}>Escolha um deck para revisar sua candidatura, um item por vez.</Text>
           <View style={styles.headerRule} />
         </View>
 

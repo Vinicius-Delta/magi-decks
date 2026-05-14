@@ -598,6 +598,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         )}
       </View>
 
+      {answeredCount === 0 ? (
+        <Animated.View style={[styles.firstStepPrompt, hintAnimatedStyle]} accessible={false}>
+          <Text style={styles.firstStepPromptTitle}>Primeiro passo</Text>
+          <Text style={styles.firstStepPromptBody}>
+            {Platform.select({
+              web: 'Toque em uma resposta para continuar. Arraste o card se preferir.',
+              default: 'Toque em uma resposta para continuar. Deslize o card se preferir.',
+            })}
+          </Text>
+        </Animated.View>
+      ) : null}
+
       {canUndoResponse ? (
         <Pressable
           onPress={handleUndoResponse}
@@ -626,14 +638,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         </Text>
       ) : null}
 
-      {answeredCount === 0 ? (
-        <Animated.Text style={[styles.swipeHint, hintAnimatedStyle]}>
-          {Platform.select({
-            web: 'Toque para responder. Arraste se preferir.',
-            default: 'Toque para responder. Deslize se preferir.',
-          })}
-        </Animated.Text>
-      ) : null}
     </Animated.View>
   );
 }
@@ -913,6 +917,30 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.sm,
     gap: SPACING.md,
   },
+  firstStepPrompt: {
+    alignItems: 'center',
+    gap: 4,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.xs,
+    paddingHorizontal: SPACING.block,
+  },
+  firstStepPromptTitle: {
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.2,
+    textAlign: 'center',
+  },
+  firstStepPromptBody: {
+    maxWidth: 320,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 20,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    fontFamily: FONT_FAMILIES.regular,
+    letterSpacing: 0.1,
+  },
   button: {
     flex: 1,
     alignItems: 'center',
@@ -979,14 +1007,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: COLORS.warningFill,
     fontFamily: FONT_FAMILIES.semibold,
-  },
-  swipeHint: {
-    textAlign: 'center',
-    fontSize: TYPE_SCALE.sm,
-    color: COLORS.textSecondary,
-    paddingTop: SPACING.sm,
-    paddingBottom: 0,
-    fontFamily: FONT_FAMILIES.regular,
-    letterSpacing: 0.1,
   },
 });

@@ -121,7 +121,7 @@ describe('critical app flow', () => {
     const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    expect(getByText('Cada deck revisa uma parte da sua candidatura.')).toBeTruthy();
+    expect(getByText('Escolha um deck para revisar sua candidatura, um item por vez.')).toBeTruthy();
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
@@ -244,15 +244,21 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await waitFor(() =>
-      expect(getByText(/Toque.*responder\..*Deslize se preferir\./)).toBeTruthy()
+      expect(getByText('Primeiro passo')).toBeTruthy()
     );
+    expect(
+      getByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
+    ).toBeTruthy();
 
     fireEvent.press(getByLabelText('Responder está claro'));
 
     await waitFor(() => expect(getByText('02')).toBeTruthy());
     await waitFor(() =>
-      expect(queryByText(/Toque.*responder\..*Deslize se preferir\./)).toBeNull()
+      expect(queryByText('Primeiro passo')).toBeNull()
     );
+    expect(
+      queryByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
+    ).toBeNull();
   });
 
   it('lets the user undo the latest answer and return to the previous card', async () => {
