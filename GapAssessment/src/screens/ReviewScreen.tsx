@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   AccessibilityInfo,
   type LayoutChangeEvent,
 } from 'react-native';
+import { useRef } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -34,6 +35,11 @@ import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_IN
 interface FlaggedCard extends Card {
   answer: CardAnswer;
 }
+
+const REVIEW_TITLE_LEAD_DELAY_MS = 260;
+const REVIEW_CARD_STAGGER_MS = 90;
+const REVIEW_CARD_ENTRY_MS = 240;
+const REVIEW_AUTO_EXPAND_DELAY_MS = 220;
 
 interface ReviewItemProps {
   card: FlaggedCard;
@@ -230,19 +236,22 @@ function StaggerItem({
 
     itemProgress.value = 0;
     itemProgress.value = withDelay(
-      index * 95,
+      index * REVIEW_CARD_STAGGER_MS,
       withTiming(1, {
-        duration: 260,
+        duration: REVIEW_CARD_ENTRY_MS,
         easing: Easing.bezier(0.22, 1, 0.36, 1),
       })
     );
   }, [index, isReducedMotion, itemProgress]);
 
   const style = useAnimatedStyle(() => ({
-    opacity: interpolate(itemProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    opacity: interpolate(itemProgress.value, [0, 0.55, 1], [0, 0.18, 1], Extrapolation.CLAMP),
     transform: [
       {
         translateY: interpolate(itemProgress.value, [0, 1], [22, 0], Extrapolation.CLAMP),
+      },
+      {
+        scale: interpolate(itemProgress.value, [0, 1], [0.985, 1], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -265,11 +274,29 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [isRetakeConfirming, setIsRetakeConfirming] = useState(false);
   const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
   const [retakeError, setRetakeError] = useState<string | null>(null);
+  const [isFlaggedListVisible, setIsFlaggedListVisible] = useState(true);
+  const [isRetakeVisible, setIsRetakeVisible] = useState(true);
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const prefersReducedMotion = isReducedMotion !== false;
+  const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const introAutoExpandCancelledRef = useRef(false);
+
+  const clearIntroTimers = useCallback(() => {
+    if (revealListTimeoutRef.current) {
+      clearTimeout(revealListTimeoutRef.current);
+      revealListTimeoutRef.current = null;
+    }
+
+    if (autoExpandTimeoutRef.current) {
+      clearTimeout(autoExpandTimeoutRef.current);
+      autoExpandTimeoutRef.current = null;
+    }
+  }, []);
 
   const handleBackToHome = useCallback(() => {
     navigation.navigate('Home');
@@ -310,6 +337,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }, [deckId, flaggedCards, isRetakeSubmitting, navigation]);
 
   const loadReview = useCallback(async () => {
+    clearIntroTimers();
+    introAutoExpandCancelledRef.current = false;
     setIsLoading(true);
     setScreenError(null);
     setIsRetakeConfirming(false);
@@ -343,7 +372,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         });
 
       setFlaggedCards(flagged);
-      setExpandedId(flagged[0]?.id ?? null);
+      setExpandedId(prefersReducedMotion ? flagged[0]?.id ?? null : null);
+      setIsFlaggedListVisible(prefersReducedMotion || flagged.length === 0);
       if (prefersReducedMotion) {
         entranceProgress.value = 1;
       } else {
@@ -356,7 +386,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [deck, deckId, entranceProgress, prefersReducedMotion]);
+  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion]);
 
   useEffect(() => {
     loadReview();
@@ -398,6 +428,51 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     screenOpacity.value = 1;
     screenTranslateY.value = 0;
   }, [entranceProgress, prefersReducedMotion, screenOpacity, screenTranslateY]);
+
+  useEffect(() => {
+    clearIntroTimers();
+
+    if (flaggedCards.length === 0) {
+      setIsFlaggedListVisible(true);
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      setIsFlaggedListVisible(true);
+      setExpandedId(flaggedCards[0]?.id ?? null);
+      return;
+    }
+
+    introAutoExpandCancelledRef.current = false;
+    setExpandedId(null);
+    setIsFlaggedListVisible(false);
+
+    revealListTimeoutRef.current = setTimeout(() => {
+      setIsFlaggedListVisible(true);
+    }, REVIEW_TITLE_LEAD_DELAY_MS);
+
+    const totalIntroDelay =
+      REVIEW_TITLE_LEAD_DELAY_MS
+      + Math.max(0, flaggedCards.length - 1) * REVIEW_CARD_STAGGER_MS
+      + REVIEW_CARD_ENTRY_MS
+      + REVIEW_AUTO_EXPAND_DELAY_MS;
+
+    autoExpandTimeoutRef.current = setTimeout(() => {
+      if (introAutoExpandCancelledRef.current) {
+        return;
+      }
+
+      setExpandedId((currentExpandedId) => currentExpandedId ?? flaggedCards[0]?.id ?? null);
+    }, totalIntroDelay);
+
+    return () => {
+      clearIntroTimers();
+    };
+  }, [clearIntroTimers, flaggedCards, prefersReducedMotion]);
+
+  useEffect(() => () => {
+    clearIntroTimers();
+  }, [clearIntroTimers]);
 
   useFocusEffect(
     useCallback(() => {
@@ -450,6 +525,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }));
 
   const handleExpandCard = useCallback((cardId: string) => {
+    introAutoExpandCancelledRef.current = true;
+    if (autoExpandTimeoutRef.current) {
+      clearTimeout(autoExpandTimeoutRef.current);
+      autoExpandTimeoutRef.current = null;
+    }
     setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
@@ -508,18 +588,17 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           <View style={styles.headerTopRow}>
             <Pressable
               onPress={handleBackToHome}
-              style={({ pressed }) => [styles.headerBackButton, pressed && styles.pressed]}
+              style={styles.headerBackButton}
               hitSlop={16}
               accessibilityRole="button"
               accessibilityLabel="Voltar ao início"
             >
-              <Text style={styles.headerBackIcon}>‹</Text>
+              <Text style={styles.headerBackIcon}>{'\u2039'}</Text>
               <Text style={styles.headerBackLabel}>Voltar</Text>
             </Pressable>
             <View style={styles.headerTitleBlock}>
               <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisão'}</Text>
             </View>
-            <View style={styles.headerRightSpacer} />
           </View>
 
           <Animated.View style={[styles.headerBody, titleStyle]}>
@@ -563,7 +642,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               Nenhum ponto crítico identificado nesta rodada. Seu material passou pelos critérios desta avaliação.
             </Text>
           </Animated.View>
-        ) : (
+        ) : isFlaggedListVisible ? (
           <View style={styles.list}>
             {flaggedCards.map((card, index) => {
               const expandedIndex = flaggedCards.findIndex((flaggedCard) => flaggedCard.id === expandedId);
@@ -599,8 +678,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               );
             })}
           </View>
-        )}
+        ) : null}
 
+        {isRetakeVisible ? (
         <View
           style={[
             styles.retakeZone,
@@ -627,7 +707,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   ]}
                   hitSlop={12}
                   accessibilityRole="button"
-                  accessibilityLabel="Cancelar refazer avaliação"
+                    accessibilityLabel="Cancelar refazer avaliação"
                 >
                   <Text style={styles.retakeCancelActionText}>Cancelar</Text>
                 </Pressable>
@@ -641,7 +721,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   ]}
                   hitSlop={12}
                   accessibilityRole="button"
-                  accessibilityLabel="Confirmar refazer avaliação"
+                    accessibilityLabel="Confirmar refazer avaliação"
                 >
                   <Text style={styles.retakeConfirmActionText}>
                     {isRetakeSubmitting ? 'Refazendo...' : 'Refazer'}
@@ -662,6 +742,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             </Pressable>
           )}
         </View>
+        ) : null}
       </ScrollView>
     </Animated.View>
   );
@@ -741,14 +822,18 @@ const styles = StyleSheet.create({
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+    minHeight: 36,
   },
   headerBackButton: {
+    position: 'absolute',
+    left: 0,
     paddingHorizontal: SPACING.xs,
     paddingVertical: SPACING.xs,
-    minHeight: 44,
+    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: SPACING.sm,
   },
   headerBackIcon: {
@@ -765,20 +850,16 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
   },
   headerTitleBlock: {
-    flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    maxWidth: '64%',
   },
   deckTitleText: {
-    fontSize: 16,
+    fontSize: 15,
     color: COLORS.text,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
     textAlign: 'center',
-    letterSpacing: -0.1,
-  },
-  headerRightSpacer: {
-    width: 78,
+    letterSpacing: -0.2,
   },
   headerBody: {
     gap: SPACING.sm,
@@ -1001,6 +1082,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   itemHeader: {
+    paddingTop: SPACING.xs,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

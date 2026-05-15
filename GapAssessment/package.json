@@ -7,6 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "generate:decks": "node ./scripts/generate-decks.cjs",
     "test": "jest --runInBand",
     "test:critical": "jest --runInBand src/storage/__tests__ src/screens/__tests__/criticalPath.test.tsx",
     "release:check": "npm run test:critical && npx expo install --check"

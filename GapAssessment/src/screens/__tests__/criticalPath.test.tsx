@@ -1,6 +1,6 @@
 ﻿import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
@@ -157,8 +157,11 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
     expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy();
-    expect(getByText('COMECE POR AQUI')).toBeTruthy();
-    await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy());
+    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+    expect(queryByText(/Como fazer/i)).toBeNull();
+    expect(queryByText(/Sem uma narrativa clara/i)).toBeNull();
+    await waitFor(() => expect(getByText('COMECE POR AQUI')).toBeTruthy());
+    await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy(), { timeout: 4000 });
     expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByText(/Sem uma narrativa clara/i)).toBeTruthy();
     expect(getByText('Abra cada case com uma frase de contexto: o problema era...')).toBeTruthy();
@@ -372,6 +375,74 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
     expect(withSpringSpy).not.toHaveBeenCalled();
+  });
+
+  it('cancels the automatic first-card expansion when the user opens another review card during the intro', async () => {
+    jest.useFakeTimers();
+    const deck = getDeckById('portfolio');
+
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for test setup.');
+    }
+
+    await AsyncStorage.setItem(
+      'deck_state_portfolio',
+      JSON.stringify({
+        deckId: 'portfolio',
+        answers: {
+          [deck.cards[0].id]: {
+            cardId: deck.cards[0].id,
+            response: 'preciso-melhorar',
+            timestamp: Date.now(),
+          },
+          [deck.cards[1].id]: {
+            cardId: deck.cards[1].id,
+            response: 'preciso-melhorar',
+            timestamp: Date.now(),
+          },
+        },
+        startedAt: Date.now(),
+        completedAt: Date.now(),
+        archivedAt: null,
+      })
+    );
+
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => true,
+    };
+
+    const { getByLabelText, getByText, queryByText } = render(
+      <ReviewScreen
+        navigation={navigation as never}
+        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+
+    await act(async () => {
+      jest.advanceTimersByTime(260);
+    });
+
+    fireEvent.press(getByLabelText(/Detalhes do item Cada case começa com o problema claramente definido/i));
+
+    await act(async () => {
+      jest.advanceTimersByTime(1200);
+    });
+
+    await waitFor(() =>
+      expect(getByText('Problema claro justifica o processo e demonstra pensamento estratégico.')).toBeTruthy()
+    );
+    expect(getByText(/Casos sem problema definido parecem exercícios vazios/i)).toBeTruthy();
+    expect(queryByText(/Sem uma narrativa clara/i)).toBeNull();
+    jest.useRealTimers();
   });
 
   it('records cross-deck engagement when a completed user starts the other deck', async () => {
