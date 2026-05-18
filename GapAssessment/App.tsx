@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
+import { hasSeenOnboarding } from './src/storage/onboardingStorage';
 import { COLORS } from './src/theme/tokens';
 
 const WEB_CONTENT_MAX_WIDTH = 480;
@@ -85,6 +86,7 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
+  const [initialRouteName, setInitialRouteName] = React.useState<'Onboarding' | 'Home' | null>(null);
   const [fontsLoaded, fontError] = useFonts({
     WorkSans_400Regular,
     WorkSans_500Medium,
@@ -124,7 +126,27 @@ export default function App() {
     }
   }, [fontError]);
 
-  if (!fontsLoaded && !fontError) {
+  useEffect(() => {
+    let isMounted = true;
+
+    hasSeenOnboarding()
+      .then((seen) => {
+        if (isMounted) {
+          setInitialRouteName(seen ? 'Home' : 'Onboarding');
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setInitialRouteName('Onboarding');
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if ((!fontsLoaded && !fontError) || initialRouteName === null) {
     return <View style={{ flex: 1, backgroundColor: COLORS.canvas }} />;
   }
 
@@ -142,7 +164,7 @@ export default function App() {
             <ShaderBackground />
             <NavigationContainer theme={navigationTheme}>
               <StatusBar style="dark" />
-              <RootNavigator />
+              <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
             </NavigationContainer>
           </View>
         </GestureHandlerRootView>

@@ -72,6 +72,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
@@ -230,6 +231,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     }),
     [insets.top, insets.bottom]
   );
+  const menuOverlayFrameStyle = React.useMemo(
+    () => [styles.menuOverlayFrame, WEB_HOME_CONTENT_FRAME, { top: scrollContentStyle.paddingTop }],
+    [scrollContentStyle.paddingTop]
+  );
 
   useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
@@ -276,8 +281,14 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       card2PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card2PressOpacity.value = withTiming(1, { duration: 150 });
       setIsNavigating(false);
+      setIsMenuOpen(false);
     }, [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale])
   );
+
+  const handleOpenTutorial = useCallback(() => {
+    setIsMenuOpen(false);
+    navigation.navigate('Onboarding', { mode: 'review' });
+  }, [navigation]);
 
   if (isLoading) {
     return <LoadingPlaceholder variant="home" />;
@@ -303,13 +314,54 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
+      {isMenuOpen ? (
+        <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
+          <Pressable
+            style={styles.menuDismissLayer}
+            onPress={() => setIsMenuOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar menu"
+          />
+          <View style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
+            <View style={styles.menuOverlayAnchor}>
+              <View style={styles.menuPanel}>
+                <Pressable
+                  onPress={handleOpenTutorial}
+                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Rever tutorial"
+                >
+                  <Text style={styles.menuItemText}>Rever tutorial</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : null}
       <ScrollView
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
-          <Text style={styles.title}>Decks de diagnóstico</Text>
+          <View style={styles.headerTopRow}>
+            <Text style={styles.title}>Decks de diagnóstico</Text>
+            <View style={styles.menuWrap}>
+              <Pressable
+                onPress={() => setIsMenuOpen((current) => !current)}
+                style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir menu"
+                hitSlop={10}
+              >
+                <View style={styles.menuDotsRow} accessible={false}>
+                  <View style={styles.menuDot} />
+                  <View style={styles.menuDot} />
+                  <View style={styles.menuDot} />
+                </View>
+              </Pressable>
+            </View>
+          </View>
           <Text style={styles.headerPreface}>Escolha um deck para revisar sua candidatura, um item por vez.</Text>
           <View style={styles.headerRule} />
         </View>
@@ -405,6 +457,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
+  menuOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 10,
+  },
+  menuDismissLayer: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 10,
+  },
+  boxNonePointerEvents: {
+    pointerEvents: 'box-none',
+  },
   errorState: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -444,6 +507,9 @@ const styles = StyleSheet.create({
   retryButtonPressed: {
     opacity: 0.88,
   },
+  buttonPressed: {
+    opacity: 0.88,
+  },
   retryButtonText: {
     color: COLORS.text,
     fontSize: TYPE_SCALE.label,
@@ -456,15 +522,84 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: SPACING.screen,
-    gap: SPACING.sm,
+    gap: SPACING.md,
   },
-  headerEyebrow: {
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+  headerTopRow: {
+    position: 'relative',
+    zIndex: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: SPACING.md,
+  },
+  menuWrap: {
+    position: 'relative',
+  },
+  menuOverlayFrame: {
+    position: 'absolute',
+    left: SPACING.screen,
+    right: SPACING.screen,
+    alignSelf: 'center',
+    zIndex: 20,
+  },
+  menuOverlayAnchor: {
+    alignItems: 'flex-end',
+  },
+  menuButton: {
+    width: 38,
+    height: 38,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.paperBurn,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuButtonPressed: {
+    opacity: 0.84,
+  },
+  menuDotsRow: {
+    marginTop: -1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.xs,
+  },
+  menuDot: {
+    width: 4,
+    height: 4,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.textSecondary,
+  },
+  menuPanel: {
+    position: 'absolute',
+    top: 40,
+    right: 0,
+    minWidth: 196,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
+    zIndex: 20,
+    overflow: 'hidden',
+  },
+  menuItem: {
+    minHeight: 46,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    justifyContent: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderSoft,
+  },
+  menuItemPressed: {
+    backgroundColor: COLORS.paperBurn,
+  },
+  menuItemText: {
+    color: COLORS.text,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 22,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
   },
   title: {
     fontSize: TYPE_SCALE.heroTitle,
@@ -472,7 +607,8 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: -1.2,
-    lineHeight: 38,
+    lineHeight: 40,
+    flex: 1,
   },
   headerRule: {
     height: 1,
@@ -484,13 +620,14 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.regular,
     lineHeight: 22,
+    maxWidth: 340,
   },
   deckList: {
     gap: SPACING.xl,
   },
   deckCardWrap: {
     position: 'relative',
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.xxl,
   },
   deckStackLayer: {
     position: 'absolute',
@@ -633,3 +770,4 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 });
+

@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
@@ -7,10 +8,14 @@ import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function RootNavigator() {
+type RootNavigatorProps = {
+  initialRouteName?: keyof RootStackParamList;
+};
+
+export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps) {
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
         animation: 'fade',
@@ -20,6 +25,15 @@ export function RootNavigator() {
         fullScreenGestureEnabled: true,
       }}
     >
+      <Stack.Screen
+        name="Onboarding"
+        component={OnboardingScreen}
+        options={{
+          animation: 'fade_from_bottom',
+          animationDuration: 220,
+          gestureEnabled: false,
+        }}
+      />
       <Stack.Screen
         name="Home"
         component={HomeScreen}

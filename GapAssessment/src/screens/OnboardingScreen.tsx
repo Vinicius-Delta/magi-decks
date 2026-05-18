@@ -1,0 +1,581 @@
+import React, { useContext, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, useWindowDimensions, AccessibilityInfo } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Animated, {
+  Easing,
+  Extrapolation,
+  interpolate,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { useFocusEffect } from '@react-navigation/native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import type { OnboardingScreenProps } from '../navigation/types';
+import { markOnboardingSeen } from '../storage/onboardingStorage';
+import {
+  COLORS,
+  FONT_FAMILIES,
+  FONT_WEIGHT,
+  RADII,
+  SPACING,
+  TYPE_SCALE,
+  ZERO_INSETS,
+} from '../theme/tokens';
+
+const SWIPE_THRESHOLD = 120;
+
+type OnboardingStep = {
+  title: string;
+  body: string;
+  points?: string[];
+};
+
+const STEPS: OnboardingStep[] = [
+  {
+    title: 'Diagnóstico rápido para currículo e portfólio',
+    body: 'Use este app para identificar lacunas nos seus materiais antes da próxima candidatura de emprego.',
+  },
+  {
+    title: 'Como funciona',
+    body: 'São apenas 3 passos:',
+    points: ['Escolha um deck', 'Responda os cards', 'Veja seu resumo'],
+  },
+];
+
+export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
+  const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const { height: windowHeight } = useWindowDimensions();
+  const [stepIndex, setStepIndex] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isAnimatingStep, setIsAnimatingStep] = useState(false);
+  const [useCompactTitle, setUseCompactTitle] = useState(false);
+  const mode = route.params?.mode ?? 'first-run';
+  const step = STEPS[stepIndex];
+
+  React.useEffect(() => {
+    setUseCompactTitle(false);
+  }, [stepIndex]);
+
+  const canGoBack = stepIndex > 0;
+  const isLastStep = stepIndex === STEPS.length - 1;
+  const bottomPadding = useMemo(() => insets.bottom + SPACING.xxl, [insets.bottom]);
+  const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
+  const screenOpacity = useSharedValue(1);
+  const screenTranslateX = useSharedValue(0);
+  const cardOpacity = useSharedValue(1);
+  const cardTranslateX = useSharedValue(0);
+  const swipeTranslateX = useSharedValue(0);
+
+  React.useEffect(() => {
+    let isMounted = true;
+
+    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
+      AccessibilityInfo.isReduceMotionEnabled()
+        .then((enabled: boolean) => {
+          if (isMounted) {
+            setIsReducedMotion(enabled);
+          }
+        })
+        .catch(() => {
+          if (isMounted) {
+            setIsReducedMotion(false);
+          }
+        });
+    }
+
+    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
+      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
+      : null;
+
+    return () => {
+      isMounted = false;
+      subscription?.remove?.();
+    };
+  }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      if (isReducedMotion) {
+        screenOpacity.value = 1;
+        screenTranslateX.value = 0;
+        return;
+      }
+
+      screenOpacity.value = 0;
+      screenTranslateX.value = 24;
+      screenOpacity.value = withTiming(1, {
+        duration: 220,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+      });
+      screenTranslateX.value = withTiming(0, {
+        duration: 220,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+      });
+    }, [isReducedMotion, screenOpacity, screenTranslateX])
+  );
+
+  const animateStepChange = React.useCallback((nextIndex: number) => {
+    if (nextIndex === stepIndex) {
+      return;
+    }
+    if (isAnimatingStep || isSaving) {
+      return;
+    }
+    setIsAnimatingStep(true);
+    if (isReducedMotion) {
+      setStepIndex(nextIndex);
+      setIsAnimatingStep(false);
+      return;
+    }
+
+    const direction = nextIndex > stepIndex ? 1 : -1;
+    cardTranslateX.value = withTiming(-direction * 22, {
+      duration: 120,
+      easing: Easing.out(Easing.quad),
+    });
+    cardOpacity.value = withTiming(0, { duration: 120, easing: Easing.out(Easing.quad) });
+
+    setTimeout(() => {
+      cardTranslateX.value = direction * 22;
+      cardOpacity.value = 0;
+      setStepIndex(nextIndex);
+      cardTranslateX.value = withTiming(0, {
+        duration: 180,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+      });
+      cardOpacity.value = withTiming(1, {
+        duration: 180,
+        easing: Easing.out(Easing.quad),
+      });
+      setIsAnimatingStep(false);
+    }, 130);
+  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex]);
+
+  const handleNext = async () => {
+    setSaveError(null);
+    if (!isLastStep) {
+      animateStepChange(stepIndex + 1);
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await markOnboardingSeen();
+      if (mode === 'review') {
+        navigation.goBack();
+      } else {
+        navigation.replace('Home');
+      }
+    } catch (error) {
+      console.error('Failed to complete onboarding:', error);
+      setSaveError('Não foi possível concluir agora. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleTitleLayout = React.useCallback(
+    ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
+      const shouldUseCompact = nativeEvent.lines.length > 3;
+      setUseCompactTitle((previous) => (previous === shouldUseCompact ? previous : shouldUseCompact));
+    },
+    []
+  );
+
+  const handleSwipeDirection = React.useCallback((direction: 'left' | 'right') => {
+    if (direction === 'left') {
+      if (!isLastStep) {
+        animateStepChange(stepIndex + 1);
+      }
+      return;
+    }
+
+    if (canGoBack) {
+      animateStepChange(Math.max(0, stepIndex - 1));
+    }
+  }, [animateStepChange, canGoBack, isLastStep, stepIndex]);
+
+  const panGesture = Gesture.Pan()
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-10, 10])
+    .onUpdate((e) => {
+      swipeTranslateX.value = e.translationX;
+    })
+    .onEnd((e) => {
+      const nextDisabled = isLastStep || isAnimatingStep || isSaving;
+      const prevDisabled = !canGoBack || isAnimatingStep || isSaving;
+      if (e.translationX > SWIPE_THRESHOLD && !prevDisabled) {
+        runOnJS(handleSwipeDirection)('right');
+      } else if (e.translationX < -SWIPE_THRESHOLD && !nextDisabled) {
+        runOnJS(handleSwipeDirection)('left');
+      }
+      swipeTranslateX.value = withSpring(0, {
+        stiffness: 300,
+        damping: 28,
+        mass: 0.8,
+      });
+    });
+
+  const screenTransitionStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+    transform: [{ translateX: screenTranslateX.value }],
+  }));
+
+  const cardTransitionStyle = useAnimatedStyle(() => ({
+    opacity: cardOpacity.value,
+    transform: [{ translateX: cardTranslateX.value + swipeTranslateX.value }],
+  }));
+
+  const nextLabelStyle = useAnimatedStyle(() => ({
+    opacity: isLastStep
+      ? 0
+      : interpolate(
+          swipeTranslateX.value,
+          [-SWIPE_THRESHOLD, 0],
+          [1, 0],
+          Extrapolation.CLAMP
+        ),
+  }));
+
+  const backLabelStyle = useAnimatedStyle(() => ({
+    opacity: canGoBack
+      ? interpolate(
+          swipeTranslateX.value,
+          [0, SWIPE_THRESHOLD],
+          [0, 1],
+          Extrapolation.CLAMP
+        )
+      : 0,
+  }));
+
+  return (
+    <Animated.View style={[styles.screen, screenTransitionStyle]}>
+      <View style={[styles.content, { paddingTop: insets.top + SPACING.section, paddingBottom: bottomPadding }]}>
+        <View style={styles.headerContainer}>
+          <Text style={styles.kicker}>Introdução</Text>
+        </View>
+
+        <View style={[styles.cardStackContainer, { height: cardStackHeight }]}>
+          <View style={styles.decorativeCardBack} />
+          <View style={styles.decorativeCardFront} />
+          <GestureDetector gesture={panGesture}>
+            <Animated.View style={[styles.card, { minHeight: cardStackHeight, maxHeight: cardStackHeight }, cardTransitionStyle]}>
+              <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
+                <Text style={styles.swipeLabelText}>VOLTAR</Text>
+              </Animated.View>
+              <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
+                <Text style={styles.swipeLabelText}>PRÓXIMO</Text>
+              </Animated.View>
+              <View style={styles.cardBody}>
+                <View style={styles.cardContent}>
+                  <Text style={styles.cardNumberGhost}>{String(stepIndex + 1).padStart(2, '0')}</Text>
+                  <View style={styles.cardIntroBlock}>
+                    <Text
+                      onTextLayout={handleTitleLayout}
+                      style={[styles.title, useCompactTitle && styles.titleCompact]}
+                    >
+                      {step.title}
+                    </Text>
+                    <View style={styles.rule} />
+                    <Text style={styles.body}>{step.body}</Text>
+                    {step.points ? (
+                      <View style={styles.points}>
+                        {step.points.map((point, index) => (
+                          <View key={point} style={styles.pointRow}>
+                            <View style={styles.pointBadge}>
+                              <Text style={styles.pointBadgeText}>{index + 1}</Text>
+                            </View>
+                            <Text style={styles.pointText}>{point}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                  </View>
+                </View>
+              </View>
+            </Animated.View>
+          </GestureDetector>
+        </View>
+
+        <View style={styles.detachedButtonRow}>
+          <Pressable
+            onPress={() => animateStepChange(Math.max(0, stepIndex - 1))}
+            disabled={!canGoBack || isSaving || isAnimatingStep}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+            style={({ pressed }) => [
+              styles.button,
+              styles.secondaryButton,
+              (!canGoBack || isSaving) && styles.buttonDisabled,
+              pressed && canGoBack && !isSaving && styles.buttonPressed,
+            ]}
+          >
+            <Text style={styles.secondaryButtonText}>Voltar</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleNext}
+            disabled={isSaving || isAnimatingStep}
+            accessibilityRole="button"
+            accessibilityLabel={isLastStep ? 'Começar diagnóstico' : 'Próximo'}
+            style={({ pressed }) => [
+              styles.button,
+              styles.primaryButton,
+              isSaving && styles.buttonDisabled,
+              pressed && !isSaving && styles.buttonPressed,
+            ]}
+          >
+            <Text style={styles.primaryButtonText}>
+              {isLastStep ? 'Começar diagnóstico' : 'Próximo'}
+            </Text>
+          </Pressable>
+        </View>
+        {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
+      </View>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: 'transparent',
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: SPACING.screen,
+  },
+  headerContainer: {
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.xl,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  kicker: {
+    color: COLORS.text,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.2,
+    textAlign: 'center',
+  },
+  cardStackContainer: {
+    position: 'relative',
+    justifyContent: 'flex-start',
+    width: '100%',
+  },
+  decorativeCardBack: {
+    position: 'absolute',
+    top: 0,
+    right: SPACING.sm,
+    left: SPACING.sm,
+    bottom: SPACING.sm,
+    backgroundColor: COLORS.paperBurn,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    opacity: 0.68,
+    transform: [{ translateY: -2 }],
+    pointerEvents: 'none',
+    zIndex: 1,
+  },
+  decorativeCardFront: {
+    position: 'absolute',
+    top: 0,
+    right: SPACING.xxs,
+    left: SPACING.xxs,
+    bottom: SPACING.xxs,
+    backgroundColor: COLORS.ritualPause,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    opacity: 0.84,
+    transform: [{ translateY: -1 }],
+    pointerEvents: 'none',
+    zIndex: 2,
+  },
+  card: {
+    marginTop: 0,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#E8DDD0',
+    zIndex: 3,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    elevation: 1,
+  },
+  swipeLabel: {
+    position: 'absolute',
+    bottom: SPACING.lg,
+    zIndex: 10,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    backgroundColor: COLORS.surface,
+  },
+  backLabel: {
+    left: SPACING.xl,
+    borderColor: COLORS.emberSoft,
+  },
+  nextLabel: {
+    right: SPACING.xl,
+    borderColor: COLORS.warningFill,
+  },
+  swipeLabelText: {
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1,
+  },
+  cardBody: {
+    flex: 1,
+  },
+  cardContent: {
+    flex: 1,
+    paddingTop: SPACING.xxl,
+    paddingHorizontal: SPACING.xxl,
+    paddingBottom: SPACING.xxl,
+    justifyContent: 'flex-start',
+    gap: SPACING.sm,
+  },
+  cardNumberGhost: {
+    position: 'absolute',
+    top: -15,
+    right: -14,
+    fontSize: 120,
+    lineHeight: 120,
+    color: 'rgba(244, 236, 224, 0.75)',
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -4.5,
+    zIndex: 0,
+  },
+  cardIntroBlock: {
+    zIndex: 1,
+    gap: SPACING.md,
+    paddingTop: 42,
+  },
+  title: {
+    color: COLORS.text,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.9,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    textAlign: 'left',
+    maxWidth: 340,
+  },
+  titleCompact: {
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  rule: {
+    height: 1,
+    backgroundColor: COLORS.borderSoft,
+  },
+  body: {
+    color: COLORS.textMuted,
+    fontSize: 15,
+    lineHeight: 24,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    maxWidth: 340,
+  },
+  points: {
+    gap: SPACING.md,
+    paddingTop: SPACING.sm,
+  },
+  pointRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  pointBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperBurn,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pointBadgeText: {
+    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  pointText: {
+    color: COLORS.text,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 22,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
+  },
+  detachedButtonRow: {
+    flexDirection: 'row',
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.sm,
+    gap: SPACING.md,
+  },
+  button: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 92,
+    paddingVertical: SPACING.lg,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+  },
+  secondaryButton: {
+    backgroundColor: COLORS.ritualPause,
+    borderColor: COLORS.borderSoft,
+  },
+  secondaryButtonText: {
+    color: COLORS.ink,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  primaryButton: {
+    backgroundColor: '#D2E3D2',
+    borderColor: '#BCD2BC',
+  },
+  primaryButtonText: {
+    color: COLORS.ink,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  buttonPressed: {
+    opacity: 0.88,
+  },
+  buttonDisabled: {
+    opacity: 0.45,
+  },
+  errorText: {
+    marginTop: SPACING.sm,
+    paddingHorizontal: SPACING.block,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    textAlign: 'center',
+    color: COLORS.warningFill,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+});
