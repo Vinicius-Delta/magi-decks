@@ -13,6 +13,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
   withSpring,
+  withDelay,
   interpolate,
   Extrapolation,
   Easing,
@@ -66,6 +67,8 @@ function withAlpha(hex: string, alpha: number) {
 }
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+
+
 
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -183,14 +186,23 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         screenTranslateY.value = 0;
         headerEnterProgress.value = 1;
         headerAccentOpacity.value = 0;
-        screenOpacity.value = withTiming(1, {
-          duration: isReducedMotion ? 120 : 280,
-          easing: BREATH_EASE,
-        });
-        screenTranslateX.value = withTiming(0, {
-          duration: isReducedMotion ? 120 : 320,
-          easing: BREATH_EASE,
-        });
+
+        const delay = isReducedMotion ? 0 : 120;
+
+        screenOpacity.value = withDelay(
+          delay,
+          withTiming(1, {
+            duration: isReducedMotion ? 120 : 280,
+            easing: BREATH_EASE,
+          })
+        );
+        screenTranslateX.value = withDelay(
+          delay,
+          withTiming(0, {
+            duration: isReducedMotion ? 120 : 320,
+            easing: BREATH_EASE,
+          })
+        );
       }
     }, [
       headerAccentOpacity,
@@ -487,7 +499,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               : styles.deckActionText;
 
             return (
-              <Animated.View key={deck.id} style={[styles.deckCardWrap, cardAnimStyle]}>
+              <Animated.View
+                key={deck.id}
+                // @ts-expect-error sharedTransitionTag is not yet in Reanimated v4 type definitions
+                sharedTransitionTag={Platform.OS === 'ios' ? `deckCard-${deck.id}` : undefined}
+                style={[styles.deckCardWrap, cardAnimStyle]}
+              >
                 <View style={[styles.deckStackLayer, styles.deckStackLayerBack, stackLayerStyle]} />
                 <View style={[styles.deckStackLayer, styles.deckStackLayerMiddle, stackLayerStyle]} />
 

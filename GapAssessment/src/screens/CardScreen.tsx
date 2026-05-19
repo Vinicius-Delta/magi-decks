@@ -17,6 +17,7 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
+  withDelay,
   runOnJS,
   interpolate,
   Extrapolation,
@@ -170,14 +171,23 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       } else {
         screenOpacity.value = 0;
         screenTranslateX.value = 28;
-        screenOpacity.value = withTiming(1, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
-        screenTranslateX.value = withTiming(0, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
+
+        const delay = 120;
+
+        screenOpacity.value = withDelay(
+          delay,
+          withTiming(1, {
+            duration: 220,
+            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          })
+        );
+        screenTranslateX.value = withDelay(
+          delay,
+          withTiming(0, {
+            duration: 220,
+            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          })
+        );
       }
 
       if (Platform.OS !== 'android') {
@@ -204,7 +214,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
     if (nextIndex >= deck.cards.length) {
       setIsAnimating(false);
-      navigation.replace('Review', { deckId });
+      if (isReducedMotion) {
+        navigation.replace('Review', { deckId });
+        return;
+      }
+      screenOpacity.value = withTiming(
+        0,
+        { duration: 180, easing: Easing.out(Easing.quad) },
+        () => {
+          runOnJS(navigation.replace)('Review', { deckId });
+        }
+      );
       return;
     }
 
@@ -219,7 +239,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         cardOpacity.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.quad) });
       }, 16);
     }
-  }, [currentIndex, deck, deckId, isReducedMotion, navigation, translateX, cardOpacity]);
+  }, [currentIndex, deck, deckId, isReducedMotion, navigation, screenOpacity, translateX, cardOpacity]);
 
   const doSaveAndAdvance = useCallback(
     async (response: CardResponse) => {
@@ -534,7 +554,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         <View testID="card-stack-back-secondary" style={styles.decorativeCardBack} />
         <View testID="card-stack-back-primary" style={styles.decorativeCardFront} />
         <GestureDetector gesture={panGesture}>
+          {/* @ts-expect-error sharedTransitionTag is not yet in Reanimated v4 type definitions */}
           <Animated.View
+            sharedTransitionTag={Platform.OS === 'ios' ? `deckCard-${deckId}` : undefined}
             style={[
               styles.card,
               { minHeight: cardStackHeight, maxHeight: cardStackHeight },

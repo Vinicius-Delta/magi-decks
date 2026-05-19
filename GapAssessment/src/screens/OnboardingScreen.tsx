@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
   withSpring,
   withTiming,
+  withDelay,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -136,18 +137,30 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         screenTranslateX.value = 0;
         screenTranslateY.value = 12;
       }
-      screenOpacity.value = withTiming(1, {
-        duration: mode === 'review' ? 460 : 620,
-        easing: BREATH_EASE,
-      });
-      screenTranslateX.value = withTiming(0, {
-        duration: mode === 'review' ? 500 : 660,
-        easing: BREATH_EASE,
-      });
-      screenTranslateY.value = withTiming(0, {
-        duration: mode === 'review' ? 500 : 660,
-        easing: BREATH_EASE,
-      });
+
+      const delay = mode === 'review' ? 120 : 0;
+
+      screenOpacity.value = withDelay(
+        delay,
+        withTiming(1, {
+          duration: mode === 'review' ? 460 : 620,
+          easing: BREATH_EASE,
+        })
+      );
+      screenTranslateX.value = withDelay(
+        delay,
+        withTiming(0, {
+          duration: mode === 'review' ? 500 : 660,
+          easing: BREATH_EASE,
+        })
+      );
+      screenTranslateY.value = withDelay(
+        delay,
+        withTiming(0, {
+          duration: mode === 'review' ? 500 : 660,
+          easing: BREATH_EASE,
+        })
+      );
     }, [
       cardOpacity,
       cardScale,

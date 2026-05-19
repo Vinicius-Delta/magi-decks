@@ -498,6 +498,7 @@ describe('critical app flow', () => {
     expect(queryByText('Refazer deck?')).toBeNull();
     expect(queryByText('Cancelar')).toBeNull();
 
+    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(getByLabelText('Refazer deck'));
 
     await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
@@ -531,6 +532,7 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
 
+    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(getByLabelText('Refazer deck'));
 
     await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
@@ -556,6 +558,7 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
 
+    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(getByLabelText('Refazer deck'));
     await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
 

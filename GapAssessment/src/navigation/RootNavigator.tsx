@@ -4,6 +4,7 @@ import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
+import { COLORS } from '../theme/tokens';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -18,11 +19,12 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
       initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
-        animation: 'fade',
-        animationDuration: 180,
+        animation: 'slide_from_right',
+        animationDuration: 260,
         animationMatchesGesture: true,
         gestureEnabled: true,
         fullScreenGestureEnabled: true,
+        contentStyle: { backgroundColor: COLORS.canvas },
       }}
     >
       <Stack.Screen
@@ -36,24 +38,17 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
       <Stack.Screen
         name="Home"
         component={HomeScreen}
-        options={{
-          animation: 'none',
-        }}
       />
       <Stack.Screen
         name="Card"
         component={CardScreen}
-        options={{
-          animation: 'simple_push',
-          animationDuration: 240,
-        }}
       />
       <Stack.Screen
         name="Review"
         component={ReviewScreen}
         options={{
           animation: 'fade_from_bottom',
-          animationDuration: 220,
+          animationDuration: 340,
         }}
       />
     </Stack.Navigator>

@@ -275,7 +275,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
   const [retakeError, setRetakeError] = useState<string | null>(null);
   const [isFlaggedListVisible, setIsFlaggedListVisible] = useState(true);
-  const [isRetakeVisible, setIsRetakeVisible] = useState(true);
+  const [isRetakeVisible, setIsRetakeVisible] = useState(false);
+  const [showSkeleton, setShowSkeleton] = useState(false);
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
@@ -295,6 +296,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     if (autoExpandTimeoutRef.current) {
       clearTimeout(autoExpandTimeoutRef.current);
       autoExpandTimeoutRef.current = null;
+    }
+
+    if (retakeRevealTimeoutRef.current) {
+      clearTimeout(retakeRevealTimeoutRef.current);
+      retakeRevealTimeoutRef.current = null;
     }
   }, []);
 
@@ -393,6 +399,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }, [loadReview]);
 
   useEffect(() => {
+    const timeout = setTimeout(() => setShowSkeleton(true), 280);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
     let isMounted = true;
 
     if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
@@ -434,12 +445,14 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
     if (flaggedCards.length === 0) {
       setIsFlaggedListVisible(true);
+      setIsRetakeVisible(true);
       return;
     }
 
     if (prefersReducedMotion) {
       setIsFlaggedListVisible(true);
       setExpandedId(flaggedCards[0]?.id ?? null);
+      setIsRetakeVisible(true);
       return;
     }
 
@@ -447,15 +460,22 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setExpandedId(null);
     setIsFlaggedListVisible(false);
 
+    setIsRetakeVisible(false);
+
     revealListTimeoutRef.current = setTimeout(() => {
       setIsFlaggedListVisible(true);
     }, REVIEW_TITLE_LEAD_DELAY_MS);
 
-    const totalIntroDelay =
+    const lastCardEntranceDelay =
       REVIEW_TITLE_LEAD_DELAY_MS
       + Math.max(0, flaggedCards.length - 1) * REVIEW_CARD_STAGGER_MS
-      + REVIEW_CARD_ENTRY_MS
-      + REVIEW_AUTO_EXPAND_DELAY_MS;
+      + REVIEW_CARD_ENTRY_MS;
+
+    retakeRevealTimeoutRef.current = setTimeout(() => {
+      setIsRetakeVisible(true);
+    }, lastCardEntranceDelay);
+
+    const totalIntroDelay = lastCardEntranceDelay + REVIEW_AUTO_EXPAND_DELAY_MS;
 
     autoExpandTimeoutRef.current = setTimeout(() => {
       if (introAutoExpandCancelledRef.current) {
@@ -476,21 +496,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
   useFocusEffect(
     useCallback(() => {
-      if (prefersReducedMotion) {
-        screenOpacity.value = 1;
-        screenTranslateY.value = 0;
-      } else {
-        screenOpacity.value = 0;
-        screenTranslateY.value = 16;
-        screenOpacity.value = withTiming(1, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
-        screenTranslateY.value = withTiming(0, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
-      }
+      screenOpacity.value = 1;
+      screenTranslateY.value = 0;
 
       if (Platform.OS !== 'android') {
         return undefined;
@@ -533,7 +540,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
-  if (isLoading) {
+  if (isLoading && showSkeleton) {
     return <LoadingPlaceholder variant="review" />;
   }
 
