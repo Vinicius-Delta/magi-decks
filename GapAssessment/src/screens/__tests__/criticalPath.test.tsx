@@ -155,7 +155,7 @@ describe('critical app flow', () => {
   });
 
   it('completes a deck, expands review details, and returns home with updated progress', async () => {
-    const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText } = render(<FlowHarness />);
+    const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     expect(getByText('Escolha um deck para revisar sua candidatura, um item por vez.')).toBeTruthy();
@@ -175,18 +175,18 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
     await waitFor(() => expect(getByText('02')).toBeTruthy());
     expect(getByText('02')).toBeTruthy();
-    expect(getByText('Cada case começa com o problema claramente definido')).toBeTruthy();
+    expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(
       getByText(
-        'Casos sem problema definido parecem exercícios vazios. Definições claras de problema justificam todo o processo que se segue e demonstram pensamento estratégico.'
+        'Problema claro justifica o processo.'
       )
     ).toBeTruthy();
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
     await waitFor(() => expect(getByText('03')).toBeTruthy());
 
-    expect(getByText('Seu case mostra processo, não só resultado?')).toBeTruthy();
+    expect(getByText('Meu case mostra processo e resultado')).toBeTruthy();
     expect(
-      getByText('Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.')
+      getByText(/quem avalia.*pensou/i)
     ).toBeTruthy();
     expect(queryByText('Contexto ou pesquisa')).toBeNull();
     expect(queryByText('Alternativas exploradas')).toBeNull();
@@ -202,25 +202,25 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByText('COMECE POR AQUI')).toBeTruthy());
     await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy(), { timeout: 4000 });
     expect(getByText(/Como fazer/i)).toBeTruthy();
-    expect(getByText(/Sem uma narrativa clara/i)).toBeTruthy();
-    expect(getByText('Abra cada case com uma frase de contexto: o problema era...')).toBeTruthy();
-    expect(getByText('Siga com seu processo de forma sequencial')).toBeTruthy();
-    expect(getByText('Termine com resultados mensuráveis')).toBeTruthy();
+    expect(queryAllByText(/narrativa precisa conduzir/i)).toHaveLength(2);
+    expect(getByText('Abra cada case com uma frase de contexto')).toBeTruthy();
+    expect(getByText('Siga o processo de forma sequencial')).toBeTruthy();
+    expect(getByText(/Termine com resultados mensur/i)).toBeTruthy();
 
-    fireEvent.press(getByLabelText(/Minimizar item Meus estudos de caso têm narrativa clara/i));
+    fireEvent.press(getByLabelText(/Minimizar item Meus cases têm narrativa clara/i));
 
     await waitFor(() => expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull());
     expect(queryByText(/Como fazer/i)).toBeNull();
     expect(getByText('COMECE POR AQUI')).toBeTruthy();
 
-    fireEvent.press(getByLabelText(/Detalhes do item Cada case começa com o problema claramente definido/i));
+    fireEvent.press(getByLabelText(/Detalhes do item .*problema definido/i));
 
     await waitFor(() =>
-      expect(getByText('Problema claro justifica o processo e demonstra pensamento estratégico.')).toBeTruthy()
+      expect(queryAllByText('Problema claro justifica o processo.')).toHaveLength(2)
     );
-    expect(getByText(/Casos sem problema definido parecem exercícios vazios/i)).toBeTruthy();
+    expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(queryByText(/Sem uma narrativa clara/i)).toBeNull();
-    expect(queryByText('Abra cada case com uma frase de contexto: O problema era...')).toBeNull();
+    expect(queryByText('Abra cada case com uma frase de contexto')).toBeNull();
 
     fireEvent.press(getByLabelText('Voltar ao início'));
 
@@ -281,7 +281,7 @@ describe('critical app flow', () => {
   });
 
   it('keeps the response guidance visible until the first answer', async () => {
-    const { getByLabelText, getByText, queryByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
@@ -456,7 +456,7 @@ describe('critical app flow', () => {
       canGoBack: () => true,
     };
 
-    const { getByLabelText, getByText, queryByText } = render(
+    const { getByLabelText, getByText, queryByText, queryAllByText } = render(
       <ReviewScreen
         navigation={navigation as never}
         route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
@@ -470,16 +470,14 @@ describe('critical app flow', () => {
       jest.advanceTimersByTime(260);
     });
 
-    fireEvent.press(getByLabelText(/Detalhes do item Cada case começa com o problema claramente definido/i));
+    fireEvent.press(getByLabelText(/Detalhes do item .*problema definido/i));
 
     await act(async () => {
       jest.advanceTimersByTime(1200);
     });
 
-    await waitFor(() =>
-      expect(getByText('Problema claro justifica o processo e demonstra pensamento estratégico.')).toBeTruthy()
-    );
-    expect(getByText(/Casos sem problema definido parecem exercícios vazios/i)).toBeTruthy();
+    await waitFor(() => expect(queryAllByText('Problema claro justifica o processo.')).toHaveLength(2));
+    expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(queryByText(/Sem uma narrativa clara/i)).toBeNull();
     jest.useRealTimers();
   });
@@ -526,7 +524,7 @@ describe('critical app flow', () => {
   });
 
   it('retakes a completed deck only after confirmation and archives the previous result from review', async () => {
-    const { getByLabelText, getByText, queryByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
@@ -562,7 +560,7 @@ describe('critical app flow', () => {
   });
 
   it('keeps the saved review result when the user cancels retake from review', async () => {
-    const { getByLabelText, getByText, queryByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
@@ -640,5 +638,9 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 2000 });
   });
 });
+
+
+
+
 
 

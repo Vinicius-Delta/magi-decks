@@ -5,7 +5,6 @@ export interface Card {
   affirmacao: string;
   dica: string;
   passos: string[];
-  resumoDica: string;
 }
 
 export interface Deck {

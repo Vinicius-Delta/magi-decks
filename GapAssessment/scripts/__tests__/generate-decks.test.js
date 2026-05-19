@@ -18,7 +18,6 @@ function createDeck(overrides = {}) {
         affirmacao: 'Affirmacao',
         dica: 'Dica',
         passos: ['Passo 1'],
-        resumoDica: 'Resumo',
       },
     ],
     ...overrides,
@@ -55,7 +54,6 @@ describe('generateDeckData', () => {
             affirmacao: 'Outra afirmacao',
             dica: 'Outra dica',
             passos: ['Outro passo'],
-            resumoDica: 'Outro resumo',
           },
         ],
       })
@@ -87,14 +85,12 @@ describe('generateDeckData', () => {
             affirmacao: 'Primeira',
             dica: 'Dica',
             passos: ['Passo 1'],
-            resumoDica: 'Resumo',
           },
           {
             id: 'duplicate-card',
             affirmacao: 'Segunda',
             dica: 'Dica 2',
             passos: ['Passo 2'],
-            resumoDica: 'Resumo 2',
           },
         ],
       })
@@ -115,7 +111,6 @@ describe('generateDeckData', () => {
             id: 'deck-a-1',
             affirmacao: 'Affirmacao',
             passos: ['Passo 1'],
-            resumoDica: 'Resumo',
           },
         ],
       }

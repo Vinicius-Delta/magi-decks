@@ -203,7 +203,7 @@ const ReviewItem = React.memo(function ReviewItem({
               style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
               onLayout={handleExpandedBodyLayout}
             >
-              <Text style={styles.itemResumo}>{card.resumoDica}</Text>
+              <Text style={styles.itemResumo}>{card.dica}</Text>
               <View style={styles.dicaBox}>
                 <Text style={styles.sectionStamp}>POR QUE ISSO IMPORTA</Text>
                 <Text style={styles.dicaText}>{card.dica}</Text>

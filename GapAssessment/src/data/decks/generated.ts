@@ -8,159 +8,136 @@ export const generatedDecks: Deck[] = [
     "cards": [
       {
         "id": "curriculo-1",
-        "affirmacao": "Meu currículo está em formato Word/Google Docs",
-        "dica": "PDFs do Figma não seguem estrutura linear. ATS (Applicant Tracking Systems) lê o texto de forma caótica quando copiado de PDFs visuais. Formatos editáveis garantem que seu currículo seja parseado corretamente por sistemas de triagem.",
+        "affirmacao": "Meu currículo está em Word ou Google Docs",
+        "dica": "PDFs visuais quebram a leitura de ATS e recrutadores.",
         "passos": [
-          "Exporte o texto do Figma como texto simples",
+          "Exporte o texto do Figma em texto simples",
           "Cole o conteúdo no Google Docs ou Word",
-          "Ajuste a formatação com fontes simples (Arial, Calibri)",
-          "Use espaçamento consistente entre linhas",
-          "Exporte como PDF a partir do processador de texto"
-        ],
-        "resumoDica": "Use formato editável (Google Docs/Word) para garantir compatibilidade com ATS."
+          "Aplique fontes simples, sem decorações",
+          "Revise o arquivo final em PDF"
+        ]
       },
       {
         "id": "curriculo-2",
-        "affirmacao": "Meu currículo tem estrutura linear e escaneável",
-        "dica": "Recrutadores gastam 6-10 segundos escaneando um currículo. Seções claras permitem que encontrem rapidamente as informações que procuram. Estrutura arbitrária confunde tanto humanos quanto ATS.",
+        "affirmacao": "Meu currículo tem seções claras e organizadas",
+        "dica": "Estrutura linear e escaneável aceleram a leitura em poucos segundos.",
         "passos": [
-          "Organize em seções: Contato, Resumo, Experiência, Educação, Habilidades",
-          "Use cabeçalhos de seção em negrito e tamanho consistente",
-          "Mantenha cada seção em um bloco contíguo",
-          "Elimine colunas múltiplas ou layouts complexos",
-          "Priorize informações mais relevantes no terço superior da página"
-        ],
-        "resumoDica": "Seções claras e lineares permitem escaneamento rápido por recrutadores."
+          "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
+          "Destaque cada seção com cabeçalho consistente",
+          "Mantenha cada seção em um bloco contínuo",
+          "Remova colunas e layouts complexos",
+          "Leve as informações mais fortes para o topo"
+        ]
       },
       {
         "id": "curriculo-3",
-        "affirmacao": "Meu currículo é visualmente simples (sem excesso de design)",
-        "dica": "Elementos visuais excessivos (ícones, gráficos, cores) distraem do conteúdo e podem até causar problemas com ATS. A estética profissional vem da clareza, não da ornamentação.",
+        "affirmacao": "Meu currículo é simples e direto visualmente",
+        "dica": "Excesso visual compete com o conteúdo e atrapalha o ATS.",
         "passos": [
-          "Remova barras de progresso, gráficos ou infográficos",
-          "Use apenas uma cor de destaque (se houver) para negrito sutil",
-          "Mantenha alinhamento à esquerda em todo o documento",
-          "Evite imagens, avatares ou ícones de redes sociais",
-          "Priorize texto sobre elementos visuais"
-        ],
-        "resumoDica": "Visual simples comunica profissionalismo e evita problemas com ATS."
+          "Remova gráficos, barras de progresso e infográficos",
+          "Use uma cor de destaque, no máximo",
+          "Alinhe todo o conteúdo à esquerda",
+          "Ajuste margens e espaçamento para respiro"
+        ]
       },
       {
         "id": "curriculo-4",
-        "affirmacao": "Minhas seções são claras e bem organizadas (contato, experiência, educação)",
-        "dica": "A ordem e o nome das seções afetam tanto a legibilidade humana quanto o parsing de ATS. Seções bem nomeadas facilitam a busca por palavras-chave pelos recrutadores.",
+        "affirmacao": "Minhas seções têm nomes claros e padronizados",
+        "dica": "Nomes universais ajudam humanos e ATS a encontrar informação.",
         "passos": [
-          "Use nomes de seção universais: Experiência Profissional, Formação Acadêmica",
-          "Inclua seção de Habilidades com palavras-chave relevantes",
-          "Adicione Projetos, se aplicável, para destacar trabalho autoral",
-          "Evite nomes criativos ou em código (ex: Onde eu estive)",
-          "Mantenha consistência de ordem entre versões do currículo"
-        ],
-        "resumoDica": "Seções com nomes universais são encontradas facilmente por humanos e ATS."
+          "Use nomes padrão, como Experiência Profissional e Formação Acadêmica",
+          "Inclua uma seção de Habilidades com palavras-chave da vaga",
+          "Adicione Projetos quando eles fortalecerem sua candidatura",
+          "Use o mesmo nome de seção em toda versão"
+        ]
       },
       {
         "id": "curriculo-5",
-        "affirmacao": "Meu currículo não contém imagens, ícones ou gráficos",
-        "dica": "ATS não consegue ler o conteúdo dentro de imagens, ícones ou gráficos. Qualquer informação lá contida está completamente invisível para os sistemas de triagem automatizada.",
+        "affirmacao": "Meu currículo não usa imagens, ícones ou gráficos",
+        "dica": "Conteúdo em imagem fica invisível para ATS.",
         "passos": [
-          "Verifique que não há avatares, fotos ou imagens",
-          "Substitua ícones de habilidade por texto listado",
-          "Converta infográficos em texto descritivo",
-          "Remova barras de competência em formato gráfico",
-          "Mantenha apenas texto e formatação básica"
-        ],
-        "resumoDica": "ATS não lê imagens; todas as informações devem ser texto."
+          "Remova fotos, avatares e imagens decorativas",
+          "Troque ícones de habilidade por texto simples",
+          "Converta infográficos em descrições textuais",
+          "Confirme que nada importante depende de imagem"
+        ]
       },
       {
         "id": "curriculo-6",
-        "affirmacao": "Eu adapto meu currículo para cada vaga específica",
-        "dica": "Candidaturas genéricas têm taxas de resposta muito menores. Personalizar o currículo para cada vaga demonstra que você entendeu a posição e aumenta a relevância frente a ATS.",
+        "affirmacao": "Eu adapto meu currículo para cada vaga",
+        "dica": "Currículos genéricos perdem relevância e resposta.",
         "passos": [
           "Leia a descrição da vaga e destaque palavras-chave",
-          "Ajuste o resumo/objetivo para refletir a vaga",
-          "Reordene experiências mais relevantes para o topo",
-          "Insira as keywords da descrição nos projetos de forma natural",
-          "Personalize também o nome do arquivo (ex: Nome_CV_SeniorUX_2026.pdf)"
-        ],
-        "resumoDica": "Currículos personalizados têm taxas de resposta significativamente melhores."
+          "Ajuste o resumo para a posição alvo",
+          "Reordene experiências para mostrar o que importa",
+          "Revise skills e projetos antes de enviar"
+        ]
       },
       {
         "id": "curriculo-7",
-        "affirmacao": "Minhas experiências têm métricas e resultados, não só descrições",
-        "dica": "Resultados mensuráveis distinguem candidatos fortes de medíocres. Números específicos credibilizam suas conquistas e facilitam a comparação por ATS.",
+        "affirmacao": "Minhas experiências mostram métricas e resultados claros",
+        "dica": "Números tornam suas entregas verificáveis.",
         "passos": [
-          "Substitua \"Trabalhei em projetos\" por \"Liderei uma equipe de 5 designers\"",
-          "Use o formato: Ação + Método + Resultado quantificável",
-          "Inclua métricas quando disponíveis: %, tempo economizado",
-          "Priorize resultados sobre responsabilidades",
-          "Se não há métricas, use marcos claros do projeto"
-        ],
-        "resumoDica": "Métricas e resultados quantificáveis distinguem candidatos fortes."
+          "Troque descrições vagas por ações específicas",
+          "Inclua números, percentuais ou prazos sempre que houver",
+          "Use a fórmula: ação, método e resultado",
+          "Revise cada item para mostrar impacto"
+        ]
       },
       {
         "id": "curriculo-8",
-        "affirmacao": "Meu currículo inclui palavras-chave relevantes para a vaga",
-        "dica": "ATS classifica currículos por correspondência de palavras-chave. Ignorar as palavras-chave da vaga é perder pontos desnecessariamente. A ausência de match direto reduz drasticamente a visibilidade.",
+        "affirmacao": "Meu currículo inclui palavras-chave da vaga",
+        "dica": "Sem termos da vaga, você perde visibilidade.",
         "passos": [
           "Extraia substantivos e skills da descrição da vaga",
-          "Cruze com seu histórico: quais você realmente tem?",
-          "Insira esses termos no resumo, nas skills e nas descrições de forma natural",
-          "Evite keyword stuffing; ATS detecta e penaliza",
-          "Priorize termos usados nos primeiros parágrafos da descrição"
-        ],
-        "resumoDica": "Palavras-chave relevantes aumentam a classificação no ATS."
+          "Compare esses termos com sua experiência real",
+          "Inclua os termos no resumo, nas skills e nas descrições",
+          "Evite forçar palavras que você não domina"
+        ]
       },
       {
         "id": "curriculo-9",
-        "affirmacao": "Minhas informações de contato estão claras no topo do currículo",
-        "dica": "Informações de contato ocultas ou difíceis de encontrar desperdiçam o interesse do recrutador. Localização e disponibilidade são especialmente críticas em mercados como o brasileiro.",
+        "affirmacao": "Meus contatos ficam claros no topo",
+        "dica": "Contato difícil de achar corta o interesse cedo.",
         "passos": [
           "Inclua nome, telefone, email e localização (cidade/estado)",
-          "Adicione link do LinkedIn e portfólio online",
-          "Indique disponibilidade: disponível imediatamente ou uma data",
-          "Use email profissional (nome_sobrenome@dominio.com)",
-          "Não inclua dados pessoais sensíveis (RG, CPF, estado civil)"
-        ],
-        "resumoDica": "Contato claro no topo elimina barreiras para recrutadores."
+          "Adicione links para LinkedIn e portfólio",
+          "Indique sua disponibilidade atual",
+          "Deixe o bloco de contato visível na primeira dobra"
+        ]
       },
       {
         "id": "curriculo-10",
-        "affirmacao": "Meu currículo tem nome de arquivo profissional (ex: Nome_CV_2026.pdf)",
-        "dica": "Currículos com nomes como CV_final_FINAL_v3.pdf se perdem na organização de recrutadores. Um nome de arquivo profissional facilita arquivamento e identificação.",
+        "affirmacao": "Meu arquivo tem nome profissional e claro",
+        "dica": "Nomes genéricos dificultam organização e busca.",
         "passos": [
-          "Use o formato: Nome_Sobrenome_CV_TipoDaVaga.pdf",
-          "Exemplo: Ana_Silva_CV_SeniorUX_2026.pdf",
-          "Evite caracteres especiais, espaços ou acentos no nome",
-          "Mantenha ano ou versão se necessário: ..._v2.pdf",
-          "Teste em desktop e mobile para garantir legibilidade"
-        ],
-        "resumoDica": "Nome de arquivo profissional facilita arquivamento e identificação."
+          "Use o formato Nome_Sobrenome_CV_TipoDaVaga.pdf",
+          "Inclua a especialidade ou o alvo da vaga",
+          "Evite espaços, acentos e caracteres especiais",
+          "Salve uma versão final limpa antes de enviar"
+        ]
       },
       {
         "id": "curriculo-11",
-        "affirmacao": "Meu perfil do LinkedIn está consistente com meu currículo",
-        "dica": "Recrutadores sempre comparam LinkedIn e currículo. Inconsistências em datas, títulos ou responsabilidades geram desconfiança e podem eliminar candidatos.",
+        "affirmacao": "Meu LinkedIn bate com meu currículo",
+        "dica": "Inconsistência entre canais gera desconfiança.",
         "passos": [
-          "Verifique que as datas de emprego batem exatamente",
-          "Confirme que títulos e nomes de empresa estão idênticos",
-          "Sincronize descrições de responsabilidades-chave",
-          "Use a mesma foto em ambos",
-          "Atualize o LinkedIn primeiro, depois o currículo"
-        ],
-        "resumoDica": "Inconsistências entre LinkedIn e currículo geram desconfiança."
+          "Confira se datas de emprego batem exatamente",
+          "Alinhe títulos de cargo e nomes de empresa",
+          "Sincronize responsabilidades e resultados principais",
+          "Revise os dois perfis antes de cada candidatura"
+        ]
       },
       {
         "id": "curriculo-12",
-        "affirmacao": "Eu tenho versões diferentes do currículo para tipos diferentes de vaga",
-        "dica": "Vagas de UX Research, Product Design e UX Writing pedem destaques diferentes. Ter versões especializadas aumenta a relevância em cada candidatura específica.",
+        "affirmacao": "Tenho versões de currículo por tipo de vaga",
+        "dica": "Versões diferentes aumentam relevância por candidatura.",
         "passos": [
-          "Identifique seus 2-3 tipos de vaga mais frequentes",
-          "Crie um currículo base para cada tipo",
-          "Destaque habilidades e projetos específicos em cada versão",
-          "Personalize também o tom do resumo/objetivo",
-          "Mantenha um arquivo organizado por tipo de vaga"
-        ],
-        "resumoDica": "Versões especializadas aumentam relevância em cada candidatura."
+          "Separe seus 2 ou 3 tipos de vaga principais",
+          "Crie um arquivo-base para cada tipo",
+          "Adapte skills, projetos e resumo em cada versão",
+          "Organize os arquivos por tipo de vaga"
+        ]
       }
     ]
   },
@@ -170,146 +147,135 @@ export const generatedDecks: Deck[] = [
     "cards": [
       {
         "id": "linkedin-1",
-        "affirmacao": "Minha foto de perfil e minha capa parecem atuais e profissionais",
-        "dica": "A primeira impressão do seu LinkedIn acontece antes de qualquer leitura mais profunda. Foto e capa precisam sinalizar profissionalismo, clareza e aderência à sua especialidade sem esconder seu rosto ou parecer improvisadas.",
+        "affirmacao": "Minha foto e capa parecem atuais e profissionais",
+        "dica": "Foto e capa devem reforçar leitura profissional imediata.",
         "passos": [
-          "Use uma foto recente com seu rosto bem visível e expressão neutra ou profissional",
-          "Remova imagens casuais, filtros pesados ou enquadramentos que dificultem identificar você",
-          "Crie uma capa que reforce sua especialidade com trabalhos, interfaces ou elementos da sua área",
-          "Evite o selo visual do Open to Work na foto se ele competir com a leitura do seu rosto",
-          "Revise a composição final em desktop e mobile para garantir boa leitura"
-        ],
-        "resumoDica": "Foto e capa formam a primeira impressão visual do seu perfil."
+          "Use uma foto recente com seu rosto bem visível",
+          "Remova imagens casuais, filtros pesados e recortes ruins",
+          "Crie uma capa que reforce sua especialidade",
+          "Evite selos visuais que competem com o rosto",
+          "Revise a composição em desktop e mobile"
+        ]
       },
       {
         "id": "linkedin-2",
-        "affirmacao": "Minha headline usa os termos exatos das vagas e perfis que quero atrair",
-        "dica": "A headline é um dos campos mais fortes para busca e escaneamento rápido. Se ela não espelha os termos usados por recrutadores e profissionais da sua área, você perde relevância logo na porta de entrada.",
+        "affirmacao": "Minha headline usa termos da vaga",
+        "dica": "A headline precisa refletir buscas reais.",
         "passos": [
-          "Pesquise no LinkedIn os títulos mais usados nas vagas que você quer",
-          "Compare perfis de profissionais do país ou mercado que você está mirando",
-          "Escolha de 3 a 5 palavras-chave centrais da sua especialidade",
-          "Monte uma headline direta com cargo, especialidade e ferramentas realmente relevantes",
-          "Revise a headline a cada alguns meses para acompanhar mudanças do mercado"
-        ],
-        "resumoDica": "A headline precisa espelhar os termos reais de busca do mercado."
+          "Pesquise os títulos mais usados nas vagas que você quer",
+          "Compare perfis de profissionais do mercado que você mira",
+          "Escolha de 3 a 5 palavras-chave centrais",
+          "Escreva uma headline direta com cargo e especialidade",
+          "Revise a headline a cada alguns meses"
+        ]
       },
       {
         "id": "linkedin-3",
-        "affirmacao": "Minha seção Sobre comunica minhas hard skills com foco claro no tipo de vaga que busco",
-        "dica": "O campo Sobre permite ampliar a cobertura de palavras-chave e deixar seu posicionamento mais explícito. Quando ele mistura experiências irrelevantes ou fica genérico, seu perfil perde força tanto para busca quanto para leitura humana.",
+        "affirmacao": "Meu Sobre destaca minhas hard skills",
+        "dica": "O Sobre precisa ampliar palavras-chave sem perder foco.",
         "passos": [
-          "Liste as hard skills mais relevantes para o cargo que você quer",
-          "Priorize especialidades, ferramentas e métodos que você realmente domina",
-          "Corte tópicos ocasionais que não representam sua direção profissional",
-          "Inclua poucas soft skills apenas para reforçar colaboração e comunicação",
-          "Leia o texto em voz alta e ajuste tudo que soar vago ou excessivamente promocional"
-        ],
-        "resumoDica": "A seção Sobre deve ampliar palavras-chave sem perder foco profissional."
+          "Liste as hard skills mais relevantes para a vaga",
+          "Priorize especialidades, ferramentas e métodos que você domina",
+          "Corte tópicos ocasionais que não representam sua direção",
+          "Inclua poucas soft skills para reforçar colaboração",
+          "Leia em voz alta e corte o que soar vago"
+        ]
       },
       {
         "id": "linkedin-4",
-        "affirmacao": "Minhas Skills e meus Serviços reforçam minhas melhores especialidades",
-        "dica": "As seções de Skills e Serviços ajudam o LinkedIn e os recrutadores a entender rapidamente em que você quer ser encontrado. Quando ficam genéricas ou desconectadas do restante do perfil, elas desperdiçam espaço de sinalização.",
+        "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade",
+        "dica": "Skills e Serviços precisam apontar para a mesma especialidade.",
         "passos": [
-          "Selecione primeiro as skills mais fortes e mais compatíveis com seu objetivo",
-          "Conecte essas skills às experiências, projetos e certificações do perfil",
-          "Remova competências fracas ou irrelevantes para a posição desejada",
-          "Descreva serviços de forma específica, usando a linguagem que o mercado reconhece",
-          "Revise se Skills e Serviços apontam para a mesma direção profissional"
-        ],
-        "resumoDica": "Skills e Serviços devem concentrar o sinal nas suas especialidades principais."
+          "Selecione as skills mais fortes e mais alinhadas ao objetivo",
+          "Conecte essas skills às experiências, projetos e certificações",
+          "Remova competências fracas ou irrelevantes",
+          "Descreva serviços com a linguagem que o mercado usa",
+          "Revise se Skills e Serviços apontam na mesma direção"
+        ]
       },
       {
         "id": "linkedin-5",
-        "affirmacao": "Meu Open to Work está configurado para as vagas, formatos e locais que eu aceitaria hoje",
-        "dica": "Open to Work não é detalhe cosmético. Ele afeta sua descoberta por recrutadores e precisa refletir com precisão os cargos, formatos de trabalho e localizações que fazem sentido para sua busca atual.",
+        "affirmacao": "Meu status Open to Work reflete minha busca",
+        "dica": "Open to Work deve espelhar sua busca atual.",
         "passos": [
-          "Ative o Open to Work com visibilidade para recrutadores",
-          "Escolha títulos de vaga que reflitam com precisão o que você aceitaria",
-          "Configure localizações e formatos de trabalho coerentes com sua disponibilidade real",
-          "Marque data de início e tipos de contrato compatíveis com seu momento",
-          "Revise a configuração sempre que sua estratégia de busca mudar"
-        ],
-        "resumoDica": "Open to Work precisa refletir com precisão sua busca atual."
+          "Ative o Open to Work para recrutadores",
+          "Escolha títulos de vaga que você aceitaria",
+          "Configure localizações e formatos coerentes com sua disponibilidade",
+          "Marque data de início e tipos de contrato compatíveis",
+          "Revise a configuração quando sua busca mudar"
+        ]
       },
       {
         "id": "linkedin-6",
-        "affirmacao": "Minhas experiências descrevem responsabilidades, ferramentas e resultados com palavras-chave fortes",
-        "dica": "A seção de experiência é onde credibilidade e busca se encontram. Só listar empresas e cargos desperdiça o espaço mais convincente do perfil para provar como você trabalhou, com quais ferramentas e que impacto gerou.",
+        "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto",
+        "dica": "Experiências fortes combinam contexto, ferramentas e impacto.",
         "passos": [
-          "Detalhe o que você fez com verbos fortes e linguagem específica da área",
-          "Mencione ferramentas, metodologias e contextos relevantes em cada experiência",
-          "Adicione resultados mensuráveis ou marcos claros sempre que possível",
-          "Remova descrições genéricas que não diferenciam seu trabalho",
-          "Revise se cada experiência reforça o tipo de vaga que você quer agora"
-        ],
-        "resumoDica": "Experiências fortes combinam contexto, ferramentas e impacto real."
+          "Detalhe o que você fez com verbos fortes",
+          "Mencione ferramentas, métodos e contextos relevantes",
+          "Adicione resultados mensuráveis ou marcos claros",
+          "Remova descrições genéricas",
+          "Revise se cada experiência reforça a vaga alvo"
+        ]
       },
       {
         "id": "linkedin-7",
-        "affirmacao": "Meus projetos estão documentados com objetivo, desafio, ferramentas e links úteis",
-        "dica": "A seção de projetos é uma prova prática do que você fez além do resumo das experiências. Quando bem preenchida, ela funciona como ponte entre o LinkedIn e seu portfólio, ajudando recrutadores a avaliar profundidade com menos atrito.",
+        "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links",
+        "dica": "Projetos bem descritos provam seu trabalho.",
         "passos": [
-          "Liste projetos realmente relevantes para sua especialidade atual",
-          "Descreva objetivo, desafio e ferramentas usadas em cada projeto",
-          "Inclua links para portfólio, site, Behance, Dribbble ou case study quando existirem",
-          "Atualize a seleção de projetos para destacar o trabalho mais forte e mais recente",
-          "Evite manter projetos irrelevantes apenas para inflar volume"
-        ],
-        "resumoDica": "Projetos bem descritos conectam seu LinkedIn às provas práticas do seu trabalho."
+          "Liste projetos realmente relevantes para sua especialidade",
+          "Descreva objetivo, desafio e ferramentas em cada projeto",
+          "Inclua links para portfólio ou case study",
+          "Atualize a seleção para mostrar o trabalho mais forte",
+          "Remova projetos irrelevantes"
+        ]
       },
       {
         "id": "linkedin-8",
-        "affirmacao": "Minha seção Featured destaca meus melhores trabalhos e minhas credenciais mais valiosas",
-        "dica": "Featured é uma área nobre do perfil e deve concentrar o que melhor sustenta sua candidatura. Se ela estiver vazia, desatualizada ou cheia de itens medianos, você desperdiça uma das vitrines mais fortes do LinkedIn.",
+        "affirmacao": "Meu Featured destaca meu melhor trabalho",
+        "dica": "Featured deve mostrar só seus sinais mais fortes.",
         "passos": [
-          "Escolha poucos itens que realmente reforcem sua proposta profissional",
-          "Priorize cases fortes, portfólio principal e certificações raras ou relevantes",
-          "Remova destaques antigos que não representam mais seu nível atual",
-          "Ordene os itens pensando no que você quer que a pessoa veja primeiro",
-          "Revise os links destacados para garantir que todos funcionam bem"
-        ],
-        "resumoDica": "Featured deve funcionar como vitrine dos seus melhores sinais de valor."
+          "Escolha poucos itens que reforcem sua proposta",
+          "Priorize cases fortes, portfólio principal e certificações relevantes",
+          "Remova destaques antigos que não representam seu nível",
+          "Ordene os itens pensando no que vem primeiro",
+          "Revise os links destacados"
+        ]
       },
       {
         "id": "linkedin-9",
-        "affirmacao": "Minha educação e minhas certificações reforçam a direção profissional que eu quero comunicar",
-        "dica": "Formação e certificações ajudam a validar repertório, mas só agregam quando são relevantes para a narrativa do perfil. Preencher por volume, ou misturar credenciais sem relação com sua meta, enfraquece o posicionamento.",
+        "affirmacao": "Minha formação e certificações reforçam meu foco",
+        "dica": "Formação e certificações precisam reforçar seu posicionamento.",
         "passos": [
-          "Adicione formação acadêmica com nomes corretos e informações completas",
-          "Inclua certificações relevantes para sua área e para o mercado que você busca",
-          "Remova cursos ou certificados que não agregam ao objetivo atual",
-          "Use descrições curtas com palavras-chave quando o campo permitir",
-          "Cheque se educação e certificações reforçam as skills exibidas no perfil"
-        ],
-        "resumoDica": "Educação e certificações precisam reforçar, não confundir, seu posicionamento."
+          "Adicione formação acadêmica com nomes corretos e completos",
+          "Inclua certificações relevantes para sua área e mercado",
+          "Remova cursos que não ajudam no objetivo atual",
+          "Use descrições curtas com palavras-chave quando couber",
+          "Cheque se educação e certificações reforçam as skills exibidas"
+        ]
       },
       {
         "id": "linkedin-10",
-        "affirmacao": "Idiomas e perfil secundário estão preparados para o mercado em que quero competir",
-        "dica": "Para buscas internacionais, idioma mal preenchido ou perfil secundário mal adaptado reduzem credibilidade. Não basta traduzir literalmente: o perfil precisa soar natural para o mercado-alvo e mostrar proficiência real.",
+        "affirmacao": "Meus idiomas e perfil secundário acompanham o mercado",
+        "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
         "passos": [
-          "Preencha todos os idiomas relevantes com nível honesto de proficiência",
-          "Crie um perfil secundário apenas se ele realmente servir à sua estratégia de busca",
-          "Adapte headline, about e termos-chave ao idioma e ao mercado-alvo",
-          "Evite tradução literal sem revisar fluência e terminologia profissional",
-          "Cheque se os cargos e palavras-chave fazem sentido no país que você quer atingir"
-        ],
-        "resumoDica": "Idiomas e perfil secundário precisam sustentar sua ambição de mercado."
+          "Preencha os idiomas relevantes com nível honesto",
+          "Crie um perfil secundário só se ele servir à estratégia",
+          "Adapte headline, About e termos-chave ao idioma alvo",
+          "Evite tradução literal sem revisar terminologia profissional",
+          "Verifique se os cargos fazem sentido no país alvo"
+        ]
       },
       {
         "id": "linkedin-11",
-        "affirmacao": "Meu perfil tem recomendações suficientes para adicionar prova social confiável",
-        "dica": "Recomendações funcionam como evidência social de colaboração, entrega e credibilidade. Elas raramente salvam um perfil fraco, mas podem fortalecer a decisão de quem já viu valor no restante do seu material.",
+        "affirmacao": "Minhas recomendações reforçam minha credibilidade",
+        "dica": "Recomendações somam prova social ao perfil.",
         "passos": [
-          "Peça recomendações a colegas, líderes ou clientes que conheçam seu trabalho de perto",
-          "Priorize pessoas que possam falar de resultados, colaboração e contexto real",
-          "Se buscar mercado internacional, solicite recomendações no idioma mais relevante",
-          "Revise as recomendações já publicadas e veja se ainda representam seu momento atual",
-          "Mantenha pelo menos algumas recomendações recentes e específicas no perfil"
-        ],
-        "resumoDica": "Boas recomendações adicionam prova social ao valor já mostrado no perfil."
+          "Peça recomendações a colegas, líderes ou clientes próximos",
+          "Priorize pessoas que falem de resultado e colaboração",
+          "Solicite no idioma do mercado-alvo quando fizer sentido",
+          "Revise as recomendações já publicadas",
+          "Mantenha recomendações recentes e específicas no perfil"
+        ]
       }
     ]
   },
@@ -319,131 +285,121 @@ export const generatedDecks: Deck[] = [
     "cards": [
       {
         "id": "portfolio-1",
-        "affirmacao": "Meus estudos de caso têm narrativa clara (problema → processo → solução → impacto)",
-        "dica": "Sem uma narrativa clara, até os projetos mais impressionantes se perdem. A estrutura problema → processo → solução → impacto é a expectativa do mercado e facilita a avaliação rápida.",
+        "affirmacao": "Meus cases têm narrativa clara e objetiva",
+        "dica": "A narrativa precisa conduzir problema, processo, solução e impacto.",
         "passos": [
-          "Abra cada case com uma frase de contexto: o problema era...",
-          "Siga com seu processo de forma sequencial",
+          "Abra cada case com uma frase de contexto",
+          "Siga o processo de forma sequencial",
           "Termine com resultados mensuráveis",
-          "Use subtítulos para explicitar cada seção",
+          "Use subtítulos para separar cada seção",
           "Mantenha consistência entre as partes do texto"
-        ],
-        "resumoDica": "Estrutura problema → processo → solução → impacto é a expectativa do mercado."
+        ]
       },
       {
         "id": "portfolio-2",
-        "affirmacao": "Cada case começa com o problema claramente definido",
-        "dica": "Casos sem problema definido parecem exercícios vazios. Definições claras de problema justificam todo o processo que se segue e demonstram pensamento estratégico.",
+        "affirmacao": "Cada case começa com o problema definido",
+        "dica": "Problema claro justifica o processo.",
         "passos": [
           "Formule o problema em uma ou duas frases",
           "Inclua contexto de negócio quando aplicável",
           "Defina escopo e restrições do projeto",
           "Indique quem eram os usuários afetados",
           "Conecte o problema a métricas de negócio ou UX"
-        ],
-        "resumoDica": "Problema claro justifica o processo e demonstra pensamento estratégico."
+        ]
       },
       {
         "id": "portfolio-3",
-        "affirmacao": "Seu case mostra processo, não só resultado?",
-        "dica": "Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.",
+        "affirmacao": "Meu case mostra processo e resultado",
+        "dica": "Quem avalia precisa ver como você pensou.",
         "passos": [
-          "Contexto ou pesquisa",
-          "Alternativas exploradas",
-          "Decisões e iterações"
-        ],
-        "resumoDica": "Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução."
+          "Descreva o contexto ou a pesquisa",
+          "Liste alternativas exploradas",
+          "Explique decisões e iterações"
+        ]
       },
       {
         "id": "portfolio-4",
-        "affirmacao": "Meu papel em cada projeto está claro (o que eu fiz vs. o time)",
-        "dica": "Ambiguidade sobre seu papel gera desconfiança. Em times multidisciplinares, é essencial demonstrar contribuições específicas para distinguir seu trabalho.",
+        "affirmacao": "Meu papel em cada projeto está claro",
+        "dica": "Seu papel precisa diferenciar você do time.",
         "passos": [
-          "Inclua uma linha explicando seu papel: Lead Designer ou UX Researcher",
-          "Diferencie seu trabalho individual de entregas do time",
-          "Use \"Conduzi...\" vs. \"A equipe...\"",
-          "Se foi um projeto em time, liste colaboradores e seus papéis",
-          "Evite usar \"nós\" genericamente"
-        ],
-        "resumoDica": "Papel claro distingue seu trabalho e gera confiança."
+          "Descreva seu cargo ou função principal",
+          "Separe seu trabalho individual das entregas do time",
+          "Use verbos ativos para sua parte e equipe para o grupo",
+          "Liste colaboradores e seus papéis quando for projeto em time",
+          "Revise se seu papel aparece logo no início"
+        ]
       },
       {
         "id": "portfolio-5",
-        "affirmacao": "Cada case mostra impacto mensurável (métricas, resultados)",
-        "dica": "Resultados quantificáveis são a prova concreta do valor que você entrega. Métricas transformam descrições em evidências de impacto real.",
+        "affirmacao": "Cada case mostra impacto mensurável",
+        "dica": "Métricas transformam descrição em evidência.",
         "passos": [
           "Inclua métricas quando disponíveis: conversão, taxa de conclusão, NPS",
           "Use o formato: aumento de X% em uma métrica após a implementação",
-          "Se métricas não existem, use marcos: lançado para 10k usuários",
+          "Se métricas não existem, use marcos claros",
           "Conecte resultados a objetivos de negócio",
-          "Documente métricas de UX: task success rate, tempo na tarefa"
-        ],
-        "resumoDica": "Impacto mensurável transforma descrições em evidências."
+          "Documente métricas de UX, como task success rate e tempo na tarefa"
+        ]
       },
       {
         "id": "portfolio-6",
-        "affirmacao": "Meus cases mencionam desafios reais e aprendizados",
-        "dica": "Projetos perfeitos não existem em design real. Mostrar desafios enfrentados e aprendizados demonstra maturidade profissional e honestidade.",
+        "affirmacao": "Meus cases mostram desafios e aprendizados reais",
+        "dica": "Desafios e aprendizados mostram maturidade.",
         "passos": [
           "Inclua uma seção de Desafios ou Aprendizados",
           "Documente o que você tentou e não funcionou",
-          "Explique como ajustou a abordagem com base em feedback",
+          "Explique como ajustou a abordagem com base no feedback",
           "Evite parecer que tudo deu certo na primeira tentativa",
-          "Conecte aprendizados a práticas que você aplica hoje"
-        ],
-        "resumoDica": "Desafios e aprendizados demonstram maturidade e honestidade."
+          "Conecte os aprendizados a práticas que você aplica hoje"
+        ]
       },
       {
         "id": "portfolio-7",
-        "affirmacao": "Meu portfólio tem consistência visual entre os cases",
-        "dica": "Consistência visual transmite profissionalismo e facilita a navegação. Portfólios visualmente díspares parecem uma coleção de projetos desconectados.",
+        "affirmacao": "Meu portfólio mantém consistência visual",
+        "dica": "Consistência visual facilita navegação e leitura.",
         "passos": [
-          "Escolha uma paleta de 2-3 cores e use consistentemente",
+          "Escolha uma paleta de 2 ou 3 cores",
           "Mantenha a mesma tipografia em todos os cases",
-          "Use templates ou componentes de layout",
-          "Aplique o mesmo nível de detalhe visual em todos os projetos",
-          "Crie um style guide pessoal e aplique em todo o portfólio"
-        ],
-        "resumoDica": "Consistência visual facilita navegação e transmite profissionalismo."
+          "Reaproveite templates ou componentes de layout",
+          "Aplique o mesmo nível de detalhe visual",
+          "Crie um style guide pessoal e siga-o"
+        ]
       },
       {
         "id": "portfolio-8",
-        "affirmacao": "Meus estudos de caso são concisos (3-5 min de leitura)",
-        "dica": "Recrutadores avaliam dezenas de portfólios. Cases que podem ser lidos em 3-5 minutos são mais consumidos e demonstram capacidade de priorização.",
+        "affirmacao": "Meus cases são curtos e escaneáveis",
+        "dica": "Cases curtos recebem mais leitura.",
         "passos": [
-          "Conteúdo ideal: 800-1500 palavras por case",
-          "Use parágrafos curtos e subtítulos para dar escaneabilidade",
-          "Priorize imagens que comuniquem rapidamente",
-          "Corte detalhes técnicos excessivos ou processos repetitivos",
-          "Teste cronometrando a leitura em voz alta"
-        ],
-        "resumoDica": "Cases concisos são mais consumidos; 3-5 min é o alvo."
+          "Mantenha cada case entre 800 e 1500 palavras",
+          "Use parágrafos curtos e subtítulos",
+          "Priorize imagens que comuniquem rápido",
+          "Corte detalhes técnicos excessivos e repetições",
+          "Cronometre a leitura em voz alta"
+        ]
       },
       {
         "id": "portfolio-9",
-        "affirmacao": "Meu portfólio funciona bem em mobile",
-        "dica": "Mais de 50% do tráfego de portfólio vem de mobile. Se a experiência mobile é ruim, você perde tanto avaliadores quanto oportunidades de emprego.",
+        "affirmacao": "Meu portfólio funciona bem no mobile",
+        "dica": "Mobile ruim derruba avaliações e oportunidades.",
         "passos": [
           "Teste seu portfólio em um smartphone real",
-          "Verifique que imagens não estouram a largura da tela",
+          "Verifique se as imagens respeitam a largura da tela",
           "Confirme que os textos são legíveis sem zoom",
           "Teste a navegação por toque em mobile",
-          "Considere layout vertical vs. horizontal em cada case"
-        ],
-        "resumoDica": "Mais de 50% do tráfego é mobile; experiência ruim custa oportunidades."
+          "Escolha o melhor layout para cada case"
+        ]
       },
       {
         "id": "portfolio-10",
-        "affirmacao": "Meu portfólio tem formas claras de contato e CTA",
-        "dica": "O passo final do visitante é entrar em contato. Se não houver caminho óbvio, você perde oportunidades mesmo quando o portfólio impressiona.",
+        "affirmacao": "Meu portfólio deixa contato e CTA claros",
+        "dica": "Contato claro evita a última barreira.",
         "passos": [
           "Inclua email ou link de contato em todas as páginas",
-          "Adicione um CTA claro: \"Vamos conversar?\" ou \"Fale comigo\"",
-          "Conecte ao LinkedIn com link direto para sua mensagem",
-          "Mantenha canais de contato atualizados",
+          "Adicione um CTA claro, como Fale comigo",
+          "Conecte ao LinkedIn com link direto para mensagem",
+          "Mantenha os canais de contato atualizados",
           "Considere um formulário de contato integrado"
-        ],
-        "resumoDica": "CTAs claros eliminam a última barreira entre visitante e oportunidade."
+        ]
       }
     ]
   }
