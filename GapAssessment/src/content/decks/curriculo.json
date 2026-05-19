@@ -4,31 +4,17 @@
   "cards": [
     {
       "id": "curriculo-1",
-      "affirmacao": "Meu currículo está em Word ou Google Docs",
-      "dica": "PDFs visuais quebram a leitura de ATS e recrutadores.",
+      "affirmacao": "Meu currículo foi criado no Word ou Google Docs",
+      "dica": "Ferramentas visuais quebram a leitura de ATS e recrutadores.",
       "passos": [
         "Exporte o texto do Figma em texto simples",
         "Cole o conteúdo no Google Docs ou Word",
         "Aplique fontes simples, sem decorações",
         "Revise o arquivo final em PDF"
-      ],
-      "resumoDica": "PDFs visuais quebram a leitura de ATS."
+      ]
     },
     {
       "id": "curriculo-2",
-      "affirmacao": "Meu currículo tem estrutura linear e escaneável",
-      "dica": "Seções claras aceleram a leitura em poucos segundos.",
-      "passos": [
-        "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
-        "Destaque cada seção com cabeçalho consistente",
-        "Mantenha cada seção em um bloco contínuo",
-        "Remova colunas e layouts complexos",
-        "Leve as informações mais fortes para o topo"
-      ],
-      "resumoDica": "Seções claras aceleram a leitura do currículo."
-    },
-    {
-      "id": "curriculo-3",
       "affirmacao": "Meu currículo é simples e direto visualmente",
       "dica": "Excesso visual compete com o conteúdo e atrapalha o ATS.",
       "passos": [
@@ -36,8 +22,18 @@
         "Use uma cor de destaque, no máximo",
         "Alinhe todo o conteúdo à esquerda",
         "Ajuste margens e espaçamento para respiro"
-      ],
-      "resumoDica": "Visual simples comunica profissionalismo e evita problemas com ATS."
+      ]
+    },    
+    {
+      "id": "curriculo-3",
+      "affirmacao": "Meu currículo tem seções claras e organizadas",
+      "dica": "Estrutura linear e escaneável aceleram a leitura em poucos segundos.",
+      "passos": [
+        "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
+        "Destaque cada seção com cabeçalho consistente",
+        "Remova colunas e layouts complexos",
+        "Leve as informações mais fortes para o topo"
+      ]
     },
     {
       "id": "curriculo-4",
@@ -46,10 +42,8 @@
       "passos": [
         "Use nomes padrão, como Experiência Profissional e Formação Acadêmica",
         "Inclua uma seção de Habilidades com palavras-chave da vaga",
-        "Adicione Projetos quando eles fortalecerem sua candidatura",
-        "Use o mesmo nome de seção em toda versão"
-      ],
-      "resumoDica": "Seções com nomes universais são encontradas facilmente por humanos e ATS."
+        "Adicione Projetos quando eles fortalecerem sua candidatura"
+      ]
     },
     {
       "id": "curriculo-5",
@@ -60,8 +54,7 @@
         "Troque ícones de habilidade por texto simples",
         "Converta infográficos em descrições textuais",
         "Confirme que nada importante depende de imagem"
-      ],
-      "resumoDica": "ATS não lê imagens; todas as informações devem ser texto."
+      ]
     },
     {
       "id": "curriculo-6",
@@ -71,9 +64,8 @@
         "Leia a descrição da vaga e destaque palavras-chave",
         "Ajuste o resumo para a posição alvo",
         "Reordene experiências para mostrar o que importa",
-        "Revise skills e projetos antes de enviar"
-      ],
-      "resumoDica": "Currículos personalizados têm taxas de resposta significativamente melhores."
+        "Revise a sua lista de habilidades e projetos antes de enviar"
+      ]
     },
     {
       "id": "curriculo-7",
@@ -84,20 +76,18 @@
         "Inclua números, percentuais ou prazos sempre que houver",
         "Use a fórmula: ação, método e resultado",
         "Revise cada item para mostrar impacto"
-      ],
-      "resumoDica": "Métricas e resultados quantificáveis distinguem candidatos fortes."
+      ]
     },
     {
       "id": "curriculo-8",
       "affirmacao": "Meu currículo inclui palavras-chave da vaga",
       "dica": "Sem termos da vaga, você perde visibilidade.",
       "passos": [
-        "Extraia substantivos e skills da descrição da vaga",
+        "Extraia palavras-chave e habilidades da descrição da vaga",
         "Compare esses termos com sua experiência real",
-        "Inclua os termos no resumo, nas skills e nas descrições",
+        "Inclua os termos no resumo, nas suas habilidades e nas descrições",
         "Evite forçar palavras que você não domina"
-      ],
-      "resumoDica": "Palavras-chave relevantes aumentam a classificação no ATS."
+      ]
     },
     {
       "id": "curriculo-9",
@@ -106,22 +96,18 @@
       "passos": [
         "Inclua nome, telefone, email e localização (cidade/estado)",
         "Adicione links para LinkedIn e portfólio",
-        "Indique sua disponibilidade atual",
-        "Deixe o bloco de contato visível na primeira dobra"
-      ],
-      "resumoDica": "Contato claro no topo elimina barreiras para recrutadores."
+        "Deixe o bloco de contato visível na primeira seção do currículo"
+      ]
     },
     {
       "id": "curriculo-10",
       "affirmacao": "Meu arquivo tem nome profissional e claro",
       "dica": "Nomes genéricos dificultam organização e busca.",
       "passos": [
-        "Use o formato Nome_Sobrenome_CV_TipoDaVaga.pdf",
-        "Inclua a especialidade ou o alvo da vaga",
+        "Use o formato Nome_Sobrenome_CV_CargoDaVaga.pdf",
         "Evite espaços, acentos e caracteres especiais",
-        "Salve uma versão final limpa antes de enviar"
-      ],
-      "resumoDica": "Nome de arquivo profissional facilita arquivamento e identificação."
+        "Salve uma versão final antes de enviar"
+      ]
     },
     {
       "id": "curriculo-11",
@@ -132,8 +118,7 @@
         "Alinhe títulos de cargo e nomes de empresa",
         "Sincronize responsabilidades e resultados principais",
         "Revise os dois perfis antes de cada candidatura"
-      ],
-      "resumoDica": "Inconsistências entre LinkedIn e currículo geram desconfiança."
+      ]
     },
     {
       "id": "curriculo-12",
@@ -142,10 +127,9 @@
       "passos": [
         "Separe seus 2 ou 3 tipos de vaga principais",
         "Crie um arquivo-base para cada tipo",
-        "Adapte skills, projetos e resumo em cada versão",
+        "Adapte habilidades, projetos e resumo em cada versão",
         "Organize os arquivos por tipo de vaga"
-      ],
-      "resumoDica": "Versões diferentes aumentam relevância por candidatura."
+      ]
     }
   ]
 }

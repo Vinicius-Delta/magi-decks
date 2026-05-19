@@ -5,15 +5,14 @@
     {
       "id": "portfolio-1",
       "affirmacao": "Meus cases têm narrativa clara e objetiva",
-      "dica": "A narrativa precisa conduzir problema, processo, solução e impacto.",
+      "dica": "A narrativa precisa mostrar problema, processo, solução e impacto.",
       "passos": [
         "Abra cada case com uma frase de contexto",
         "Siga o processo de forma sequencial",
         "Termine com resultados mensuráveis",
         "Use subtítulos para separar cada seção",
         "Mantenha consistência entre as partes do texto"
-      ],
-      "resumoDica": "Estrutura problema → processo → solução → impacto é a expectativa do mercado."
+      ]
     },
     {
       "id": "portfolio-2",
@@ -24,9 +23,8 @@
         "Inclua contexto de negócio quando aplicável",
         "Defina escopo e restrições do projeto",
         "Indique quem eram os usuários afetados",
-        "Conecte o problema a métricas de negócio ou UX"
-      ],
-      "resumoDica": "Problema claro justifica o processo e demonstra pensamento estratégico."
+        "Conecte o problema a métricas de negócio"
+      ]
     },
     {
       "id": "portfolio-3",
@@ -36,8 +34,7 @@
         "Descreva o contexto ou a pesquisa",
         "Liste alternativas exploradas",
         "Explique decisões e iterações"
-      ],
-      "resumoDica": "Quem avalia precisa ver como você pensou."
+      ]
     },
     {
       "id": "portfolio-4",
@@ -49,8 +46,7 @@
         "Use verbos ativos para sua parte e equipe para o grupo",
         "Liste colaboradores e seus papéis quando for projeto em time",
         "Revise se seu papel aparece logo no início"
-      ],
-      "resumoDica": "Papel claro distingue seu trabalho e gera confiança."
+      ]
     },
     {
       "id": "portfolio-5",
@@ -62,8 +58,7 @@
         "Se métricas não existem, use marcos claros",
         "Conecte resultados a objetivos de negócio",
         "Documente métricas de UX, como task success rate e tempo na tarefa"
-      ],
-      "resumoDica": "Impacto mensurável transforma descrições em evidências."
+      ]
     },
     {
       "id": "portfolio-6",
@@ -75,8 +70,7 @@
         "Explique como ajustou a abordagem com base no feedback",
         "Evite parecer que tudo deu certo na primeira tentativa",
         "Conecte os aprendizados a práticas que você aplica hoje"
-      ],
-      "resumoDica": "Desafios e aprendizados demonstram maturidade e honestidade."
+      ]
     },
     {
       "id": "portfolio-7",
@@ -88,8 +82,7 @@
         "Reaproveite templates ou componentes de layout",
         "Aplique o mesmo nível de detalhe visual",
         "Crie um style guide pessoal e siga-o"
-      ],
-      "resumoDica": "Consistência visual facilita navegação e transmite profissionalismo."
+      ]
     },
     {
       "id": "portfolio-8",
@@ -100,9 +93,8 @@
         "Use parágrafos curtos e subtítulos",
         "Priorize imagens que comuniquem rápido",
         "Corte detalhes técnicos excessivos e repetições",
-        "Cronometre a leitura em voz alta"
-      ],
-      "resumoDica": "Cases concisos são mais consumidos; 3 a 5 min é o alvo."
+        "Tenha como meta que o leitor entenda o case em 3 minutos"
+      ]
     },
     {
       "id": "portfolio-9",
@@ -112,23 +104,19 @@
         "Teste seu portfólio em um smartphone real",
         "Verifique se as imagens respeitam a largura da tela",
         "Confirme que os textos são legíveis sem zoom",
-        "Teste a navegação por toque em mobile",
-        "Escolha o melhor layout para cada case"
-      ],
-      "resumoDica": "Mais de 50% do tráfego é mobile; experiência ruim custa oportunidades."
+        "Teste a navegação por toque e links"
+      ]
     },
     {
       "id": "portfolio-10",
-      "affirmacao": "Meu portfólio deixa contato e CTA claros",
-      "dica": "Contato claro evita a última barreira.",
+      "affirmacao": "Meu portfólio deixa contato",
+      "dica": "Inclua email ou link de contato em todas as páginas.",
       "passos": [
-        "Inclua email ou link de contato em todas as páginas",
         "Adicione um CTA claro, como Fale comigo",
         "Conecte ao LinkedIn com link direto para mensagem",
         "Mantenha os canais de contato atualizados",
-        "Considere um formulário de contato integrado"
-      ],
-      "resumoDica": "CTAs claros eliminam a última barreira entre visitante e oportunidade."
+        "Evite colocar telefone para não receber spam"
+      ]
     }
   ]
 }
