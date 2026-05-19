@@ -4,21 +4,21 @@
   "cards": [
     {
       "id": "portfolio-1",
-      "affirmacao": "Meus estudos de caso têm narrativa clara (problema → processo → solução → impacto)",
-      "dica": "Sem uma narrativa clara, até os projetos mais impressionantes se perdem. A estrutura problema → processo → solução → impacto é a expectativa do mercado e facilita a avaliação rápida.",
+      "affirmacao": "Meus cases têm narrativa clara e objetiva",
+      "dica": "A narrativa precisa conduzir problema, processo, solução e impacto.",
       "passos": [
-        "Abra cada case com uma frase de contexto: o problema era...",
-        "Siga com seu processo de forma sequencial",
+        "Abra cada case com uma frase de contexto",
+        "Siga o processo de forma sequencial",
         "Termine com resultados mensuráveis",
-        "Use subtítulos para explicitar cada seção",
+        "Use subtítulos para separar cada seção",
         "Mantenha consistência entre as partes do texto"
       ],
       "resumoDica": "Estrutura problema → processo → solução → impacto é a expectativa do mercado."
     },
     {
       "id": "portfolio-2",
-      "affirmacao": "Cada case começa com o problema claramente definido",
-      "dica": "Casos sem problema definido parecem exercícios vazios. Definições claras de problema justificam todo o processo que se segue e demonstram pensamento estratégico.",
+      "affirmacao": "Cada case começa com o problema definido",
+      "dica": "Problema claro justifica o processo.",
       "passos": [
         "Formule o problema em uma ou duas frases",
         "Inclua contexto de negócio quando aplicável",
@@ -30,102 +30,102 @@
     },
     {
       "id": "portfolio-3",
-      "affirmacao": "Seu case mostra processo, não só resultado?",
-      "dica": "Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução.",
+      "affirmacao": "Meu case mostra processo e resultado",
+      "dica": "Quem avalia precisa ver como você pensou.",
       "passos": [
-        "Contexto ou pesquisa",
-        "Alternativas exploradas",
-        "Decisões e iterações"
+        "Descreva o contexto ou a pesquisa",
+        "Liste alternativas exploradas",
+        "Explique decisões e iterações"
       ],
-      "resumoDica": "Quem avalia precisa entender como você pensou, testou, decidiu e ajustou a solução."
+      "resumoDica": "Quem avalia precisa ver como você pensou."
     },
     {
       "id": "portfolio-4",
-      "affirmacao": "Meu papel em cada projeto está claro (o que eu fiz vs. o time)",
-      "dica": "Ambiguidade sobre seu papel gera desconfiança. Em times multidisciplinares, é essencial demonstrar contribuições específicas para distinguir seu trabalho.",
+      "affirmacao": "Meu papel em cada projeto está claro",
+      "dica": "Seu papel precisa diferenciar você do time.",
       "passos": [
-        "Inclua uma linha explicando seu papel: Lead Designer ou UX Researcher",
-        "Diferencie seu trabalho individual de entregas do time",
-        "Use \"Conduzi...\" vs. \"A equipe...\"",
-        "Se foi um projeto em time, liste colaboradores e seus papéis",
-        "Evite usar \"nós\" genericamente"
+        "Descreva seu cargo ou função principal",
+        "Separe seu trabalho individual das entregas do time",
+        "Use verbos ativos para sua parte e equipe para o grupo",
+        "Liste colaboradores e seus papéis quando for projeto em time",
+        "Revise se seu papel aparece logo no início"
       ],
       "resumoDica": "Papel claro distingue seu trabalho e gera confiança."
     },
     {
       "id": "portfolio-5",
-      "affirmacao": "Cada case mostra impacto mensurável (métricas, resultados)",
-      "dica": "Resultados quantificáveis são a prova concreta do valor que você entrega. Métricas transformam descrições em evidências de impacto real.",
+      "affirmacao": "Cada case mostra impacto mensurável",
+      "dica": "Métricas transformam descrição em evidência.",
       "passos": [
         "Inclua métricas quando disponíveis: conversão, taxa de conclusão, NPS",
         "Use o formato: aumento de X% em uma métrica após a implementação",
-        "Se métricas não existem, use marcos: lançado para 10k usuários",
+        "Se métricas não existem, use marcos claros",
         "Conecte resultados a objetivos de negócio",
-        "Documente métricas de UX: task success rate, tempo na tarefa"
+        "Documente métricas de UX, como task success rate e tempo na tarefa"
       ],
       "resumoDica": "Impacto mensurável transforma descrições em evidências."
     },
     {
       "id": "portfolio-6",
-      "affirmacao": "Meus cases mencionam desafios reais e aprendizados",
-      "dica": "Projetos perfeitos não existem em design real. Mostrar desafios enfrentados e aprendizados demonstra maturidade profissional e honestidade.",
+      "affirmacao": "Meus cases mostram desafios e aprendizados reais",
+      "dica": "Desafios e aprendizados mostram maturidade.",
       "passos": [
         "Inclua uma seção de Desafios ou Aprendizados",
         "Documente o que você tentou e não funcionou",
-        "Explique como ajustou a abordagem com base em feedback",
+        "Explique como ajustou a abordagem com base no feedback",
         "Evite parecer que tudo deu certo na primeira tentativa",
-        "Conecte aprendizados a práticas que você aplica hoje"
+        "Conecte os aprendizados a práticas que você aplica hoje"
       ],
       "resumoDica": "Desafios e aprendizados demonstram maturidade e honestidade."
     },
     {
       "id": "portfolio-7",
-      "affirmacao": "Meu portfólio tem consistência visual entre os cases",
-      "dica": "Consistência visual transmite profissionalismo e facilita a navegação. Portfólios visualmente díspares parecem uma coleção de projetos desconectados.",
+      "affirmacao": "Meu portfólio mantém consistência visual",
+      "dica": "Consistência visual facilita navegação e leitura.",
       "passos": [
-        "Escolha uma paleta de 2-3 cores e use consistentemente",
+        "Escolha uma paleta de 2 ou 3 cores",
         "Mantenha a mesma tipografia em todos os cases",
-        "Use templates ou componentes de layout",
-        "Aplique o mesmo nível de detalhe visual em todos os projetos",
-        "Crie um style guide pessoal e aplique em todo o portfólio"
+        "Reaproveite templates ou componentes de layout",
+        "Aplique o mesmo nível de detalhe visual",
+        "Crie um style guide pessoal e siga-o"
       ],
       "resumoDica": "Consistência visual facilita navegação e transmite profissionalismo."
     },
     {
       "id": "portfolio-8",
-      "affirmacao": "Meus estudos de caso são concisos (3-5 min de leitura)",
-      "dica": "Recrutadores avaliam dezenas de portfólios. Cases que podem ser lidos em 3-5 minutos são mais consumidos e demonstram capacidade de priorização.",
+      "affirmacao": "Meus cases são curtos e escaneáveis",
+      "dica": "Cases curtos recebem mais leitura.",
       "passos": [
-        "Conteúdo ideal: 800-1500 palavras por case",
-        "Use parágrafos curtos e subtítulos para dar escaneabilidade",
-        "Priorize imagens que comuniquem rapidamente",
-        "Corte detalhes técnicos excessivos ou processos repetitivos",
-        "Teste cronometrando a leitura em voz alta"
+        "Mantenha cada case entre 800 e 1500 palavras",
+        "Use parágrafos curtos e subtítulos",
+        "Priorize imagens que comuniquem rápido",
+        "Corte detalhes técnicos excessivos e repetições",
+        "Cronometre a leitura em voz alta"
       ],
-      "resumoDica": "Cases concisos são mais consumidos; 3-5 min é o alvo."
+      "resumoDica": "Cases concisos são mais consumidos; 3 a 5 min é o alvo."
     },
     {
       "id": "portfolio-9",
-      "affirmacao": "Meu portfólio funciona bem em mobile",
-      "dica": "Mais de 50% do tráfego de portfólio vem de mobile. Se a experiência mobile é ruim, você perde tanto avaliadores quanto oportunidades de emprego.",
+      "affirmacao": "Meu portfólio funciona bem no mobile",
+      "dica": "Mobile ruim derruba avaliações e oportunidades.",
       "passos": [
         "Teste seu portfólio em um smartphone real",
-        "Verifique que imagens não estouram a largura da tela",
+        "Verifique se as imagens respeitam a largura da tela",
         "Confirme que os textos são legíveis sem zoom",
         "Teste a navegação por toque em mobile",
-        "Considere layout vertical vs. horizontal em cada case"
+        "Escolha o melhor layout para cada case"
       ],
       "resumoDica": "Mais de 50% do tráfego é mobile; experiência ruim custa oportunidades."
     },
     {
       "id": "portfolio-10",
-      "affirmacao": "Meu portfólio tem formas claras de contato e CTA",
-      "dica": "O passo final do visitante é entrar em contato. Se não houver caminho óbvio, você perde oportunidades mesmo quando o portfólio impressiona.",
+      "affirmacao": "Meu portfólio deixa contato e CTA claros",
+      "dica": "Contato claro evita a última barreira.",
       "passos": [
         "Inclua email ou link de contato em todas as páginas",
-        "Adicione um CTA claro: \"Vamos conversar?\" ou \"Fale comigo\"",
-        "Conecte ao LinkedIn com link direto para sua mensagem",
-        "Mantenha canais de contato atualizados",
+        "Adicione um CTA claro, como Fale comigo",
+        "Conecte ao LinkedIn com link direto para mensagem",
+        "Mantenha os canais de contato atualizados",
         "Considere um formulário de contato integrado"
       ],
       "resumoDica": "CTAs claros eliminam a última barreira entre visitante e oportunidade."

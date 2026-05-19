@@ -4,146 +4,146 @@
   "cards": [
     {
       "id": "linkedin-1",
-      "affirmacao": "Minha foto de perfil e minha capa parecem atuais e profissionais",
-      "dica": "A primeira impressão do seu LinkedIn acontece antes de qualquer leitura mais profunda. Foto e capa precisam sinalizar profissionalismo, clareza e aderência à sua especialidade sem esconder seu rosto ou parecer improvisadas.",
+      "affirmacao": "Minha foto e capa parecem atuais e profissionais",
+      "dica": "Foto e capa devem reforçar leitura profissional imediata.",
       "passos": [
-        "Use uma foto recente com seu rosto bem visível e expressão neutra ou profissional",
-        "Remova imagens casuais, filtros pesados ou enquadramentos que dificultem identificar você",
-        "Crie uma capa que reforce sua especialidade com trabalhos, interfaces ou elementos da sua área",
-        "Evite o selo visual do Open to Work na foto se ele competir com a leitura do seu rosto",
-        "Revise a composição final em desktop e mobile para garantir boa leitura"
+        "Use uma foto recente com seu rosto bem visível",
+        "Remova imagens casuais, filtros pesados e recortes ruins",
+        "Crie uma capa que reforce sua especialidade",
+        "Evite selos visuais que competem com o rosto",
+        "Revise a composição em desktop e mobile"
       ],
       "resumoDica": "Foto e capa formam a primeira impressão visual do seu perfil."
     },
     {
       "id": "linkedin-2",
-      "affirmacao": "Minha headline usa os termos exatos das vagas e perfis que quero atrair",
-      "dica": "A headline é um dos campos mais fortes para busca e escaneamento rápido. Se ela não espelha os termos usados por recrutadores e profissionais da sua área, você perde relevância logo na porta de entrada.",
+      "affirmacao": "Minha headline usa termos da vaga",
+      "dica": "A headline precisa refletir buscas reais.",
       "passos": [
-        "Pesquise no LinkedIn os títulos mais usados nas vagas que você quer",
-        "Compare perfis de profissionais do país ou mercado que você está mirando",
-        "Escolha de 3 a 5 palavras-chave centrais da sua especialidade",
-        "Monte uma headline direta com cargo, especialidade e ferramentas realmente relevantes",
-        "Revise a headline a cada alguns meses para acompanhar mudanças do mercado"
+        "Pesquise os títulos mais usados nas vagas que você quer",
+        "Compare perfis de profissionais do mercado que você mira",
+        "Escolha de 3 a 5 palavras-chave centrais",
+        "Escreva uma headline direta com cargo e especialidade",
+        "Revise a headline a cada alguns meses"
       ],
       "resumoDica": "A headline precisa espelhar os termos reais de busca do mercado."
     },
     {
       "id": "linkedin-3",
-      "affirmacao": "Minha seção Sobre comunica minhas hard skills com foco claro no tipo de vaga que busco",
-      "dica": "O campo Sobre permite ampliar a cobertura de palavras-chave e deixar seu posicionamento mais explícito. Quando ele mistura experiências irrelevantes ou fica genérico, seu perfil perde força tanto para busca quanto para leitura humana.",
+      "affirmacao": "Meu Sobre destaca minhas hard skills",
+      "dica": "O Sobre precisa ampliar palavras-chave sem perder foco.",
       "passos": [
-        "Liste as hard skills mais relevantes para o cargo que você quer",
-        "Priorize especialidades, ferramentas e métodos que você realmente domina",
-        "Corte tópicos ocasionais que não representam sua direção profissional",
-        "Inclua poucas soft skills apenas para reforçar colaboração e comunicação",
-        "Leia o texto em voz alta e ajuste tudo que soar vago ou excessivamente promocional"
+        "Liste as hard skills mais relevantes para a vaga",
+        "Priorize especialidades, ferramentas e métodos que você domina",
+        "Corte tópicos ocasionais que não representam sua direção",
+        "Inclua poucas soft skills para reforçar colaboração",
+        "Leia em voz alta e corte o que soar vago"
       ],
       "resumoDica": "A seção Sobre deve ampliar palavras-chave sem perder foco profissional."
     },
     {
       "id": "linkedin-4",
-      "affirmacao": "Minhas Skills e meus Serviços reforçam minhas melhores especialidades",
-      "dica": "As seções de Skills e Serviços ajudam o LinkedIn e os recrutadores a entender rapidamente em que você quer ser encontrado. Quando ficam genéricas ou desconectadas do restante do perfil, elas desperdiçam espaço de sinalização.",
+      "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade",
+      "dica": "Skills e Serviços precisam apontar para a mesma especialidade.",
       "passos": [
-        "Selecione primeiro as skills mais fortes e mais compatíveis com seu objetivo",
-        "Conecte essas skills às experiências, projetos e certificações do perfil",
-        "Remova competências fracas ou irrelevantes para a posição desejada",
-        "Descreva serviços de forma específica, usando a linguagem que o mercado reconhece",
-        "Revise se Skills e Serviços apontam para a mesma direção profissional"
+        "Selecione as skills mais fortes e mais alinhadas ao objetivo",
+        "Conecte essas skills às experiências, projetos e certificações",
+        "Remova competências fracas ou irrelevantes",
+        "Descreva serviços com a linguagem que o mercado usa",
+        "Revise se Skills e Serviços apontam na mesma direção"
       ],
       "resumoDica": "Skills e Serviços devem concentrar o sinal nas suas especialidades principais."
     },
     {
       "id": "linkedin-5",
-      "affirmacao": "Meu Open to Work está configurado para as vagas, formatos e locais que eu aceitaria hoje",
-      "dica": "Open to Work não é detalhe cosmético. Ele afeta sua descoberta por recrutadores e precisa refletir com precisão os cargos, formatos de trabalho e localizações que fazem sentido para sua busca atual.",
+      "affirmacao": "Meu status Open to Work reflete minha busca",
+      "dica": "Open to Work deve espelhar sua busca atual.",
       "passos": [
-        "Ative o Open to Work com visibilidade para recrutadores",
-        "Escolha títulos de vaga que reflitam com precisão o que você aceitaria",
-        "Configure localizações e formatos de trabalho coerentes com sua disponibilidade real",
-        "Marque data de início e tipos de contrato compatíveis com seu momento",
-        "Revise a configuração sempre que sua estratégia de busca mudar"
+        "Ative o Open to Work para recrutadores",
+        "Escolha títulos de vaga que você aceitaria",
+        "Configure localizações e formatos coerentes com sua disponibilidade",
+        "Marque data de início e tipos de contrato compatíveis",
+        "Revise a configuração quando sua busca mudar"
       ],
       "resumoDica": "Open to Work precisa refletir com precisão sua busca atual."
     },
     {
       "id": "linkedin-6",
-      "affirmacao": "Minhas experiências descrevem responsabilidades, ferramentas e resultados com palavras-chave fortes",
-      "dica": "A seção de experiência é onde credibilidade e busca se encontram. Só listar empresas e cargos desperdiça o espaço mais convincente do perfil para provar como você trabalhou, com quais ferramentas e que impacto gerou.",
+      "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto",
+      "dica": "Experiências fortes combinam contexto, ferramentas e impacto.",
       "passos": [
-        "Detalhe o que você fez com verbos fortes e linguagem específica da área",
-        "Mencione ferramentas, metodologias e contextos relevantes em cada experiência",
-        "Adicione resultados mensuráveis ou marcos claros sempre que possível",
-        "Remova descrições genéricas que não diferenciam seu trabalho",
-        "Revise se cada experiência reforça o tipo de vaga que você quer agora"
+        "Detalhe o que você fez com verbos fortes",
+        "Mencione ferramentas, métodos e contextos relevantes",
+        "Adicione resultados mensuráveis ou marcos claros",
+        "Remova descrições genéricas",
+        "Revise se cada experiência reforça a vaga alvo"
       ],
       "resumoDica": "Experiências fortes combinam contexto, ferramentas e impacto real."
     },
     {
       "id": "linkedin-7",
-      "affirmacao": "Meus projetos estão documentados com objetivo, desafio, ferramentas e links úteis",
-      "dica": "A seção de projetos é uma prova prática do que você fez além do resumo das experiências. Quando bem preenchida, ela funciona como ponte entre o LinkedIn e seu portfólio, ajudando recrutadores a avaliar profundidade com menos atrito.",
+      "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links",
+      "dica": "Projetos bem descritos provam seu trabalho.",
       "passos": [
-        "Liste projetos realmente relevantes para sua especialidade atual",
-        "Descreva objetivo, desafio e ferramentas usadas em cada projeto",
-        "Inclua links para portfólio, site, Behance, Dribbble ou case study quando existirem",
-        "Atualize a seleção de projetos para destacar o trabalho mais forte e mais recente",
-        "Evite manter projetos irrelevantes apenas para inflar volume"
+        "Liste projetos realmente relevantes para sua especialidade",
+        "Descreva objetivo, desafio e ferramentas em cada projeto",
+        "Inclua links para portfólio ou case study",
+        "Atualize a seleção para mostrar o trabalho mais forte",
+        "Remova projetos irrelevantes"
       ],
-      "resumoDica": "Projetos bem descritos conectam seu LinkedIn às provas práticas do seu trabalho."
+      "resumoDica": "Projetos bem descritos conectam o perfil às provas práticas."
     },
     {
       "id": "linkedin-8",
-      "affirmacao": "Minha seção Featured destaca meus melhores trabalhos e minhas credenciais mais valiosas",
-      "dica": "Featured é uma área nobre do perfil e deve concentrar o que melhor sustenta sua candidatura. Se ela estiver vazia, desatualizada ou cheia de itens medianos, você desperdiça uma das vitrines mais fortes do LinkedIn.",
+      "affirmacao": "Meu Featured destaca meu melhor trabalho",
+      "dica": "Featured deve mostrar só seus sinais mais fortes.",
       "passos": [
-        "Escolha poucos itens que realmente reforcem sua proposta profissional",
-        "Priorize cases fortes, portfólio principal e certificações raras ou relevantes",
-        "Remova destaques antigos que não representam mais seu nível atual",
-        "Ordene os itens pensando no que você quer que a pessoa veja primeiro",
-        "Revise os links destacados para garantir que todos funcionam bem"
+        "Escolha poucos itens que reforcem sua proposta",
+        "Priorize cases fortes, portfólio principal e certificações relevantes",
+        "Remova destaques antigos que não representam seu nível",
+        "Ordene os itens pensando no que vem primeiro",
+        "Revise os links destacados"
       ],
-      "resumoDica": "Featured deve funcionar como vitrine dos seus melhores sinais de valor."
+      "resumoDica": "Featured deve funcionar como vitrine dos seus sinais mais fortes."
     },
     {
       "id": "linkedin-9",
-      "affirmacao": "Minha educação e minhas certificações reforçam a direção profissional que eu quero comunicar",
-      "dica": "Formação e certificações ajudam a validar repertório, mas só agregam quando são relevantes para a narrativa do perfil. Preencher por volume, ou misturar credenciais sem relação com sua meta, enfraquece o posicionamento.",
+      "affirmacao": "Minha formação e certificações reforçam meu foco",
+      "dica": "Formação e certificações precisam reforçar seu posicionamento.",
       "passos": [
-        "Adicione formação acadêmica com nomes corretos e informações completas",
-        "Inclua certificações relevantes para sua área e para o mercado que você busca",
-        "Remova cursos ou certificados que não agregam ao objetivo atual",
-        "Use descrições curtas com palavras-chave quando o campo permitir",
-        "Cheque se educação e certificações reforçam as skills exibidas no perfil"
+        "Adicione formação acadêmica com nomes corretos e completos",
+        "Inclua certificações relevantes para sua área e mercado",
+        "Remova cursos que não ajudam no objetivo atual",
+        "Use descrições curtas com palavras-chave quando couber",
+        "Cheque se educação e certificações reforçam as skills exibidas"
       ],
-      "resumoDica": "Educação e certificações precisam reforçar, não confundir, seu posicionamento."
+      "resumoDica": "Educação e certificações precisam reforçar, não confundir, o posicionamento."
     },
     {
       "id": "linkedin-10",
-      "affirmacao": "Idiomas e perfil secundário estão preparados para o mercado em que quero competir",
-      "dica": "Para buscas internacionais, idioma mal preenchido ou perfil secundário mal adaptado reduzem credibilidade. Não basta traduzir literalmente: o perfil precisa soar natural para o mercado-alvo e mostrar proficiência real.",
+      "affirmacao": "Meus idiomas e perfil secundário acompanham o mercado",
+      "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
       "passos": [
-        "Preencha todos os idiomas relevantes com nível honesto de proficiência",
-        "Crie um perfil secundário apenas se ele realmente servir à sua estratégia de busca",
-        "Adapte headline, about e termos-chave ao idioma e ao mercado-alvo",
-        "Evite tradução literal sem revisar fluência e terminologia profissional",
-        "Cheque se os cargos e palavras-chave fazem sentido no país que você quer atingir"
+        "Preencha os idiomas relevantes com nível honesto",
+        "Crie um perfil secundário só se ele servir à estratégia",
+        "Adapte headline, About e termos-chave ao idioma alvo",
+        "Evite tradução literal sem revisar terminologia profissional",
+        "Verifique se os cargos fazem sentido no país alvo"
       ],
       "resumoDica": "Idiomas e perfil secundário precisam sustentar sua ambição de mercado."
     },
     {
       "id": "linkedin-11",
-      "affirmacao": "Meu perfil tem recomendações suficientes para adicionar prova social confiável",
-      "dica": "Recomendações funcionam como evidência social de colaboração, entrega e credibilidade. Elas raramente salvam um perfil fraco, mas podem fortalecer a decisão de quem já viu valor no restante do seu material.",
+      "affirmacao": "Minhas recomendações reforçam minha credibilidade",
+      "dica": "Recomendações somam prova social ao perfil.",
       "passos": [
-        "Peça recomendações a colegas, líderes ou clientes que conheçam seu trabalho de perto",
-        "Priorize pessoas que possam falar de resultados, colaboração e contexto real",
-        "Se buscar mercado internacional, solicite recomendações no idioma mais relevante",
-        "Revise as recomendações já publicadas e veja se ainda representam seu momento atual",
-        "Mantenha pelo menos algumas recomendações recentes e específicas no perfil"
+        "Peça recomendações a colegas, líderes ou clientes próximos",
+        "Priorize pessoas que falem de resultado e colaboração",
+        "Solicite no idioma do mercado-alvo quando fizer sentido",
+        "Revise as recomendações já publicadas",
+        "Mantenha recomendações recentes e específicas no perfil"
       ],
-      "resumoDica": "Boas recomendações adicionam prova social ao valor já mostrado no perfil."
+      "resumoDica": "Recomendações fortalecem a decisão de quem já viu seu valor."
     }
   ]
 }
