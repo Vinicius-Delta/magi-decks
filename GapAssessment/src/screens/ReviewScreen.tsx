@@ -72,6 +72,7 @@ const ReviewItem = React.memo(function ReviewItem({
   const [expandedBodyHeight, setExpandedBodyHeight] = useState(0);
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
+  const reviewItemBackgroundColor = itemNumber % 2 === 1 ? '#fef9f1' : '#f9f4eb';
 
   const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
   const handleExpandedBodyLayout = useCallback((event: LayoutChangeEvent) => {
@@ -149,10 +150,9 @@ const ReviewItem = React.memo(function ReviewItem({
       <Pressable
         style={({ pressed }) => [
           styles.reviewItem,
+          { backgroundColor: reviewItemBackgroundColor },
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
-          !isFeatured && stackDepth > 0 && stackDepth % 2 === 1 ? styles.reviewItemStackedOdd : null,
-          !isFeatured && stackDepth > 0 && stackDepth % 2 === 0 ? styles.reviewItemStackedEven : null,
           !isFeatured && pressed && styles.pressed,
         ]}
         onPress={isFeatured ? undefined : handlePress}
@@ -1128,10 +1128,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
   },
   reviewItemStackedOdd: {
-    backgroundColor: COLORS.ritualPause,
+    backgroundColor: '#fef9f1',
   },
   reviewItemStackedEven: {
-    backgroundColor: COLORS.paperBurn,
+    backgroundColor: '#f9f4eb',
   },
   itemMetaRow: {
     flexDirection: 'row',
