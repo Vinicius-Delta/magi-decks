@@ -5,7 +5,7 @@
     {
       "id": "portfolio-1",
       "affirmacao": "Meus cases têm narrativa clara e objetiva",
-      "dica": "A narrativa precisa mostrar problema, processo, solução e impacto.",
+      "dica": "Pense como uma história: problema no começo, seu raciocínio no meio e impacto no fim.",
       "passos": [
         "Abra cada case com uma frase de contexto",
         "Siga o processo de forma sequencial",
@@ -17,10 +17,10 @@
     {
       "id": "portfolio-2",
       "affirmacao": "Cada case começa com o problema definido",
-      "dica": "Problema claro justifica o processo.",
+      "dica": "Sem um problema definido, o case parece relatório de atividades.",
       "passos": [
         "Formule o problema em uma ou duas frases",
-        "Inclua contexto de negócio quando aplicável",
+        "Inclua contexto de negócio quando ele ajudar a entender a decisão",
         "Defina escopo e restrições do projeto",
         "Indique quem eram os usuários afetados",
         "Conecte o problema a métricas de negócio"
@@ -39,11 +39,11 @@
     {
       "id": "portfolio-4",
       "affirmacao": "Meu papel em cada projeto está claro",
-      "dica": "Seu papel precisa diferenciar você do time.",
+      "dica": "O case precisa deixar claro o que você fez individualmente.",
       "passos": [
         "Descreva seu cargo ou função principal",
         "Separe seu trabalho individual das entregas do time",
-        "Use verbos ativos para sua parte e equipe para o grupo",
+        "Use verbos na primeira pessoa para o que você fez e mencione o time no restante",
         "Liste colaboradores e seus papéis quando for projeto em time",
         "Revise se seu papel aparece logo no início"
       ]
@@ -51,10 +51,10 @@
     {
       "id": "portfolio-5",
       "affirmacao": "Cada case mostra impacto mensurável",
-      "dica": "Métricas transformam descrição em evidência.",
+      "dica": "Números transformam uma boa história em prova real.",
       "passos": [
         "Inclua métricas quando disponíveis: conversão, taxa de conclusão, NPS",
-        "Use o formato: aumento de X% em uma métrica após a implementação",
+        "Use o formato: X% de aumento em [métrica] após a mudança",
         "Se métricas não existem, use marcos claros",
         "Conecte resultados a objetivos de negócio",
         "Documente métricas de UX, como task success rate e tempo na tarefa"
@@ -63,7 +63,7 @@
     {
       "id": "portfolio-6",
       "affirmacao": "Meus cases mostram desafios e aprendizados reais",
-      "dica": "Desafios e aprendizados mostram maturidade.",
+      "dica": "Um case que mostra o que não funcionou convence mais do que um case perfeito.",
       "passos": [
         "Inclua uma seção de Desafios ou Aprendizados",
         "Documente o que você tentou e não funcionou",
@@ -81,7 +81,7 @@
         "Mantenha a mesma tipografia em todos os cases",
         "Reaproveite templates ou componentes de layout",
         "Aplique o mesmo nível de detalhe visual",
-        "Crie um style guide pessoal e siga-o"
+        "Crie um estilo pessoal simples e mantenha ele"
       ]
     },
     {
@@ -93,13 +93,13 @@
         "Use parágrafos curtos e subtítulos",
         "Priorize imagens que comuniquem rápido",
         "Corte detalhes técnicos excessivos e repetições",
-        "Tenha como meta que o leitor entenda o case em 3 minutos"
+        "O objetivo é que qualquer pessoa entenda o case em 3 minutos"
       ]
     },
     {
       "id": "portfolio-9",
       "affirmacao": "Meu portfólio funciona bem no mobile",
-      "dica": "Mobile ruim derruba avaliações e oportunidades.",
+      "dica": "Um portfólio que não funciona no celular pode custar uma oportunidade.",
       "passos": [
         "Teste seu portfólio em um smartphone real",
         "Verifique se as imagens respeitam a largura da tela",
@@ -110,9 +110,9 @@
     {
       "id": "portfolio-10",
       "affirmacao": "Meu portfólio deixa contato",
-      "dica": "Inclua email ou link de contato em todas as páginas.",
+      "dica": "Se o recrutador tiver que procurar como te contatar, provavelmente não vai procurar.",
       "passos": [
-        "Adicione um CTA claro, como Fale comigo",
+        "Adicione um CTA claro, como 'Fale comigo' ou 'Vamos conversar'",
         "Conecte ao LinkedIn com link direto para mensagem",
         "Mantenha os canais de contato atualizados",
         "Evite colocar telefone para não receber spam"

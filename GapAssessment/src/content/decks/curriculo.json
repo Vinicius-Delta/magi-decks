@@ -5,7 +5,7 @@
     {
       "id": "curriculo-1",
       "affirmacao": "Meu currículo foi criado no Word ou Google Docs",
-      "dica": "Ferramentas visuais quebram a leitura de ATS e recrutadores.",
+      "dica": "O que fica bonito no Figma vira bagunça quando o ATS tenta ler.",
       "passos": [
         "Exporte o texto do Figma em texto simples",
         "Cole o conteúdo no Google Docs ou Word",
@@ -16,7 +16,7 @@
     {
       "id": "curriculo-2",
       "affirmacao": "Meu currículo é simples e direto visualmente",
-      "dica": "Excesso visual compete com o conteúdo e atrapalha o ATS.",
+      "dica": "Quando tem muita coisa visual, o ATS se perde (e o recrutador provavelmente também).",
       "passos": [
         "Remova gráficos, barras de progresso e infográficos",
         "Use uma cor de destaque, no máximo",
@@ -27,7 +27,7 @@
     {
       "id": "curriculo-3",
       "affirmacao": "Meu currículo tem seções claras e organizadas",
-      "dica": "Estrutura linear e escaneável aceleram a leitura em poucos segundos.",
+      "dica": "O recrutador passa uns 6 segundos no currículo. Estrutura clara é o que faz você avançar para a próxima etapa.",
       "passos": [
         "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
         "Destaque cada seção com cabeçalho consistente",
@@ -38,7 +38,7 @@
     {
       "id": "curriculo-4",
       "affirmacao": "Minhas seções têm nomes claros e padronizados",
-      "dica": "Nomes universais ajudam humanos e ATS a encontrar informação.",
+      "dica": "O recrutador escaneia pelo nome da seção. Criatividade aqui só cria confusão.",
       "passos": [
         "Use nomes padrão, como Experiência Profissional e Formação Acadêmica",
         "Inclua uma seção de Habilidades com palavras-chave da vaga",
@@ -59,12 +59,12 @@
     {
       "id": "curriculo-6",
       "affirmacao": "Eu adapto meu currículo para cada vaga",
-      "dica": "Currículos genéricos perdem relevância e resposta.",
+      "dica": "Currículo genérico é o caminho mais rápido para o silêncio.",
       "passos": [
         "Leia a descrição da vaga e destaque palavras-chave",
         "Ajuste o resumo para a posição alvo",
         "Reordene experiências para mostrar o que importa",
-        "Revise a sua lista de habilidades e projetos antes de enviar"
+        "Revise habilidades, projetos e resumo antes de enviar"
       ]
     },
     {
@@ -74,7 +74,7 @@
       "passos": [
         "Troque descrições vagas por ações específicas",
         "Inclua números, percentuais ou prazos sempre que houver",
-        "Use a fórmula: ação, método e resultado",
+        "Siga o padrão: ação + método + resultado",
         "Revise cada item para mostrar impacto"
       ]
     },
@@ -112,7 +112,7 @@
     {
       "id": "curriculo-11",
       "affirmacao": "Meu LinkedIn bate com meu currículo",
-      "dica": "Inconsistência entre canais gera desconfiança.",
+      "dica": "Quando os dados não batem, a credibilidade cai antes mesmo da entrevista.",
       "passos": [
         "Confira se datas de emprego batem exatamente",
         "Alinhe títulos de cargo e nomes de empresa",
@@ -123,7 +123,7 @@
     {
       "id": "curriculo-12",
       "affirmacao": "Tenho versões de currículo por tipo de vaga",
-      "dica": "Versões diferentes aumentam relevância por candidatura.",
+      "dica": "Um arquivo base adaptado para cada tipo de vaga chega muito mais longe do que o mesmo currículo enviado para todo mundo.",
       "passos": [
         "Separe seus 2 ou 3 tipos de vaga principais",
         "Crie um arquivo-base para cada tipo",

@@ -5,7 +5,7 @@
     {
       "id": "linkedin-1",
       "affirmacao": "Minha foto e capa parecem atuais e profissionais",
-      "dica": "Foto e capa devem reforçar leitura profissional imediata.",
+      "dica": "A primeira impressão é a foto. Se ela não passa profissionalismo, você não convence.",
       "passos": [
         "Use uma foto recente com seu rosto bem visível",
         "Remova imagens casuais, filtros pesados e recortes ruins",
@@ -17,10 +17,10 @@
     {
       "id": "linkedin-2",
       "affirmacao": "Minha headline usa termos da vaga",
-      "dica": "A headline precisa refletir o cargo que você almeja.",
+      "dica": "Pense na headline como o título do seu perfil. Ela precisa dizer o que você faz em menos de uma linha.",
       "passos": [
         "Pesquise os títulos mais usados nas vagas que você quer",
-        "Compare perfis de profissionais do mercado que você mira",
+        "Compare com perfis de profissionais que já trabalham onde você quer chegar",
         "Escolha de 3 a 5 palavras-chave centrais",
         "Escreva uma headline direta com cargo e especialidade",
         "Revise a headline a cada alguns meses"
@@ -29,7 +29,7 @@
     {
       "id": "linkedin-3",
       "affirmacao": "Meu Sobre destaca minhas hard skills",
-      "dica": "O Sobre precisa ampliar palavras-chave sem perder foco.",
+      "dica": "O Sobre é onde você fala sobre você para além do currículo. Mas não tente colocar tudo.",
       "passos": [
         "Liste as hard skills mais relevantes para a vaga",
         "Priorize especialidades, ferramentas e métodos que você domina",
@@ -41,7 +41,7 @@
     {
       "id": "linkedin-4",
       "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade",
-      "dica": "Skills e Serviços precisam apontar para a mesma especialidade.",
+      "dica": "Skills espalhadas passam a impressão de generalista. Concentre no que você domina de verdade.",
       "passos": [
         "Selecione as skills mais fortes e mais alinhadas ao objetivo",
         "Conecte essas skills às experiências, projetos e certificações",
@@ -65,7 +65,7 @@
     {
       "id": "linkedin-6",
       "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto",
-      "dica": "Experiências descrevem o que você fez, como fez e o resultado obtido.",
+      "dica": "Descrição de cargo é diferente de conquista. Mostre o que mudou por causa do seu trabalho.",
       "passos": [
         "Detalhe o que você fez com verbos fortes",
         "Mencione ferramentas, métodos e contextos relevantes",
@@ -77,7 +77,7 @@
     {
       "id": "linkedin-7",
       "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links",
-      "dica": "Liste projetos realmente relevantes para sua especialidade.",
+      "dica": "Garanta que todos os projetos estejam completos e claros.",
       "passos": [
         "Descreva objetivo, desafio e ferramentas em cada projeto",
         "Inclua links para onde o projeto está localizado",
@@ -88,18 +88,18 @@
     {
       "id": "linkedin-8",
       "affirmacao": "Meus Destaques contém meu melhor trabalho",
-      "dica": "Destaques deve mostrar só o que você considera mais relevante.",
+      "dica": "Destaques devem mostrar só o que você considera mais relevante.",
       "passos": [
         "Priorize cases fortes, portfólio principal e certificações relevantes",
         "Remova destaques antigos que não representam seu nível",
-        "Ordene os itens pensando no que vem primeiro",
+        "Ordene pensando no que você quer que vejam primeiro",
         "Revise se todos os links estão funcionando"
       ]
     },
     {
       "id": "linkedin-9",
       "affirmacao": "Minha formação e certificações reforçam meu foco",
-      "dica": "Formação e certificações precisam reforçar seu posicionamento.",
+      "dica": "Certificação que não tem nada a ver com a vaga não soma. Mantenha só o que reforça seu foco.",
       "passos": [
         "Adicione formação acadêmica com nomes corretos e completos",
         "Inclua certificações relevantes para sua área e mercado",
@@ -108,7 +108,7 @@
     },
     {
       "id": "linkedin-10",
-      "affirmacao": "Crie perfil em outros idiomas caso domine",
+      "affirmacao": "Tenho perfil criado em outros idiomas que domine",
       "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
       "passos": [
         "Preencha os idiomas relevantes com nível honesto",
