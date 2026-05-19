@@ -36,8 +36,8 @@
 Tela Inicial → Escolhe um Deck → Sequência de Cards → Tela de Revisão → Tela Inicial
 ```
 
-1. **Tela Inicial:** Usuário vê os 2 decks disponíveis com indicadores de progresso
-2. **Escolhe um deck:** Toca no deck desejado (Currículo ou Portfólio)
+1. **Tela Inicial:** Usuário vê os decks disponíveis com indicadores de progresso
+2. **Escolhe um deck:** Toca no deck desejado (Currículo, Portfólio ou LinkedIn)
 3. **Sequência de cards:** Cada card apresenta uma afirmação + dica + passos. Usuário marca "Já fiz" ou "Preciso melhorar"
 4. **Fim do deck:** Cards marcados como "Preciso melhorar" são exibidos em lista expansível para revisão opcional
 5. **Retorno à tela inicial:** Deck concluído mostra badge de completo e progresso atualizado
@@ -46,7 +46,7 @@ Tela Inicial → Escolhe um Deck → Sequência de Cards → Tela de Revisão �
 
 #### Tela Inicial
 - Título do app
-- 2 decks: **Currículo** (12 cards) e **Portfólio** (10 cards)
+- 3 decks iniciais: **Currículo** (12 cards), **Portfólio** (10 cards) e **LinkedIn** (11 cards)
 - Cada deck mostra indicador de progresso (ex: "5/12 verificados")
 - Deck completo mostra badge ✅ e porcentagem de "itens ok"
 - Botão "Refazer" no deck completo (arquiva resultado anterior)
@@ -137,6 +137,25 @@ Ordem fixa (do fundamental ao avançado):
 
 **Fonte do conteúdo:** Curado manualmente (a escrever)
 
+### Deck 3: LinkedIn (11 cards)
+Ordem fixa (do fundamental ao avançado):
+
+| # | Afirmação |
+|:-:|-----------|
+| 1 | "Minha foto de perfil e minha capa parecem atuais e profissionais" |
+| 2 | "Minha headline usa os termos exatos das vagas e perfis que quero atrair" |
+| 3 | "Minha seção Sobre comunica minhas hard skills com foco claro no tipo de vaga que busco" |
+| 4 | "Minhas Skills e meus Serviços reforçam minhas melhores especialidades" |
+| 5 | "Meu Open to Work está configurado para as vagas, formatos e locais que eu aceitaria hoje" |
+| 6 | "Minhas experiências descrevem responsabilidades, ferramentas e resultados com palavras-chave fortes" |
+| 7 | "Meus projetos estão documentados com objetivo, desafio, ferramentas e links úteis" |
+| 8 | "Minha seção Featured destaca meus melhores trabalhos e minhas credenciais mais valiosas" |
+| 9 | "Minha educação e minhas certificações reforçam a direção profissional que eu quero comunicar" |
+| 10 | "Idiomas e perfil secundário estão preparados para o mercado em que quero competir" |
+| 11 | "Meu perfil tem recomendações suficientes para adicionar prova social confiável" |
+
+**Fonte do conteúdo:** Curado manualmente a partir da pesquisa em `documentation/dicas/Dicas Linkedin.md`
+
 ---
 
 ## 7. Dados e Persistência
@@ -165,9 +184,9 @@ Métricas observáveis (sem feedback explícito do usuário):
 | Métrica | O que mede | Como coletar |
 |---------|-----------|--------------|
 | **Taxa de conclusão do deck** | Quantos usuários chegam ao fim de um deck | Armazenamento local |
-| **Taxa de retorno** | Usuário completou 1 deck e voltou para fazer o 2º | Armazenamento local |
+| **Taxa de retorno** | Usuário completou 1 deck e voltou para fazer outro | Armazenamento local |
 
-**Critério de validação:** Se >50% dos usuários que abrem o app concluem pelo menos 1 deck, e destes >30% voltam para fazer o segundo deck, o formato está validado.
+**Critério de validação:** Se >50% dos usuários que abrem o app concluem pelo menos 1 deck, e destes >30% voltam para fazer outro deck, o formato está validado.
 
 ---
 

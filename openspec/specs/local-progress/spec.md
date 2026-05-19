@@ -12,14 +12,14 @@ The system SHALL persist every card response to local storage immediately upon u
 - **THEN** the response is preserved and available upon next launch
 
 ### Requirement: Completion metrics are tracked locally
-The system SHALL record the following metrics locally: deck start events, deck completion events, and whether a user who completed one deck later starts the other deck.
+The system SHALL record the following metrics locally: deck start events, deck completion events, and whether a user who completed one deck later starts another deck from the catalog.
 
 #### Scenario: Completion metric is stored
 - **WHEN** a user completes a deck
 - **THEN** a completion event is recorded with the deck identifier and timestamp
 
 #### Scenario: Return metric is stored
-- **WHEN** a user who previously completed "Currículo" starts "Portfólio"
+- **WHEN** a user who previously completed one deck starts a different deck from the catalog
 - **THEN** a cross-deck engagement event is recorded
 
 ### Requirement: No authentication or cloud sync

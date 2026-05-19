@@ -106,6 +106,9 @@ export default function App() {
     const style = document.createElement('style');
     style.id = WEB_SCROLLBAR_STYLE_ID;
     style.textContent = `
+      body, html {
+        background-color: ${COLORS.canvas};
+      }
       ::-webkit-scrollbar-button {
         display: none;
         width: 0;
@@ -176,7 +179,7 @@ export default function App() {
 const styles = StyleSheet.create({
   appShell: {
     flex: 1,
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.canvas,
   },
   appContent: {
     flex: 1,

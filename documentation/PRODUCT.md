@@ -10,7 +10,7 @@
 **UX/Product Designers in active job search**
 
 - **Profile:** Mid-to-senior designers actively applying for roles
-- **Pain:** Unsure if their CV and portfolio meet hiring standards
+- **Pain:** Unsure if their CV, portfolio, and LinkedIn profile meet hiring standards
 - **Need:** Quick, tactical diagnosis of what's missing or broken
 - **Behavior:** Want to check quality of materials before submitting applications
 - **Context:** Likely revisiting materials between applications or after rejection patterns
@@ -97,7 +97,7 @@ Like a pilot's checklist before takeoff — systematic, non-judgmental, essentia
 2. **No account needed:** Zero friction to value
 3. **Offline-first:** Works without internet after download
 4. **Mobile-native:** Designed for thumb-driven interaction (swipe, tap)
-5. **Finite scope:** 22 cards total, then you're done — not an infinite feed
+5. **Finite scope:** A small fixed set of decks with finite card counts, then you're done — not an infinite feed
 
 ---
 
@@ -116,7 +116,7 @@ These guide every product decision:
 - **Example:** "ATS can't read Figma PDFs" is a technical fact, not a style preference
 
 ### Principle 3: **Finite Over Infinite**
-- **What it means:** Fixed deck of 22 cards, not endless content
+- **What it means:** Small fixed decks with known endings, not endless content
 - **Why:** Anxiety comes from not knowing the scope; finitude is calming
 - **Example:** Progress indicator shows "Card 4 of 12" — you can see the end
 
@@ -138,7 +138,7 @@ These guide every product decision:
 ### Principle 7: **No Dark Patterns**
 - **What it means:** No upsells, no locks, no "upgrade to see results"
 - **Why:** Users in job search are vulnerable; we won't exploit that
-- **Example:** All 22 cards + full review screen available in free app
+- **Example:** Every deck card + full review screen available in free app
 
 ### Principle 8: **Local Over Cloud**
 - **What it means:** Data stays on device, no accounts, no sync (MVP)
@@ -151,7 +151,7 @@ These guide every product decision:
 
 ### Product-Market Fit Signals
 1. **Completion rate >50%:** Users who open app finish at least one deck
-2. **Return rate >30%:** Users who finish one deck come back for the second
+2. **Return rate >30%:** Users who finish one deck come back for another
 3. **Organic sharing:** Users screenshot review screen and share on LinkedIn/Twitter (observed behavior, not tracked)
 
 ### Anti-Metrics (What We Won't Optimize For)

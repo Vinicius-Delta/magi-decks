@@ -14,7 +14,6 @@ import { useRef } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withSpring,
   withTiming,
   withDelay,
   interpolate,
@@ -36,10 +35,13 @@ interface FlaggedCard extends Card {
   answer: CardAnswer;
 }
 
-const REVIEW_TITLE_LEAD_DELAY_MS = 260;
-const REVIEW_CARD_STAGGER_MS = 90;
-const REVIEW_CARD_ENTRY_MS = 240;
-const REVIEW_AUTO_EXPAND_DELAY_MS = 220;
+const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
+const REVIEW_ENTER_MS = 220;
+const REVIEW_EXIT_MS = 160;
+const REVIEW_HEADER_LEAD_MS = 110;
+const REVIEW_CARD_STAGGER_MS = 70;
+const REVIEW_AUTO_EXPAND_DELAY_MS = 140;
+const REVIEW_FOCUS_DELAY_MS = 40;
 
 interface ReviewItemProps {
   card: FlaggedCard;
@@ -89,29 +91,39 @@ const ReviewItem = React.memo(function ReviewItem({
       setIsDetailMounted(true);
     }
 
-    expandProgress.value = withSpring(
+    expandProgress.value = withTiming(
       isFeatured ? 1 : 0,
-      { stiffness: 300, damping: 28, mass: 0.8 },
+      {
+        duration: isFeatured ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
+        easing: REVIEW_EASE,
+      },
       (finished) => {
         if (finished && !isFeatured) {
           runOnJS(setIsDetailMounted)(false);
         }
       }
     );
-    stackProgress.value = withSpring(stackDepth, { stiffness: 240, damping: 28, mass: 0.9 });
+    stackProgress.value = withTiming(stackDepth, {
+      duration: isFeatured ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
+      easing: REVIEW_EASE,
+    });
   }, [expandProgress, isFeatured, isReducedMotion, stackDepth, stackProgress]);
 
   const detailStyle = useAnimatedStyle(() => ({
-    opacity: expandProgress.value,
+    opacity: interpolate(expandProgress.value, [0, 0.22, 1], [0, 0.45, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(expandProgress.value, [0, 1], [-3, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(expandProgress.value, [0, 1], [-8, 0], Extrapolation.CLAMP) },
     ],
   }));
 
   const shellStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(expandProgress.value, [0, 1], [0.97, 1], Extrapolation.CLAMP),
     transform: [
       {
-        translateY: interpolate(stackProgress.value, [0, 1, 2, 3], [0, 0, 10, 16], Extrapolation.CLAMP),
+        translateY: interpolate(stackProgress.value, [0, 1, 2, 3], [0, 2, 10, 16], Extrapolation.CLAMP),
+      },
+      {
+        scale: interpolate(expandProgress.value, [0, 1], [0.992, 1], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -238,8 +250,8 @@ function StaggerItem({
     itemProgress.value = withDelay(
       index * REVIEW_CARD_STAGGER_MS,
       withTiming(1, {
-        duration: REVIEW_CARD_ENTRY_MS,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: REVIEW_ENTER_MS,
+        easing: REVIEW_EASE,
       })
     );
   }, [index, isReducedMotion, itemProgress]);
@@ -248,10 +260,10 @@ function StaggerItem({
     opacity: interpolate(itemProgress.value, [0, 0.55, 1], [0, 0.18, 1], Extrapolation.CLAMP),
     transform: [
       {
-        translateY: interpolate(itemProgress.value, [0, 1], [22, 0], Extrapolation.CLAMP),
+        translateY: interpolate(itemProgress.value, [0, 1], [18, 0], Extrapolation.CLAMP),
       },
       {
-        scale: interpolate(itemProgress.value, [0, 1], [0.985, 1], Extrapolation.CLAMP),
+        scale: interpolate(itemProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -280,6 +292,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
+  const retakeSwapProgress = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const prefersReducedMotion = isReducedMotion !== false;
   const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -384,7 +397,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         entranceProgress.value = 1;
       } else {
         entranceProgress.value = 0;
-        entranceProgress.value = withSpring(1, { stiffness: 180, damping: 24, mass: 0.8 });
+        entranceProgress.value = withTiming(1, {
+          duration: REVIEW_ENTER_MS,
+          easing: REVIEW_EASE,
+        });
       }
     } catch (error) {
       console.error('Failed to load review screen:', error);
@@ -464,18 +480,18 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
     revealListTimeoutRef.current = setTimeout(() => {
       setIsFlaggedListVisible(true);
-    }, REVIEW_TITLE_LEAD_DELAY_MS);
+    }, REVIEW_HEADER_LEAD_MS);
 
     const lastCardEntranceDelay =
-      REVIEW_TITLE_LEAD_DELAY_MS
+      REVIEW_HEADER_LEAD_MS
       + Math.max(0, flaggedCards.length - 1) * REVIEW_CARD_STAGGER_MS
-      + REVIEW_CARD_ENTRY_MS;
+      + REVIEW_ENTER_MS;
 
     retakeRevealTimeoutRef.current = setTimeout(() => {
       setIsRetakeVisible(true);
     }, lastCardEntranceDelay);
 
-    const totalIntroDelay = lastCardEntranceDelay + REVIEW_AUTO_EXPAND_DELAY_MS;
+    const totalIntroDelay = lastCardEntranceDelay + REVIEW_FOCUS_DELAY_MS + REVIEW_AUTO_EXPAND_DELAY_MS;
 
     autoExpandTimeoutRef.current = setTimeout(() => {
       if (introAutoExpandCancelledRef.current) {
@@ -496,8 +512,21 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
   useFocusEffect(
     useCallback(() => {
-      screenOpacity.value = 1;
-      screenTranslateY.value = 0;
+      if (prefersReducedMotion) {
+        screenOpacity.value = 1;
+        screenTranslateY.value = 0;
+      } else {
+        screenOpacity.value = 0;
+        screenTranslateY.value = 8;
+        screenOpacity.value = withDelay(
+          50,
+          withTiming(1, { duration: REVIEW_EXIT_MS, easing: REVIEW_EASE })
+        );
+        screenTranslateY.value = withDelay(
+          50,
+          withTiming(0, { duration: REVIEW_EXIT_MS, easing: REVIEW_EASE })
+        );
+      }
 
       if (Platform.OS !== 'android') {
         return undefined;
@@ -513,22 +542,43 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   );
 
   const titleStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(entranceProgress.value, [0, 0.25, 1], [0, 1, 1], Extrapolation.CLAMP),
+    opacity: interpolate(entranceProgress.value, [0, 0.35, 1], [0, 1, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(entranceProgress.value, [0, 0.25], [16, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(entranceProgress.value, [0, 0.35], [14, 0], Extrapolation.CLAMP) },
     ],
   }));
 
   const emptyStyle = useAnimatedStyle(() => ({
     opacity: interpolate(entranceProgress.value, [0, 0.4, 1], [0, 1, 1], Extrapolation.CLAMP),
     transform: [
-      { scale: interpolate(entranceProgress.value, [0, 0.4], [0.92, 1], Extrapolation.CLAMP) },
+      { scale: interpolate(entranceProgress.value, [0, 0.4], [0.96, 1], Extrapolation.CLAMP) },
     ],
   }));
 
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
     transform: [{ translateY: screenTranslateY.value }],
+  }));
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      retakeSwapProgress.value = isRetakeConfirming ? 1 : 0;
+      return;
+    }
+
+    retakeSwapProgress.value = withTiming(isRetakeConfirming ? 1 : 0, {
+      duration: isRetakeConfirming ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
+      easing: REVIEW_EASE,
+    });
+  }, [isRetakeConfirming, prefersReducedMotion, retakeSwapProgress]);
+
+  const retakeZoneStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(retakeSwapProgress.value, [0, 0.5, 1], [1, 0.94, 1], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateY: interpolate(retakeSwapProgress.value, [0, 0.5, 1], [0, -4, 0], Extrapolation.CLAMP),
+      },
+    ],
   }));
 
   const handleExpandCard = useCallback((cardId: string) => {
@@ -688,13 +738,15 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         ) : null}
 
         {isRetakeVisible ? (
-        <View
+        <Animated.View
           style={[
             styles.retakeZone,
             isRetakeConfirming && styles.retakeZoneConfirming,
+            retakeZoneStyle,
           ]}
           accessible={isRetakeConfirming}
           accessibilityRole={isRetakeConfirming ? 'alert' : undefined}
+          testID="review-retake-zone"
         >
           {isRetakeConfirming ? (
             <>
@@ -748,7 +800,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               <Text style={styles.retakeActionText}>Refazer deck</Text>
             </Pressable>
           )}
-        </View>
+        </Animated.View>
         ) : null}
       </ScrollView>
     </Animated.View>
@@ -758,11 +810,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   centerState: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,

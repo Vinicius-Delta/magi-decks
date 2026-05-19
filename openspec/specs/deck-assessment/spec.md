@@ -2,11 +2,11 @@
 Define the assessment deck experience from deck entry through per-card evaluation and deck completion.
 ## Requirements
 ### Requirement: Home screen displays available decks
-The system SHALL display a home screen showing two decks: "Currículo" and "Portfólio". Each deck SHALL display its current progress indicator as `{answered}/{total} itens checados` using the real deck card count. Each deck SHALL expose one primary action label based on state: "Começar" for an untouched deck, "Continuar" for a partially answered deck, and "Ver resumo" for a completed deck. A completed deck SHALL reopen the current review summary without changing saved responses, archiving results, or resetting progress. The home screen SHALL NOT expose a retake/reset action.
+The system SHALL display a home screen showing every first-class deck available in the generated deck catalog, including "Currículo", "Portfólio", and "LinkedIn". Each deck SHALL display its current progress indicator as `{answered}/{total} itens checados` using the real deck card count. Each deck SHALL expose one primary action label based on state: "Começar" for an untouched deck, "Continuar" for a partially answered deck, and "Ver resumo" for a completed deck. A completed deck SHALL reopen the current review summary without changing saved responses, archiving results, or resetting progress. The home screen SHALL NOT expose a retake/reset action.
 
 #### Scenario: User sees deck progress on home screen
 - **WHEN** the user opens the app
-- **THEN** the home screen displays "Currículo" and "Portfólio" with accurate progress indicators using real deck totals
+- **THEN** the home screen displays every available first-class deck with accurate progress indicators using real deck totals
 
 #### Scenario: User starts an untouched deck
 - **WHEN** the user activates the primary action on a deck with no saved answers

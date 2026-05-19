@@ -8,7 +8,13 @@ import { HomeScreen } from '../HomeScreen';
 import { CardScreen } from '../CardScreen';
 import { ReviewScreen } from '../ReviewScreen';
 import { getDeckById } from '../../data/decks';
-import { getArchivedResult, loadDeckState } from '../../storage/deckStorage';
+import {
+  getArchivedResult,
+  initDeckState,
+  loadDeckState,
+  markDeckCompleted,
+  saveResponse,
+} from '../../storage/deckStorage';
 import { loadMetrics } from '../../storage/metricsStorage';
 
 jest.setTimeout(20000);
@@ -72,6 +78,32 @@ function FlowHarness() {
 }
 
 describe('critical app flow', () => {
+  const reviewNavigation = {
+    navigate: jest.fn(),
+    replace: jest.fn(),
+    goBack: jest.fn(),
+    canGoBack: () => true,
+  };
+
+  async function seedCompletedReviewDeck(deckId: 'portfolio' | 'curriculo', flaggedCount = 2) {
+    const deck = getDeckById(deckId);
+    if (!deck) {
+      throw new Error(`Deck ${deckId} not found`);
+    }
+
+    await initDeckState(deckId);
+
+    for (const [index, card] of deck.cards.entries()) {
+      await saveResponse(
+        deckId,
+        card.id,
+        index < flaggedCount ? 'preciso-melhorar' : 'ja-fiz'
+      );
+    }
+
+    await markDeckCompleted(deckId);
+  }
+
   async function openDeck(getByLabelText: (matcher: RegExp | string) => unknown, actionLabel: RegExp) {
     await waitFor(() => expect(getByLabelText(actionLabel)).toBeTruthy());
     fireEvent.press(getByLabelText(actionLabel));
@@ -109,6 +141,8 @@ describe('critical app flow', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
     jest.spyOn(Animated, 'timing').mockImplementation(((value, config) => ({
       start: (callback?: (result: { finished: boolean }) => void) => {
         (value as { setValue: (next: unknown) => void }).setValue(config.toValue as unknown);
@@ -125,6 +159,8 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     expect(getByText('Escolha um deck para revisar sua candidatura, um item por vez.')).toBeTruthy();
+    expect(getByText('LinkedIn')).toBeTruthy();
+    expect(getByText('0/11 itens checados')).toBeTruthy();
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
@@ -567,6 +603,41 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByText(/Não foi possível reiniciar esta avaliação agora/i)).toBeTruthy());
     expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy();
     expect(getByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeTruthy();
+  });
+
+  it('shows the first expanded review item and retake action immediately when reduced motion is enabled', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    await seedCompletedReviewDeck('portfolio');
+
+    const { getByLabelText, getByText } = render(
+      <ReviewScreen
+        navigation={reviewNavigation as never}
+        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy();
+    expect(getByText(/Como fazer/i)).toBeTruthy();
+    expect(getByLabelText('Refazer deck')).toBeTruthy();
+  });
+
+  it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {
+    await seedCompletedReviewDeck('curriculo');
+
+    const { getByLabelText, getByText, queryByLabelText, queryByText } = render(
+      <ReviewScreen
+        navigation={reviewNavigation as never}
+        route={{ key: 'Review', name: 'Review', params: { deckId: 'curriculo' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+    expect(queryByLabelText('Refazer deck')).toBeNull();
+
+    await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 2000 });
   });
 });
 

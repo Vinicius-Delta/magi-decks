@@ -83,6 +83,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const screenTranslateY = useSharedValue(0);
   const headerEnterProgress = useSharedValue(1);
   const headerAccentOpacity = useSharedValue(0);
+  const titleEnterProgress = useSharedValue(0);
+  const prefaceEnterProgress = useSharedValue(0);
+  const menuEnterProgress = useSharedValue(0);
+  const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
   const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -164,6 +168,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         screenTranslateY.value = isReducedMotion ? 0 : 14;
         headerEnterProgress.value = isReducedMotion ? 1 : 0;
         headerAccentOpacity.value = isReducedMotion ? 0 : 0.9;
+        titleEnterProgress.value = isReducedMotion ? 1 : 0;
+        prefaceEnterProgress.value = isReducedMotion ? 1 : 0;
+        menuEnterProgress.value = isReducedMotion ? 1 : 0;
+        ruleEnterProgress.value = isReducedMotion ? 1 : 0;
         screenOpacity.value = withTiming(1, {
           duration: isReducedMotion ? 120 : 620,
           easing: BREATH_EASE,
@@ -180,6 +188,22 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           duration: isReducedMotion ? 120 : 760,
           easing: BREATH_EASE,
         });
+        titleEnterProgress.value = withDelay(
+          isReducedMotion ? 0 : 120,
+          withTiming(1, { duration: isReducedMotion ? 120 : 480, easing: BREATH_EASE })
+        );
+        menuEnterProgress.value = withDelay(
+          isReducedMotion ? 0 : 180,
+          withTiming(1, { duration: isReducedMotion ? 120 : 360, easing: BREATH_EASE })
+        );
+        prefaceEnterProgress.value = withDelay(
+          isReducedMotion ? 0 : 220,
+          withTiming(1, { duration: isReducedMotion ? 120 : 440, easing: BREATH_EASE })
+        );
+        ruleEnterProgress.value = withDelay(
+          isReducedMotion ? 0 : 320,
+          withTiming(1, { duration: isReducedMotion ? 120 : 500, easing: BREATH_EASE })
+        );
       } else if (hasLoadedOnce.current) {
         screenOpacity.value = 0;
         screenTranslateX.value = isReducedMotion ? 0 : -14;
@@ -188,6 +212,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         headerAccentOpacity.value = 0;
 
         const delay = isReducedMotion ? 0 : 120;
+
+        titleEnterProgress.value = 1;
+        prefaceEnterProgress.value = 1;
+        menuEnterProgress.value = 1;
+        ruleEnterProgress.value = 1;
 
         screenOpacity.value = withDelay(
           delay,
@@ -260,9 +289,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         try {
           await markDeckStarted(deckId);
           const metrics = await loadMetrics();
-          const otherDeck = decks.find((deck) => deck.id !== deckId);
 
-          if (otherDeck && metrics.deckCompletions[otherDeck.id] > 0) {
+          if (decks.some((deck) => deck.id !== deckId && metrics.deckCompletions[deck.id] > 0)) {
             await recordCrossDeckEngagement();
           }
 
@@ -307,9 +335,26 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       if (isReducedMotion) {
         headerEnterProgress.value = 1;
         cardEnterProgress.value = 1;
+        titleEnterProgress.value = 1;
+        prefaceEnterProgress.value = 1;
+        menuEnterProgress.value = 1;
+        ruleEnterProgress.value = 1;
       } else {
         headerEnterProgress.value = 1;
-        const cardEnterDelay = route.params?.entry === 'onboarding-first-run' ? 300 : 0;
+        titleEnterProgress.value = withTiming(1, { duration: 480, easing: BREATH_EASE });
+        menuEnterProgress.value = withDelay(
+          140,
+          withTiming(1, { duration: 360, easing: BREATH_EASE })
+        );
+        prefaceEnterProgress.value = withDelay(
+          180,
+          withTiming(1, { duration: 440, easing: BREATH_EASE })
+        );
+        ruleEnterProgress.value = withDelay(
+          280,
+          withTiming(1, { duration: 500, easing: BREATH_EASE })
+        );
+        const cardEnterDelay = route.params?.entry === 'onboarding-first-run' ? 420 : 160;
 
         cardEnterProgress.value = 0;
         if (cardEnterDelayTimeoutRef.current) {
@@ -357,6 +402,42 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     transform: [
       {
         scaleX: interpolate(headerAccentOpacity.value, [0, 0.9], [0.92, 1], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const titleTransitionStyle = useAnimatedStyle(() => ({
+    opacity: titleEnterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(titleEnterProgress.value, [0, 1], [8, 0], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const menuTransitionStyle = useAnimatedStyle(() => ({
+    opacity: menuEnterProgress.value,
+    transform: [
+      {
+        scale: interpolate(menuEnterProgress.value, [0, 1], [0.92, 1], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const prefaceTransitionStyle = useAnimatedStyle(() => ({
+    opacity: prefaceEnterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(prefaceEnterProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const ruleTransitionStyle = useAnimatedStyle(() => ({
+    opacity: ruleEnterProgress.value,
+    transform: [
+      {
+        scaleX: interpolate(ruleEnterProgress.value, [0, 1], [0.6, 1], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -450,8 +531,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       >
         <Animated.View style={[styles.header, WEB_HOME_CONTENT_FRAME, headerTransitionStyle]}>
           <View style={styles.headerTopRow}>
-            <Text style={styles.title}>Decks de diagnóstico</Text>
-            <View style={styles.menuWrap}>
+            <Animated.Text style={[styles.title, titleTransitionStyle]}>Decks de diagnóstico</Animated.Text>
+            <Animated.View style={[styles.menuWrap, menuTransitionStyle]}>
               <Pressable
                 onPress={() => setIsMenuOpen((current) => !current)}
                 style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
@@ -465,12 +546,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   <View style={styles.menuDot} />
                 </View>
               </Pressable>
-            </View>
+            </Animated.View>
           </View>
-          <Text style={styles.headerPreface}>Escolha um deck para revisar sua candidatura, um item por vez.</Text>
-          <View style={styles.headerRule}>
+          <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>Escolha um deck para revisar sua candidatura, um item por vez.</Animated.Text>
+          <Animated.View style={[styles.headerRule, ruleTransitionStyle]}>
             <Animated.View style={[styles.headerRuleAccent, headerAccentStyle]} />
-          </View>
+          </Animated.View>
         </Animated.View>
 
         <Animated.View style={[styles.deckList, WEB_HOME_CONTENT_FRAME, deckListTransitionStyle]}>
