@@ -305,7 +305,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }, []);
 
   const handleBackToHome = useCallback(() => {
-    navigation.navigate('Home');
+    navigation.replace('Home');
   }, [navigation]);
 
   const handleRetake = useCallback(() => {

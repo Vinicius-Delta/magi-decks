@@ -30,14 +30,17 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
       <Stack.Screen
         name="Onboarding"
         component={OnboardingScreen}
-        options={{
-          animation: 'none',
+        options={({ route }) => ({
+          animation: route.params?.mode === 'review' ? 'slide_from_right' : 'none',
           gestureEnabled: false,
-        }}
+        })}
       />
       <Stack.Screen
         name="Home"
         component={HomeScreen}
+        options={({ route }) => ({
+          animation: route.params?.entry === 'onboarding-first-run' ? 'none' : 'fade',
+        })}
       />
       <Stack.Screen
         name="Card"
