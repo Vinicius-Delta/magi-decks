@@ -14,30 +14,33 @@ import { loadMetrics } from '../../storage/metricsStorage';
 jest.setTimeout(20000);
 
 type TestRoute =
-  | { name: 'Home' }
+  | { name: 'Home'; params?: { entry?: 'onboarding-first-run' } }
   | { name: 'Card'; params: { deckId: string } }
   | { name: 'Review'; params: { deckId: string } };
 
 function FlowHarness() {
   const [route, setRoute] = React.useState<TestRoute>({ name: 'Home' });
 
-  const setNamedRoute = (name: TestRoute['name'], params?: { deckId: string }) => {
+  const setNamedRoute = (
+    name: TestRoute['name'],
+    params?: { deckId: string } | { entry?: 'onboarding-first-run' }
+  ) => {
     if (name === 'Card') {
-      setRoute({ name: 'Card', params: params! });
+      setRoute({ name: 'Card', params: params as { deckId: string } });
       return;
     }
 
     if (name === 'Review') {
-      setRoute({ name: 'Review', params: params! });
+      setRoute({ name: 'Review', params: params as { deckId: string } });
       return;
     }
 
-    setRoute({ name: 'Home' });
+    setRoute({ name: 'Home', params: params as { entry?: 'onboarding-first-run' } | undefined });
   };
 
   const navigation = {
-    navigate: (name: TestRoute['name'], params?: { deckId: string }) => setNamedRoute(name, params),
-    replace: (name: TestRoute['name'], params?: { deckId: string }) => setNamedRoute(name, params),
+    navigate: (name: TestRoute['name'], params?: { deckId: string } | { entry?: 'onboarding-first-run' }) => setNamedRoute(name, params),
+    replace: (name: TestRoute['name'], params?: { deckId: string } | { entry?: 'onboarding-first-run' }) => setNamedRoute(name, params),
     goBack: () => setRoute({ name: 'Home' }),
     canGoBack: () => route.name !== 'Home',
   };
@@ -63,7 +66,7 @@ function FlowHarness() {
   return (
     <HomeScreen
       navigation={navigation as never}
-      route={{ key: 'Home', name: 'Home' } as never}
+      route={{ key: 'Home', name: 'Home', params: route.params } as never}
     />
   );
 }

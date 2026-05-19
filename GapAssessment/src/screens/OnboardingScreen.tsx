@@ -26,6 +26,8 @@ import {
 } from '../theme/tokens';
 
 const SWIPE_THRESHOLD = 120;
+const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const BREATH_EXIT_EASE = Easing.bezier(0.32, 0, 0.67, 0);
 
 type OnboardingStep = {
   title: string;
@@ -56,6 +58,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [useCompactTitle, setUseCompactTitle] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
   const step = STEPS[stepIndex];
+  const completeFirstRunTransition = React.useCallback(() => {
+    setTimeout(() => {
+      navigation.replace('Home', { entry: 'onboarding-first-run' });
+    }, 220);
+  }, [navigation]);
 
   React.useEffect(() => {
     setUseCompactTitle(false);
@@ -67,8 +74,12 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
+  const screenTranslateY = useSharedValue(0);
+  const screenScale = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
   const cardTranslateX = useSharedValue(0);
+  const cardTranslateY = useSharedValue(0);
+  const cardScale = useSharedValue(1);
   const swipeTranslateX = useSharedValue(0);
 
   React.useEffect(() => {
@@ -103,20 +114,52 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       if (isReducedMotion) {
         screenOpacity.value = 1;
         screenTranslateX.value = 0;
+        screenTranslateY.value = 0;
+        screenScale.value = 1;
+        cardOpacity.value = 1;
+        cardTranslateX.value = 0;
+        cardTranslateY.value = 0;
+        cardScale.value = 1;
         return;
       }
 
       screenOpacity.value = 0;
-      screenTranslateX.value = 24;
+      screenScale.value = 1;
+      cardOpacity.value = 1;
+      cardTranslateX.value = 0;
+      cardTranslateY.value = 0;
+      cardScale.value = 1;
+      if (mode === 'review') {
+        screenTranslateX.value = 18;
+        screenTranslateY.value = 0;
+      } else {
+        screenTranslateX.value = 0;
+        screenTranslateY.value = 12;
+      }
       screenOpacity.value = withTiming(1, {
-        duration: 220,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: mode === 'review' ? 460 : 620,
+        easing: BREATH_EASE,
       });
       screenTranslateX.value = withTiming(0, {
-        duration: 220,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: mode === 'review' ? 500 : 660,
+        easing: BREATH_EASE,
       });
-    }, [isReducedMotion, screenOpacity, screenTranslateX])
+      screenTranslateY.value = withTiming(0, {
+        duration: mode === 'review' ? 500 : 660,
+        easing: BREATH_EASE,
+      });
+    }, [
+      cardOpacity,
+      cardScale,
+      cardTranslateX,
+      cardTranslateY,
+      isReducedMotion,
+      mode,
+      screenOpacity,
+      screenScale,
+      screenTranslateX,
+      screenTranslateY,
+    ])
   );
 
   const animateStepChange = React.useCallback((nextIndex: number) => {
@@ -134,29 +177,31 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
 
     const direction = nextIndex > stepIndex ? 1 : -1;
-    cardTranslateX.value = withTiming(-direction * 22, {
-      duration: 120,
-      easing: Easing.out(Easing.quad),
+    cardTranslateX.value = withTiming(-direction * 12, {
+      duration: 260,
+      easing: BREATH_EXIT_EASE,
     });
-    cardOpacity.value = withTiming(0, { duration: 120, easing: Easing.out(Easing.quad) });
+    cardOpacity.value = withTiming(0, { duration: 240, easing: BREATH_EXIT_EASE });
 
     setTimeout(() => {
-      cardTranslateX.value = direction * 22;
+      cardTranslateX.value = direction * 10;
       cardOpacity.value = 0;
       setStepIndex(nextIndex);
       cardTranslateX.value = withTiming(0, {
-        duration: 180,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        duration: 420,
+        easing: BREATH_EASE,
       });
       cardOpacity.value = withTiming(1, {
-        duration: 180,
-        easing: Easing.out(Easing.quad),
+        duration: 400,
+        easing: BREATH_EASE,
       });
       setIsAnimatingStep(false);
-    }, 130);
+    }, 280);
   }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex]);
 
   const handleNext = async () => {
+    let shouldReleaseSaving = true;
+
     setSaveError(null);
     if (!isLastStep) {
       animateStepChange(stepIndex + 1);
@@ -169,13 +214,51 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       if (mode === 'review') {
         navigation.goBack();
       } else {
-        navigation.replace('Home');
+        if (isReducedMotion) {
+          navigation.replace('Home', { entry: 'onboarding-first-run' });
+          return;
+        }
+
+        shouldReleaseSaving = false;
+        cardTranslateY.value = withTiming(-16, {
+          duration: 520,
+          easing: BREATH_EASE,
+        });
+        cardScale.value = withTiming(0.982, {
+          duration: 520,
+          easing: BREATH_EASE,
+        });
+        cardOpacity.value = withTiming(0, {
+          duration: 460,
+          easing: BREATH_EXIT_EASE,
+        });
+        screenTranslateY.value = withTiming(-8, {
+          duration: 520,
+          easing: BREATH_EASE,
+        });
+        screenScale.value = withTiming(0.995, {
+          duration: 520,
+          easing: BREATH_EASE,
+        });
+        screenOpacity.value = withTiming(0, {
+          duration: 480,
+          easing: BREATH_EXIT_EASE,
+        }, (finished) => {
+          if (finished) {
+            runOnJS(completeFirstRunTransition)();
+          } else {
+            runOnJS(setIsSaving)(false);
+          }
+        });
+        return;
       }
     } catch (error) {
       console.error('Failed to complete onboarding:', error);
       setSaveError('Não foi possível concluir agora. Tente novamente.');
     } finally {
-      setIsSaving(false);
+      if (shouldReleaseSaving) {
+        setIsSaving(false);
+      }
     }
   };
 
@@ -223,12 +306,20 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
-    transform: [{ translateX: screenTranslateX.value }],
+    transform: [
+      { translateX: screenTranslateX.value },
+      { translateY: screenTranslateY.value },
+      { scale: screenScale.value },
+    ],
   }));
 
   const cardTransitionStyle = useAnimatedStyle(() => ({
     opacity: cardOpacity.value,
-    transform: [{ translateX: cardTranslateX.value + swipeTranslateX.value }],
+    transform: [
+      { translateX: cardTranslateX.value + swipeTranslateX.value },
+      { translateY: cardTranslateY.value },
+      { scale: cardScale.value },
+    ],
   }));
 
   const nextLabelStyle = useAnimatedStyle(() => ({

@@ -29,8 +29,7 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
         name="Onboarding"
         component={OnboardingScreen}
         options={{
-          animation: 'fade_from_bottom',
-          animationDuration: 220,
+          animation: 'none',
           gestureEnabled: false,
         }}
       />
@@ -38,8 +37,7 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
         name="Home"
         component={HomeScreen}
         options={{
-          animation: 'fade',
-          animationDuration: 180,
+          animation: 'none',
         }}
       />
       <Stack.Screen

@@ -34,7 +34,7 @@ describe('onboarding flow conformance', () => {
 
     fireEvent.press(getByLabelText('Começar diagnóstico'));
 
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home'));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home', { entry: 'onboarding-first-run' }));
     await expect(hasSeenOnboarding()).resolves.toBe(true);
   });
 

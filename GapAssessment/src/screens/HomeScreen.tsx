@@ -65,7 +65,9 @@ function withAlpha(hex: string, alpha: number) {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
-export function HomeScreen({ navigation }: HomeScreenProps) {
+const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+
+export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const [deckStates, setDeckStates] = useState<Record<string, DeckState>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -75,7 +77,12 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
+  const screenTranslateY = useSharedValue(0);
+  const headerEnterProgress = useSharedValue(1);
+  const headerAccentOpacity = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
+  const hasConsumedFirstRunEntry = useRef(false);
+  const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardEnterProgress = useSharedValue(0);
   const card1PressScale = useSharedValue(1);
   const card1PressOpacity = useSharedValue(1);
@@ -144,19 +151,56 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
     useCallback(() => {
       loadAllStates();
 
-      if (hasLoadedOnce.current) {
+      const isFirstRunEntry =
+        route.params?.entry === 'onboarding-first-run' && !hasConsumedFirstRunEntry.current;
+
+      if (isFirstRunEntry) {
+        hasConsumedFirstRunEntry.current = true;
         screenOpacity.value = 0;
-        screenTranslateX.value = -16;
+        screenTranslateX.value = 0;
+        screenTranslateY.value = isReducedMotion ? 0 : 14;
+        headerEnterProgress.value = isReducedMotion ? 1 : 0;
+        headerAccentOpacity.value = isReducedMotion ? 0 : 0.9;
         screenOpacity.value = withTiming(1, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
+          duration: isReducedMotion ? 120 : 620,
+          easing: BREATH_EASE,
+        });
+        screenTranslateY.value = withTiming(0, {
+          duration: isReducedMotion ? 120 : 700,
+          easing: BREATH_EASE,
+        });
+        headerAccentOpacity.value = withTiming(0, {
+          duration: isReducedMotion ? 120 : 1100,
+          easing: BREATH_EASE,
+        });
+        headerEnterProgress.value = withTiming(1, {
+          duration: isReducedMotion ? 120 : 760,
+          easing: BREATH_EASE,
+        });
+      } else if (hasLoadedOnce.current) {
+        screenOpacity.value = 0;
+        screenTranslateX.value = isReducedMotion ? 0 : -14;
+        screenTranslateY.value = 0;
+        headerEnterProgress.value = 1;
+        headerAccentOpacity.value = 0;
+        screenOpacity.value = withTiming(1, {
+          duration: isReducedMotion ? 120 : 280,
+          easing: BREATH_EASE,
         });
         screenTranslateX.value = withTiming(0, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
+          duration: isReducedMotion ? 120 : 320,
+          easing: BREATH_EASE,
         });
       }
-    }, [loadAllStates, screenOpacity, screenTranslateX])
+    }, [
+      headerAccentOpacity,
+      isReducedMotion,
+      loadAllStates,
+      route.params?.entry,
+      screenOpacity,
+      screenTranslateX,
+      screenTranslateY,
+    ])
   );
 
   const getProgress = useCallback((deckId: string) => {
@@ -196,8 +240,8 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
       const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
 
       if (!isReducedMotion) {
-        scale.value = withTiming(0.96, { duration: 100, easing: Easing.out(Easing.quad) });
-        opacity.value = withTiming(0.85, { duration: 100, easing: Easing.out(Easing.quad) });
+        scale.value = withTiming(0.972, { duration: 170, easing: BREATH_EASE });
+        opacity.value = withTiming(0.88, { duration: 170, easing: BREATH_EASE });
       }
 
       setTimeout(async () => {
@@ -216,10 +260,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           console.error('Failed to handle deck press:', error);
           setLoadError('Não foi possível abrir este deck agora. Tente novamente.');
           scale.value = withSpring(1, { stiffness: 300, damping: 28 });
-          opacity.value = withTiming(1, { duration: 150 });
+          opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
           setIsNavigating(false);
         }
-      }, isReducedMotion ? 0 : 120);
+      }, isReducedMotion ? 0 : 180);
     },
     [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale]
   );
@@ -237,19 +281,38 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   );
 
   useEffect(() => {
+    return () => {
+      if (cardEnterDelayTimeoutRef.current) {
+        clearTimeout(cardEnterDelayTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
       hasLoadedOnce.current = true;
 
       if (isReducedMotion) {
+        headerEnterProgress.value = 1;
         cardEnterProgress.value = 1;
       } else {
-        cardEnterProgress.value = withTiming(1, {
-          duration: 500,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
+        headerEnterProgress.value = 1;
+        const cardEnterDelay = route.params?.entry === 'onboarding-first-run' ? 300 : 0;
+
+        cardEnterProgress.value = 0;
+        if (cardEnterDelayTimeoutRef.current) {
+          clearTimeout(cardEnterDelayTimeoutRef.current);
+        }
+        cardEnterDelayTimeoutRef.current = setTimeout(() => {
+          cardEnterProgress.value = withTiming(1, {
+            duration: route.params?.entry === 'onboarding-first-run' ? 1200 : 820,
+            easing: BREATH_EASE,
+          });
+          cardEnterDelayTimeoutRef.current = null;
+        }, cardEnterDelay);
       }
     }
-  }, [isLoading, loadError, isReducedMotion, cardEnterProgress]);
+  }, [cardEnterProgress, isLoading, isReducedMotion, loadError, route.params?.entry]);
 
   const card1Style = useAnimatedStyle(() => ({
     opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.55], [0, 1], Extrapolation.CLAMP),
@@ -261,17 +324,47 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
   }));
 
   const card2Style = useAnimatedStyle(() => ({
-    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.12, 0.65], [0, 1], Extrapolation.CLAMP),
+    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.08, 0.52], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(cardEnterProgress.value, [0.12, 0.65], [18, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.12, 0.65], [1.2, 0], Extrapolation.CLAMP)}deg` },
+      { translateY: interpolate(cardEnterProgress.value, [0.08, 0.52], [14, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.08, 0.52], [0.8, 0], Extrapolation.CLAMP)}deg` },
       { scale: card2PressScale.value },
     ],
   }));
 
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
-    transform: [{ translateX: screenTranslateX.value }],
+    transform: [
+      { translateX: screenTranslateX.value },
+      { translateY: screenTranslateY.value },
+    ],
+  }));
+
+  const headerAccentStyle = useAnimatedStyle(() => ({
+    opacity: headerAccentOpacity.value,
+    transform: [
+      {
+        scaleX: interpolate(headerAccentOpacity.value, [0, 0.9], [0.92, 1], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const headerTransitionStyle = useAnimatedStyle(() => ({
+    opacity: headerEnterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(headerEnterProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP),
+      },
+    ],
+  }));
+
+  const deckListTransitionStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(cardEnterProgress.value, [0, 0.25], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateY: interpolate(cardEnterProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP),
+      },
+    ],
   }));
 
   useFocusEffect(
@@ -343,7 +436,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
         contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.header, WEB_HOME_CONTENT_FRAME]}>
+        <Animated.View style={[styles.header, WEB_HOME_CONTENT_FRAME, headerTransitionStyle]}>
           <View style={styles.headerTopRow}>
             <Text style={styles.title}>Decks de diagnóstico</Text>
             <View style={styles.menuWrap}>
@@ -363,10 +456,12 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
             </View>
           </View>
           <Text style={styles.headerPreface}>Escolha um deck para revisar sua candidatura, um item por vez.</Text>
-          <View style={styles.headerRule} />
-        </View>
+          <View style={styles.headerRule}>
+            <Animated.View style={[styles.headerRuleAccent, headerAccentStyle]} />
+          </View>
+        </Animated.View>
 
-        <View style={[styles.deckList, WEB_HOME_CONTENT_FRAME]}>
+        <Animated.View style={[styles.deckList, WEB_HOME_CONTENT_FRAME, deckListTransitionStyle]}>
           {decks.map((deck, index) => {
             const progress = getProgress(deck.id);
             const completed = isCompleted(deck.id);
@@ -442,7 +537,7 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
               </Animated.View>
             );
           })}
-        </View>
+        </Animated.View>
       </ScrollView>
     </Animated.View>
   );
@@ -613,6 +708,11 @@ const styles = StyleSheet.create({
   headerRule: {
     height: 1,
     backgroundColor: COLORS.borderSoft,
+    overflow: 'hidden',
+  },
+  headerRuleAccent: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: COLORS.successFill,
   },
   headerPreface: {
     fontSize: TYPE_SCALE.body,
@@ -770,4 +870,3 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 });
-
