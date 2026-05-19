@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, useWindowDimensions, AccessibilityInfo } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Dimensions, useWindowDimensions, AccessibilityInfo } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -26,6 +26,7 @@ import {
   ZERO_INSETS,
 } from '../theme/tokens';
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const SWIPE_THRESHOLD = 120;
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const BREATH_EXIT_EASE = Easing.bezier(0.32, 0, 0.67, 0);
@@ -190,27 +191,30 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
 
     const direction = nextIndex > stepIndex ? 1 : -1;
-    cardTranslateX.value = withTiming(-direction * 12, {
-      duration: 260,
-      easing: BREATH_EXIT_EASE,
+    const flyX = -direction * SCREEN_WIDTH * 0.5;
+
+    swipeTranslateX.value = 0;
+    cardTranslateX.value = withTiming(flyX, {
+      duration: 180,
+      easing: Easing.bezier(0.4, 0, 1, 1),
     });
-    cardOpacity.value = withTiming(0, { duration: 240, easing: BREATH_EXIT_EASE });
+    cardOpacity.value = withTiming(0, { duration: 150, easing: Easing.out(Easing.quad) });
 
     setTimeout(() => {
-      cardTranslateX.value = direction * 10;
+      cardTranslateX.value = -flyX * 0.6;
       cardOpacity.value = 0;
       setStepIndex(nextIndex);
       cardTranslateX.value = withTiming(0, {
-        duration: 420,
+        duration: 220,
         easing: BREATH_EASE,
       });
       cardOpacity.value = withTiming(1, {
-        duration: 400,
-        easing: BREATH_EASE,
+        duration: 160,
+        easing: Easing.out(Easing.quad),
       });
       setIsAnimatingStep(false);
-    }, 280);
-  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex]);
+    }, 100);
+  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
 
   const handleNext = async () => {
     let shouldReleaseSaving = true;
