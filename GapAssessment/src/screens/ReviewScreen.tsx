@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   ScrollView,
   BackHandler,
   Platform,
-  AccessibilityInfo,
   type LayoutChangeEvent,
 } from 'react-native';
 import { useRef } from 'react';
@@ -29,6 +28,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
@@ -72,7 +72,7 @@ const ReviewItem = React.memo(function ReviewItem({
   const [expandedBodyHeight, setExpandedBodyHeight] = useState(0);
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
-  const reviewItemBackgroundColor = itemNumber % 2 === 1 ? '#fef9f1' : '#f9f4eb';
+  const reviewItemToneStyle = itemNumber % 2 === 1 ? styles.reviewItemToneOdd : styles.reviewItemToneEven;
 
   const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
   const handleExpandedBodyLayout = useCallback((event: LayoutChangeEvent) => {
@@ -144,13 +144,13 @@ const ReviewItem = React.memo(function ReviewItem({
         !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
         !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
         !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
+        reviewItemToneStyle,
         shellStyle,
       ]}
     >
       <Pressable
         style={({ pressed }) => [
           styles.reviewItem,
-          { backgroundColor: reviewItemBackgroundColor },
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
           !isFeatured && pressed && styles.pressed,
@@ -282,7 +282,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
-  const [isReducedMotion, setIsReducedMotion] = useState<boolean | null>(null);
+  const isReducedMotion = useReducedMotionPreference(null);
   const [isRetakeConfirming, setIsRetakeConfirming] = useState(false);
   const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
   const [retakeError, setRetakeError] = useState<string | null>(null);
@@ -295,6 +295,13 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const retakeSwapProgress = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const prefersReducedMotion = isReducedMotion !== false;
+  const scrollContentStyle = useMemo(
+    () => ({
+      paddingTop: insets.top + SPACING.sm,
+      paddingBottom: insets.bottom + SPACING.section,
+    }),
+    [insets.bottom, insets.top]
+  );
   const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -417,33 +424,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   useEffect(() => {
     const timeout = setTimeout(() => setShowSkeleton(true), 280);
     return () => clearTimeout(timeout);
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then((enabled) => {
-          if (isMounted) {
-            setIsReducedMotion(enabled);
-          }
-        })
-        .catch(() => {
-          if (isMounted) {
-            setIsReducedMotion(false);
-          }
-        });
-    }
-
-    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
-      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
-      : null;
-
-    return () => {
-      isMounted = false;
-      subscription?.remove?.();
-    };
   }, []);
 
   useEffect(() => {
@@ -632,13 +612,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     >
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: insets.top + SPACING.sm,
-            paddingBottom: insets.bottom + SPACING.section,
-          },
-        ]}
+        contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerContainer}>
@@ -1127,10 +1101,10 @@ const styles = StyleSheet.create({
     marginTop: -72,
     marginHorizontal: 0,
   },
-  reviewItemStackedOdd: {
+  reviewItemToneOdd: {
     backgroundColor: '#fef9f1',
   },
-  reviewItemStackedEven: {
+  reviewItemToneEven: {
     backgroundColor: '#f9f4eb',
   },
   itemMetaRow: {

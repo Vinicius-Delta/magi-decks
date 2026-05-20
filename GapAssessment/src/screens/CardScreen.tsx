@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useCallback, useContext } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useMemo } from 'react';
 import {
-  AccessibilityInfo,
   View,
   Text,
   StyleSheet,
@@ -29,6 +28,8 @@ import { getDeckById } from '../data/decks';
 import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -47,7 +48,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [screenError, setScreenError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const isReducedMotion = useReducedMotionPreference() === true;
   const [useCompactAffirmation, setUseCompactAffirmation] = useState(false);
   const [answeredCount, setAnsweredCount] = useState(0);
 
@@ -71,33 +72,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
     hintOpacity.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) });
   }, [answeredCount, hintOpacity, isReducedMotion]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then((enabled) => {
-          if (isMounted) {
-            setIsReducedMotion(enabled);
-          }
-        })
-        .catch(() => {
-          if (isMounted) {
-            setIsReducedMotion(false);
-          }
-        });
-    }
-
-    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
-      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
-      : null;
-
-    return () => {
-      isMounted = false;
-      subscription?.remove?.();
-    };
-  }, []);
 
   const handleBackNavigation = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -158,6 +132,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenVerticalInset = Math.max(SPACING.xxl, Math.round(windowHeight * 0.025));
   const screenBottomInset = Math.round(windowHeight * 0.025);
   const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
+  const cardStackContainerStyle = useMemo(() => ({ height: cardStackHeight }), [cardStackHeight]);
+  const cardStackSurfaceStyle = useMemo(
+    () => ({ minHeight: cardStackHeight, maxHeight: cardStackHeight }),
+    [cardStackHeight]
+  );
+  const webCardCursorStyle = useMemo(
+    () => Platform.select({
+      web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
+      default: {},
+    }),
+    [isAnimating, isDragging]
+  );
 
   useEffect(() => {
     setUseCompactAffirmation(false);
@@ -550,21 +536,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         </Pressable>
       </View>
 
-      <View style={[styles.cardStackContainer, { height: cardStackHeight }]}>
+      <View style={[styles.cardStackContainer, cardStackContainerStyle]}> 
         <View testID="card-stack-back-secondary" style={styles.decorativeCardBack} />
         <View testID="card-stack-back-primary" style={styles.decorativeCardFront} />
         <GestureDetector gesture={panGesture}>
-          {/* @ts-expect-error sharedTransitionTag is not yet in Reanimated v4 type definitions */}
           <Animated.View
-            sharedTransitionTag={Platform.OS === 'ios' ? `deckCard-${deckId}` : undefined}
+            {...getSharedTransitionProps(`deckCard-${deckId}`)}
             style={[
               styles.card,
-              { minHeight: cardStackHeight, maxHeight: cardStackHeight },
+              cardStackSurfaceStyle,
               cardAnimatedStyle,
-              Platform.select({
-                web: { cursor: isAnimating || isDragging ? 'grabbing' : 'grab' } as any,
-                default: {},
-              }),
+              webCardCursorStyle,
             ]}
             {...Platform.select({
               web: {

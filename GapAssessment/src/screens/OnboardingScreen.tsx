@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Dimensions, useWindowDimensions, AccessibilityInfo } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Dimensions, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -15,6 +15,7 @@ import Animated, {
 import { useFocusEffect } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { OnboardingScreenProps } from '../navigation/types';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import {
   COLORS,
@@ -55,7 +56,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const isReducedMotion = useReducedMotionPreference() === true;
   const [isAnimatingStep, setIsAnimatingStep] = useState(false);
   const [useCompactTitle, setUseCompactTitle] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
@@ -83,33 +84,6 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const cardTranslateY = useSharedValue(0);
   const cardScale = useSharedValue(1);
   const swipeTranslateX = useSharedValue(0);
-
-  React.useEffect(() => {
-    let isMounted = true;
-
-    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then((enabled: boolean) => {
-          if (isMounted) {
-            setIsReducedMotion(enabled);
-          }
-        })
-        .catch(() => {
-          if (isMounted) {
-            setIsReducedMotion(false);
-          }
-        });
-    }
-
-    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
-      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
-      : null;
-
-    return () => {
-      isMounted = false;
-      subscription?.remove?.();
-    };
-  }, []);
 
   useFocusEffect(
     React.useCallback(() => {

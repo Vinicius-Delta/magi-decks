@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  AccessibilityInfo,
   Platform,
 } from 'react-native';
 import Animated, {
@@ -26,6 +25,9 @@ import type { DeckState } from '../types';
 import { loadDeckState, markDeckStarted } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { WEB_HOME_CONTENT_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, useTopOffsetStyle } from '../theme/layout';
+import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import {
   COLORS,
   FONT_WEIGHT,
@@ -34,37 +36,8 @@ import {
   TYPE_SCALE,
   ZERO_INSETS,
   FONT_FAMILIES,
+  withAlpha,
 } from '../theme/tokens';
-
-const WEB_HOME_CONTENT_FRAME = Platform.OS === 'web' && typeof document !== 'undefined'
-  ? ({
-      width: 'calc(100vw - 48px)',
-      maxWidth: 432,
-    } as any)
-  : null;
-const WEB_STRETCH_CARD = Platform.OS === 'web' && typeof document !== 'undefined'
-  ? ({
-      width: '100%',
-      minWidth: 0,
-    } as any)
-  : null;
-const WEB_SHRINK_FLEX_CHILD = Platform.OS === 'web' && typeof document !== 'undefined'
-  ? ({
-      minWidth: 0,
-    } as any)
-  : null;
-
-function withAlpha(hex: string, alpha: number) {
-  const normalized = hex.replace('#', '');
-  const value = normalized.length === 3
-    ? normalized.split('').map((char) => `${char}${char}`).join('')
-    : normalized;
-  const red = Number.parseInt(value.slice(0, 2), 16);
-  const green = Number.parseInt(value.slice(2, 4), 16);
-  const blue = Number.parseInt(value.slice(4, 6), 16);
-
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-}
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -75,7 +48,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [deckStates, setDeckStates] = useState<Record<string, DeckState>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const screenOpacity = useSharedValue(1);
@@ -125,33 +98,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then((enabled) => {
-          if (isMounted) {
-            setIsReducedMotion(enabled);
-          }
-        })
-        .catch(() => {
-          if (isMounted) {
-            setIsReducedMotion(false);
-          }
-        });
-    }
-
-    const subscription = typeof AccessibilityInfo.addEventListener === 'function'
-      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
-      : null;
-
-    return () => {
-      isMounted = false;
-      subscription?.remove?.();
-    };
   }, []);
 
   useFocusEffect(
@@ -315,9 +261,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }),
     [insets.top, insets.bottom]
   );
+  const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
   const menuOverlayFrameStyle = React.useMemo(
-    () => [styles.menuOverlayFrame, WEB_HOME_CONTENT_FRAME, { top: scrollContentStyle.paddingTop }],
-    [scrollContentStyle.paddingTop]
+    () => [styles.menuOverlayFrame, WEB_HOME_CONTENT_FRAME, menuOverlayTopStyle],
+    [menuOverlayTopStyle]
   );
 
   useEffect(() => {
@@ -582,8 +529,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             return (
               <Animated.View
                 key={deck.id}
-                // @ts-expect-error sharedTransitionTag is not yet in Reanimated v4 type definitions
-                sharedTransitionTag={Platform.OS === 'ios' ? `deckCard-${deck.id}` : undefined}
+                {...getSharedTransitionProps(`deckCard-${deck.id}`)}
                 style={[styles.deckCardWrap, cardAnimStyle]}
               >
                 <View style={[styles.deckStackLayer, styles.deckStackLayerBack, stackLayerStyle]} />

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, type DimensionValue } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -17,8 +17,15 @@ interface LoadingPlaceholderProps {
   variant: LoadingVariant;
 }
 
-function ShimmerLine({ width, delay = 0 }: { width: DimensionValue; delay?: number }) {
+const HEADER_LINE_WIDTHS: Record<LoadingVariant, DimensionValue[]> = {
+  home: ['42%', '72%', '46%', '54%'],
+  card: ['78%', '92%', '46%', '54%'],
+  review: ['42%', '72%', '42%', '42%'],
+};
+
+function ShimmerLine({ width }: { width: DimensionValue }) {
   const shimmer = useSharedValue(0);
+  const widthStyle = useMemo(() => ({ width }), [width]);
 
   useEffect(() => {
     shimmer.value = withRepeat(
@@ -36,7 +43,7 @@ function ShimmerLine({ width, delay = 0 }: { width: DimensionValue; delay?: numb
     ),
   }));
 
-  return <Animated.View style={[styles.line, { width }, style]} />;
+  return <Animated.View style={[styles.line, widthStyle, style]} />;
 }
 
 function PlaceholderLine({ width }: { width: DimensionValue }) {
@@ -63,6 +70,8 @@ const VARIANT_MESSAGES: Record<LoadingVariant, string[]> = {
 
 export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps) {
   const displayMessage = message ?? VARIANT_MESSAGES[variant][0];
+  const headerLineWidths = HEADER_LINE_WIDTHS[variant];
+
   return (
     <View style={styles.container}>
       <View style={styles.headerBlock}>
@@ -70,10 +79,9 @@ export function LoadingPlaceholder({ message, variant }: LoadingPlaceholderProps
           <View style={styles.eyebrow} />
           <View style={styles.counterCapsule} />
         </View>
-        <PlaceholderLine width={variant === 'card' ? '78%' : '42%'} />
-        <PlaceholderLine width={variant === 'card' ? '92%' : '72%'} />
-        <PlaceholderLine width={variant === 'review' ? '42%' : '46%'} />
-        <PlaceholderLine width={variant === 'review' ? '42%' : '54%'} />
+        {headerLineWidths.map((width, index) => (
+          <PlaceholderLine key={`header-${index}`} width={width} />
+        ))}
         <View style={styles.headerRule} />
       </View>
 

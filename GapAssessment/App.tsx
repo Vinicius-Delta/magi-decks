@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
@@ -14,9 +14,9 @@ import {
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
+import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
 
-const WEB_CONTENT_MAX_WIDTH = 480;
 const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
 
 const navigationTheme = {
@@ -45,35 +45,11 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
   render() {
     if (this.state.error) {
       return (
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: COLORS.canvas,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 24,
-          }}
-        >
-          <Text
-            style={{
-              color: COLORS.text,
-              fontSize: 18,
-              fontWeight: '700',
-              marginBottom: 12,
-              textAlign: 'center',
-            }}
-          >
+        <View style={styles.errorShell}>
+          <Text style={styles.errorTitle}>
             The app hit a startup error.
           </Text>
-          <Text
-            selectable
-            style={{
-              color: COLORS.textSecondary,
-              fontSize: 14,
-              lineHeight: 20,
-              textAlign: 'center',
-            }}
-          >
+          <Text selectable style={styles.errorMessage}>
             {this.state.error.message}
           </Text>
         </View>
@@ -87,6 +63,10 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
   const [initialRouteName, setInitialRouteName] = React.useState<'Onboarding' | 'Home' | null>(null);
+  const webAppContentWidthStyle = useMemo(
+    () => getWebOnlyStyle({ maxWidth: Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) }),
+    [windowWidth]
+  );
   const [fontsLoaded, fontError] = useFonts({
     WorkSans_400Regular,
     WorkSans_500Medium,
@@ -150,7 +130,7 @@ export default function App() {
   }, []);
 
   if ((!fontsLoaded && !fontError) || initialRouteName === null) {
-    return <View style={{ flex: 1, backgroundColor: COLORS.canvas }} />;
+    return <View style={styles.loadingShell} />;
   }
 
   return (
@@ -161,7 +141,7 @@ export default function App() {
             style={[
               styles.appContent,
               Platform.OS === 'web' && styles.webAppContent,
-              Platform.OS === 'web' && { maxWidth: Math.min(windowWidth, WEB_CONTENT_MAX_WIDTH) },
+              webAppContentWidthStyle,
             ]}
           >
             <ShaderBackground />
@@ -181,6 +161,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.canvas,
   },
+  loadingShell: {
+    flex: 1,
+    backgroundColor: COLORS.canvas,
+  },
   appContent: {
     flex: 1,
     zIndex: 1,
@@ -189,7 +173,27 @@ const styles = StyleSheet.create({
   },
   webAppContent: {
     width: '100%',
-    maxWidth: WEB_CONTENT_MAX_WIDTH,
+    maxWidth: WEB_APP_CONTENT_MAX_WIDTH,
     alignSelf: 'center',
+  },
+  errorShell: {
+    flex: 1,
+    backgroundColor: COLORS.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  errorTitle: {
+    color: COLORS.text,
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  errorMessage: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: 'center',
   },
 });

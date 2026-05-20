@@ -9,8 +9,9 @@
     "web": "expo start --web",
     "generate:decks": "node ./scripts/generate-decks.cjs",
     "test": "jest --runInBand",
+    "typecheck": "tsc --noEmit",
     "test:critical": "jest --runInBand src/storage/__tests__ src/screens/__tests__/criticalPath.test.tsx",
-    "release:check": "npm run test:critical && npx expo install --check"
+    "release:check": "npm run typecheck && npm run test:critical && npx expo install --check"
   },
   "dependencies": {
     "@expo-google-fonts/work-sans": "^0.4.2",
