@@ -65,16 +65,22 @@ const HOME_CARD_THEMES = {
 const HOME_CARD_STATUS = {
   curriculo: {
     new: 'Novo',
-    review: 'Revisar',
+    review: 'Revisar >',
   },
   portfolio: {
     new: 'Novo',
-    review: 'Revisar',
+    review: 'Revisar >',
   },
   linkedin: {
     new: 'Novo',
-    review: 'Revisar',
+    review: 'Revisar >',
   },
+} as const;
+
+const HOME_CARD_SUBTITLES = {
+  curriculo: 'Meu currículo abre portas',
+  portfolio: 'Meus cases mostram meu impacto',
+  linkedin: 'Meu LinkedIn me ajuda a ser encontrado',
 } as const;
 
 const HOME_CARD_VARIANTS = [
@@ -670,6 +676,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
             const cardStatus =
               HOME_CARD_STATUS[deck.id as keyof typeof HOME_CARD_STATUS] ?? HOME_CARD_STATUS.curriculo;
+            const cardSubtitle =
+              HOME_CARD_SUBTITLES[deck.id as keyof typeof HOME_CARD_SUBTITLES] ?? HOME_CARD_SUBTITLES.curriculo;
             const cardVariant = HOME_CARD_VARIANTS[2];
             const actionLabel = completed
               ? 'Ver resumo'
@@ -717,15 +725,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     <View style={styles.deckTopRow}>
                       <View
                         style={[
-                          styles.deckStatusPill,
-                          cardVariant.statusPill,
+                          styles.deckCountPill,
                           {
                             backgroundColor: withAlpha(cardTheme.accent, 0.12),
-                            borderColor: withAlpha(cardTheme.accent, 0.22),
                           },
+                          { borderColor: withAlpha(cardTheme.accent, 0.18) },
                         ]}
                       >
-                        <Text style={[styles.deckStatusText, { color: cardTheme.accent }]}>
+                        <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
                           {`${progress.answered}/${progress.total}`}
                         </Text>
                       </View>
@@ -736,21 +743,19 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
                     <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
                       <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
+                      <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
                       {statusLabel ? (
-                        <View
+                        <Text
                           style={[
-                            styles.deckStatusPill,
+                            styles.deckStatusLink,
                             cardVariant.statusPill,
                             {
-                              backgroundColor: withAlpha(cardTheme.accent, 0.12),
-                              borderColor: withAlpha(cardTheme.accent, 0.22),
+                              color: cardTheme.accent,
                             },
                           ]}
                         >
-                          <Text style={[styles.deckStatusText, { color: cardTheme.accent }]}>
-                            {statusLabel}
-                          </Text>
-                        </View>
+                          {statusLabel}
+                        </Text>
                       ) : null}
                     </View>
                   </View>
@@ -1016,23 +1021,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     zIndex: 1,
   },
-  deckStatusPill: {
-    minWidth: 60,
-    minHeight: 28,
+  deckCountPill: {
+    alignSelf: 'flex-start',
+    minHeight: 30,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    alignItems: 'center',
+    backgroundColor: withAlpha(COLORS.surface, 0.94),
     justifyContent: 'center',
     overflow: 'hidden',
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.03,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
-  deckStatusText: {
+  deckStatusLink: {
     fontSize: TYPE_SCALE.sm,
     lineHeight: 18,
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: 0,
+    alignSelf: 'flex-start',
   },
   deckDivider: {
     display: 'none',
@@ -1048,6 +1059,14 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
     zIndex: 1,
   },
+  deckCount: {
+    marginTop: 0,
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.semibold,
+    letterSpacing: 0,
+    fontFamily: FONT_FAMILIES.semibold,
+    lineHeight: 18,
+  },
   deckTitle: {
     fontSize: 28,
     lineHeight: 34,
@@ -1055,6 +1074,15 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -0.6,
     color: COLORS.ink,
+  },
+  deckSubtitle: {
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    letterSpacing: 0,
+    color: withAlpha(COLORS.ink, 0.62),
+    maxWidth: 260,
   },
   deckRule: {
     height: 1,
