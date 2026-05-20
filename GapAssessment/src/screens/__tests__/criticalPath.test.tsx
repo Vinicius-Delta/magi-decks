@@ -158,9 +158,9 @@ describe('critical app flow', () => {
     const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    expect(getByText('Escolha um deck para revisar sua candidatura, um item por vez.')).toBeTruthy();
+    expect(getByText('Escolha um deck e revise sua candidatura, item por item.')).toBeTruthy();
     expect(getByText('LinkedIn')).toBeTruthy();
-    expect(getByText('0/11 itens checados')).toBeTruthy();
+    expect(getByText('0/11')).toBeTruthy();
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
@@ -225,8 +225,8 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText('Voltar ao início'));
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    expect(getByText('10/10 itens checados')).toBeTruthy();
-    expect(getByText('Ver resumo')).toBeTruthy();
+    expect(getByText('10/10')).toBeTruthy();
+    expect(queryByText('Ver resumo')).toBeNull();
     expect(queryByLabelText('Refazer deck')).toBeNull();
 
     await expect(loadMetrics()).resolves.toEqual({
@@ -252,7 +252,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     fireEvent.press(getByTestId('card-header-progress-tap-target'));
 
-    await waitFor(() => expect(getByText('2/12 itens checados')).toBeTruthy());
+    await waitFor(() => expect(getByText('2/12')).toBeTruthy());
 
     await openDeck(getByLabelText, /Continuar deck Curr/i);
 
@@ -556,7 +556,7 @@ describe('critical app flow', () => {
       });
     });
 
-    await waitFor(() => expect(getByText('0/12 itens checados')).toBeTruthy());
+    await waitFor(() => expect(getByText('0/12')).toBeTruthy());
   });
 
   it('keeps the saved review result when the user cancels retake from review', async () => {

@@ -41,6 +41,175 @@ import {
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
+const HOME_CARD_THEMES = {
+  curriculo: {
+    surface: COLORS.curriculoSurface,
+    surfaceMuted: COLORS.curriculoSurfaceMuted,
+    border: COLORS.curriculoBorder,
+    accent: COLORS.curriculoAccent,
+  },
+  portfolio: {
+    surface: COLORS.portfolioSurface,
+    surfaceMuted: COLORS.portfolioSurfaceMuted,
+    border: COLORS.portfolioBorder,
+    accent: COLORS.portfolioAccent,
+  },
+  linkedin: {
+    surface: COLORS.linkedinSurface,
+    surfaceMuted: COLORS.linkedinSurfaceMuted,
+    border: COLORS.linkedinBorder,
+    accent: COLORS.linkedinAccent,
+  },
+} as const;
+
+const HOME_CARD_STATUS = {
+  curriculo: {
+    new: 'Novo',
+    review: 'Revisar',
+  },
+  portfolio: {
+    new: 'Novo',
+    review: 'Revisar',
+  },
+  linkedin: {
+    new: 'Novo',
+    review: 'Revisar',
+  },
+} as const;
+
+const HOME_CARD_VARIANTS = [
+  {
+    shell: {
+      backgroundColor: COLORS.surface,
+      borderColor: withAlpha(COLORS.borderSoft, 0.8),
+      transform: [{ rotate: '-0.8deg' }],
+    },
+    main: {
+      paddingTop: SPACING.xl,
+      gap: SPACING.xl,
+    },
+    body: {
+      gap: SPACING.sm,
+    },
+    countPill: {
+      borderRadius: RADII.sm,
+    },
+    statusPill: {
+      alignSelf: 'flex-start',
+    },
+    title: {
+      letterSpacing: -0.8,
+    },
+    divider: {
+      display: 'none',
+    },
+  },
+  {
+    shell: {
+      backgroundColor: COLORS.paperSinged,
+      borderColor: withAlpha(COLORS.borderSoft, 0.95),
+    },
+    main: {
+      paddingHorizontal: SPACING.xxl,
+      gap: SPACING.md,
+    },
+    body: {
+      gap: SPACING.md,
+    },
+    countPill: {
+      borderRadius: RADII.pill,
+    },
+    statusPill: {
+      alignSelf: 'center',
+    },
+    title: {
+      fontSize: 26,
+      lineHeight: 32,
+    },
+    divider: {
+      display: 'none',
+    },
+  },
+  {
+    shell: {
+      backgroundColor: COLORS.paperBurn,
+      borderColor: withAlpha(COLORS.heavyRule, 0.1),
+    },
+    main: {
+      paddingBottom: SPACING.xxl,
+      gap: SPACING.compact,
+    },
+    body: {
+      gap: SPACING.compact,
+    },
+    countPill: {
+      borderRadius: RADII.md,
+    },
+    statusPill: {
+      alignSelf: 'flex-start',
+    },
+    title: {
+      fontSize: 27,
+      lineHeight: 33,
+    },
+    divider: {
+      display: 'none',
+    },
+  },
+  {
+    shell: {
+      backgroundColor: COLORS.successSurface,
+      borderColor: withAlpha(COLORS.successFill, 0.24),
+    },
+    main: {
+      minHeight: 156,
+      gap: SPACING.sm,
+    },
+    body: {
+      gap: SPACING.sm,
+    },
+    countPill: {
+      borderRadius: RADII.pill,
+    },
+    statusPill: {
+      alignSelf: 'flex-start',
+    },
+    title: {
+      fontSize: 29,
+      lineHeight: 35,
+    },
+    divider: {
+      display: 'none',
+    },
+  },
+  {
+    shell: {
+      backgroundColor: COLORS.surface,
+      borderColor: withAlpha(COLORS.ink, 0.12),
+    },
+    main: {
+      paddingTop: SPACING.xxl,
+      gap: SPACING.xl,
+    },
+    body: {
+      gap: SPACING.md,
+    },
+    countPill: {
+      borderRadius: RADII.sm,
+    },
+    statusPill: {
+      alignSelf: 'flex-end',
+    },
+    title: {
+      fontSize: 26,
+      lineHeight: 31,
+    },
+    divider: {
+      display: 'none',
+    },
+  },
+] as const;
+
 
 
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
@@ -204,14 +373,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
     return Object.keys(deckStates[deckId]?.answers ?? {}).length >= deck.cards.length;
   }, [deckStates]);
-
-  const getActionLabel = useCallback((deckId: string) => {
-    const progress = getProgress(deckId);
-
-    if (progress.answered === 0) return 'Começar';
-    if (progress.answered >= progress.total && progress.total > 0) return 'Ver resumo';
-    return 'Continuar';
-  }, [getProgress]);
 
   const handleDeckPress = useCallback(
     async (deckId: string, index: number) => {
@@ -495,7 +656,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               </Pressable>
             </Animated.View>
           </View>
-          <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>Escolha um deck para revisar sua candidatura, um item por vez.</Animated.Text>
+          <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>Escolha um deck e revise sua candidatura, item por item.</Animated.Text>
           <Animated.View style={[styles.headerRule, ruleTransitionStyle]}>
             <Animated.View style={[styles.headerRuleAccent, headerAccentStyle]} />
           </Animated.View>
@@ -505,39 +666,37 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           {decks.map((deck, index) => {
             const progress = getProgress(deck.id);
             const completed = isCompleted(deck.id);
-            const actionLabel = getActionLabel(deck.id);
+            const cardTheme =
+              HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+            const cardStatus =
+              HOME_CARD_STATUS[deck.id as keyof typeof HOME_CARD_STATUS] ?? HOME_CARD_STATUS.curriculo;
+            const cardVariant = HOME_CARD_VARIANTS[2];
+            const actionLabel = completed
+              ? 'Ver resumo'
+              : progress.answered === 0
+                ? 'Começar'
+                : 'Continuar';
+            const statusLabel = completed ? cardStatus.review : progress.answered === 0 ? cardStatus.new : null;
             const cardAnimStyle = index === 0 ? card1Style : card2Style;
             const cardSurfaceStyle = completed
-              ? styles.deckCardCompleted
-              : index === 0
-                ? styles.deckCardWarm
-                : styles.deckCardLight;
-            const stackLayerStyle = completed
-              ? styles.stackLayerCompleted
-              : index === 0
-                ? styles.stackLayerWarm
-                : styles.stackLayerLight;
-            const ordinalStyle = completed
-              ? styles.deckOrdinalCompleted
-              : index === 0
-                ? styles.deckOrdinalWarm
-                : styles.deckOrdinalLight;
-            const actionTextStyle = completed
-              ? styles.deckActionTextCompleted
-              : styles.deckActionText;
-
+              ? {
+                  backgroundColor: cardTheme.surfaceMuted,
+                  borderColor: cardTheme.border,
+                }
+              : {
+                  backgroundColor: cardTheme.surface,
+                  borderColor: cardTheme.border,
+                };
             return (
               <Animated.View
                 key={deck.id}
                 {...getSharedTransitionProps(`deckCard-${deck.id}`)}
                 style={[styles.deckCardWrap, cardAnimStyle]}
               >
-                <View style={[styles.deckStackLayer, styles.deckStackLayerBack, stackLayerStyle]} />
-                <View style={[styles.deckStackLayer, styles.deckStackLayerMiddle, stackLayerStyle]} />
-
                 <Pressable
                   style={({ pressed }) => [
                     styles.deckCard,
+                    cardVariant.shell,
                     WEB_STRETCH_CARD,
                     cardSurfaceStyle,
                     pressed && styles.deckMainPressed,
@@ -551,30 +710,48 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     ? `${progress.answered} de ${progress.total} itens checados. Abre o resumo atual sem alterar suas respostas.`
                     : `${progress.answered} de ${progress.total} itens checados neste deck.`}
                 >
-                  <View style={styles.deckMain}>
-                    <View style={styles.deckOrdinalColumn}>
-                      <Text style={[styles.deckOrdinal, ordinalStyle]}>
-                        {String(index + 1).padStart(2, '0')}
-                      </Text>
-                    </View>
-
-                    <View style={styles.deckDivider} />
-
-                    <View style={[styles.deckBody, WEB_SHRINK_FLEX_CHILD]}>
-                      <View>
-                        <Text style={styles.deckTitle}>{deck.title}</Text>
-                        <Text style={styles.deckCount}>
-                          {`${progress.answered}/${progress.total} itens checados`}
+                  <View style={[styles.deckMain, cardVariant.main]}>
+                    <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
+                      {String(index + 1).padStart(2, '0')}
+                    </Text>
+                    <View style={styles.deckTopRow}>
+                      <View
+                        style={[
+                          styles.deckStatusPill,
+                          cardVariant.statusPill,
+                          {
+                            backgroundColor: withAlpha(cardTheme.accent, 0.12),
+                            borderColor: withAlpha(cardTheme.accent, 0.22),
+                          },
+                        ]}
+                      >
+                        <Text style={[styles.deckStatusText, { color: cardTheme.accent }]}>
+                          {`${progress.answered}/${progress.total}`}
                         </Text>
                       </View>
-
-                      <View>
-                        <View style={styles.deckRule} />
-                        <View style={styles.deckActionRow}>
-                          <Text style={[styles.deckActionTextBase, actionTextStyle]}>{actionLabel}</Text>
-                          <Text style={[styles.deckActionArrow, actionTextStyle]}>›</Text>
-                        </View>
+                      <View style={styles.deckArrowButton}>
+                        <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
                       </View>
+                    </View>
+
+                    <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
+                      <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
+                      {statusLabel ? (
+                        <View
+                          style={[
+                            styles.deckStatusPill,
+                            cardVariant.statusPill,
+                            {
+                              backgroundColor: withAlpha(cardTheme.accent, 0.12),
+                              borderColor: withAlpha(cardTheme.accent, 0.22),
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.deckStatusText, { color: cardTheme.accent }]}>
+                            {statusLabel}
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
                   </View>
                 </Pressable>
@@ -660,8 +837,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.screen,
   },
   header: {
-    marginBottom: SPACING.screen,
-    gap: SPACING.md,
+    marginBottom: SPACING.block,
+    gap: SPACING.sm,
   },
   headerTopRow: {
     position: 'relative',
@@ -685,14 +862,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   menuButton: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    backgroundColor: COLORS.paperBurn,
+    borderColor: withAlpha(COLORS.borderSoft, 0.8),
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.045,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
   },
   menuButtonPressed: {
     opacity: 0.84,
@@ -708,19 +890,24 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.textSecondary,
+    backgroundColor: COLORS.emberGlow,
   },
   menuPanel: {
     position: 'absolute',
-    top: 40,
+    top: 46,
     right: 0,
     minWidth: 196,
-    borderRadius: RADII.lg,
+    borderRadius: RADII.soft,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: withAlpha(COLORS.borderSoft, 0.82),
     backgroundColor: COLORS.surface,
     zIndex: 20,
     overflow: 'hidden',
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
   },
   menuItem: {
     minHeight: 46,
@@ -731,7 +918,7 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.borderSoft,
   },
   menuItemPressed: {
-    backgroundColor: COLORS.paperBurn,
+    backgroundColor: COLORS.infoSurface,
   },
   menuItemText: {
     color: COLORS.text,
@@ -742,17 +929,19 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: TYPE_SCALE.heroTitle,
-    fontWeight: FONT_WEIGHT.bold,
+    fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -1.2,
-    lineHeight: 40,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.6,
+    lineHeight: 38,
     flex: 1,
   },
   headerRule: {
-    height: 1,
-    backgroundColor: COLORS.borderSoft,
+    height: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperSinged,
     overflow: 'hidden',
+    marginTop: SPACING.sm,
   },
   headerRuleAccent: {
     ...StyleSheet.absoluteFillObject,
@@ -764,153 +953,138 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.regular,
     lineHeight: 22,
-    maxWidth: 340,
+    maxWidth: 320,
   },
   deckList: {
-    gap: SPACING.xl,
+    gap: SPACING.lg,
   },
   deckCardWrap: {
     position: 'relative',
-    paddingBottom: SPACING.xxl,
-  },
-  deckStackLayer: {
-    position: 'absolute',
-    top: 0,
-    bottom: SPACING.xl,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    pointerEvents: 'none',
-  },
-  deckStackLayerBack: {
-    right: SPACING.lg,
-    left: SPACING.lg,
-    opacity: 0.64,
-    transform: [{ translateY: SPACING.xl }],
-    zIndex: 1,
-  },
-  deckStackLayerMiddle: {
-    right: SPACING.sm,
-    left: SPACING.sm,
-    opacity: 0.86,
-    transform: [{ translateY: SPACING.md }],
-    zIndex: 2,
-  },
-  stackLayerWarm: {
-    backgroundColor: COLORS.paperSinged,
-    borderColor: withAlpha(COLORS.ash, 0.16),
-  },
-  stackLayerLight: {
-    backgroundColor: COLORS.ritualPause,
-    borderColor: withAlpha(COLORS.ash, 0.14),
-  },
-  stackLayerCompleted: {
-    backgroundColor: withAlpha(COLORS.successSurface, 0.78),
-    borderColor: withAlpha(COLORS.successFill, 0.2),
+    paddingBottom: SPACING.sm,
   },
   deckCard: {
     position: 'relative',
-    borderRadius: RADII.xl,
+    borderRadius: RADII.softCard,
     borderWidth: 1,
     overflow: 'hidden',
     zIndex: 3,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.045,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 1,
   },
   deckCardWarm: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.ember,
+    borderColor: withAlpha(COLORS.emberGlow, 0.18),
   },
   deckCardLight: {
-    backgroundColor: COLORS.ritualPause,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: '#AFC4A9',
+    borderColor: withAlpha(COLORS.emberGlow, 0.16),
   },
   deckCardCompleted: {
     backgroundColor: COLORS.successSurface,
-    borderColor: withAlpha(COLORS.successFill, 0.35),
+    borderColor: withAlpha(COLORS.successFill, 0.28),
   },
   deckMain: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    paddingHorizontal: SPACING.xl,
-    paddingVertical: SPACING.xxl,
-    minHeight: 158,
+    position: 'relative',
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xl,
+    minHeight: 148,
     gap: SPACING.lg,
   },
   deckMainPressed: {
     opacity: 0.88,
     transform: [{ scale: 0.985 }],
   },
-  deckOrdinalColumn: {
-    width: 48,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-    paddingTop: SPACING.xs,
+  deckNumberGhost: {
+    position: 'absolute',
+    right: -10,
+    bottom: -20,
+    fontSize: 112,
+    lineHeight: 112,
+    color: withAlpha(COLORS.surface, 0.28),
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -4,
+    zIndex: 0,
   },
-  deckOrdinal: {
-    fontSize: TYPE_SCALE.section,
-    lineHeight: 26,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -0.4,
+  deckTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 1,
   },
-  deckOrdinalWarm: {
-    color: COLORS.ink,
+  deckStatusPill: {
+    minWidth: 60,
+    minHeight: 28,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xxs,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  deckOrdinalLight: {
-    color: COLORS.textSecondary,
-  },
-  deckOrdinalCompleted: {
-    color: COLORS.emberGlow,
+  deckStatusText: {
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: 0,
   },
   deckDivider: {
+    display: 'none',
     width: 1,
     alignSelf: 'stretch',
     backgroundColor: COLORS.borderSoft,
   },
   deckBody: {
     flex: 1,
-    justifyContent: 'space-between',
-    minHeight: 118,
+    justifyContent: 'flex-start',
+    minHeight: 74,
+    paddingTop: 0,
+    gap: SPACING.xs,
+    zIndex: 1,
   },
   deckTitle: {
-    fontSize: TYPE_SCALE.section,
-    lineHeight: 28,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -0.5,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.6,
     color: COLORS.ink,
-  },
-  deckCount: {
-    marginTop: SPACING.sm,
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.regular,
-    letterSpacing: 0.2,
-    fontFamily: FONT_FAMILIES.regular,
-    color: COLORS.textMuted,
   },
   deckRule: {
     height: 1,
-    marginTop: SPACING.xl,
-    backgroundColor: withAlpha(COLORS.borderSoft, 0.9),
-  },
-  deckActionRow: {
-    marginTop: SPACING.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  deckActionTextBase: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.5,
-  },
-  deckActionText: {
-    color: COLORS.ink,
-  },
-  deckActionTextCompleted: {
-    color: COLORS.emberGlow,
+    marginTop: SPACING.lg,
+    backgroundColor: withAlpha(COLORS.borderSoft, 0.62),
   },
   deckActionArrow: {
-    fontSize: TYPE_SCALE.section,
-    lineHeight: 22,
+    fontSize: 17,
+    lineHeight: 34,
+    fontFamily: FONT_FAMILIES.medium,
+    fontWeight: FONT_WEIGHT.medium,
+    textAlign: 'center',
+    color: COLORS.ink,
+  },
+  deckArrowButton: {
+    width: 40,
+    height: 40,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.borderSoft, 0.8),
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.045,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
+    overflow: 'hidden',
   },
 });
+
+
