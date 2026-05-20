@@ -65,15 +65,15 @@ const HOME_CARD_THEMES = {
 const HOME_CARD_STATUS = {
   curriculo: {
     new: 'Novo',
-    review: 'Revisar >',
+    review: 'Revisar',
   },
   portfolio: {
     new: 'Novo',
-    review: 'Revisar >',
+    review: 'Revisar',
   },
   linkedin: {
     new: 'Novo',
-    review: 'Revisar >',
+    review: 'Revisar',
   },
 } as const;
 
@@ -747,7 +747,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       {statusLabel ? (
                         <Text
                           style={[
-                            styles.deckStatusLink,
+                            styles.deckStatusInfo,
                             cardVariant.statusPill,
                             {
                               color: cardTheme.accent,
@@ -1037,7 +1037,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
   },
-  deckStatusLink: {
+  deckStatusInfo: {
     fontSize: TYPE_SCALE.sm,
     lineHeight: 18,
     fontWeight: FONT_WEIGHT.semibold,
