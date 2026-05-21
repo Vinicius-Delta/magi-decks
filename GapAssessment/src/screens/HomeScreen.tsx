@@ -47,7 +47,6 @@ const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
 const CARD_BREATH_DURATION_MS = 9200;
 const CARD_BREATH_DEBUG_DURATION_MS = 18000;
 const CARD_BREATH_STAGGER_MS = 520;
-const CARD_2_MOTION_DURATION_MS = 6400;
 
 const HOME_CARD_THEMES = {
   curriculo: {
@@ -596,18 +595,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         -1,
         true
       );
-    const createCard2Loop = () =>
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: CARD_2_MOTION_DURATION_MS * 0.52, easing: Easing.inOut(Easing.quad) }),
-          withTiming(0, { duration: CARD_2_MOTION_DURATION_MS * 0.48, easing: Easing.inOut(Easing.quad) })
-        ),
-        -1,
-        false
-      );
 
     card1Breath.value = createBreathLoop();
-    card2Motion.value = withDelay(CARD_BREATH_STAGGER_MS, createCard2Loop());
+    card2Motion.value = withDelay(CARD_BREATH_STAGGER_MS, createBreathLoop());
     card3Breath.value = withDelay(CARD_BREATH_STAGGER_MS * 2, createBreathLoop());
   }, [card1Breath, card2Motion, card3Breath, isLoading, isReducedMotion, loadError, showCardAnimationDebug]);
 
@@ -622,30 +612,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   }));
 
   const card2Style = useAnimatedStyle(() => ({
-    opacity:
-      card2PressOpacity.value *
-      interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
+    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
     transform: [
-      {
-        translateX:
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [-10, 14, -8], Extrapolation.CLAMP),
-      },
-      {
-        translateY:
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [8, -10, 6], Extrapolation.CLAMP),
-      },
-      {
-        rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [-1.8, 0, 1.8], Extrapolation.CLAMP)}deg`,
-      },
-      {
-        scale:
-          card2PressScale.value *
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) *
-          interpolate(card2Motion.value, [0, 0.5, 1], [1.01, 1.05, 1.02], Extrapolation.CLAMP),
-      },
+      { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -668,12 +640,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card2GradientStyle = useAnimatedStyle(() => ({
     opacity:
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 1], Extrapolation.CLAMP) *
-      interpolate(card2Motion.value, [0, 0.5, 1], [0.82, 1, 0.84], Extrapolation.CLAMP),
+      interpolate(card2Motion.value, [0, 1], [0.78, 1], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-16, 10, -14], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-12, 16, -10], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(card2Motion.value, [0, 0.5, 1], [-3.0, 0, 3.0], Extrapolation.CLAMP)}deg` },
-      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [1.03, 1.13, 1.05], Extrapolation.CLAMP) },
+      { translateX: interpolate(card2Motion.value, [0, 1], [-18, 16], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 1], [-14, 14], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(card2Motion.value, [0, 1], [-3.2, 3.2], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(card2Motion.value, [0, 1], [1.04, 1.16], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -698,9 +670,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.62], Extrapolation.CLAMP) *
       interpolate(card2Motion.value, [0, 0.5, 1], [0.62, 1, 0.68], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-22, 18, -20], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [24, -28, 20], Extrapolation.CLAMP) },
-      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [0.92, 1.18, 0.96], Extrapolation.CLAMP) },
+      { translateX: interpolate(card2Motion.value, [0, 1], [-24, 24], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 1], [28, -36], Extrapolation.CLAMP) },
+      { scale: interpolate(card2Motion.value, [0, 1], [0.9, 1.2], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -731,9 +703,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.54], Extrapolation.CLAMP) *
       interpolate(card2Motion.value, [0, 0.5, 1], [0.3, 0.74, 0.34], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [72, -78, 64], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-60, 62, -56], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(card2Motion.value, [0, 0.5, 1], [72, 84, 72], Extrapolation.CLAMP)}deg` },
+      { translateX: interpolate(card2Motion.value, [0, 1], [72, -78], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 1], [-60, 60], Extrapolation.CLAMP) },
+      { rotate: '84deg' },
     ],
   }));
 
@@ -1071,21 +1043,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       style={styles.deckGradientFill}
                     />
                   </Animated.View>
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.deckCardSweep,
-                      index === 1 ? card2SweepStyle : null,
-                      isDebugCard && styles.deckCardGradientDebug,
-                    ]}
-                  >
-                    <LinearGradient
-                      colors={cardGradientRecipe.sweepColors}
-                      start={cardGradientRecipe.baseStart}
-                      end={cardGradientRecipe.baseEnd}
-                      style={styles.deckGradientFill}
-                    />
-                  </Animated.View>
                   {!isDebugCard ? (
                     <Animated.View
                       pointerEvents="none"
@@ -1383,15 +1340,6 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   deckCardGradientDebug: {},
-  deckCardSweep: {
-    position: 'absolute',
-    top: -42,
-    right: -42,
-    bottom: -42,
-    left: -42,
-    borderRadius: RADII.softCard + 42,
-    opacity: 0.54,
-  },
   deckGradientFill: {
     ...StyleSheet.absoluteFillObject,
   },
