@@ -16,7 +16,6 @@ import Animated, {
   withDelay,
   withSequence,
   withRepeat,
-  runOnJS,
   interpolate,
   Extrapolation,
   Easing,
@@ -44,9 +43,6 @@ import {
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
-const CARD_BREATH_DURATION_MS = 9200;
-const CARD_BREATH_DEBUG_DURATION_MS = 18000;
-const CARD_BREATH_STAGGER_MS = 520;
 
 const HOME_CARD_THEMES = {
   curriculo: {
@@ -95,14 +91,14 @@ const HOME_CARD_GRADIENT_RECIPES = {
   },
   portfolio: {
     baseColors: [
-      withAlpha(COLORS.portfolioAccent, 0.38),
-      withAlpha(COLORS.portfolioSurface, 0.13),
+      withAlpha(COLORS.portfolioAccent, 0.35),
+      withAlpha(COLORS.portfolioSurface, 0.11),
       withAlpha(COLORS.portfolioSurface, 0.63),
     ] as const,
     baseStart: { x: 0.12, y: 0.02 },
     baseEnd: { x: 0.82, y: 1 },
     glowColors: [
-      withAlpha(COLORS.portfolioAccent, 0.32),
+      withAlpha(COLORS.portfolioAccent, 0.28),
       withAlpha(COLORS.portfolioAccent, 0.10),
       'transparent',
     ] as const,
@@ -110,9 +106,9 @@ const HOME_CARD_GRADIENT_RECIPES = {
     glowEnd: { x: 0.72, y: 0.94 },
     sweepColors: [
       'transparent',
-      withAlpha(COLORS.surface, 0.20),
-      withAlpha(COLORS.portfolioAccent, 0.24),
-      withAlpha(COLORS.surface, 0.20),
+      withAlpha(COLORS.surface, 0.17),
+      withAlpha(COLORS.portfolioAccent, 0.22),
+      withAlpha(COLORS.surface, 0.17),
       'transparent',
     ] as const,
   },
@@ -309,7 +305,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -318,7 +313,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const titleEnterProgress = useSharedValue(0);
   const prefaceEnterProgress = useSharedValue(0);
   const menuEnterProgress = useSharedValue(0);
-  const menuOpenProgress = useSharedValue(0);
   const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
@@ -588,17 +582,24 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       return;
     }
 
-    const breathDuration = showCardAnimationDebug ? CARD_BREATH_DEBUG_DURATION_MS : CARD_BREATH_DURATION_MS;
-    const createBreathLoop = () =>
-      withRepeat(
-        withTiming(1, { duration: breathDuration, easing: GRADIENT_DRIFT_EASE }),
-        -1,
-        true
-      );
-
-    card1Breath.value = createBreathLoop();
-    card2Motion.value = withDelay(CARD_BREATH_STAGGER_MS, createBreathLoop());
-    card3Breath.value = withDelay(CARD_BREATH_STAGGER_MS * 2, createBreathLoop());
+    card1Breath.value = withRepeat(
+      withTiming(1, { duration: showCardAnimationDebug ? 18000 : 9200, easing: GRADIENT_DRIFT_EASE }),
+      -1,
+      true
+    );
+    card2Motion.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: showCardAnimationDebug ? 4200 : 3800, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0, { duration: showCardAnimationDebug ? 4200 : 3800, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+    card3Breath.value = withRepeat(
+      withTiming(1, { duration: showCardAnimationDebug ? 26000 : 13800, easing: GRADIENT_DRIFT_EASE }),
+      -1,
+      true
+    );
   }, [card1Breath, card2Motion, card3Breath, isLoading, isReducedMotion, loadError, showCardAnimationDebug]);
 
   const card1Style = useAnimatedStyle(() => ({
@@ -755,38 +756,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ],
   }));
 
-  const menuButtonTransitionStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        scale: interpolate(menuOpenProgress.value, [0, 1], [1, 0.96], Extrapolation.CLAMP),
-      },
-      {
-        rotate: `${interpolate(menuOpenProgress.value, [0, 1], [0, 10], Extrapolation.CLAMP)}deg`,
-      },
-    ],
-  }));
-
-  const menuOverlayTransitionStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(menuOpenProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(menuOpenProgress.value, [0, 1], [-6, 0], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-
-  const menuPanelTransitionStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(menuOpenProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(menuOpenProgress.value, [0, 1], [-4, 0], Extrapolation.CLAMP),
-      },
-      {
-        scale: interpolate(menuOpenProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-
   const prefaceTransitionStyle = useAnimatedStyle(() => ({
     opacity: prefaceEnterProgress.value,
     transform: [
@@ -836,36 +805,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }, [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale])
   );
 
-  useEffect(() => {
-    if (showCardAnimationDebug) {
-      setIsMenuOpen(false);
-      setIsMenuVisible(false);
-      menuOpenProgress.value = 0;
-      return;
-    }
-
-    if (isMenuOpen) {
-      setIsMenuVisible(true);
-      menuOpenProgress.value = isReducedMotion
-        ? 1
-        : withTiming(1, { duration: 220, easing: BREATH_EASE });
-      return;
-    }
-
-    if (!isMenuVisible) {
-      menuOpenProgress.value = 0;
-      return;
-    }
-
-    menuOpenProgress.value = isReducedMotion
-      ? 0
-      : withTiming(0, { duration: 160, easing: BREATH_EASE }, (finished) => {
-          if (finished && menuOpenProgress.value === 0) {
-            runOnJS(setIsMenuVisible)(false);
-          }
-        });
-  }, [isMenuOpen, isMenuVisible, isReducedMotion, menuOpenProgress, showCardAnimationDebug]);
-
   const handleOpenTutorial = useCallback(() => {
     setIsMenuOpen(false);
     navigation.navigate('Onboarding', { mode: 'review' });
@@ -895,8 +834,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
-      {isMenuVisible && !showCardAnimationDebug ? (
-        <Animated.View style={[styles.menuOverlay, styles.boxNonePointerEvents, menuOverlayTransitionStyle]}>
+      {isMenuOpen && !showCardAnimationDebug ? (
+        <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
           <Pressable
             style={styles.menuDismissLayer}
             onPress={() => setIsMenuOpen(false)}
@@ -905,7 +844,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           />
           <View style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
             <View style={styles.menuOverlayAnchor}>
-              <Animated.View style={[styles.menuPanel, menuPanelTransitionStyle]}>
+              <View style={styles.menuPanel}>
                 <Pressable
                   onPress={handleOpenTutorial}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
@@ -914,10 +853,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 >
                   <Text style={styles.menuItemText}>Rever tutorial</Text>
                 </Pressable>
-              </Animated.View>
+              </View>
             </View>
           </View>
-        </Animated.View>
+        </View>
       ) : null}
       <ScrollView
         style={styles.container}
@@ -933,8 +872,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   onPress={() => setIsMenuOpen((current) => !current)}
                   style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-                  accessibilityState={{ expanded: isMenuOpen }}
+                  accessibilityLabel="Abrir menu"
                   hitSlop={10}
                 >
                   <View style={styles.menuDotsRow} accessible={false}>
@@ -1356,7 +1294,7 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(COLORS.emberGlow, 0.18),
   },
   deckCardLight: {
-    backgroundColor: withAlpha(COLORS.ember, 0.8),
+    backgroundColor: '#AFC4A9',
     borderColor: withAlpha(COLORS.emberGlow, 0.16),
   },
   deckCardCompleted: {
