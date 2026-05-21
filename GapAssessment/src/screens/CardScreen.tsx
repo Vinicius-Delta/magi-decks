@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  Dimensions,
   BackHandler,
   Platform,
   useWindowDimensions,
@@ -29,10 +28,7 @@ import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
@@ -127,6 +123,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const cardNumberText = String(currentIndex + 1).padStart(2, '0');
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, 480) : windowWidth;
+  const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenHorizontalInset = Math.round(foregroundWidth * 0.05);
   const screenVerticalInset = Math.max(SPACING.xxl, Math.round(windowHeight * 0.025));
   const screenBottomInset = Math.round(windowHeight * 0.025);
@@ -272,7 +269,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         return;
       }
 
-      const undoOffset = Math.min(SCREEN_WIDTH * 0.18, 72);
+      const undoOffset = Math.min(foregroundWidth * 0.18, 72);
       translateX.value = previousResponse === 'ja-fiz' ? undoOffset : -undoOffset;
       cardOpacity.value = 0;
       setCurrentIndex(currentIndex - 1);
@@ -295,7 +292,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     } finally {
       setIsUndoSubmitting(false);
     }
-  }, [cardOpacity, currentIndex, deck, deckId, isAnimating, isReducedMotion, isUndoSubmitting, translateX]);
+  }, [cardOpacity, currentIndex, deck, deckId, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, translateX]);
 
   const handleResponse = useCallback(
     (response: CardResponse) => {
@@ -307,7 +304,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         return;
       }
 
-      const flyX = response === 'ja-fiz' ? SCREEN_WIDTH * 1.4 : -SCREEN_WIDTH * 1.4;
+      const flyX = response === 'ja-fiz' ? foregroundWidth * 1.4 : -foregroundWidth * 1.4;
       translateX.value = withTiming(flyX, { duration: 180, easing: Easing.bezier(0.4, 0, 1, 1) });
       cardOpacity.value = withTiming(
         0,
@@ -317,7 +314,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         }
       );
     },
-    [currentCard, isAnimating, isReducedMotion, isUndoSubmitting, doSaveAndAdvance, translateX, cardOpacity]
+    [currentCard, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, doSaveAndAdvance, translateX, cardOpacity]
   );
 
   const animateSwipe = useCallback(
@@ -337,9 +334,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         })
         .onEnd((e) => {
           runOnJS(setIsDragging)(false);
-          if (e.translationX > SWIPE_THRESHOLD) {
+          if (e.translationX > swipeThreshold) {
             runOnJS(animateSwipe)('right');
-          } else if (e.translationX < -SWIPE_THRESHOLD) {
+          } else if (e.translationX < -swipeThreshold) {
             runOnJS(animateSwipe)('left');
           } else {
             translateX.value = withSpring(0, {
@@ -363,9 +360,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         })
         .onEnd((e) => {
           runOnJS(setIsDragging)(false);
-          if (e.translationX > SWIPE_THRESHOLD) {
+          if (e.translationX > swipeThreshold) {
             runOnJS(animateSwipe)('right');
-          } else if (e.translationX < -SWIPE_THRESHOLD) {
+          } else if (e.translationX < -swipeThreshold) {
             runOnJS(animateSwipe)('left');
           } else {
             translateX.value = withSpring(0, {
@@ -386,7 +383,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       {
         rotate: `${interpolate(
           isWeb ? 0 : translateX.value,
-          [-SCREEN_WIDTH * 0.5, 0, SCREEN_WIDTH * 0.5],
+          [-foregroundWidth * 0.5, 0, foregroundWidth * 0.5],
           [-1.2, 0, 1.2],
           Extrapolation.CLAMP
         )}deg`,
@@ -398,7 +395,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const jaFizStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       translateX.value,
-      [0, SWIPE_THRESHOLD],
+      [0, swipeThreshold],
       [0, 1],
       Extrapolation.CLAMP
     ),
@@ -407,7 +404,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const precisoMelhorarStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       translateX.value,
-      [-SWIPE_THRESHOLD, 0],
+      [-swipeThreshold, 0],
       [1, 0],
       Extrapolation.CLAMP
     ),
@@ -846,7 +843,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8DDD0',
+    borderColor: COLORS.borderSoft,
     zIndex: 3,
     shadowColor: COLORS.shadow,
     shadowOpacity: 0.035,
@@ -874,7 +871,7 @@ const styles = StyleSheet.create({
     right: -14,
     fontSize: 120,
     lineHeight: 120,
-    color: 'rgba(244, 236, 224, 0.75)',
+    color: withAlpha(COLORS.paperBurn, 0.75),
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -4.5,
@@ -983,8 +980,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   jaFizButton: {
-    backgroundColor: '#D2E3D2',
-    borderColor: '#BCD2BC',
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
     borderWidth: 1,
   },
   buttonTextPrimary: {

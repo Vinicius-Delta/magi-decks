@@ -28,7 +28,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
   answer: CardAnswer;
@@ -39,7 +39,7 @@ const REVIEW_ENTER_MS = 220;
 const REVIEW_EXIT_MS = 160;
 const REVIEW_HEADER_LEAD_MS = 110;
 const REVIEW_CARD_STAGGER_MS = 70;
-const REVIEW_AUTO_EXPAND_DELAY_MS = 140;
+const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
 const REVIEW_FOCUS_DELAY_MS = 40;
 
 interface ReviewItemProps {
@@ -152,15 +152,19 @@ const ReviewItem = React.memo(function ReviewItem({
           styles.reviewItem,
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
-          !isFeatured && pressed && styles.pressed,
+          pressed && styles.pressed,
         ]}
-        onPress={isFeatured ? undefined : handlePress}
+        onPress={handlePress}
         hitSlop={12}
         accessibilityRole="button"
-        accessibilityLabel={`Detalhes do item ${card.affirmacao}`}
+        accessibilityLabel={
+          isFeatured
+            ? `Minimizar item ${card.affirmacao}`
+            : `Detalhes do item ${card.affirmacao}`
+        }
         accessibilityHint={
           isFeatured
-            ? 'Este é o item em destaque da revisão. Toque no título para minimizar.'
+            ? 'Recolhe este cartão mantendo os demais na mesma posição.'
             : 'Traz este item para frente e revela a orientação completa.'
         }
         accessibilityState={{ expanded: isFeatured }}
@@ -177,24 +181,9 @@ const ReviewItem = React.memo(function ReviewItem({
             <Text style={styles.itemIndexEyebrow}>ITEM {cardNumberText}</Text>
           )}
         </View>
-        {isFeatured ? (
-          <Pressable
-            onPress={handlePress}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`Minimizar item ${card.affirmacao}`}
-            accessibilityHint="Recolhe este cartão mantendo os demais na mesma posição."
-            style={({ pressed }) => [styles.itemHeaderPressable, pressed && styles.pressed]}
-          >
-            <View style={styles.itemHeader}>
-              <Text style={styles.itemTitle}>{card.affirmacao}</Text>
-            </View>
-          </Pressable>
-        ) : (
-          <View style={styles.itemHeader}>
-            <Text style={styles.itemTitle}>{card.affirmacao}</Text>
-          </View>
-        )}
+        <View style={styles.itemHeader}>
+          <Text style={styles.itemTitle}>{card.affirmacao}</Text>
+        </View>
 
         {isDetailMounted ? (
           <Animated.View style={[styles.accordionWrap, accordionBodyStyle]}>
@@ -1095,10 +1084,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 0,
   },
   reviewItemToneOdd: {
-    backgroundColor: '#fef9f1',
+    backgroundColor: COLORS.surface,
   },
   reviewItemToneEven: {
-    backgroundColor: '#f9f4eb',
+    backgroundColor: COLORS.ritualPause,
   },
   itemMetaRow: {
     flexDirection: 'row',
@@ -1113,9 +1102,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.md,
-  },
-  itemHeaderPressable: {
-    alignSelf: 'stretch',
   },
   itemEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -1177,7 +1163,7 @@ const styles = StyleSheet.create({
     right: -14,
     fontSize: 120,
     lineHeight: 120,
-    color: 'rgba(244, 236, 224, 0.75)',
+    color: withAlpha(COLORS.paperBurn, 0.75),
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -4.5,

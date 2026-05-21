@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Dimensions, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -27,8 +27,6 @@ import {
   ZERO_INSETS,
 } from '../theme/tokens';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const SWIPE_THRESHOLD = 120;
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const BREATH_EXIT_EASE = Easing.bezier(0.32, 0, 0.67, 0);
 
@@ -52,7 +50,7 @@ const STEPS: OnboardingStep[] = [
 
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
-  const { height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [stepIndex, setStepIndex] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -73,6 +71,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const isLastStep = stepIndex === STEPS.length - 1;
   const bottomPadding = useMemo(() => insets.bottom + SPACING.xxl, [insets.bottom]);
   const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
+  const swipeThreshold = Math.round(windowWidth * 0.3);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -163,7 +162,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
 
     const direction = nextIndex > stepIndex ? 1 : -1;
-    const flyX = direction * SCREEN_WIDTH * 0.5;
+    const flyX = direction * windowWidth * 0.5;
 
     swipeTranslateX.value = 0;
     cardTranslateX.value = withTiming(flyX, {
@@ -186,7 +185,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       });
       setIsAnimatingStep(false);
     }, 100);
-  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
+  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX, windowWidth]);
 
   const handleNext = async () => {
     let shouldReleaseSaving = true;
@@ -283,9 +282,9 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     .onEnd((e) => {
       const nextDisabled = isAnimatingStep || isSaving;
       const prevDisabled = !canGoBack || isAnimatingStep || isSaving;
-      if (e.translationX > SWIPE_THRESHOLD && !nextDisabled) {
+      if (e.translationX > swipeThreshold && !nextDisabled) {
         runOnJS(handleSwipeDirection)('right');
-      } else if (e.translationX < -SWIPE_THRESHOLD && !prevDisabled) {
+      } else if (e.translationX < -swipeThreshold && !prevDisabled) {
         runOnJS(handleSwipeDirection)('left');
       }
       swipeTranslateX.value = withSpring(0, {
@@ -316,7 +315,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const nextLabelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       swipeTranslateX.value,
-      [0, SWIPE_THRESHOLD],
+      [0, swipeThreshold],
       [0, 1],
       Extrapolation.CLAMP
     ),
@@ -326,7 +325,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     opacity: canGoBack
       ? interpolate(
           swipeTranslateX.value,
-          [-SWIPE_THRESHOLD, 0],
+          [-swipeThreshold, 0],
           [1, 0],
           Extrapolation.CLAMP
         )
@@ -486,7 +485,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8DDD0',
+    borderColor: COLORS.borderSoft,
     zIndex: 3,
     shadowColor: COLORS.shadow,
     shadowOpacity: 0.035,
@@ -635,8 +634,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   primaryButton: {
-    backgroundColor: '#D2E3D2',
-    borderColor: '#BCD2BC',
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
   },
   primaryButtonText: {
     color: COLORS.ink,
