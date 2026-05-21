@@ -27,7 +27,6 @@ import { getDeckById } from '../data/decks';
 import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
-import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
@@ -288,7 +287,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [retakeError, setRetakeError] = useState<string | null>(null);
   const [isFlaggedListVisible, setIsFlaggedListVisible] = useState(true);
   const [isRetakeVisible, setIsRetakeVisible] = useState(false);
-  const [showSkeleton, setShowSkeleton] = useState(false);
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
@@ -420,11 +418,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   useEffect(() => {
     loadReview();
   }, [loadReview]);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => setShowSkeleton(true), 280);
-    return () => clearTimeout(timeout);
-  }, []);
 
   useEffect(() => {
     if (!prefersReducedMotion) {
@@ -570,8 +563,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
-  if (isLoading && showSkeleton) {
-    return <LoadingPlaceholder variant="review" />;
+  if (isLoading) {
+    return <View style={styles.container} />;
   }
 
   if (screenError) {
@@ -912,7 +905,7 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    lineHeight: 28,
+    lineHeight: TYPE_SCALE.section * 1.3,
     maxWidth: '95%',
   },
   headerMetaRow: {

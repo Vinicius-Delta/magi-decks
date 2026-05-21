@@ -62,9 +62,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const mode = route.params?.mode ?? 'first-run';
   const step = STEPS[stepIndex];
   const completeFirstRunTransition = React.useCallback(() => {
-    setTimeout(() => {
-      navigation.replace('Home', { entry: 'onboarding-first-run' });
-    }, 220);
+    navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
 
   React.useEffect(() => {
@@ -165,7 +163,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
 
     const direction = nextIndex > stepIndex ? 1 : -1;
-    const flyX = -direction * SCREEN_WIDTH * 0.5;
+    const flyX = direction * SCREEN_WIDTH * 0.5;
 
     swipeTranslateX.value = 0;
     cardTranslateX.value = withTiming(flyX, {
@@ -262,8 +260,10 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   );
 
   const handleSwipeDirection = React.useCallback((direction: 'left' | 'right') => {
-    if (direction === 'left') {
-      if (!isLastStep) {
+    if (direction === 'right') {
+      if (isLastStep) {
+        void handleNext();
+      } else {
         animateStepChange(stepIndex + 1);
       }
       return;
@@ -272,7 +272,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     if (canGoBack) {
       animateStepChange(Math.max(0, stepIndex - 1));
     }
-  }, [animateStepChange, canGoBack, isLastStep, stepIndex]);
+  }, [animateStepChange, canGoBack, handleNext, isLastStep, stepIndex]);
 
   const panGesture = Gesture.Pan()
     .activeOffsetX([-20, 20])
@@ -281,11 +281,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       swipeTranslateX.value = e.translationX;
     })
     .onEnd((e) => {
-      const nextDisabled = isLastStep || isAnimatingStep || isSaving;
+      const nextDisabled = isAnimatingStep || isSaving;
       const prevDisabled = !canGoBack || isAnimatingStep || isSaving;
-      if (e.translationX > SWIPE_THRESHOLD && !prevDisabled) {
+      if (e.translationX > SWIPE_THRESHOLD && !nextDisabled) {
         runOnJS(handleSwipeDirection)('right');
-      } else if (e.translationX < -SWIPE_THRESHOLD && !nextDisabled) {
+      } else if (e.translationX < -SWIPE_THRESHOLD && !prevDisabled) {
         runOnJS(handleSwipeDirection)('left');
       }
       swipeTranslateX.value = withSpring(0, {
@@ -314,22 +314,20 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   }));
 
   const nextLabelStyle = useAnimatedStyle(() => ({
-    opacity: isLastStep
-      ? 0
-      : interpolate(
-          swipeTranslateX.value,
-          [-SWIPE_THRESHOLD, 0],
-          [1, 0],
-          Extrapolation.CLAMP
-        ),
+    opacity: interpolate(
+      swipeTranslateX.value,
+      [0, SWIPE_THRESHOLD],
+      [0, 1],
+      Extrapolation.CLAMP
+    ),
   }));
 
   const backLabelStyle = useAnimatedStyle(() => ({
     opacity: canGoBack
       ? interpolate(
           swipeTranslateX.value,
-          [0, SWIPE_THRESHOLD],
-          [0, 1],
+          [-SWIPE_THRESHOLD, 0],
+          [1, 0],
           Extrapolation.CLAMP
         )
       : 0,
@@ -351,7 +349,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 <Text style={styles.swipeLabelText}>VOLTAR</Text>
               </Animated.View>
               <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
-                <Text style={styles.swipeLabelText}>PRÓXIMO</Text>
+                <Text style={styles.swipeLabelText}>{isLastStep ? 'COMEÇAR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
               </Animated.View>
               <View style={styles.cardBody}>
                 <View style={styles.cardContent}>
@@ -510,11 +508,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
   },
   backLabel: {
-    left: SPACING.xl,
+    right: SPACING.xl,
     borderColor: COLORS.emberSoft,
   },
   nextLabel: {
-    right: SPACING.xl,
+    left: SPACING.xl,
     borderColor: COLORS.warningFill,
   },
   swipeLabelText: {
@@ -634,6 +632,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
+    textAlign: 'center',
   },
   primaryButton: {
     backgroundColor: '#D2E3D2',
@@ -644,6 +643,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
+    textAlign: 'center',
   },
   buttonPressed: {
     opacity: 0.88,

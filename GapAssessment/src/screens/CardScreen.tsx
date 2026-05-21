@@ -27,7 +27,6 @@ import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
-import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
@@ -434,7 +433,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   );
 
   if (isLoading) {
-    return <LoadingPlaceholder variant="card" />;
+    return <View style={styles.container} />;
   }
 
   if (screenError) {

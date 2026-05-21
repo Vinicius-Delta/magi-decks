@@ -27,7 +27,6 @@ import { decks, getDeckById } from '../data/decks';
 import type { DeckState } from '../types';
 import { loadDeckState, markDeckStarted } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
-import { LoadingPlaceholder } from '../components/LoadingPlaceholder';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { WEB_HOME_CONTENT_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, useTopOffsetStyle } from '../theme/layout';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
@@ -379,11 +378,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         menuEnterProgress.value = isReducedMotion ? 1 : 0;
         ruleEnterProgress.value = isReducedMotion ? 1 : 0;
         screenOpacity.value = withTiming(1, {
-          duration: isReducedMotion ? 120 : 620,
+          duration: isReducedMotion ? 120 : 780,
           easing: BREATH_EASE,
         });
         screenTranslateY.value = withTiming(0, {
-          duration: isReducedMotion ? 120 : 700,
+          duration: isReducedMotion ? 120 : 840,
           easing: BREATH_EASE,
         });
         headerAccentOpacity.value = withTiming(0, {
@@ -553,11 +552,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           280,
           withTiming(1, { duration: 500, easing: BREATH_EASE })
         );
-        const cardEnterDelay = showCardAnimationDebug ? 0 : route.params?.entry === 'onboarding-first-run' ? 420 : 160;
+        const cardEnterDelay = showCardAnimationDebug ? 0 : route.params?.entry === 'onboarding-first-run' ? 360 : 160;
         const cardEnterDuration = showCardAnimationDebug
           ? 3200
           : route.params?.entry === 'onboarding-first-run'
-            ? 1200
+            ? 1500
             : 820;
 
         cardEnterProgress.value = 0;
@@ -604,32 +603,32 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   }, [card1Breath, card2Motion, card3Breath, isLoading, isReducedMotion, loadError, showCardAnimationDebug]);
 
   const card1Style = useAnimatedStyle(() => ({
-    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP),
+    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.32], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0, 0.50], [-30, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0, 0.50], [36, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.50], [-3.0, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.50], [0.95, 1], Extrapolation.CLAMP) },
+      { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-30, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [36, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-3.0, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.32], [0.95, 1], Extrapolation.CLAMP) },
     ],
   }));
 
   const card2Style = useAnimatedStyle(() => ({
-    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 1], Extrapolation.CLAMP),
+    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0.06, 0.48], [20, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0.06, 0.48], [28, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.06, 0.48], [2.0, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.06, 0.48], [0.93, 1], Extrapolation.CLAMP) },
+      { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) },
     ],
   }));
 
   const card3Style = useAnimatedStyle(() => ({
-    opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.12, 0.58], [0, 1], Extrapolation.CLAMP),
+    opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0.12, 0.58], [32, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0.12, 0.58], [16, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.12, 0.58], [-1.5, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.12, 0.58], [0.97, 1], Extrapolation.CLAMP) },
+      { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [32, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [16, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-1.5, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0.97, 1], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -812,7 +811,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   }, [navigation]);
 
   if (isLoading) {
-    return <LoadingPlaceholder variant="home" />;
+    return <View style={styles.screen} />;
   }
 
   if (loadError) {
@@ -1392,7 +1391,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0,
-    color: withAlpha(COLORS.ink, 0.62),
+    color: COLORS.textSecondary,
     maxWidth: 260,
   },
   deckRule: {
