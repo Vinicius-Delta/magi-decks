@@ -145,7 +145,9 @@ export default function App() {
             ]}
           >
             <ShaderBackground />
-            <NavigationContainer theme={navigationTheme}>
+            <NavigationContainer
+              theme={navigationTheme}
+            >
               <StatusBar style="dark" />
               <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
             </NavigationContainer>

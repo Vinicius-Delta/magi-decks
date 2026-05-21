@@ -673,11 +673,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   centerState: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,

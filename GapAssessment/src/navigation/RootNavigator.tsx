@@ -4,7 +4,6 @@ import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
-import { COLORS } from '../theme/tokens';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -24,7 +23,7 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
         animationMatchesGesture: true,
         gestureEnabled: true,
         fullScreenGestureEnabled: true,
-        contentStyle: { backgroundColor: COLORS.canvas },
+        contentStyle: { backgroundColor: 'transparent' },
       }}
     >
       <Stack.Screen
