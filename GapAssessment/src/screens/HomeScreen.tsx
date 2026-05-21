@@ -626,25 +626,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       card2PressOpacity.value *
       interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
     transform: [
-      {
-        translateX:
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [-10, 14, -8], Extrapolation.CLAMP),
-      },
-      {
-        translateY:
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [8, -10, 6], Extrapolation.CLAMP),
-      },
-      {
-        rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP) +
-          interpolate(card2Motion.value, [0, 0.5, 1], [-1.8, 0, 1.8], Extrapolation.CLAMP)}deg`,
-      },
+      { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
       {
         scale:
           card2PressScale.value *
-          interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) *
-          interpolate(card2Motion.value, [0, 0.5, 1], [1.01, 1.05, 1.02], Extrapolation.CLAMP),
+          interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP),
       },
     ],
   }));
@@ -670,10 +658,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 1], Extrapolation.CLAMP) *
       interpolate(card2Motion.value, [0, 0.5, 1], [0.82, 1, 0.84], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-16, 10, -14], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-12, 16, -10], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(card2Motion.value, [0, 0.5, 1], [-3.0, 0, 3.0], Extrapolation.CLAMP)}deg` },
-      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [1.03, 1.13, 1.05], Extrapolation.CLAMP) },
+      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-12, 16, -10], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-10, 14, -8], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(card2Motion.value, [0, 0.5, 1], [-2.2, 0, 2.2], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [1.01, 1.08, 1.02], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -698,9 +686,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.62], Extrapolation.CLAMP) *
       interpolate(card2Motion.value, [0, 0.5, 1], [0.62, 1, 0.68], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-22, 18, -20], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [24, -28, 20], Extrapolation.CLAMP) },
-      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [0.92, 1.18, 0.96], Extrapolation.CLAMP) },
+      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [-16, 12, -14], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [18, -22, 16], Extrapolation.CLAMP) },
+      { scale: interpolate(card2Motion.value, [0, 0.5, 1], [0.94, 1.12, 0.97], Extrapolation.CLAMP) },
     ],
   }));
 
@@ -731,8 +719,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.54], Extrapolation.CLAMP) *
       interpolate(card2Motion.value, [0, 0.5, 1], [0.3, 0.74, 0.34], Extrapolation.CLAMP),
     transform: [
-      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [72, -78, 64], Extrapolation.CLAMP) },
-      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-60, 62, -56], Extrapolation.CLAMP) },
+      { translateX: interpolate(card2Motion.value, [0, 0.5, 1], [96, -102, 90], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Motion.value, [0, 0.5, 1], [-84, 92, -78], Extrapolation.CLAMP) },
       { rotate: `${interpolate(card2Motion.value, [0, 0.5, 1], [72, 84, 72], Extrapolation.CLAMP)}deg` },
     ],
   }));
