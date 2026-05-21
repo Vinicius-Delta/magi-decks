@@ -7,12 +7,14 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
   withSpring,
   withDelay,
+  withRepeat,
   interpolate,
   Extrapolation,
   Easing,
@@ -40,6 +42,7 @@ import {
 } from '../theme/tokens';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
 
 const HOME_CARD_THEMES = {
   curriculo: {
@@ -59,6 +62,78 @@ const HOME_CARD_THEMES = {
     surfaceMuted: COLORS.linkedinSurfaceMuted,
     border: COLORS.linkedinBorder,
     accent: COLORS.linkedinAccent,
+  },
+} as const;
+
+const HOME_CARD_GRADIENT_RECIPES = {
+  curriculo: {
+    baseColors: [
+      withAlpha(COLORS.curriculoAccent, 0.38),
+      withAlpha(COLORS.curriculoSurface, 0.13),
+      withAlpha(COLORS.curriculoSurface, 0.62),
+    ] as const,
+    baseStart: { x: 0.02, y: 0.04 },
+    baseEnd: { x: 0.98, y: 0.96 },
+    glowColors: [
+      withAlpha(COLORS.curriculoAccent, 0.32),
+      withAlpha(COLORS.curriculoAccent, 0.10),
+      'transparent',
+    ] as const,
+    glowStart: { x: 0.12, y: 0.08 },
+    glowEnd: { x: 0.92, y: 0.88 },
+    sweepColors: [
+      'transparent',
+      withAlpha(COLORS.surface, 0.20),
+      withAlpha(COLORS.curriculoAccent, 0.24),
+      withAlpha(COLORS.surface, 0.20),
+      'transparent',
+    ] as const,
+  },
+  portfolio: {
+    baseColors: [
+      withAlpha(COLORS.portfolioAccent, 0.35),
+      withAlpha(COLORS.portfolioSurface, 0.11),
+      withAlpha(COLORS.portfolioSurface, 0.63),
+    ] as const,
+    baseStart: { x: 0.12, y: 0.02 },
+    baseEnd: { x: 0.82, y: 1 },
+    glowColors: [
+      withAlpha(COLORS.portfolioAccent, 0.28),
+      withAlpha(COLORS.portfolioAccent, 0.10),
+      'transparent',
+    ] as const,
+    glowStart: { x: 0.3, y: 0.02 },
+    glowEnd: { x: 0.72, y: 0.94 },
+    sweepColors: [
+      'transparent',
+      withAlpha(COLORS.surface, 0.17),
+      withAlpha(COLORS.portfolioAccent, 0.22),
+      withAlpha(COLORS.surface, 0.17),
+      'transparent',
+    ] as const,
+  },
+  linkedin: {
+    baseColors: [
+      withAlpha(COLORS.linkedinAccent, 0.34),
+      withAlpha(COLORS.linkedinSurface, 0.10),
+      withAlpha(COLORS.linkedinSurface, 0.63),
+    ] as const,
+    baseStart: { x: 0.35, y: 0 },
+    baseEnd: { x: 1, y: 0.86 },
+    glowColors: [
+      withAlpha(COLORS.linkedinAccent, 0.27),
+      withAlpha(COLORS.linkedinAccent, 0.08),
+      'transparent',
+    ] as const,
+    glowStart: { x: 0.55, y: 0.08 },
+    glowEnd: { x: 0.95, y: 0.82 },
+    sweepColors: [
+      'transparent',
+      withAlpha(COLORS.surface, 0.15),
+      withAlpha(COLORS.linkedinAccent, 0.21),
+      withAlpha(COLORS.surface, 0.15),
+      'transparent',
+    ] as const,
   },
 } as const;
 
@@ -239,10 +314,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const hasConsumedFirstRunEntry = useRef(false);
   const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardEnterProgress = useSharedValue(0);
+  const card1Breath = useSharedValue(0);
+  const card2Breath = useSharedValue(0);
+  const card3Breath = useSharedValue(0);
   const card1PressScale = useSharedValue(1);
   const card1PressOpacity = useSharedValue(1);
   const card2PressScale = useSharedValue(1);
   const card2PressOpacity = useSharedValue(1);
+  const card3PressScale = useSharedValue(1);
+  const card3PressOpacity = useSharedValue(1);
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -390,8 +470,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         return;
       }
 
-      const scale = index === 0 ? card1PressScale : card2PressScale;
-      const opacity = index === 0 ? card1PressOpacity : card2PressOpacity;
+      const scale = index === 0 ? card1PressScale : index === 1 ? card2PressScale : card3PressScale;
+      const opacity = index === 0 ? card1PressOpacity : index === 1 ? card2PressOpacity : card3PressOpacity;
 
       if (!isReducedMotion) {
         scale.value = withTiming(0.972, { duration: 170, easing: BREATH_EASE });
@@ -418,7 +498,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         }
       }, isReducedMotion ? 0 : 180);
     },
-    [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale]
+    [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
   );
 
   const scrollContentStyle = React.useMemo(
@@ -485,21 +565,157 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }, [cardEnterProgress, isLoading, isReducedMotion, loadError, route.params?.entry]);
 
+  useEffect(() => {
+    if (isReducedMotion || isLoading || loadError) {
+      card1Breath.value = 0;
+      card2Breath.value = 0;
+      card3Breath.value = 0;
+      return;
+    }
+
+    card1Breath.value = withRepeat(
+      withTiming(1, { duration: 9200, easing: GRADIENT_DRIFT_EASE }),
+      -1,
+      true
+    );
+    card2Breath.value = withRepeat(
+      withTiming(1, { duration: 11400, easing: GRADIENT_DRIFT_EASE }),
+      -1,
+      true
+    );
+    card3Breath.value = withRepeat(
+      withTiming(1, { duration: 13800, easing: GRADIENT_DRIFT_EASE }),
+      -1,
+      true
+    );
+  }, [card1Breath, card2Breath, card3Breath, isLoading, isReducedMotion, loadError]);
+
   const card1Style = useAnimatedStyle(() => ({
-    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.55], [0, 1], Extrapolation.CLAMP),
+    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(cardEnterProgress.value, [0, 0.55], [28, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.55], [-1.5, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card1PressScale.value },
+      { translateX: interpolate(cardEnterProgress.value, [0, 0.50], [-30, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0, 0.50], [36, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.50], [-3.0, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.50], [0.95, 1], Extrapolation.CLAMP) },
     ],
   }));
 
   const card2Style = useAnimatedStyle(() => ({
-    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.08, 0.52], [0, 1], Extrapolation.CLAMP),
+    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(cardEnterProgress.value, [0.08, 0.52], [14, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.08, 0.52], [0.8, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card2PressScale.value },
+      { translateX: interpolate(cardEnterProgress.value, [0.06, 0.48], [20, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.06, 0.48], [28, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.06, 0.48], [2.0, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.06, 0.48], [0.93, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card3Style = useAnimatedStyle(() => ({
+    opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.12, 0.58], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(cardEnterProgress.value, [0.12, 0.58], [32, 0], Extrapolation.CLAMP) },
+      { translateY: interpolate(cardEnterProgress.value, [0.12, 0.58], [16, 0], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(cardEnterProgress.value, [0.12, 0.58], [-1.5, 0], Extrapolation.CLAMP)}deg` },
+      { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.12, 0.58], [0.97, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card1GradientStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP) *
+      interpolate(card1Breath.value, [0, 1], [0.82, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card1Breath.value, [0, 1], [-58, 50], Extrapolation.CLAMP) },
+      { translateY: interpolate(card1Breath.value, [0, 1], [-36, 30], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(card1Breath.value, [0, 1], [-9, 7], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(card1Breath.value, [0, 1], [0.92, 1.28], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card2GradientStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 1], Extrapolation.CLAMP) *
+      interpolate(card2Breath.value, [0, 1], [0.78, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card2Breath.value, [0, 1], [18, -18], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Breath.value, [0, 1], [-46, 46], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(card2Breath.value, [0, 1], [3, -3], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(card2Breath.value, [0, 1], [0.95, 1.18], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card3GradientStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(cardEnterProgress.value, [0.10, 0.56], [0, 1], Extrapolation.CLAMP) *
+      interpolate(card3Breath.value, [0, 1], [0.80, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card3Breath.value, [0, 1], [-38, 54], Extrapolation.CLAMP) },
+      { translateY: interpolate(card3Breath.value, [0, 1], [34, -30], Extrapolation.CLAMP) },
+      { rotate: `${interpolate(card3Breath.value, [0, 1], [-7, 12], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(card3Breath.value, [0, 1], [0.93, 1.24], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card1GlowStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0, 0.50], [0, 0.72], Extrapolation.CLAMP) *
+      interpolate(card1Breath.value, [0, 0.5, 1], [0.68, 1, 0.74], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card1Breath.value, [0, 1], [28, -30], Extrapolation.CLAMP) },
+      { translateY: interpolate(card1Breath.value, [0, 1], [28, -22], Extrapolation.CLAMP) },
+      { scale: interpolate(card1Breath.value, [0, 1], [0.84, 1.24], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card2GlowStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.62], Extrapolation.CLAMP) *
+      interpolate(card2Breath.value, [0, 0.5, 1], [0.64, 1, 0.70], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card2Breath.value, [0, 1], [-14, 18], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Breath.value, [0, 1], [34, -40], Extrapolation.CLAMP) },
+      { scale: interpolate(card2Breath.value, [0, 1], [0.88, 1.16], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card3GlowStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0.10, 0.56], [0, 0.66], Extrapolation.CLAMP) *
+      interpolate(card3Breath.value, [0, 0.5, 1], [0.66, 1, 0.72], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card3Breath.value, [0, 1], [32, -26], Extrapolation.CLAMP) },
+      { translateY: interpolate(card3Breath.value, [0, 1], [-28, 26], Extrapolation.CLAMP) },
+      { scale: interpolate(card3Breath.value, [0, 1], [0.82, 1.22], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  const card1SweepStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0, 0.50], [0, 0.72], Extrapolation.CLAMP) *
+      interpolate(card1Breath.value, [0, 0.5, 1], [0.44, 0.92, 0.48], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card1Breath.value, [0, 1], [-260, 280], Extrapolation.CLAMP) },
+      { translateY: interpolate(card1Breath.value, [0, 1], [32, -32], Extrapolation.CLAMP) },
+      { rotate: '-28deg' },
+    ],
+  }));
+
+  const card2SweepStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0.06, 0.48], [0, 0.54], Extrapolation.CLAMP) *
+      interpolate(card2Breath.value, [0, 0.5, 1], [0.32, 0.72, 0.36], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card2Breath.value, [0, 1], [52, -56], Extrapolation.CLAMP) },
+      { translateY: interpolate(card2Breath.value, [0, 1], [-52, 56], Extrapolation.CLAMP) },
+      { rotate: '84deg' },
+    ],
+  }));
+
+  const card3SweepStyle = useAnimatedStyle(() => ({
+    opacity:
+      interpolate(cardEnterProgress.value, [0.10, 0.56], [0, 0.64], Extrapolation.CLAMP) *
+      interpolate(card3Breath.value, [0, 0.5, 1], [0.38, 0.84, 0.46], Extrapolation.CLAMP),
+    transform: [
+      { translateX: interpolate(card3Breath.value, [0, 1], [-250, 265], Extrapolation.CLAMP) },
+      { translateY: interpolate(card3Breath.value, [0, 1], [28, -28], Extrapolation.CLAMP) },
+      { rotate: '-22deg' },
     ],
   }));
 
@@ -580,9 +796,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       card1PressOpacity.value = withTiming(1, { duration: 150 });
       card2PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card2PressOpacity.value = withTiming(1, { duration: 150 });
+      card3PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
+      card3PressOpacity.value = withTiming(1, { duration: 150 });
       setIsNavigating(false);
       setIsMenuOpen(false);
-    }, [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale])
+    }, [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale])
   );
 
   const handleOpenTutorial = useCallback(() => {
@@ -674,6 +892,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             const completed = isCompleted(deck.id);
             const cardTheme =
               HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+            const cardGradientRecipe =
+              HOME_CARD_GRADIENT_RECIPES[deck.id as keyof typeof HOME_CARD_GRADIENT_RECIPES] ?? HOME_CARD_GRADIENT_RECIPES.curriculo;
             const cardStatus =
               HOME_CARD_STATUS[deck.id as keyof typeof HOME_CARD_STATUS] ?? HOME_CARD_STATUS.curriculo;
             const cardSubtitle =
@@ -685,7 +905,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 ? 'Começar'
                 : 'Continuar';
             const statusLabel = completed ? cardStatus.review : progress.answered === 0 ? cardStatus.new : null;
-            const cardAnimStyle = index === 0 ? card1Style : card2Style;
+            const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
+            const cardGradientStyle =
+              index === 0 ? card1GradientStyle : index === 1 ? card2GradientStyle : card3GradientStyle;
+            const cardGlowStyle =
+              index === 0 ? card1GlowStyle : index === 1 ? card2GlowStyle : card3GlowStyle;
+            const cardSweepStyle =
+              index === 0 ? card1SweepStyle : index === 1 ? card2SweepStyle : card3SweepStyle;
             const cardSurfaceStyle = completed
               ? {
                   backgroundColor: cardTheme.surfaceMuted,
@@ -718,6 +944,74 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     ? `${progress.answered} de ${progress.total} itens checados. Abre o resumo atual sem alterar suas respostas.`
                     : `${progress.answered} de ${progress.total} itens checados neste deck.`}
                 >
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.deckCardGradient,
+                      cardGradientStyle,
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={
+                        completed
+                          ? [
+                              withAlpha(cardTheme.accent, 0.16),
+                              withAlpha(cardTheme.surfaceMuted, 0.08),
+                              withAlpha(cardTheme.surfaceMuted, 0.9),
+                            ]
+                          : [...cardGradientRecipe.baseColors]
+                      }
+                      start={cardGradientRecipe.baseStart}
+                      end={cardGradientRecipe.baseEnd}
+                      style={styles.deckGradientFill}
+                    />
+                  </Animated.View>
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.deckCardGlow,
+                      cardGlowStyle,
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={
+                        completed
+                          ? [
+                              withAlpha(cardTheme.accent, 0.12),
+                              withAlpha(cardTheme.accent, 0.04),
+                              'transparent',
+                            ]
+                          : [...cardGradientRecipe.glowColors]
+                      }
+                      start={cardGradientRecipe.glowStart}
+                      end={cardGradientRecipe.glowEnd}
+                      style={styles.deckGradientFill}
+                    />
+                  </Animated.View>
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.deckCardSweep,
+                      cardSweepStyle,
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={
+                        completed
+                          ? [
+                              'transparent',
+                              withAlpha(COLORS.surface, 0.08),
+                              withAlpha(cardTheme.accent, 0.08),
+                              withAlpha(COLORS.surface, 0.08),
+                              'transparent',
+                            ]
+                          : [...cardGradientRecipe.sweepColors]
+                      }
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.deckGradientFill}
+                    />
+                  </Animated.View>
                   <View style={[styles.deckMain, cardVariant.main]}>
                     <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
                       {String(index + 1).padStart(2, '0')}
@@ -742,6 +1036,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     </View>
 
                     <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
+                      <Text style={styles.deckDebugText}>{`DEBUG CARD ${index + 1}`}</Text>
                       <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
                       <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
                       {statusLabel ? (
@@ -979,6 +1274,34 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 1,
   },
+  deckCardGradient: {
+    position: 'absolute',
+    top: -44,
+    right: -52,
+    bottom: -48,
+    left: -46,
+    borderRadius: RADII.softCard + 48,
+    opacity: 0.9,
+  },
+  deckGradientFill: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  deckCardGlow: {
+    position: 'absolute',
+    width: 220,
+    height: 220,
+    right: -58,
+    top: -76,
+    borderRadius: 999,
+  },
+  deckCardSweep: {
+    position: 'absolute',
+    top: -28,
+    bottom: -28,
+    left: -140,
+    width: 140,
+    borderRadius: 36,
+  },
   deckCardWarm: {
     backgroundColor: COLORS.ember,
     borderColor: withAlpha(COLORS.emberGlow, 0.18),
@@ -1074,6 +1397,14 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -0.6,
     color: COLORS.ink,
+  },
+  deckDebugText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.8,
+    color: withAlpha(COLORS.ink, 0.56),
   },
   deckSubtitle: {
     fontSize: TYPE_SCALE.base,
