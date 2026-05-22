@@ -31,7 +31,7 @@ import type { DeckState } from '../types';
 import { loadDeckState, markDeckStarted } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import { WEB_HOME_CONTENT_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, useTopOffsetStyle } from '../theme/layout';
+import { WEB_APP_FOREGROUND_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, getScreenFrameStyle, useTopOffsetStyle } from '../theme/layout';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import {
   COLORS,
@@ -744,16 +744,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
   );
 
-  const scrollContentStyle = React.useMemo(
-    () => ({
-      paddingTop: Math.max(insets.top + SPACING.xl, SPACING.screen + SPACING.md),
-      paddingBottom: insets.bottom + SPACING.section,
-    }),
-    [insets.top, insets.bottom]
-  );
+  const scrollContentStyle = React.useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
   const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
   const menuOverlayFrameStyle = React.useMemo(
-    () => [styles.menuOverlayFrame, WEB_HOME_CONTENT_FRAME, menuOverlayTopStyle],
+    () => [styles.menuOverlayFrame, WEB_APP_FOREGROUND_FRAME, menuOverlayTopStyle],
     [menuOverlayTopStyle]
   );
   const homeCardSwipeThreshold = getHomeCardSwipeThreshold(windowWidth);
@@ -1253,7 +1247,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         {!showCardAnimationDebug ? (
-          <Animated.View style={[styles.header, WEB_HOME_CONTENT_FRAME, headerTransitionStyle]}>
+          <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
             <View style={styles.headerTopRow}>
               <Animated.Text style={[styles.title, titleTransitionStyle]}>Decks de diagnóstico</Animated.Text>
               <Animated.View style={[styles.menuWrap, menuTransitionStyle]}>
@@ -1293,7 +1287,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           </Animated.View>
         ) : null}
 
-        <Animated.View style={[styles.deckList, WEB_HOME_CONTENT_FRAME, deckListTransitionStyle]}>
+        <Animated.View style={[styles.deckList, WEB_APP_FOREGROUND_FRAME, deckListTransitionStyle]}>
           {showFirstRunHelper ? (
             <View style={styles.firstRunHelper} testID="home-first-run-helper">
               <Text style={styles.firstRunHelperEyebrow}>Antes de escolher</Text>
@@ -1604,7 +1598,6 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   content: {
-    paddingHorizontal: SPACING.screen,
   },
   header: {
     marginBottom: SPACING.block,

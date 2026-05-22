@@ -29,6 +29,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
@@ -290,13 +291,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const retakeSwapProgress = useSharedValue(0);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const prefersReducedMotion = isReducedMotion !== false;
-  const scrollContentStyle = useMemo(
-    () => ({
-      paddingTop: insets.top + SPACING.sm,
-      paddingBottom: insets.bottom + SPACING.section,
-    }),
-    [insets.bottom, insets.top]
-  );
+  const scrollContentStyle = useMemo(() => getScreenFrameStyle(insets, { top: SPACING.sm }), [insets.bottom, insets.top]);
   const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -598,6 +593,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       style={[
         styles.container,
         screenTransitionStyle,
+        WEB_APP_FOREGROUND_FRAME,
       ]}
     >
       <ScrollView
@@ -847,7 +843,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   headerContainer: {
-    paddingHorizontal: SPACING.lg,
+    paddingHorizontal: 0,
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xxl,
     gap: 0,
@@ -930,8 +926,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.xs,
   },
   retakeZone: {
     marginTop: SPACING.section,

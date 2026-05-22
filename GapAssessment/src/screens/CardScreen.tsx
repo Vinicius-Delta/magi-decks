@@ -29,6 +29,7 @@ import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
+import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
@@ -122,11 +123,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
-  const foregroundWidth = isWeb ? Math.min(windowWidth, 480) : windowWidth;
+  const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
-  const screenHorizontalInset = Math.round(foregroundWidth * 0.05);
-  const screenVerticalInset = Math.max(SPACING.xxl, Math.round(windowHeight * 0.025));
-  const screenBottomInset = Math.round(windowHeight * 0.025);
+  const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
   const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
   const cardStackContainerStyle = useMemo(() => ({ height: cardStackHeight }), [cardStackHeight]);
   const cardStackSurfaceStyle = useMemo(
@@ -485,11 +484,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       style={[
         styles.container,
         screenTransitionStyle,
-        {
-          paddingTop: insets.top + screenVerticalInset,
-          paddingBottom: insets.bottom + screenBottomInset,
-          paddingHorizontal: screenHorizontalInset,
-        },
+        WEB_APP_FOREGROUND_FRAME,
+        screenFrameStyle,
       ]}
     >
       <View style={styles.headerContainer}>

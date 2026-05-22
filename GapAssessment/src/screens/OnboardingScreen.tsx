@@ -1,4 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
@@ -26,6 +26,7 @@ import {
   TYPE_SCALE,
   ZERO_INSETS,
 } from '../theme/tokens';
+import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const BREATH_EXIT_EASE = Easing.bezier(0.32, 0, 0.67, 0);
@@ -50,7 +51,9 @@ const STEPS: OnboardingStep[] = [
 
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const isWeb = Platform.OS === 'web';
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
   const [stepIndex, setStepIndex] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -82,9 +85,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       : 'Abrir diagnóstico'
     : 'Próximo';
   const secondaryButtonLabel = canGoBack ? 'Voltar' : 'Pular tutorial';
-  const bottomPadding = useMemo(() => insets.bottom + SPACING.xxl, [insets.bottom]);
   const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
-  const swipeThreshold = Math.round(windowWidth * 0.3);
+  const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -175,7 +177,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
 
     const direction = nextIndex > stepIndex ? 1 : -1;
-    const flyX = direction * windowWidth * 0.5;
+    const flyX = direction * foregroundWidth * 0.5;
 
     swipeTranslateX.value = 0;
     cardTranslateX.value = withTiming(flyX, {
@@ -198,7 +200,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       });
       setIsAnimatingStep(false);
     }, 100);
-  }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX, windowWidth]);
+  }, [cardOpacity, cardTranslateX, foregroundWidth, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
 
   const completeOnboarding = React.useCallback(async () => {
     let shouldReleaseSaving = true;
@@ -367,7 +369,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
-      <View style={[styles.content, { paddingTop: insets.top + SPACING.section, paddingBottom: bottomPadding }]}>
+      <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets)]}>
         <View style={styles.headerContainer}>
           <Text style={styles.kicker}>Antes de começar</Text>
           <View style={styles.progressTrackWrap} testID="onboarding-progress-bar">
@@ -486,7 +488,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: SPACING.screen,
   },
   headerContainer: {
     paddingTop: SPACING.xs,

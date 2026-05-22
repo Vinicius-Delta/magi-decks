@@ -1,38 +1,24 @@
 ## Purpose
 Define the assessment deck experience from deck entry through per-card evaluation and deck completion.
-
 ## Requirements
 ### Requirement: Home screen displays available decks
-The system SHALL display a home screen showing every first-class deck available in the generated deck catalog, including `Currículo`, `Portfólio`, and `LinkedIn`. Each deck SHALL display its current progress indicator as `{answered}/{total} itens checados` using the real deck card count. Each deck SHALL expose one primary action label based on state: `Começar` for an untouched deck, `Continuar` for a partially answered deck, and `Ver resumo` for a completed deck. A completed deck SHALL reopen the current review summary without changing saved responses, archiving results, or resetting progress. The home screen SHALL NOT expose a retake/reset action. When the user lands on home immediately after first-run onboarding and no deck has any saved answers yet, the screen SHALL show a compact helper block above the deck list explaining how to choose the first deck without forcing a recommendation. The helper SHALL disappear once any deck answer exists.
+The system SHALL display a home screen showing every first-class deck available in the generated deck catalog, including "Currículo", "Portfólio", and "LinkedIn". Each deck SHALL display its current progress indicator as `{answered}/{total} itens checados` using the real deck card count. Each deck SHALL expose one primary action label based on state: "Começar" for an untouched deck, "Continuar" for a partially answered deck, and "Ver resumo" for a completed deck. A completed deck SHALL reopen the current review summary without changing saved responses, archiving results, or resetting progress. The home screen SHALL NOT expose a retake/reset action. The user SHALL be able to activate a home deck card either by tapping it or by swiping it to the right past the interaction threshold. A successful right-swipe SHALL trigger the same outcome as tapping that card's primary action for the current deck state.
 
-#### Scenario: User sees deck progress on home screen
-- **WHEN** the user opens the app
-- **THEN** the home screen displays every available first-class deck with accurate progress indicators using real deck totals
-
-#### Scenario: User starts an untouched deck
-- **WHEN** the user activates the primary action on a deck with no saved answers
+#### Scenario: User starts an untouched deck with a right-swipe
+- **WHEN** the user swipes a home deck card to the right past the activation threshold and that deck has no saved answers
 - **THEN** the app starts that deck and navigates to the card screen
 
-#### Scenario: User continues an in-progress deck
-- **WHEN** the user activates the primary action on a partially answered deck
+#### Scenario: User continues an in-progress deck with a right-swipe
+- **WHEN** the user swipes a home deck card to the right past the activation threshold and that deck is partially answered
 - **THEN** the app navigates to the next unanswered card for that deck
 
-#### Scenario: User reopens review from a completed deck
-- **WHEN** the user activates `Ver resumo` on a completed deck
+#### Scenario: User reopens review from a completed deck with a right-swipe
+- **WHEN** the user swipes a completed home deck card to the right past the activation threshold
 - **THEN** the app opens the review summary for that deck without archiving results or resetting progress
 
-#### Scenario: Completed deck does not expose retake on home
-- **WHEN** a deck is completed and displayed on the home screen
-- **THEN** the home screen does not show a retake or reset action for that deck
-
-#### Scenario: First-run user returns to home before answering any deck
-- **WHEN** the user enters the home screen from the onboarding first-run handoff and no deck answers have been saved yet
-- **THEN** the screen shows a compact first-run helper above the deck list
-- **AND** the helper explains how to choose the starting deck without hard-recommending a single deck
-
-#### Scenario: First-run helper disappears after progress exists
-- **WHEN** any deck already contains at least one saved answer
-- **THEN** the home screen does not show the first-run helper block
+#### Scenario: Short or cancelled drag does not activate the deck
+- **WHEN** the user drags a home deck card without crossing the right-swipe activation threshold
+- **THEN** the card returns to rest and no navigation or deck-start side effect occurs
 
 ### Requirement: Card screen presents assessment content
 The system SHALL present one card at a time from the selected deck in a fixed order. Each unanswered card SHALL display the deck name centered in the header, a back control at the top left, the segmented progress bar beneath the header row, the current `afirmacao`, and the supporting `dica`. Each unanswered card SHALL present the current card inside a fixed non-scrolling stacked deck layout on the warm neutral background, with a reduced visible height that avoids a large empty lower region while preserving spacious readability. The unanswered card screen SHALL NOT display a large ghosted card number inside the card or the card's evidence list or `passos`; those action steps SHALL remain reserved for review after completion. The system SHALL preserve the warm paper and muted-green visual language while using slightly more visible inactive progress segments, a bold editorial title treatment, and restrained supporting copy. If the affirmation would otherwise wrap beyond three lines at the default title size, the system SHALL reduce the title size for that card. The user SHALL advance by marking `Vou melhorar` or `Confirmo`. The `Vou melhorar` action SHALL appear as a neutral bordered action and `Confirmo` SHALL remain a muted-green filled action with softer emphasis so both responses feel valid in the diagnostic flow. Before the first answer in a deck is saved, the card screen SHALL show a short inline response guide that explains the meaning of each response and then disappears after the first saved answer. Press feedback SHALL remain subtle, and reduced-motion mode SHALL use instant updates or simple fades only.
@@ -82,3 +68,19 @@ The system SHALL validate deck source files during generation before producing r
 #### Scenario: Required field is missing
 - **WHEN** a deck source file omits a required deck or card field during generation
 - **THEN** generation fails and reports the schema problem instead of producing runtime output
+
+### Requirement: Home screen shows live swipe feedback
+The system SHALL show visible drag-progress feedback on home deck cards while the user is dragging them to the right. The feedback SHALL scale with drag distance and SHALL become more pronounced as the drag approaches the activation threshold. A successful right-swipe SHALL still trigger the same outcome as tapping the card's primary action for the current deck state.
+
+#### Scenario: Drag feedback appears during a swipe
+- **WHEN** the user drags a home deck card to the right
+- **THEN** the card SHALL show a live label or accent that reflects the current swipe progress
+
+#### Scenario: Feedback intensifies near activation
+- **WHEN** the user drags a home deck card close to the right-swipe activation threshold
+- **THEN** the card SHALL visually signal that the swipe is armed or nearly armed
+
+#### Scenario: Cancelled drag returns to rest
+- **WHEN** the user releases a home deck card before crossing the activation threshold
+- **THEN** the drag feedback SHALL return to its resting state and SHALL NOT change the deck-entry outcome
+
