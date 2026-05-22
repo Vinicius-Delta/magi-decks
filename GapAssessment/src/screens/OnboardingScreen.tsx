@@ -38,13 +38,13 @@ type OnboardingStep = {
 
 const STEPS: OnboardingStep[] = [
   {
-    title: 'Encontre o que falta antes da próxima candidatura',
-    body: 'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para sair com uma lista clara do que precisa melhorar.',
+    title: 'Veja o que enfraquece sua candidatura antes de enviar de novo',
+    body: 'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para sair com uma lista objetiva do que precisa ajustar. O progresso fica salvo no seu aparelho.',
   },
   {
-    title: 'O diagnóstico é curto e fica no seu aparelho',
-    body: 'Você escolhe um deck, responde os cards e recebe um resumo objetivo. Seu progresso fica salvo no dispositivo.',
-    points: ['Escolha um deck', 'Responda aos cards', 'Veja o resumo final'],
+    title: 'Responda do jeito que um recrutador leria esse material',
+    body: 'Use "Está claro" quando o ponto já estiver convincente. Use "Precisa melhorar" quando isso enfraquecer sua candidatura. Tudo que você marcar assim entra na revisão final.',
+    points: ['Está claro: já convence', 'Precisa melhorar: vai para a lista final', 'Abra o deck que fizer mais sentido para esta rodada'],
   },
 ];
 
@@ -60,6 +60,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const mode = route.params?.mode ?? 'first-run';
   const step = STEPS[stepIndex];
   const totalSteps = STEPS.length;
+  const isReviewMode = mode === 'review';
   const completeFirstRunTransition = React.useCallback(() => {
     navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
@@ -70,6 +71,17 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
   const canGoBack = stepIndex > 0;
   const isLastStep = stepIndex === STEPS.length - 1;
+  const primaryButtonLabel = isLastStep
+    ? isReviewMode
+      ? 'Voltar à revisão'
+      : 'Abrir diagnóstico'
+    : 'Próximo';
+  const primaryButtonAccessibilityLabel = isLastStep
+    ? isReviewMode
+      ? 'Voltar à revisão'
+      : 'Abrir diagnóstico'
+    : 'Próximo';
+  const secondaryButtonLabel = canGoBack ? 'Voltar' : 'Pular tutorial';
   const bottomPadding = useMemo(() => insets.bottom + SPACING.xxl, [insets.bottom]);
   const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
   const swipeThreshold = Math.round(windowWidth * 0.3);
@@ -383,7 +395,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 <Text style={styles.swipeLabelText}>VOLTAR</Text>
               </Animated.View>
               <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
-                <Text style={styles.swipeLabelText}>{isLastStep ? 'ABRIR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
+                <Text style={styles.swipeLabelText}>{isReviewMode && isLastStep ? 'VOLTAR À REVISÃO' : isLastStep ? 'ABRIR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
               </Animated.View>
               <View style={styles.cardBody}>
                 <View style={styles.cardContent}>
@@ -420,7 +432,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             onPress={canGoBack ? () => animateStepChange(Math.max(0, stepIndex - 1)) : handleSkip}
             disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
-            accessibilityLabel={canGoBack ? 'Voltar' : 'Pular tutorial'}
+            accessibilityLabel={secondaryButtonLabel}
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,
@@ -428,13 +440,13 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
               pressed && !isSaving && !isAnimatingStep && styles.buttonPressed,
             ]}
           >
-            <Text style={styles.secondaryButtonText}>{canGoBack ? 'Voltar' : 'Pular tutorial'}</Text>
+            <Text style={styles.secondaryButtonText}>{secondaryButtonLabel}</Text>
           </Pressable>
           <Pressable
             onPress={handleNext}
             disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
-            accessibilityLabel={isLastStep ? 'Abrir diagnóstico' : 'Próximo'}
+            accessibilityLabel={primaryButtonAccessibilityLabel}
             style={({ pressed }) => [
               styles.button,
               styles.primaryButton,
@@ -443,7 +455,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             ]}
           >
             <Text style={styles.primaryButtonText}>
-              {isSaving ? 'Abrindo diagnóstico...' : isLastStep ? 'Abrir diagnóstico' : 'Próximo'}
+              {isSaving
+                ? isReviewMode
+                  ? 'Voltando...'
+                  : 'Abrindo diagnóstico...'
+                : primaryButtonLabel}
             </Text>
           </Pressable>
         </View>
@@ -451,10 +467,9 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
           <View style={styles.firstStepPrompt} accessible={false}>
             <Text style={styles.firstStepPromptTitle}>Primeiro passo</Text>
             <Text style={styles.firstStepPromptBody}>
-              {Platform.select({
-                web: 'Toque em uma resposta para continuar. Arraste o card se preferir.',
-                default: 'Toque em uma resposta para continuar. Deslize o card se preferir.',
-              })}
+              {isReviewMode
+                ? 'Relembre só o essencial e volte para o deck quando estiver pronto.'
+                : 'Se você já sabe como funciona, pode pular e começar direto pelo deck que fizer mais sentido agora.'}
             </Text>
           </View>
         ) : null}

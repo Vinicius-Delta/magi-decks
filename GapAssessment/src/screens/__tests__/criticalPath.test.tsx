@@ -199,8 +199,8 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     expect(queryByText('EVIDENCIAS')).toBeNull();
-    expect(getByText('Precisa melhorar')).toBeTruthy();
-    expect(getByText('Está claro')).toBeTruthy();
+    expect(queryAllByText('Precisa melhorar').length).toBeGreaterThan(0);
+    expect(queryAllByText('Está claro').length).toBeGreaterThan(0);
     expect(getByTestId('card-stack-back-secondary')).toBeTruthy();
     expect(getByTestId('card-stack-back-primary')).toBeTruthy();
     expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
@@ -318,8 +318,14 @@ describe('critical app flow', () => {
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await waitFor(() =>
-      expect(getByText('Primeiro passo')).toBeTruthy()
+      expect(getByText('Como responder')).toBeTruthy()
     );
+    expect(
+      getByText(/Está claro quando este ponto já convence quem avalia\./)
+    ).toBeTruthy();
+    expect(
+      getByText(/Precisa melhorar quando isso enfraquece sua candidatura e deve entrar na revisão final\./)
+    ).toBeTruthy();
     expect(
       getByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
     ).toBeTruthy();
@@ -328,8 +334,10 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     await waitFor(() =>
-      expect(queryByText('Primeiro passo')).toBeNull()
+      expect(queryByText('Como responder')).toBeNull()
     );
+    expect(queryByText(/Está claro quando este ponto já convence quem avalia\./)).toBeNull();
+    expect(queryByText(/Precisa melhorar quando isso enfraquece sua candidatura e deve entrar na revisão final\./)).toBeNull();
     expect(
       queryByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
     ).toBeNull();

@@ -498,6 +498,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       deckSummaries,
     };
   }, [deckStates]);
+  const showFirstRunHelper =
+    route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -1292,6 +1294,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         ) : null}
 
         <Animated.View style={[styles.deckList, WEB_HOME_CONTENT_FRAME, deckListTransitionStyle]}>
+          {showFirstRunHelper ? (
+            <View style={styles.firstRunHelper} testID="home-first-run-helper">
+              <Text style={styles.firstRunHelperEyebrow}>Antes de escolher</Text>
+              <Text style={styles.firstRunHelperTitle}>Comece pelo material que precisa de uma resposta agora.</Text>
+              <Text style={styles.firstRunHelperBody}>
+                Se as rejeições recentes apontam para um ponto específico, abra esse deck primeiro.
+                Se não houver um sinal claro, comece pelo material que você mais envia.
+              </Text>
+            </View>
+          ) : null}
           {decks.map((deck, index) => {
             const progress = getProgress(deck.id);
             const completed = isCompleted(deck.id);
@@ -1310,13 +1322,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 ? 'Começar'
                 : 'Continuar';
             const statusLabel =
-              index === 0 && deckProgress.answeredTotal === 0 && route.params?.entry === 'onboarding-first-run'
-                ? 'Primeiro passo'
-                : completed
-                  ? cardStatus.review
-                  : progress.answered === 0
-                    ? cardStatus.new
-                    : null;
+              completed
+                ? cardStatus.review
+                : progress.answered === 0
+                  ? cardStatus.new
+                  : null;
             const isDebugCard = showCardAnimationDebug;
             const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
             const cardGradientStyle =
@@ -1430,7 +1440,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
                           {String(index + 1).padStart(2, '0')}
                         </Text>
-                        {index === 0 && deckProgress.answeredTotal === 0 && route.params?.entry === 'onboarding-first-run' ? (
+                        {index === 0 && showFirstRunHelper ? (
                           <View
                             style={[
                               styles.deckFirstRunBadge,
@@ -1722,6 +1732,42 @@ const styles = StyleSheet.create({
   },
   deckList: {
     gap: SPACING.lg,
+  },
+  firstRunHelper: {
+    borderRadius: RADII.softCard,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.borderSoft, 0.92),
+    backgroundColor: COLORS.surface,
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.inset,
+    gap: SPACING.sm,
+  },
+  firstRunHelperEyebrow: {
+    fontSize: TYPE_SCALE.xs,
+    lineHeight: 16,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1.1,
+    color: COLORS.textSecondary,
+    textTransform: 'uppercase',
+  },
+  firstRunHelperTitle: {
+    maxWidth: 320,
+    fontSize: 20,
+    lineHeight: 25,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.5,
+    color: COLORS.ink,
+  },
+  firstRunHelperBody: {
+    maxWidth: 340,
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 22,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    color: COLORS.bodySlate,
   },
   deckCardWrap: {
     position: 'relative',

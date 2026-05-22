@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -495,13 +496,27 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         <View style={styles.headerTopRow}>
           <Pressable
             onPress={handleBackNavigation}
-            hitSlop={16}
-            style={styles.headerBackButton}
+            hitSlop={10}
+            style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
             accessibilityRole="button"
             accessibilityLabel="Voltar ao início"
           >
-            <Text style={styles.headerBackIcon}>‹</Text>
-            <Text style={styles.headerBackLabel}>Voltar</Text>
+            <Svg
+              accessible={false}
+              width={16}
+              height={16}
+              viewBox="0 0 16 16"
+              style={styles.headerMenuChevron}
+            >
+              <Path
+                d="M10.5 3.5 6 8l4.5 4.5"
+                fill="none"
+                stroke={COLORS.emberGlow}
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
           </Pressable>
           <View style={styles.headerTitleBlock}>
             <Text style={styles.deckTitleText}>{deck.title}</Text>
@@ -556,10 +571,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             })}
           >
             <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>ESTÁ CLARO</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>CONFIRMO</Text>
             </Animated.View>
             <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>PRECISA MELHORAR</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>VOU MELHORAR</Text>
             </Animated.View>
 
             <View key={currentCard.id} style={styles.cardBody}>
@@ -594,10 +609,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder precisa melhorar"
-              accessibilityHint="Marca este item para revisão futura."
+              accessibilityHint="Marca este ponto como fraco na candidatura e envia esse item para a revisão final."
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
-              <Text style={styles.buttonTextSecondary}>Precisa melhorar</Text>
+              <Text style={styles.buttonTextSecondary}>Vou melhorar</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -611,10 +626,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel="Responder está claro"
-              accessibilityHint="Marca este item como claro e avança para o próximo card."
+              accessibilityHint="Marca este ponto como convincente e avança para o próximo card."
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
-              <Text style={styles.buttonTextPrimary}>Está claro</Text>
+              <Text style={styles.buttonTextPrimary}>Confirmo</Text>
             </Pressable>
           </>
         )}
@@ -622,11 +637,20 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
       {answeredCount === 0 ? (
         <Animated.View style={[styles.firstStepPrompt, hintAnimatedStyle]} accessible={false}>
-          <Text style={styles.firstStepPromptTitle}>Primeiro passo</Text>
+          <Text style={styles.firstStepPromptTitle}>Como responder</Text>
           <Text style={styles.firstStepPromptBody}>
+            <Text style={styles.firstStepPromptBodyStrong}>Confirmo</Text>
+            {' '}quando este ponto já convence quem avalia.
+          </Text>
+          <Text style={styles.firstStepPromptBody}>
+            <Text style={styles.firstStepPromptBodyStrong}>Vou melhorar</Text>
+            {' '}vai para a revisão.
+          </Text>
+          <Text style={styles.firstStepPromptBody}>
+            <Text style={styles.firstStepPromptBodyStrong}>Toque</Text>
             {Platform.select({
-              web: 'Toque em uma resposta para continuar. Arraste o card se preferir.',
-              default: 'Toque em uma resposta para continuar. Deslize o card se preferir.',
+              web: ' em uma resposta para continuar. Arraste o card se preferir.',
+              default: ' em uma resposta para continuar. Deslize o card se preferir.',
             })}
           </Text>
         </Animated.View>
@@ -741,29 +765,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 36,
   },
-  headerBackButton: {
+  headerMenuButton: {
     position: 'absolute',
     left: 0,
-    paddingHorizontal: SPACING.xs,
-    paddingVertical: SPACING.xs,
-    height: 44,
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.sm,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.045,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
   },
-  headerBackIcon: {
-    fontSize: TYPE_SCALE.section,
-    lineHeight: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
+  headerMenuButtonPressed: {
+    opacity: 0.84,
   },
-  headerBackLabel: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
+  headerMenuChevron: {
+    marginTop: -1,
   },
   headerTitleBlock: {
     maxWidth: '64%',
@@ -901,10 +924,10 @@ const styles = StyleSheet.create({
     paddingTop: 42,
   },
   affirmacao: {
-    fontSize: 24,
+    fontSize: 30,
     fontWeight: FONT_WEIGHT.bold,
     color: COLORS.text,
-    lineHeight: 30,
+    lineHeight: 40,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: -0.9,
     textAlign: 'left',
@@ -928,11 +951,13 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   firstStepPrompt: {
-    alignItems: 'center',
+    alignSelf: 'stretch',
+    alignItems: 'flex-start',
     gap: 4,
-    paddingTop: SPACING.sm,
+    paddingTop: 20,
     paddingBottom: SPACING.xs,
-    paddingHorizontal: SPACING.block,
+    paddingLeft: 4,
+    paddingRight: 0,
   },
   firstStepPromptTitle: {
     fontSize: TYPE_SCALE.sm,
@@ -940,16 +965,21 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.2,
-    textAlign: 'center',
+    textAlign: 'left',
   },
   firstStepPromptBody: {
-    maxWidth: 320,
+    width: '100%',
     fontSize: TYPE_SCALE.sm,
     lineHeight: 20,
     color: COLORS.textSecondary,
-    textAlign: 'center',
+    textAlign: 'left',
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0.1,
+  },
+  firstStepPromptBodyStrong: {
+    color: COLORS.ink,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
   },
   button: {
     flex: 1,
