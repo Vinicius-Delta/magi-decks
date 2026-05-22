@@ -1,0 +1,3 @@
+- [x] 1. Update `GapAssessment/src/screens/OnboardingScreen.tsx` to render a segmented progress bar that matches the `CardScreen` style.
+- [x] 2. Bind the active segment to the existing onboarding step index so the indicator updates as the user moves between steps.
+- [x] 3. Update or add onboarding tests so they verify the progress bar appears and advances across the two-step flow.

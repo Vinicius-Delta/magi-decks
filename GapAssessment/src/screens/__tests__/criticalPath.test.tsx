@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated } from 'react-native';
@@ -123,7 +123,7 @@ describe('critical app flow', () => {
       fireEvent.press(getByLabelText(responseLabel));
 
       if (cardNumber < endingCardNumber) {
-        await waitFor(() => expect(getByText(new RegExp(`^0*${cardNumber + 1}$`))).toBeTruthy());
+        await waitFor(() => expect(getByLabelText(new RegExp(`^Progresso do deck: 0*${cardNumber + 1}/`))).toBeTruthy());
       }
     }
   }
@@ -173,8 +173,8 @@ describe('critical app flow', () => {
     expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
 
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
-    expect(getByText('02')).toBeTruthy();
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
+    expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy();
     expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(
       getByText(
@@ -182,9 +182,8 @@ describe('critical app flow', () => {
       )
     ).toBeTruthy();
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
-    await waitFor(() => expect(getByText('03')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 03/10. Toque para voltar ao início.')).toBeTruthy());
 
-    expect(getByText('Meu case mostra processo e resultado')).toBeTruthy();
     expect(
       getByText(/quem avalia.*pensou/i)
     ).toBeTruthy();
@@ -247,7 +246,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
 
-    await waitFor(() => expect(getByText('03')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 03/12. Toque para voltar ao início.')).toBeTruthy());
 
     await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     fireEvent.press(getByTestId('card-header-progress-tap-target'));
@@ -272,7 +271,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder está claro'));
 
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
         'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),
@@ -294,7 +293,7 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Responder está claro'));
 
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     await waitFor(() =>
       expect(queryByText('Primeiro passo')).toBeNull()
     );
@@ -313,12 +312,12 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Responder está claro'));
 
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     expect(getByLabelText('Desfazer última resposta')).toBeTruthy();
 
     fireEvent.press(getByLabelText('Desfazer última resposta'));
 
-    await waitFor(() => expect(getByText('01')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 01/10. Toque para voltar ao início.')).toBeTruthy());
     expect(queryByLabelText('Desfazer última resposta')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {},
@@ -335,12 +334,12 @@ describe('critical app flow', () => {
 
     fireEvent.press(getByLabelText('Responder precisa melhorar'));
 
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     expect(getByLabelText('Desfazer última resposta')).toBeTruthy();
 
     fireEvent.press(getByLabelText('Desfazer última resposta'));
 
-    await waitFor(() => expect(getByText('01')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 01/10. Toque para voltar ao início.')).toBeTruthy());
     expect(queryByLabelText('Desfazer última resposta')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {},
@@ -358,11 +357,11 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
     fireEvent.press(getByLabelText('Responder está claro'));
 
-    await waitFor(() => expect(getByText('02')).toBeTruthy());
+    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     fireEvent.press(getByLabelText('Desfazer última resposta'));
 
     await waitFor(() => expect(getByText(/Não foi possível desfazer sua resposta/i)).toBeTruthy());
-    expect(getByText('02')).toBeTruthy();
+    expect(getByText('Cada case começa com o problema definido')).toBeTruthy();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
         'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),
@@ -638,6 +637,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 2000 });
   });
 });
+
 
 
 

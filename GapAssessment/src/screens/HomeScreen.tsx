@@ -19,9 +19,11 @@ import Animated, {
   interpolate,
   Extrapolation,
   Easing,
+  runOnJS,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { HomeScreenProps } from '../navigation/types';
 import { decks, getDeckById } from '../data/decks';
 import type { DeckState } from '../types';
@@ -40,6 +42,12 @@ import {
   FONT_FAMILIES,
   withAlpha,
 } from '../theme/tokens';
+import {
+  clampHomeCardDrag,
+  getHomeCardDragRotation,
+  HOME_CARD_DRAG_LIMITS,
+  HOME_CARD_NATIVE_GESTURE_LIMITS,
+} from './homeScreenMotion';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
@@ -317,6 +325,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
   const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
   const cardEnterProgress = useSharedValue(0);
   const card1Breath = useSharedValue(0);
   const card2Motion = useSharedValue(0);
@@ -327,6 +336,18 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card2PressOpacity = useSharedValue(1);
   const card3PressScale = useSharedValue(1);
   const card3PressOpacity = useSharedValue(1);
+  const card1DragX = useSharedValue(0);
+  const card1DragY = useSharedValue(0);
+  const card1DragActive = useSharedValue(0);
+  const card1DragMoved = useSharedValue(0);
+  const card2DragX = useSharedValue(0);
+  const card2DragY = useSharedValue(0);
+  const card2DragActive = useSharedValue(0);
+  const card2DragMoved = useSharedValue(0);
+  const card3DragX = useSharedValue(0);
+  const card3DragY = useSharedValue(0);
+  const card3DragActive = useSharedValue(0);
+  const card3DragMoved = useSharedValue(0);
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -464,9 +485,20 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return Object.keys(deckStates[deckId]?.answers ?? {}).length >= deck.cards.length;
   }, [deckStates]);
 
+  const blockCardPress = useCallback((index: number) => {
+    cardPressBlockedUntilRef.current[index] = Date.now() + 180;
+  }, []);
+
+  const clearCardPressBlock = useCallback((index: number) => {
+    delete cardPressBlockedUntilRef.current[index];
+  }, []);
+
   const handleDeckPress = useCallback(
     async (deckId: string, index: number) => {
       if (isNavigating) return;
+      if ((cardPressBlockedUntilRef.current[index] ?? 0) > Date.now()) {
+        return;
+      }
       setIsNavigating(true);
 
       if (isCompleted(deckId)) {
@@ -502,7 +534,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         }
       }, isReducedMotion ? 0 : 180);
     },
-    [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
+    [blockCardPress, isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
   );
 
   const scrollContentStyle = React.useMemo(
@@ -600,37 +632,123 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       -1,
       true
     );
-  }, [card1Breath, card2Motion, card3Breath, isLoading, isReducedMotion, loadError, showCardAnimationDebug]);
+  }, [
+    card1Breath,
+    card2Motion,
+    card3Breath,
+    isLoading,
+    isReducedMotion,
+    loadError,
+    showCardAnimationDebug,
+  ]);
 
-  const card1Style = useAnimatedStyle(() => ({
-    opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.32], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-30, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [36, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-3.0, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.32], [0.95, 1], Extrapolation.CLAMP) },
-    ],
-  }));
+  const card1Style = useAnimatedStyle(() => {
+    const dragRotate = getHomeCardDragRotation(card1DragX.value);
 
-  const card2Style = useAnimatedStyle(() => ({
-    opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) },
-    ],
-  }));
+    return {
+      opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.32], [0, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-30, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [36, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-3.0, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: card1DragX.value },
+        { translateY: card1DragY.value },
+        { rotate: `${dragRotate}deg` },
+        { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.32], [0.95, 1], Extrapolation.CLAMP) },
+      ],
+    };
+  });
 
-  const card3Style = useAnimatedStyle(() => ({
-    opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [32, 0], Extrapolation.CLAMP) },
-      { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [16, 0], Extrapolation.CLAMP) },
-      { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-1.5, 0], Extrapolation.CLAMP)}deg` },
-      { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0.97, 1], Extrapolation.CLAMP) },
-    ],
-  }));
+  const card2Style = useAnimatedStyle(() => {
+    const dragRotate = getHomeCardDragRotation(card2DragX.value);
+
+    return {
+      opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: card2DragX.value },
+        { translateY: card2DragY.value },
+        { rotate: `${dragRotate}deg` },
+        { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) },
+      ],
+    };
+  });
+
+  const card3Style = useAnimatedStyle(() => {
+    const dragRotate = getHomeCardDragRotation(card3DragX.value);
+
+    return {
+      opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [32, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [16, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-1.5, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: card3DragX.value },
+        { translateY: card3DragY.value },
+        { rotate: `${dragRotate}deg` },
+        { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0.97, 1], Extrapolation.CLAMP) },
+      ],
+    };
+  });
+
+  const createCardPanGesture = (
+    index: number,
+    dragX: typeof card1DragX,
+    dragY: typeof card1DragY,
+    dragActive: typeof card1DragActive,
+    dragMoved: typeof card1DragMoved
+  ) => {
+    const gesture = Gesture.Pan().activeOffsetX([
+      -HOME_CARD_NATIVE_GESTURE_LIMITS.activeOffsetX,
+      HOME_CARD_NATIVE_GESTURE_LIMITS.activeOffsetX,
+    ]);
+
+    if (Platform.OS !== 'web') {
+      gesture.failOffsetY([
+        -HOME_CARD_NATIVE_GESTURE_LIMITS.failOffsetY,
+        HOME_CARD_NATIVE_GESTURE_LIMITS.failOffsetY,
+      ]);
+    }
+
+    return gesture
+      .onStart(() => {
+        dragActive.value = 1;
+        dragMoved.value = 0;
+      })
+      .onUpdate((event) => {
+        const nextX = clampHomeCardDrag(event.translationX, 'x');
+        const nextY = clampHomeCardDrag(event.translationY * 0.35, 'y');
+        dragX.value = nextX;
+        dragY.value = nextY;
+
+        if (
+          dragMoved.value === 0 &&
+          Math.max(Math.abs(nextX), Math.abs(nextY)) >= HOME_CARD_DRAG_LIMITS.pressCancelDistance
+        ) {
+          dragMoved.value = 1;
+          runOnJS(blockCardPress)(index);
+        }
+      })
+      .onEnd(() => {
+        if (dragMoved.value === 0) {
+          runOnJS(clearCardPressBlock)(index);
+        } else {
+          runOnJS(blockCardPress)(index);
+        }
+      })
+      .onFinalize(() => {
+        dragActive.value = 0;
+        dragMoved.value = 0;
+        dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
+        dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
+      });
+  };
+
+  const card1Gesture = createCardPanGesture(0, card1DragX, card1DragY, card1DragActive, card1DragMoved);
+  const card2Gesture = createCardPanGesture(1, card2DragX, card2DragY, card2DragActive, card2DragMoved);
+  const card3Gesture = createCardPanGesture(2, card3DragX, card3DragY, card3DragActive, card3DragMoved);
 
   const card1GradientStyle = useAnimatedStyle(() => ({
     opacity: interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP) *
@@ -794,15 +912,47 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
   useFocusEffect(
     useCallback(() => {
+      cardPressBlockedUntilRef.current = {};
       card1PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card1PressOpacity.value = withTiming(1, { duration: 150 });
+      card1DragX.value = 0;
+      card1DragY.value = 0;
+      card1DragActive.value = 0;
+      card1DragMoved.value = 0;
       card2PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card2PressOpacity.value = withTiming(1, { duration: 150 });
+      card2DragX.value = 0;
+      card2DragY.value = 0;
+      card2DragActive.value = 0;
+      card2DragMoved.value = 0;
       card3PressScale.value = withSpring(1, { stiffness: 300, damping: 28 });
       card3PressOpacity.value = withTiming(1, { duration: 150 });
+      card3DragX.value = 0;
+      card3DragY.value = 0;
+      card3DragActive.value = 0;
+      card3DragMoved.value = 0;
       setIsNavigating(false);
       setIsMenuOpen(false);
-    }, [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale])
+    }, [
+      card1DragActive,
+      card1DragX,
+      card1DragY,
+      card1DragMoved,
+      card1PressOpacity,
+      card1PressScale,
+      card2DragActive,
+      card2DragX,
+      card2DragY,
+      card2DragMoved,
+      card2PressOpacity,
+      card2PressScale,
+      card3DragActive,
+      card3DragX,
+      card3DragY,
+      card3DragMoved,
+      card3PressOpacity,
+      card3PressScale,
+    ])
   );
 
   const handleOpenTutorial = useCallback(() => {
@@ -942,114 +1092,119 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     backgroundColor: cardTheme.surface,
                     borderColor: cardTheme.border,
                   };
+            const cardGesture = index === 0 ? card1Gesture : index === 1 ? card2Gesture : card3Gesture;
+
             return (
-              <Animated.View
-                key={deck.id}
-                {...getSharedTransitionProps(`deckCard-${deck.id}`)}
-                style={[styles.deckCardWrap, cardAnimStyle]}
-              >
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.deckCard,
-                    cardVariant.shell,
-                    WEB_STRETCH_CARD,
-                    cardSurfaceStyle,
-                    showCardAnimationDebug && styles.deckCardDebug,
-                    pressed && styles.deckMainPressed,
-                  ]}
-                  onPress={() => handleDeckPress(deck.id, index)}
-                  disabled={isNavigating}
-                  hitSlop={12}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${actionLabel} deck ${deck.title}`}
-                  accessibilityHint={completed
-                    ? `${progress.answered} de ${progress.total} itens checados. Abre o resumo atual sem alterar suas respostas.`
-                    : `${progress.answered} de ${progress.total} itens checados neste deck.`}
+              <GestureDetector key={deck.id} gesture={cardGesture}>
+                <Animated.View
+                  {...getSharedTransitionProps(`deckCard-${deck.id}`)}
+                  testID={`home-card-wrap-${deck.id}`}
+                  style={[styles.deckCardWrap, cardAnimStyle]}
                 >
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.deckCardGradient,
-                      cardGradientStyle,
-                      isDebugCard && styles.deckCardGradientDebug,
+                  <Pressable
+                    testID={`home-card-${deck.id}`}
+                    style={({ pressed }) => [
+                      styles.deckCard,
+                      cardVariant.shell,
+                      WEB_STRETCH_CARD,
+                      cardSurfaceStyle,
+                      showCardAnimationDebug && styles.deckCardDebug,
+                      pressed && styles.deckMainPressed,
                     ]}
+                    onPress={() => handleDeckPress(deck.id, index)}
+                    disabled={isNavigating}
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${actionLabel} deck ${deck.title}`}
+                    accessibilityHint={completed
+                      ? `${progress.answered} de ${progress.total} itens checados. Abre o resumo atual sem alterar suas respostas.`
+                      : `${progress.answered} de ${progress.total} itens checados neste deck.`}
                   >
-                    <LinearGradient
-                      colors={debugCardGradientColors}
-                      start={cardGradientRecipe.baseStart}
-                      end={cardGradientRecipe.baseEnd}
-                      style={styles.deckGradientFill}
-                    />
-                  </Animated.View>
-                  {!isDebugCard ? (
                     <Animated.View
                       pointerEvents="none"
                       style={[
-                        styles.deckCardGlow,
-                        cardGlowStyle,
+                        styles.deckCardGradient,
+                        cardGradientStyle,
+                        isDebugCard && styles.deckCardGradientDebug,
                       ]}
                     >
                       <LinearGradient
-                        colors={
-                          completed
-                            ? [
-                                withAlpha(cardTheme.accent, 0.12),
-                                withAlpha(cardTheme.accent, 0.04),
-                                'transparent',
-                              ]
-                            : [...cardGradientRecipe.glowColors]
-                        }
-                        start={cardGradientRecipe.glowStart}
-                        end={cardGradientRecipe.glowEnd}
+                        colors={debugCardGradientColors}
+                        start={cardGradientRecipe.baseStart}
+                        end={cardGradientRecipe.baseEnd}
                         style={styles.deckGradientFill}
                       />
                     </Animated.View>
-                  ) : null}
-                  {!isDebugCard ? (
-                    <View style={[styles.deckMain, cardVariant.main]}>
-                    <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
-                      {String(index + 1).padStart(2, '0')}
-                    </Text>
-                    <View style={styles.deckTopRow}>
-                      <View
+                    {!isDebugCard ? (
+                      <Animated.View
+                        pointerEvents="none"
                         style={[
-                          styles.deckCountPill,
-                          {
-                            backgroundColor: withAlpha(cardTheme.accent, 0.12),
-                          },
-                          { borderColor: withAlpha(cardTheme.accent, 0.18) },
+                          styles.deckCardGlow,
+                          cardGlowStyle,
                         ]}
                       >
-                        <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
-                          {`${progress.answered}/${progress.total}`}
+                        <LinearGradient
+                          colors={
+                            completed
+                              ? [
+                                  withAlpha(cardTheme.accent, 0.12),
+                                  withAlpha(cardTheme.accent, 0.04),
+                                  'transparent',
+                                ]
+                              : [...cardGradientRecipe.glowColors]
+                          }
+                          start={cardGradientRecipe.glowStart}
+                          end={cardGradientRecipe.glowEnd}
+                          style={styles.deckGradientFill}
+                        />
+                      </Animated.View>
+                    ) : null}
+                    {!isDebugCard ? (
+                      <View style={[styles.deckMain, cardVariant.main]}>
+                        <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
+                          {String(index + 1).padStart(2, '0')}
                         </Text>
-                      </View>
-                      <View style={styles.deckArrowButton}>
-                        <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
-                      </View>
-                    </View>
+                        <View style={styles.deckTopRow}>
+                          <View
+                            style={[
+                              styles.deckCountPill,
+                              {
+                                backgroundColor: withAlpha(cardTheme.accent, 0.12),
+                              },
+                              { borderColor: withAlpha(cardTheme.accent, 0.18) },
+                            ]}
+                          >
+                            <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
+                              {`${progress.answered}/${progress.total}`}
+                            </Text>
+                          </View>
+                          <View style={styles.deckArrowButton}>
+                            <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                          </View>
+                        </View>
 
-                    <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
-                      <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
-                      <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
-                      {statusLabel ? (
-                        <Text
-                          style={[
-                            styles.deckStatusInfo,
-                            cardVariant.statusPill,
-                            {
-                              color: cardTheme.accent,
-                            },
-                          ]}
-                        >
-                          {statusLabel}
-                        </Text>
-                      ) : null}
-                    </View>
-                  </View>
-                  ) : null}
-                </Pressable>
-              </Animated.View>
+                        <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
+                          <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
+                          <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
+                          {statusLabel ? (
+                            <Text
+                              style={[
+                                styles.deckStatusInfo,
+                                cardVariant.statusPill,
+                                {
+                                  color: cardTheme.accent,
+                                },
+                              ]}
+                            >
+                              {statusLabel}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                    ) : null}
+                  </Pressable>
+                </Animated.View>
+              </GestureDetector>
             );
           })}
         </Animated.View>

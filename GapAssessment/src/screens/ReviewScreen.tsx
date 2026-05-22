@@ -28,7 +28,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
   answer: CardAnswer;
@@ -169,7 +169,6 @@ const ReviewItem = React.memo(function ReviewItem({
         }
         accessibilityState={{ expanded: isFeatured }}
       >
-        <Text style={styles.cardNumberGhost}>{cardNumberText}</Text>
         <View style={styles.itemMetaRow}>
           {isPriorityCard ? (
             <View style={styles.priorityMetaPill}>
@@ -766,11 +765,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
   },
   centerState: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,
@@ -831,8 +830,10 @@ const styles = StyleSheet.create({
   headerContainer: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xs,
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.xxl,
     gap: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderSoft,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -1156,18 +1157,6 @@ const styles = StyleSheet.create({
     lineHeight: 20.7,
     fontFamily: FONT_FAMILIES.semibold,
     maxWidth: '82%',
-  },
-  cardNumberGhost: {
-    position: 'absolute',
-    top: -15,
-    right: -14,
-    fontSize: 120,
-    lineHeight: 120,
-    color: withAlpha(COLORS.paperBurn, 0.75),
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -4.5,
-    zIndex: 0,
   },
   itemDivider: {
     height: 1,

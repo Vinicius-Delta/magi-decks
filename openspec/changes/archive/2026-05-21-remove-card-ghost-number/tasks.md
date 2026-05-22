@@ -1,0 +1,3 @@
+- [x] Remove the ghosted card number render and its style from `GapAssessment/src/screens/CardScreen.tsx`.
+- [x] Update `openspec/specs/deck-assessment/spec.md` to remove the in-card ghost-number requirement.
+- [x] Update `GapAssessment/src/screens/__tests__/criticalPath.test.tsx` so it no longer expects the visible card number.

@@ -28,7 +28,7 @@ import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
@@ -120,7 +120,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
-  const cardNumberText = String(currentIndex + 1).padStart(2, '0');
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, 480) : windowWidth;
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
@@ -565,7 +564,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
             <View key={currentCard.id} style={styles.cardBody}>
               <View style={styles.cardContent}>
-                <Text style={styles.cardNumberGhost}>{cardNumberText}</Text>
                 <View style={styles.cardIntroBlock}>
                   <Text
                     onTextLayout={handleAffirmationLayout}
@@ -864,18 +862,6 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.xxl,
     justifyContent: 'flex-start',
     gap: SPACING.sm,
-  },
-  cardNumberGhost: {
-    position: 'absolute',
-    top: -15,
-    right: -14,
-    fontSize: 120,
-    lineHeight: 120,
-    color: withAlpha(COLORS.paperBurn, 0.75),
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -4.5,
-    zIndex: 0,
   },
   swipeLabel: {
     position: 'absolute',

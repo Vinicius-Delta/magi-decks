@@ -1,5 +1,5 @@
 import React, { useContext, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -38,13 +38,13 @@ type OnboardingStep = {
 
 const STEPS: OnboardingStep[] = [
   {
-    title: 'Diagnóstico rápido para currículo e portfólio',
-    body: 'Use este app para identificar lacunas nos seus materiais antes da próxima candidatura de emprego.',
+    title: 'Encontre o que falta antes da próxima candidatura',
+    body: 'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para sair com uma lista clara do que precisa melhorar.',
   },
   {
-    title: 'Como funciona',
-    body: 'São apenas 3 passos:',
-    points: ['Escolha um deck', 'Responda os cards', 'Veja seu resumo'],
+    title: 'O diagnóstico é curto e fica no seu aparelho',
+    body: 'Você escolhe um deck, responde os cards e recebe um resumo objetivo. Seu progresso fica salvo no dispositivo.',
+    points: ['Escolha um deck', 'Responda aos cards', 'Veja o resumo final'],
   },
 ];
 
@@ -59,6 +59,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [useCompactTitle, setUseCompactTitle] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
   const step = STEPS[stepIndex];
+  const totalSteps = STEPS.length;
   const completeFirstRunTransition = React.useCallback(() => {
     navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
@@ -187,15 +188,10 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }, 100);
   }, [cardOpacity, cardTranslateX, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX, windowWidth]);
 
-  const handleNext = async () => {
+  const completeOnboarding = React.useCallback(async () => {
     let shouldReleaseSaving = true;
 
     setSaveError(null);
-    if (!isLastStep) {
-      animateStepChange(stepIndex + 1);
-      return;
-    }
-
     setIsSaving(true);
     try {
       await markOnboardingSeen();
@@ -242,13 +238,38 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       }
     } catch (error) {
       console.error('Failed to complete onboarding:', error);
-      setSaveError('Não foi possível concluir agora. Tente novamente.');
+      setSaveError('Não conseguimos abrir o diagnóstico agora. Tente de novo.');
     } finally {
       if (shouldReleaseSaving) {
         setIsSaving(false);
       }
     }
-  };
+  }, [
+    cardOpacity,
+    cardScale,
+    cardTranslateY,
+    completeFirstRunTransition,
+    isReducedMotion,
+    mode,
+    navigation,
+    screenOpacity,
+    screenScale,
+    screenTranslateY,
+    setIsSaving,
+  ]);
+
+  const handleNext = React.useCallback(() => {
+    if (!isLastStep) {
+      animateStepChange(stepIndex + 1);
+      return;
+    }
+
+    void completeOnboarding();
+  }, [animateStepChange, completeOnboarding, isLastStep, stepIndex]);
+
+  const handleSkip = React.useCallback(() => {
+    void completeOnboarding();
+  }, [completeOnboarding]);
 
   const handleTitleLayout = React.useCallback(
     ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
@@ -336,7 +357,21 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
       <View style={[styles.content, { paddingTop: insets.top + SPACING.section, paddingBottom: bottomPadding }]}>
         <View style={styles.headerContainer}>
-          <Text style={styles.kicker}>Introdução</Text>
+          <Text style={styles.kicker}>Antes de começar</Text>
+          <View style={styles.progressTrackWrap} testID="onboarding-progress-bar">
+            <View style={styles.segmentedProgressContainer}>
+              {Array.from({ length: totalSteps }).map((_, idx) => (
+                <View
+                  key={idx}
+                  testID="onboarding-progress-segment"
+                  style={[
+                    styles.segment,
+                    idx <= stepIndex && styles.segmentActive,
+                  ]}
+                />
+              ))}
+            </View>
+          </View>
         </View>
 
         <View style={[styles.cardStackContainer, { height: cardStackHeight }]}>
@@ -348,11 +383,10 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 <Text style={styles.swipeLabelText}>VOLTAR</Text>
               </Animated.View>
               <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
-                <Text style={styles.swipeLabelText}>{isLastStep ? 'COMEÇAR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
+                <Text style={styles.swipeLabelText}>{isLastStep ? 'ABRIR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
               </Animated.View>
               <View style={styles.cardBody}>
                 <View style={styles.cardContent}>
-                  <Text style={styles.cardNumberGhost}>{String(stepIndex + 1).padStart(2, '0')}</Text>
                   <View style={styles.cardIntroBlock}>
                     <Text
                       onTextLayout={handleTitleLayout}
@@ -383,24 +417,24 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
         <View style={styles.detachedButtonRow}>
           <Pressable
-            onPress={() => animateStepChange(Math.max(0, stepIndex - 1))}
-            disabled={!canGoBack || isSaving || isAnimatingStep}
+            onPress={canGoBack ? () => animateStepChange(Math.max(0, stepIndex - 1)) : handleSkip}
+            disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
-            accessibilityLabel="Voltar"
+            accessibilityLabel={canGoBack ? 'Voltar' : 'Pular tutorial'}
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,
-              (!canGoBack || isSaving) && styles.buttonDisabled,
-              pressed && canGoBack && !isSaving && styles.buttonPressed,
+              (isSaving || isAnimatingStep) && styles.buttonDisabled,
+              pressed && !isSaving && !isAnimatingStep && styles.buttonPressed,
             ]}
           >
-            <Text style={styles.secondaryButtonText}>Voltar</Text>
+            <Text style={styles.secondaryButtonText}>{canGoBack ? 'Voltar' : 'Pular tutorial'}</Text>
           </Pressable>
           <Pressable
             onPress={handleNext}
             disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
-            accessibilityLabel={isLastStep ? 'Começar diagnóstico' : 'Próximo'}
+            accessibilityLabel={isLastStep ? 'Abrir diagnóstico' : 'Próximo'}
             style={({ pressed }) => [
               styles.button,
               styles.primaryButton,
@@ -409,10 +443,21 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             ]}
           >
             <Text style={styles.primaryButtonText}>
-              {isLastStep ? 'Começar diagnóstico' : 'Próximo'}
+              {isSaving ? 'Abrindo diagnóstico...' : isLastStep ? 'Abrir diagnóstico' : 'Próximo'}
             </Text>
           </Pressable>
         </View>
+        {stepIndex === 0 ? (
+          <View style={styles.firstStepPrompt} accessible={false}>
+            <Text style={styles.firstStepPromptTitle}>Primeiro passo</Text>
+            <Text style={styles.firstStepPromptBody}>
+              {Platform.select({
+                web: 'Toque em uma resposta para continuar. Arraste o card se preferir.',
+                default: 'Toque em uma resposta para continuar. Deslize o card se preferir.',
+              })}
+            </Text>
+          </View>
+        ) : null}
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
       </View>
     </Animated.View>
@@ -431,10 +476,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xl,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    gap: SPACING.xl,
   },
   kicker: {
     color: COLORS.text,
@@ -443,6 +485,26 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -0.2,
     textAlign: 'center',
+  },
+  progressTrackWrap: {
+    paddingHorizontal: SPACING.xs,
+    paddingTop: SPACING.xs,
+  },
+  segmentedProgressContainer: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    height: 8,
+    width: '100%',
+  },
+  segment: {
+    flex: 1,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.singed,
+    opacity: 0.68,
+  },
+  segmentActive: {
+    backgroundColor: COLORS.ember,
+    opacity: 1,
   },
   cardStackContainer: {
     position: 'relative',
@@ -532,22 +594,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: SPACING.sm,
   },
-  cardNumberGhost: {
-    position: 'absolute',
-    top: -15,
-    right: -14,
-    fontSize: 120,
-    lineHeight: 120,
-    color: 'rgba(244, 236, 224, 0.75)',
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -4.5,
-    zIndex: 0,
-  },
   cardIntroBlock: {
     zIndex: 1,
     gap: SPACING.md,
-    paddingTop: 42,
+    paddingTop: 0,
   },
   title: {
     color: COLORS.text,
@@ -574,6 +624,30 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     maxWidth: 340,
+  },
+  firstStepPrompt: {
+    alignItems: 'center',
+    gap: 4,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.xs,
+    paddingHorizontal: SPACING.block,
+  },
+  firstStepPromptTitle: {
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    color: COLORS.ink,
+    letterSpacing: 0.2,
+    textAlign: 'center',
+  },
+  firstStepPromptBody: {
+    maxWidth: 320,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 20,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    fontFamily: FONT_FAMILIES.regular,
+    letterSpacing: 0.1,
   },
   points: {
     gap: SPACING.md,
