@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -169,16 +169,14 @@ const HOME_CARD_SUBTITLES = {
 const HOME_CARD_VARIANTS = [
   {
     shell: {
-      backgroundColor: COLORS.surface,
-      borderColor: withAlpha(COLORS.borderSoft, 0.8),
-      transform: [{ rotate: '-0.8deg' }],
+      transform: [{ rotate: '-1.2deg' }],
     },
     main: {
-      paddingTop: SPACING.xl,
+      paddingTop: SPACING.xxl,
       gap: SPACING.xl,
     },
     body: {
-      gap: SPACING.sm,
+      gap: SPACING.xs,
     },
     countPill: {
       borderRadius: RADII.sm,
@@ -187,7 +185,9 @@ const HOME_CARD_VARIANTS = [
       alignSelf: 'flex-start',
     },
     title: {
-      letterSpacing: -0.8,
+      fontSize: 29,
+      lineHeight: 35,
+      letterSpacing: -0.9,
     },
     divider: {
       display: 'none',
@@ -195,15 +195,14 @@ const HOME_CARD_VARIANTS = [
   },
   {
     shell: {
-      backgroundColor: COLORS.paperSinged,
-      borderColor: withAlpha(COLORS.borderSoft, 0.95),
+      transform: [{ translateY: 2 }, { rotate: '0.6deg' }],
     },
     main: {
-      paddingHorizontal: SPACING.xxl,
+      paddingHorizontal: SPACING.xl,
       gap: SPACING.md,
     },
     body: {
-      gap: SPACING.md,
+      gap: SPACING.sm,
     },
     countPill: {
       borderRadius: RADII.pill,
@@ -221,8 +220,7 @@ const HOME_CARD_VARIANTS = [
   },
   {
     shell: {
-      backgroundColor: COLORS.paperBurn,
-      borderColor: withAlpha(COLORS.heavyRule, 0.1),
+      transform: [{ translateY: 4 }, { rotate: '-0.2deg' }],
     },
     main: {
       paddingBottom: SPACING.xxl,
@@ -313,6 +311,35 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const deckProgress = useMemo(() => {
+    let answeredTotal = 0;
+    let completedCount = 0;
+
+    const deckSummaries = decks.map((deck) => {
+      const answered = Object.keys(deckStates[deck.id]?.answers ?? {}).length;
+      const total = deck.cards.length;
+      const completed = answered >= total;
+
+      answeredTotal += answered;
+      if (completed) {
+        completedCount += 1;
+      }
+
+      return {
+        deck,
+        answered,
+        total,
+        completed,
+      };
+    });
+
+    return {
+      answeredTotal,
+      completedCount,
+      totalDecks: decks.length,
+      deckSummaries,
+    };
+  }, [deckStates]);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -648,13 +675,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return {
       opacity: card1PressOpacity.value * interpolate(cardEnterProgress.value, [0, 0.32], [0, 1], Extrapolation.CLAMP),
       transform: [
-        { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-30, 0], Extrapolation.CLAMP) },
-        { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [36, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-3.0, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-18, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [24, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-1.8, 0], Extrapolation.CLAMP)}deg` },
         { translateX: card1DragX.value },
         { translateY: card1DragY.value },
         { rotate: `${dragRotate}deg` },
-        { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.32], [0.95, 1], Extrapolation.CLAMP) },
+        { scale: card1PressScale.value * interpolate(cardEnterProgress.value, [0, 0.32], [0.97, 1], Extrapolation.CLAMP) },
       ],
     };
   });
@@ -665,13 +692,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return {
       opacity: card2PressOpacity.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0, 1], Extrapolation.CLAMP),
       transform: [
-        { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
-        { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [28, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [2.0, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [14, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [1.2, 0], Extrapolation.CLAMP)}deg` },
         { translateX: card2DragX.value },
         { translateY: card2DragY.value },
         { rotate: `${dragRotate}deg` },
-        { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.93, 1], Extrapolation.CLAMP) },
+        { scale: card2PressScale.value * interpolate(cardEnterProgress.value, [0.24, 0.64], [0.96, 1], Extrapolation.CLAMP) },
       ],
     };
   });
@@ -682,13 +709,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return {
       opacity: card3PressOpacity.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0, 1], Extrapolation.CLAMP),
       transform: [
-        { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [32, 0], Extrapolation.CLAMP) },
-        { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [16, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-1.5, 0], Extrapolation.CLAMP)}deg` },
+        { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [20, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [12, 0], Extrapolation.CLAMP) },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-0.9, 0], Extrapolation.CLAMP)}deg` },
         { translateX: card3DragX.value },
         { translateY: card3DragY.value },
         { rotate: `${dragRotate}deg` },
-        { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0.97, 1], Extrapolation.CLAMP) },
+        { scale: card3PressScale.value * interpolate(cardEnterProgress.value, [0.44, 0.88], [0.98, 1], Extrapolation.CLAMP) },
       ],
     };
   });
@@ -1034,9 +1061,23 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               </Animated.View>
             </View>
             <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>Escolha um deck e revise sua candidatura, item por item.</Animated.Text>
-            <Animated.View style={[styles.headerRule, ruleTransitionStyle]}>
-              <Animated.View style={[styles.headerRuleAccent, headerAccentStyle]} />
-            </Animated.View>
+            <View style={styles.headerProgressRail} accessible={false}>
+              {deckProgress.deckSummaries.map((item, index) => (
+                <View
+                  key={item.deck.id}
+                  style={[
+                    styles.headerProgressSegment,
+                    item.completed
+                      ? styles.headerProgressSegmentComplete
+                      : item.answered > 0
+                        ? styles.headerProgressSegmentActive
+                        : styles.headerProgressSegmentIdle,
+                    index === 0 && styles.headerProgressSegmentFirst,
+                    index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
+                  ]}
+                />
+              ))}
+            </View>
           </Animated.View>
         ) : null}
 
@@ -1052,13 +1093,20 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               HOME_CARD_STATUS[deck.id as keyof typeof HOME_CARD_STATUS] ?? HOME_CARD_STATUS.curriculo;
             const cardSubtitle =
               HOME_CARD_SUBTITLES[deck.id as keyof typeof HOME_CARD_SUBTITLES] ?? HOME_CARD_SUBTITLES.curriculo;
-            const cardVariant = HOME_CARD_VARIANTS[2];
+            const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
             const actionLabel = completed
               ? 'Ver resumo'
               : progress.answered === 0
                 ? 'Começar'
                 : 'Continuar';
-            const statusLabel = completed ? cardStatus.review : progress.answered === 0 ? cardStatus.new : null;
+            const statusLabel =
+              index === 0 && deckProgress.answeredTotal === 0 && route.params?.entry === 'onboarding-first-run'
+                ? 'Primeiro passo'
+                : completed
+                  ? cardStatus.review
+                  : progress.answered === 0
+                    ? cardStatus.new
+                    : null;
             const isDebugCard = showCardAnimationDebug;
             const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
             const cardGradientStyle =
@@ -1105,9 +1153,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     testID={`home-card-${deck.id}`}
                     style={({ pressed }) => [
                       styles.deckCard,
-                      cardVariant.shell,
                       WEB_STRETCH_CARD,
                       cardSurfaceStyle,
+                      cardVariant.shell,
                       showCardAnimationDebug && styles.deckCardDebug,
                       pressed && styles.deckMainPressed,
                     ]}
@@ -1164,6 +1212,21 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
                           {String(index + 1).padStart(2, '0')}
                         </Text>
+                        {index === 0 && deckProgress.answeredTotal === 0 && route.params?.entry === 'onboarding-first-run' ? (
+                          <View
+                            style={[
+                              styles.deckFirstRunBadge,
+                              {
+                                borderColor: withAlpha(cardTheme.accent, 0.16),
+                                backgroundColor: withAlpha(cardTheme.accent, 0.08),
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.deckFirstRunBadgeText, { color: cardTheme.accent }]}>
+                              COMECE AQUI
+                            </Text>
+                          </View>
+                        ) : null}
                         <View style={styles.deckTopRow}>
                           <View
                             style={[
@@ -1297,6 +1360,27 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: SPACING.md,
   },
+  headerProgressRail: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    marginTop: SPACING.xs,
+  },
+  headerProgressSegment: {
+    flex: 1,
+    height: 6,
+    borderRadius: RADII.pill,
+  },
+  headerProgressSegmentFirst: {},
+  headerProgressSegmentLast: {},
+  headerProgressSegmentComplete: {
+    backgroundColor: COLORS.successFill,
+  },
+  headerProgressSegmentActive: {
+    backgroundColor: withAlpha(COLORS.ember, 0.72),
+  },
+  headerProgressSegmentIdle: {
+    backgroundColor: COLORS.paperSinged,
+  },
   menuWrap: {
     position: 'relative',
   },
@@ -1385,24 +1469,8 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     flex: 1,
   },
-  headerRule: {
-    height: 6,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperSinged,
-    overflow: 'hidden',
-    marginTop: SPACING.sm,
-  },
-  headerRuleAccent: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.successFill,
-  },
   headerPreface: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.regular,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    lineHeight: 22,
-    maxWidth: 320,
+    paddingBottom: SPACING.sm,
   },
   deckList: {
     gap: SPACING.lg,
@@ -1479,6 +1547,20 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -4,
     zIndex: 0,
+  },
+  deckFirstRunBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xxs,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+  },
+  deckFirstRunBadgeText: {
+    fontSize: TYPE_SCALE.label,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.6,
   },
   deckTopRow: {
     flexDirection: 'row',

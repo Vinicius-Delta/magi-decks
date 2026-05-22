@@ -106,4 +106,22 @@ describe('onboarding flow conformance', () => {
 
     expect(navigation.navigate).toHaveBeenCalledWith('Onboarding', { mode: 'review' });
   });
+
+  it('shows the first-run home summary when onboarding returns to Home', async () => {
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByText } = render(
+      <HomeScreen
+        navigation={navigation as never}
+        route={{ key: 'Home', name: 'Home', params: { entry: 'onboarding-first-run' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByText('Primeiro passo')).toBeTruthy());
+  });
 });

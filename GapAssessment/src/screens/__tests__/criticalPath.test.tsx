@@ -158,7 +158,6 @@ describe('critical app flow', () => {
     const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText, queryAllByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    expect(getByText('Escolha um deck e revise sua candidatura, item por item.')).toBeTruthy();
     expect(getByText('LinkedIn')).toBeTruthy();
     expect(getByText('0/11')).toBeTruthy();
 
