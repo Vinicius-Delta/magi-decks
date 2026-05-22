@@ -208,7 +208,7 @@ const HOME_CARD_VARIANTS = [
       borderRadius: RADII.pill,
     },
     statusPill: {
-      alignSelf: 'center',
+      alignSelf: 'flex-start',
     },
     title: {
       fontSize: 26,
