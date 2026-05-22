@@ -88,22 +88,72 @@ jest.mock('@react-navigation/native', () => {
 });
 
 jest.mock('react-native-gesture-handler', () => {
+  const React = require('react');
+
   const createGesture = () => {
     const gesture = {
+      _onBegin: undefined as undefined | ((mockEvent?: unknown) => void),
+      _onStart: undefined as undefined | ((mockEvent?: unknown) => void),
+      _onUpdate: undefined as undefined | ((mockEvent: unknown) => void),
+      _onEnd: undefined as undefined | ((mockEvent: { translationX?: number; translationY?: number }) => void),
+      _onFinalize: undefined as undefined | ((mockEvent?: unknown) => void),
       activeOffsetX: () => gesture,
       failOffsetY: () => gesture,
-      onBegin: () => gesture,
-      onStart: () => gesture,
-      onUpdate: () => gesture,
-      onEnd: () => gesture,
-      onFinalize: () => gesture,
+      onBegin: (callback: (mockEvent?: unknown) => void) => {
+        gesture._onBegin = callback;
+        return gesture;
+      },
+      onStart: (callback: (mockEvent?: unknown) => void) => {
+        gesture._onStart = callback;
+        return gesture;
+      },
+      onUpdate: (callback: (mockEvent: unknown) => void) => {
+        gesture._onUpdate = callback;
+        return gesture;
+      },
+      onEnd: (callback: (mockEvent: { translationX?: number; translationY?: number }) => void) => {
+        gesture._onEnd = callback;
+        return gesture;
+      },
+      onFinalize: (callback: (mockEvent?: unknown) => void) => {
+        gesture._onFinalize = callback;
+        return gesture;
+      },
     };
 
     return gesture;
   };
 
+  const GestureDetector = ({
+    gesture,
+    children,
+  }: {
+    gesture?: ReturnType<typeof createGesture>;
+    children: React.ReactElement;
+  }) => {
+    if (!gesture) {
+      return children;
+    }
+
+    return React.cloneElement(children, {
+      onGestureStart: (mockEvent: unknown) => {
+        gesture._onBegin?.(mockEvent);
+        gesture._onStart?.(mockEvent);
+      },
+      onGestureUpdate: (mockEvent: unknown) => {
+        gesture._onUpdate?.(mockEvent);
+      },
+      onGestureEnd: (mockEvent: { translationX?: number; translationY?: number }) => {
+        gesture._onEnd?.(mockEvent);
+      },
+      onGestureFinalize: (mockEvent: unknown) => {
+        gesture._onFinalize?.(mockEvent);
+      },
+    });
+  };
+
   return {
-    GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+    GestureDetector,
     GestureHandlerRootView: ({ children }: { children: React.ReactNode }) => children,
     Gesture: {
       Pan: createGesture,

@@ -1,7 +1,7 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, Animated } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import { HomeScreen } from '../HomeScreen';
@@ -107,6 +107,40 @@ describe('critical app flow', () => {
   async function openDeck(getByLabelText: (matcher: RegExp | string) => unknown, actionLabel: RegExp) {
     await waitFor(() => expect(getByLabelText(actionLabel)).toBeTruthy());
     fireEvent.press(getByLabelText(actionLabel));
+  }
+
+  async function swipeHomeDeckRight(
+    getByTestId: (matcher: RegExp | string) => unknown,
+    deckId: string,
+    translationX = 160
+  ) {
+    await waitFor(() => expect(getByTestId(`home-card-wrap-${deckId}`)).toBeTruthy());
+
+    const card = getByTestId(`home-card-wrap-${deckId}`);
+
+    act(() => {
+      fireEvent(card, 'gestureStart', { translationX: 0, translationY: 0 });
+      fireEvent(card, 'gestureUpdate', { translationX, translationY: 0 });
+      fireEvent(card, 'gestureEnd', { translationX, translationY: 0 });
+      fireEvent(card, 'gestureFinalize', { translationX, translationY: 0 });
+    });
+  }
+
+  async function dragHomeDeck(
+    getByTestId: (matcher: RegExp | string) => unknown,
+    deckId: string,
+    translationX: number
+  ) {
+    await waitFor(() => expect(getByTestId(`home-card-wrap-${deckId}`)).toBeTruthy());
+
+    const card = getByTestId(`home-card-wrap-${deckId}`);
+
+    act(() => {
+      fireEvent(card, 'gestureStart', { translationX: 0, translationY: 0 });
+      fireEvent(card, 'gestureUpdate', { translationX, translationY: 0 });
+    });
+
+    return card;
   }
 
   async function answerDeck(
@@ -501,6 +535,67 @@ describe('critical app flow', () => {
     });
   });
 
+  it('starts an untouched deck when the user right-swipes the home card', async () => {
+    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await swipeHomeDeckRight(getByTestId, 'portfolio');
+
+    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({
+      deckId: 'portfolio',
+      startedAt: expect.any(Number),
+    });
+  });
+
+  it('shows live swipe feedback while dragging a home card and still opens the deck on release', async () => {
+    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+
+    const card = await dragHomeDeck(getByTestId, 'portfolio', 36);
+    const idleHintLabel = getByTestId('home-swipe-hint-label-idle-portfolio');
+    const armedHintLabel = getByTestId('home-swipe-hint-label-armed-portfolio');
+
+    expect(idleHintLabel.props.children).toEqual(['Deslize para', '\n', 'abrir']);
+    expect(armedHintLabel.props.children).toEqual(['Solte para', '\n', 'abrir']);
+    expect(StyleSheet.flatten(idleHintLabel.props.style).opacity).toBeGreaterThan(0);
+    expect(StyleSheet.flatten(armedHintLabel.props.style).opacity).toBe(0);
+
+    act(() => {
+      fireEvent(card, 'gestureUpdate', { translationX: 180, translationY: 0 });
+    });
+
+    expect(StyleSheet.flatten(getByTestId('home-swipe-hint-label-idle-portfolio').props.style).opacity).toBe(0);
+    expect(StyleSheet.flatten(getByTestId('home-swipe-hint-label-armed-portfolio').props.style).opacity).toBe(1);
+
+    act(() => {
+      fireEvent(card, 'gestureEnd', { translationX: 180, translationY: 0 });
+      fireEvent(card, 'gestureFinalize', { translationX: 180, translationY: 0 });
+    });
+
+    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+  });
+
+  it('resumes an in-progress deck from the next unanswered card when the home card is right-swiped', async () => {
+    const deck = getDeckById('curriculo');
+
+    if (!deck) {
+      throw new Error('Expected curriculo deck to exist for test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', deck.cards[0].id, 'ja-fiz');
+
+    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await swipeHomeDeckRight(getByTestId, 'curriculo');
+
+    await waitFor(() => expect(getByLabelText(/Progresso do deck: 02\/12/)).toBeTruthy());
+    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+  });
+
   it('reopens review from a completed deck without archiving or resetting answers', async () => {
     const { getByLabelText, getByText } = render(<FlowHarness />);
 
@@ -519,6 +614,21 @@ describe('critical app flow', () => {
       completedAt: expect.any(Number),
     });
     await expect(getArchivedResult('portfolio')).resolves.toBeNull();
+  });
+
+  it('reopens review from a completed deck when the home card is right-swiped', async () => {
+    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+
+    await completeDeck(getByLabelText, getByText, /Come.*deck Curr/i, 12, 'Responder precisa melhorar');
+
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente./)).toBeTruthy());
+    fireEvent.press(getByLabelText(/Voltar ao in/i));
+
+    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await swipeHomeDeckRight(getByTestId, 'curriculo');
+
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente./)).toBeTruthy());
+    await expect(getArchivedResult('curriculo')).resolves.toBeNull();
   });
 
   it('retakes a completed deck only after confirmation and archives the previous result from review', async () => {

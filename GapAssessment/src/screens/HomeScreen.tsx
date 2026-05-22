@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
@@ -45,12 +46,168 @@ import {
 import {
   clampHomeCardDrag,
   getHomeCardDragRotation,
+  getHomeCardSwipeThreshold,
   HOME_CARD_DRAG_LIMITS,
   HOME_CARD_NATIVE_GESTURE_LIMITS,
+  isHomeCardSwipeArmed,
 } from './homeScreenMotion';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
+
+type RgbaColor = { red: number; green: number; blue: number; alpha: number };
+
+function parseColor(color: string): RgbaColor | null {
+  const normalized = color.trim();
+
+  if (normalized.startsWith('#')) {
+    const hex = normalized.slice(1);
+    const expanded =
+      hex.length === 3
+        ? hex
+            .split('')
+            .map((char) => `${char}${char}`)
+            .join('')
+        : hex;
+
+    if (expanded.length !== 6) {
+      return null;
+    }
+
+    return {
+      red: Number.parseInt(expanded.slice(0, 2), 16),
+      green: Number.parseInt(expanded.slice(2, 4), 16),
+      blue: Number.parseInt(expanded.slice(4, 6), 16),
+      alpha: 1,
+    };
+  }
+
+  const match = normalized.match(
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+)\s*)?\)$/
+  );
+
+  if (!match) {
+    return null;
+  }
+
+  return {
+    red: Number.parseInt(match[1], 10),
+    green: Number.parseInt(match[2], 10),
+    blue: Number.parseInt(match[3], 10),
+    alpha: match[4] ? Number.parseFloat(match[4]) : 1,
+  };
+}
+
+function mixColors(start: string, end: string, progress: number) {
+  const from = parseColor(start);
+  const to = parseColor(end);
+
+  if (!from || !to) {
+    return progress < 0.5 ? start : end;
+  }
+
+  const clamped = Math.max(0, Math.min(1, progress));
+  const red = Math.round(from.red + (to.red - from.red) * clamped);
+  const green = Math.round(from.green + (to.green - from.green) * clamped);
+  const blue = Math.round(from.blue + (to.blue - from.blue) * clamped);
+  const alpha = from.alpha + (to.alpha - from.alpha) * clamped;
+
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+function compressProgress(progress: number, start: number, end: number) {
+  if (end <= start) {
+    return progress >= end ? 1 : 0;
+  }
+
+  const clamped = Math.max(0, Math.min(1, progress));
+  if (clamped <= start) {
+    return 0;
+  }
+  if (clamped >= end) {
+    return 1;
+  }
+
+  return (clamped - start) / (end - start);
+}
+
+function useHomeCardSwipeFeedbackStyles(
+  dragX: { value: number },
+  threshold: number,
+  accent: string
+) {
+  const idleHintBackgroundColor = withAlpha(accent, 0.02);
+  const armedHintBackgroundColor = withAlpha(accent, 0.34);
+  const idleHintBorderColor = withAlpha(accent, 0.06);
+  const armedHintBorderColor = withAlpha(accent, 0.58);
+  const idleArrowBackgroundColor = withAlpha(accent, 0.04);
+  const armedArrowBackgroundColor = withAlpha(accent, 0.36);
+  const idleArrowBorderColor = withAlpha(accent, 0.1);
+  const armedArrowBorderColor = withAlpha(accent, 0.56);
+
+  const hintStyle = useAnimatedStyle(() => {
+    const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
+    const visualProgress = compressProgress(progress, 0.88, 1);
+
+    return {
+      opacity: interpolate(progress, [0, 0.05, 0.16, 1], [0, 0.32, 0.82, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateX: interpolate(progress, [0, 1], [-8, 0], Extrapolation.CLAMP) },
+        { translateY: interpolate(progress, [0, 1], [9, 0], Extrapolation.CLAMP) },
+        { scale: interpolate(progress, [0, 1], [0.94, 1.06], Extrapolation.CLAMP) },
+      ],
+      borderColor: mixColors(idleHintBorderColor, armedHintBorderColor, visualProgress),
+      backgroundColor: mixColors(idleHintBackgroundColor, armedHintBackgroundColor, visualProgress),
+      shadowColor: accent,
+      shadowOpacity: interpolate(visualProgress, [0, 1], [0.03, 0.22], Extrapolation.CLAMP),
+      shadowRadius: interpolate(visualProgress, [0, 1], [6, 15], Extrapolation.CLAMP),
+    };
+  });
+
+  const idleLabelStyle = useAnimatedStyle(() => {
+    const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
+    const visualProgress = compressProgress(progress, 0.88, 1);
+
+    return {
+      opacity: 1 - visualProgress,
+      transform: [{ translateY: interpolate(progress, [0, 1], [0, -1], Extrapolation.CLAMP) }],
+      color: mixColors(withAlpha(accent, 0.24), COLORS.textSecondary, visualProgress),
+    };
+  });
+
+  const armedLabelStyle = useAnimatedStyle(() => {
+    const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
+    const visualProgress = compressProgress(progress, 0.88, 1);
+
+    return {
+      opacity: visualProgress,
+      transform: [{ translateY: interpolate(progress, [0, 1], [6, 0], Extrapolation.CLAMP) }],
+      color: mixColors(COLORS.textSecondary, withAlpha(accent, 1), visualProgress),
+    };
+  });
+
+  const arrowStyle = useAnimatedStyle(() => {
+    const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
+    const armed = isHomeCardSwipeArmed(dragX.value, threshold);
+
+    return {
+      transform: [
+        { translateX: interpolate(progress, [0, 1], [0, -2], Extrapolation.CLAMP) },
+        { scale: interpolate(progress, [0, 1], [1, 1.05], Extrapolation.CLAMP) },
+      ],
+      backgroundColor: armed ? armedArrowBackgroundColor : idleArrowBackgroundColor,
+      borderColor: armed ? armedArrowBorderColor : idleArrowBorderColor,
+      shadowOpacity: armed ? 0.07 : 0.045,
+    };
+  });
+
+  return {
+    hintStyle,
+    idleLabelStyle,
+    armedLabelStyle,
+    arrowStyle,
+  };
+}
 
 const HOME_CARD_THEMES = {
   curriculo: {
@@ -304,6 +461,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     Platform.OS === 'web' &&
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cardAnimationDebug') === '1';
+  const { width: windowWidth } = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const [deckStates, setDeckStates] = useState<Record<string, DeckState>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -375,6 +533,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card3DragY = useSharedValue(0);
   const card3DragActive = useSharedValue(0);
   const card3DragMoved = useSharedValue(0);
+  const [card1SwipeStage, setCard1SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
+  const [card2SwipeStage, setCard2SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
+  const [card3SwipeStage, setCard3SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -520,10 +681,27 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     delete cardPressBlockedUntilRef.current[index];
   }, []);
 
+  const updateCardSwipeStage = useCallback(
+    (index: number, stage: 'idle' | 'dragging' | 'armed') => {
+      if (index === 0) {
+        setCard1SwipeStage((current) => (current === stage ? current : stage));
+        return;
+      }
+
+      if (index === 1) {
+        setCard2SwipeStage((current) => (current === stage ? current : stage));
+        return;
+      }
+
+      setCard3SwipeStage((current) => (current === stage ? current : stage));
+    },
+    []
+  );
+
   const handleDeckPress = useCallback(
-    async (deckId: string, index: number) => {
+    async (deckId: string, index: number, skipPressBlock = false) => {
       if (isNavigating) return;
-      if ((cardPressBlockedUntilRef.current[index] ?? 0) > Date.now()) {
+      if (!skipPressBlock && (cardPressBlockedUntilRef.current[index] ?? 0) > Date.now()) {
         return;
       }
       setIsNavigating(true);
@@ -561,7 +739,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         }
       }, isReducedMotion ? 0 : 180);
     },
-    [blockCardPress, isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
+    [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
   );
 
   const scrollContentStyle = React.useMemo(
@@ -575,6 +753,22 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const menuOverlayFrameStyle = React.useMemo(
     () => [styles.menuOverlayFrame, WEB_HOME_CONTENT_FRAME, menuOverlayTopStyle],
     [menuOverlayTopStyle]
+  );
+  const homeCardSwipeThreshold = getHomeCardSwipeThreshold(windowWidth);
+  const card1SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
+    card1DragX,
+    homeCardSwipeThreshold,
+    HOME_CARD_THEMES.curriculo.accent
+  );
+  const card2SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
+    card2DragX,
+    homeCardSwipeThreshold,
+    HOME_CARD_THEMES.portfolio.accent
+  );
+  const card3SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
+    card3DragX,
+    homeCardSwipeThreshold,
+    HOME_CARD_THEMES.linkedin.accent
   );
 
   useEffect(() => {
@@ -743,12 +937,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       .onStart(() => {
         dragActive.value = 1;
         dragMoved.value = 0;
+        runOnJS(updateCardSwipeStage)(index, 'dragging');
       })
       .onUpdate((event) => {
         const nextX = clampHomeCardDrag(event.translationX, 'x');
         const nextY = clampHomeCardDrag(event.translationY * 0.35, 'y');
         dragX.value = nextX;
         dragY.value = nextY;
+
+        const swipeProgress = homeCardSwipeThreshold <= 0 ? 0 : Math.max(0, Math.min(1, nextX / homeCardSwipeThreshold));
+        const nextSwipeStage = swipeProgress >= 1 ? 'armed' : swipeProgress > 0 ? 'dragging' : 'idle';
+        runOnJS(updateCardSwipeStage)(index, nextSwipeStage);
 
         if (
           dragMoved.value === 0 &&
@@ -758,18 +957,29 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           runOnJS(blockCardPress)(index);
         }
       })
-      .onEnd(() => {
+      .onEnd((event) => {
+        if (isHomeCardSwipeArmed(event.translationX, homeCardSwipeThreshold)) {
+          dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
+          dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
+          runOnJS(updateCardSwipeStage)(index, 'idle');
+          runOnJS(handleDeckPress)(decks[index].id, index, true);
+          return;
+        }
+
         if (dragMoved.value === 0) {
           runOnJS(clearCardPressBlock)(index);
         } else {
           runOnJS(blockCardPress)(index);
         }
+
+        runOnJS(updateCardSwipeStage)(index, 'idle');
       })
       .onFinalize(() => {
         dragActive.value = 0;
         dragMoved.value = 0;
         dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
         dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
+        runOnJS(updateCardSwipeStage)(index, 'idle');
       });
   };
 
@@ -1113,6 +1323,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               index === 0 ? card1GradientStyle : index === 1 ? card2GradientStyle : card3GradientStyle;
             const cardGlowStyle =
               index === 0 ? card1GlowStyle : index === 1 ? card2GlowStyle : card3GlowStyle;
+            const cardSwipeFeedbackStyles =
+              index === 0
+                ? card1SwipeFeedbackStyles
+                : index === 1
+                  ? card2SwipeFeedbackStyles
+                  : card3SwipeFeedbackStyles;
+            const cardSwipeStage =
+              index === 0 ? card1SwipeStage : index === 1 ? card2SwipeStage : card3SwipeStage;
             const debugCardGradientColors: [string, string, string] = isDebugCard
               ? ([
                   withAlpha(cardTheme.accent, 0.64),
@@ -1241,8 +1459,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                               {`${progress.answered}/${progress.total}`}
                             </Text>
                           </View>
-                          <View style={styles.deckArrowButton}>
-                            <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                          <View style={styles.deckTopRight}>
+                            <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
+                              <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                            </Animated.View>
                           </View>
                         </View>
 
@@ -1263,9 +1483,37 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                             </Text>
                           ) : null}
                         </View>
-                      </View>
-                    ) : null}
+                    </View>
+                  ) : null}
                   </Pressable>
+                  <Animated.View
+                    testID={`home-swipe-hint-${deck.id}`}
+                    pointerEvents="none"
+                    style={styles.deckSwipeHintWrap}
+                  >
+                    <Animated.View style={[styles.deckSwipeHintPill, cardSwipeFeedbackStyles.hintStyle]}>
+                      <Animated.View style={styles.deckSwipeHintStack}>
+                        <Animated.Text
+                          testID={`home-swipe-hint-label-idle-${deck.id}`}
+                          numberOfLines={2}
+                          style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.idleLabelStyle]}
+                        >
+                          Deslize para
+                          {'\n'}
+                          abrir
+                        </Animated.Text>
+                        <Animated.Text
+                          testID={`home-swipe-hint-label-armed-${deck.id}`}
+                          numberOfLines={2}
+                          style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.armedLabelStyle]}
+                        >
+                          Solte para
+                          {'\n'}
+                          abrir
+                        </Animated.Text>
+                      </Animated.View>
+                    </Animated.View>
+                  </Animated.View>
                 </Animated.View>
               </GestureDetector>
             );
@@ -1568,6 +1816,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     zIndex: 1,
   },
+  deckTopRight: {
+    alignItems: 'flex-end',
+    gap: SPACING.xxs,
+  },
+  deckSwipeHintWrap: {
+    position: 'absolute',
+    zIndex: 4,
+    left: -116,
+    top: '50%',
+    width: 140,
+    height: 40,
+    marginTop: -20,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
   deckCountPill: {
     alignSelf: 'flex-start',
     minHeight: 30,
@@ -1647,6 +1910,44 @@ const styles = StyleSheet.create({
   deckCardDebug: {
     borderWidth: 0,
     shadowOpacity: 0,
+  },
+  deckSwipeHintPill: {
+    minHeight: 34,
+    minWidth: 96,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xxs,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: withAlpha(COLORS.surface, 0.92),
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 1,
+    overflow: 'hidden',
+  },
+  deckSwipeHintStack: {
+    position: 'relative',
+    alignSelf: 'stretch',
+    minHeight: 28,
+  },
+  deckSwipeHintText: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    textAlign: 'center',
+    fontSize: 12,
+    lineHeight: 14,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: 0.4,
+    color: COLORS.ink,
+  },
+  deckSwipeHintArmedText: {
+    letterSpacing: 0.4,
   },
   deckArrowButton: {
     width: 40,
