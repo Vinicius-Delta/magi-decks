@@ -183,7 +183,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       setDeckStates(states);
     } catch (error) {
       console.error('Failed to load home screen state:', error);
-      setLoadError('NÃ£o foi possÃ­vel carregar seu progresso agora.');
+      setLoadError('Não foi possível carregar seu progresso agora.');
     } finally {
       setIsLoading(false);
     }
@@ -325,7 +325,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           navigation.navigate('Card', { deckId });
         } catch (error) {
           console.error('Failed to handle deck press:', error);
-          setLoadError('NÃ£o foi possÃ­vel abrir este deck agora. Tente novamente.');
+          setLoadError('Não foi possível abrir este deck agora. Tente novamente.');
           scale.value = withSpring(1, { stiffness: 300, damping: 28 });
           opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
           setIsNavigating(false);
@@ -511,7 +511,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   if (loadError) {
     return (
       <View style={styles.errorState}>
-        <Text style={styles.errorTitle}>NÃ£o foi possÃ­vel carregar os decks</Text>
+        <Text style={styles.errorTitle}>Não foi possível carregar os decks</Text>
         <Text style={styles.errorText}>{loadError}</Text>
         <Pressable
           onPress={loadAllStates}
@@ -560,7 +560,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       >
         <Animated.View style={[styles.header, WEB_HOME_CONTENT_FRAME, headerTransitionStyle]}>
           <View style={styles.headerTopRow}>
-            <Animated.Text style={[styles.title, titleTransitionStyle]}>Decks de diagnÃ³stico</Animated.Text>
+            <Animated.Text style={[styles.title, titleTransitionStyle]}>Decks de diagnóstico</Animated.Text>
             <Animated.View style={[styles.menuWrap, menuTransitionStyle]}>
               <Pressable
                 onPress={() => setIsMenuOpen((current) => !current)}
@@ -595,7 +595,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             const actionLabel = completed
               ? 'Ver resumo'
               : progress.answered === 0
-                ? 'ComeÃ§ar'
+                ? 'Começar'
                 : 'Continuar';
             const statusLabel = completed ? cardStatus.review : progress.answered === 0 ? cardStatus.new : null;
             const cardAnimStyle = index === 0 ? card1Style : card2Style;

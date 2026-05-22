@@ -22,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import type { Card, CardAnswer } from '../types';
@@ -143,13 +144,13 @@ const ReviewItem = React.memo(function ReviewItem({
         !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
         !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
         !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
-        reviewItemToneStyle,
         shellStyle,
       ]}
     >
       <Pressable
         style={({ pressed }) => [
           styles.reviewItem,
+          reviewItemToneStyle,
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
           pressed && styles.pressed,
@@ -265,6 +266,14 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { deckId } = route.params;
   const deck = getDeckById(deckId);
+  const reviewSurfaceLabel =
+    deckId === 'curriculo'
+      ? 'Currículo'
+      : deckId === 'portfolio'
+        ? 'Portfólio'
+        : deckId === 'linkedin'
+          ? 'LinkedIn'
+          : 'material';
   const [flaggedCards, setFlaggedCards] = useState<FlaggedCard[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -600,25 +609,35 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           <View style={styles.headerTopRow}>
             <Pressable
               onPress={handleBackToHome}
-              style={styles.headerBackButton}
-              hitSlop={16}
+              style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Voltar ao início"
             >
-              <Text style={styles.headerBackIcon}>{'\u2039'}</Text>
-              <Text style={styles.headerBackLabel}>Voltar</Text>
+              <Svg
+                accessible={false}
+                width={16}
+                height={16}
+                viewBox="0 0 16 16"
+                style={styles.headerMenuChevron}
+              >
+                <Path
+                  d="M10.5 3.5 6 8l4.5 4.5"
+                  fill="none"
+                  stroke={COLORS.emberGlow}
+                  strokeWidth={1.8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
             </Pressable>
-            <View style={styles.headerTitleBlock}>
-              <Text style={styles.deckTitleText}>{deck?.title ?? 'Revisão'}</Text>
-            </View>
           </View>
 
           <Animated.View style={[styles.headerBody, titleStyle]}>
-            <Text style={styles.headerEyebrow}>Resumo do deck</Text>
             <Text style={styles.headerTitle}>
               {flaggedCards.length === 0
                 ? 'Nenhum ponto crítico nesta rodada.'
-                : `Revise estes ${flaggedCards.length} pontos antes de se candidatar novamente.`}
+                : `Revise estes ${flaggedCards.length} pontos no seu ${reviewSurfaceLabel}:`}
             </Text>
             {flaggedCards.length === 0 ? (
               <View style={styles.headerMetaRow}>
@@ -832,8 +851,6 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xxl,
     gap: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderSoft,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -841,46 +858,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 36,
   },
-  headerBackButton: {
+  headerMenuButton: {
     position: 'absolute',
     left: 0,
-    paddingHorizontal: SPACING.xs,
-    paddingVertical: SPACING.xs,
-    height: 44,
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.sm,
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.045,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
   },
-  headerBackIcon: {
-    fontSize: TYPE_SCALE.section,
-    lineHeight: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
+  headerMenuButtonPressed: {
+    opacity: 0.84,
   },
-  headerBackLabel: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
-  },
-  headerTitleBlock: {
-    alignItems: 'center',
-    maxWidth: '64%',
-  },
-  deckTitleText: {
-    fontSize: 15,
-    color: COLORS.text,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    textAlign: 'center',
-    letterSpacing: -0.2,
+  headerMenuChevron: {
+    marginTop: -1,
   },
   headerBody: {
     gap: SPACING.sm,
-    alignItems: 'flex-start',
-    marginTop: SPACING.lg,
+    alignItems: 'center',
+    marginTop: SPACING.xl,
   },
   headerEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -891,12 +895,14 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   headerTitle: {
-    fontSize: TYPE_SCALE.section,
+    fontSize: 21,
     color: COLORS.text,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    lineHeight: TYPE_SCALE.section * 1.3,
-    maxWidth: '95%',
+    lineHeight: 30,
+    maxWidth: '100%',
+    letterSpacing: -0.1,
+    textAlign: 'center',
   },
   headerMetaRow: {
     flexDirection: 'row',
@@ -1077,7 +1083,7 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.block,
   },
   reviewItemBelowExpanded: {
-    marginTop: SPACING.md,
+    marginTop: SPACING.sm,
     marginHorizontal: 0,
   },
   reviewItemStacked: {
@@ -1151,10 +1157,10 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     flex: 1,
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.text,
-    lineHeight: 20.7,
+    lineHeight: 28,
     fontFamily: FONT_FAMILIES.semibold,
     maxWidth: '82%',
   },
