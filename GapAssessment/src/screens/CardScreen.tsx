@@ -642,44 +642,40 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       </View>
 
       <View style={styles.detachedButtonRow}>
-        {!isAnimating && (
-          <>
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.precisoButton,
-                isUndoSubmitting && styles.buttonDisabled,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => handleResponse('preciso-melhorar')}
-              disabled={isUndoSubmitting}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('card.a11y.needsWorkLabel')}
-              accessibilityHint={t('card.a11y.needsWorkHint')}
-              accessibilityState={{ disabled: isUndoSubmitting }}
-            >
-              <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [
-                styles.button,
-                styles.jaFizButton,
-                isUndoSubmitting && styles.buttonDisabled,
-                pressed && styles.pressed,
-              ]}
-              onPress={() => handleResponse('ja-fiz')}
-              disabled={isUndoSubmitting}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('card.a11y.confirmLabel')}
-              accessibilityHint={t('card.a11y.confirmHint')}
-              accessibilityState={{ disabled: isUndoSubmitting }}
-            >
-              <Text style={styles.buttonTextPrimary}>{t('card.confirm')}</Text>
-            </Pressable>
-          </>
-        )}
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            styles.precisoButton,
+            (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
+            pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
+          ]}
+          onPress={() => handleResponse('preciso-melhorar')}
+          disabled={isUndoSubmitting || isAnimating}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.needsWorkLabel')}
+          accessibilityHint={t('card.a11y.needsWorkHint')}
+          accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
+        >
+          <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.button,
+            styles.jaFizButton,
+            (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
+            pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
+          ]}
+          onPress={() => handleResponse('ja-fiz')}
+          disabled={isUndoSubmitting || isAnimating}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.confirmLabel')}
+          accessibilityHint={t('card.a11y.confirmHint')}
+          accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
+        >
+          <Text style={styles.buttonTextPrimary}>{t('card.confirm')}</Text>
+        </Pressable>
       </View>
 
       {answeredCount === 0 ? (
@@ -1028,7 +1024,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 92,
+    minHeight: 64,
     paddingVertical: SPACING.lg,
     borderRadius: RADII.lg,
     borderWidth: 1,
