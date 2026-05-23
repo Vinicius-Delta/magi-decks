@@ -1705,8 +1705,8 @@ const styles = StyleSheet.create({
     zIndex: 21,
   },
   menuTriggerPlaceholder: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
   },
   menuOverlayFrame: {
     position: 'absolute',
@@ -1728,8 +1728,8 @@ const styles = StyleSheet.create({
     zIndex: 31,
   },
   menuButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.borderSoft, 0.8),
@@ -1759,7 +1759,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.emberGlow,
   },
   menuPanel: {
-    marginTop: 46,
+    marginTop: 50,
     marginRight: 0,
     minWidth: 196,
     maxWidth: '100%',
@@ -1826,7 +1826,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   firstRunHelperTitle: {
-    maxWidth: 320,
+    width: '100%',
+    flexShrink: 1,
     fontSize: 20,
     lineHeight: 25,
     fontWeight: FONT_WEIGHT.semibold,
@@ -1835,7 +1836,8 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   firstRunHelperBody: {
-    maxWidth: 340,
+    width: '100%',
+    flexShrink: 1,
     fontSize: TYPE_SCALE.base,
     lineHeight: 22,
     fontWeight: FONT_WEIGHT.regular,
@@ -1884,7 +1886,7 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(COLORS.emberGlow, 0.18),
   },
   deckCardLight: {
-    backgroundColor: '#AFC4A9',
+    backgroundColor: COLORS.successSurface,
     borderColor: withAlpha(COLORS.emberGlow, 0.16),
   },
   deckCardCompleted: {
@@ -2011,7 +2013,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0,
     color: COLORS.textSecondary,
-    maxWidth: 260,
+    width: '100%',
+    flexShrink: 1,
   },
   deckRule: {
     height: 1,
@@ -2069,8 +2072,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   deckArrowButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.borderSoft, 0.8),

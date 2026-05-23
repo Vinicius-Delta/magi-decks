@@ -52,7 +52,9 @@ describe('onboarding flow conformance', () => {
 
     fireEvent.press(getByLabelText('Próximo'));
     await waitFor(() => expect(getByText('Responda como quem avalia sua candidatura')).toBeTruthy());
-    expect(getByText('Confirmo: este ponto já sustenta sua candidatura')).toBeTruthy();
+    expect(
+      getByText('Confirmo: use quando a evidência já estiver clara, específica e convincente.')
+    ).toBeTruthy();
 
     const secondStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(StyleSheet.flatten(secondStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
@@ -211,7 +213,12 @@ describe('onboarding flow conformance', () => {
     );
 
     await waitFor(() => expect(getByTestId('home-first-run-helper')).toBeTruthy());
-    expect(getByText('Abra primeiro o material que mais influencia sua próxima candidatura.')).toBeTruthy();
+    expect(getByText('Escolha o primeiro deck.')).toBeTruthy();
+    expect(
+      getByText(
+        'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, remendamos que comece com o seu Currículo.'
+      )
+    ).toBeTruthy();
   });
 
   it('hides the first-run home helper after any saved answer exists', async () => {

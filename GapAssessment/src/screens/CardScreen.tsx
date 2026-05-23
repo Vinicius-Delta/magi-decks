@@ -544,7 +544,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             hitSlop={10}
             style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao início"
+            accessibilityLabel={t('card.a11y.back')}
           >
             <Svg
               accessible={false}
@@ -806,13 +806,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 36,
+    minHeight: 44,
   },
   headerMenuButton: {
     position: 'absolute',
     left: 0,
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
@@ -971,7 +971,8 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 40,
     textAlign: 'left',
-    maxWidth: 340,
+    width: '100%',
+    flexShrink: 1,
   },
   affirmacaoCompact: {
     ...TITLE_ROLES.promptTitleCompact,
@@ -981,7 +982,8 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     lineHeight: 24,
     fontFamily: FONT_FAMILIES.regular,
-    maxWidth: 340,
+    width: '100%',
+    flexShrink: 1,
   },
   detachedButtonRow: {
     flexDirection: 'row',

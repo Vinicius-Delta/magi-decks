@@ -1,28 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 export function useReducedMotionPreference(initialValue: boolean | null = false) {
   const [isReducedMotion, setIsReducedMotion] = useState<boolean | null>(initialValue);
+  const valueRef = useRef<boolean | null>(initialValue);
 
   useEffect(() => {
     let isMounted = true;
+    const updateValue = (nextValue: boolean) => {
+      if (!isMounted || valueRef.current === nextValue) {
+        return;
+      }
+
+      valueRef.current = nextValue;
+      setIsReducedMotion(nextValue);
+    };
 
     if (typeof AccessibilityInfo.isReduceMotionEnabled === 'function') {
       AccessibilityInfo.isReduceMotionEnabled()
-        .then((enabled) => {
-          if (isMounted) {
-            setIsReducedMotion(enabled);
-          }
-        })
+        .then(updateValue)
         .catch(() => {
-          if (isMounted) {
-            setIsReducedMotion(false);
-          }
+          updateValue(false);
         });
     }
 
     const subscription = typeof AccessibilityInfo.addEventListener === 'function'
-      ? AccessibilityInfo.addEventListener('reduceMotionChanged', setIsReducedMotion)
+      ? AccessibilityInfo.addEventListener('reduceMotionChanged', updateValue)
       : null;
 
     return () => {

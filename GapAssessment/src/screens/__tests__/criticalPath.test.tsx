@@ -1,12 +1,13 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
+import { Animated, StyleSheet } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import { HomeScreen } from '../HomeScreen';
 import { CardScreen } from '../CardScreen';
 import { ReviewScreen } from '../ReviewScreen';
+import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { getDeckById } from '../../data/decks';
 import {
   getArchivedResult,
@@ -19,10 +20,27 @@ import { loadMetrics } from '../../storage/metricsStorage';
 
 jest.setTimeout(20000);
 
+jest.mock('../../hooks/useReducedMotionPreference', () => ({
+  useReducedMotionPreference: jest.fn(),
+}));
+
 type TestRoute =
   | { name: 'Home'; params?: { entry?: 'onboarding-first-run' } }
   | { name: 'Card'; params: { deckId: string } }
   | { name: 'Review'; params: { deckId: string } };
+
+async function renderReviewScreen(deckId: string, navigation: Record<string, unknown>) {
+  const screen = render(
+    <ReviewScreen
+      navigation={navigation as never}
+      route={{ key: 'Review', name: 'Review', params: { deckId } } as never}
+    />
+  );
+
+  await act(async () => {});
+
+  return screen;
+}
 
 function FlowHarness() {
   const [route, setRoute] = React.useState<TestRoute>({ name: 'Home' });
@@ -175,8 +193,7 @@ describe('critical app flow', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-    jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
     jest.spyOn(Animated, 'timing').mockImplementation(((value, config) => ({
       start: (callback?: (result: { finished: boolean }) => void) => {
         (value as { setValue: (next: unknown) => void }).setValue(config.toValue as unknown);
@@ -422,9 +439,7 @@ describe('critical app flow', () => {
   });
 
   it('defaults to the reduced-motion path until the accessibility preference is resolved', async () => {
-    const reduceMotionPromise = new Promise<boolean>(() => {});
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockReturnValue(reduceMotionPromise);
-    jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(null);
     const withSpringSpy = jest.spyOn(Reanimated, 'withSpring');
     const deck = getDeckById('portfolio');
 
@@ -456,12 +471,7 @@ describe('critical app flow', () => {
       canGoBack: () => true,
     };
 
-    const { getByText } = render(
-      <ReviewScreen
-        navigation={navigation as never}
-        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
-      />
-    );
+    const { getByText } = await renderReviewScreen('portfolio', navigation);
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(withSpringSpy).not.toHaveBeenCalled();
@@ -497,9 +507,6 @@ describe('critical app flow', () => {
       })
     );
 
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
-    jest.spyOn(AccessibilityInfo, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
-
     const navigation = {
       navigate: jest.fn(),
       replace: jest.fn(),
@@ -507,12 +514,7 @@ describe('critical app flow', () => {
       canGoBack: () => true,
     };
 
-    const { getByLabelText, getByText, queryByText, queryAllByText } = render(
-      <ReviewScreen
-        navigation={navigation as never}
-        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
-      />
-    );
+    const { getByLabelText, getByText, queryByText, queryAllByText } = await renderReviewScreen('portfolio', navigation);
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText(/Como fazer/i)).toBeNull();
@@ -731,15 +733,10 @@ describe('critical app flow', () => {
   });
 
   it('shows the first expanded review item and retake action immediately when reduced motion is enabled', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     await seedCompletedReviewDeck('portfolio');
 
-    const { getByLabelText, getByText } = render(
-      <ReviewScreen
-        navigation={reviewNavigation as never}
-        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
-      />
-    );
+    const { getByLabelText, getByText } = await renderReviewScreen('portfolio', reviewNavigation);
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(getByText(/Como fazer/i)).toBeTruthy();
@@ -750,12 +747,7 @@ describe('critical app flow', () => {
   it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {
     await seedCompletedReviewDeck('curriculo');
 
-    const { getByLabelText, getByText, queryByLabelText, queryByText } = render(
-      <ReviewScreen
-        navigation={reviewNavigation as never}
-        route={{ key: 'Review', name: 'Review', params: { deckId: 'curriculo' } } as never}
-      />
-    );
+    const { getByLabelText, getByText, queryByLabelText, queryByText } = await renderReviewScreen('curriculo', reviewNavigation);
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText(/Como fazer/i)).toBeNull();

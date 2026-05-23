@@ -671,7 +671,8 @@ const styles = StyleSheet.create({
   title: {
     ...TITLE_ROLES.promptTitle,
     textAlign: 'left',
-    maxWidth: 340,
+    width: '100%',
+    flexShrink: 1,
   },
   titleCompact: {
     ...TITLE_ROLES.promptTitleCompact,
@@ -686,7 +687,8 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
-    maxWidth: 340,
+    width: '100%',
+    flexShrink: 1,
   },
   points: {
     gap: SPACING.md,
