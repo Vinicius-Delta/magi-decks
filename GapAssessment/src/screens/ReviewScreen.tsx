@@ -218,7 +218,13 @@ const ReviewItem = React.memo(function ReviewItem({
           )}
         </View>
         <View style={styles.itemHeader}>
-          <Text style={styles.itemTitle}>{card.affirmacao}</Text>
+          <Text
+            style={styles.itemTitle}
+            numberOfLines={isFeatured ? undefined : 2}
+            ellipsizeMode="tail"
+          >
+            {card.affirmacao}
+          </Text>
         </View>
 
         {isDetailMounted ? (
@@ -676,7 +682,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 <Path
                   d="M10.5 3.5 6 8l4.5 4.5"
                   fill="none"
-                  stroke={COLORS.emberGlow}
+                  stroke={COLORS.text}
                   strokeWidth={1.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"

@@ -1,3 +1,6 @@
+> Legacy note: this file is historical and non-canonical.
+> Canonical sources: /PRODUCT.md, /CONTEXT.md, and active specs under /openspec/specs/*.
+
 # PRODUCT.md — Gap Assessment Mobile App
 
 > **Core Product Definition:** Brand identity, users, tone, anti-references, and strategic principles.

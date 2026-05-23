@@ -1,7 +1,7 @@
 # startup-language-override Specification
 
 ## Purpose
-TBD - created by archiving change add-startup-language-flag. Update Purpose after archive.
+Define startup locale override behavior for web sessions: accept supported URL suffix locales for initial render, ignore unsupported values safely, and never persist URL-forced locale without explicit user action.
 ## Requirements
 ### Requirement: Web app accepts a supported URL suffix locale override
 The system SHALL accept a startup locale override for the current web app session from a URL suffix using the same supported locale set as the runtime localization system. Supported suffix values SHALL map to `pt-BR` and `en`.
@@ -31,4 +31,3 @@ The system SHALL treat the web URL suffix locale override as session-scoped inpu
 - **AND** the user does not change language from the Home submenu
 - **THEN** the current session renders in English
 - **AND** the stored language preference remains unchanged
-

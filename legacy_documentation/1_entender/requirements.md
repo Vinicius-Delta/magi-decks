@@ -1,3 +1,6 @@
+> Legacy note: this file is historical and non-canonical.
+> Canonical sources: /PRODUCT.md, /CONTEXT.md, and active specs under /openspec/specs/*.
+
 # MVP Requirements — Gap Assessment Mobile App
 
 > **Status:** Finalizado após sessão de revisão (grill-me). Todas as decisões abaixo foram validadas.

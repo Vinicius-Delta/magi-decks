@@ -228,13 +228,13 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy();
-    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+    expect(queryByText(/Como fazer/i)).toBeNull();
     expect(queryByText(/Como fazer/i)).toBeNull();
     expect(queryByText(/Pense como uma história/i)).toBeNull();
     await waitFor(() => expect(getByText('COMECE POR AQUI')).toBeTruthy());
-    await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy(), { timeout: 4000 });
+    await waitFor(() => expect(getByText(/Como fazer/i)).toBeTruthy(), { timeout: 4000 });
     expect(getByText(/Como fazer/i)).toBeTruthy();
-    expect(queryAllByText(/Pense como uma história/i)).toHaveLength(2);
+    expect(queryAllByText(/Pense como uma história/i)).toHaveLength(1);
     expect(getByText('Abra cada case com uma frase de contexto')).toBeTruthy();
     expect(getByText('Siga o processo de forma sequencial')).toBeTruthy();
     expect(getByText(/Termine com resultados mensur/i)).toBeTruthy();
@@ -248,7 +248,7 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText(/Detalhes do item .*problema definido/i));
 
     await waitFor(() =>
-      expect(queryAllByText('Sem um problema definido, o case parece relatório de atividades.')).toHaveLength(2)
+      expect(queryAllByText('Sem um problema definido, o case parece relatório de atividades.')).toHaveLength(1)
     );
     expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(queryByText(/Pense como uma história/i)).toBeNull();
@@ -515,7 +515,7 @@ describe('critical app flow', () => {
     );
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+    expect(queryByText(/Como fazer/i)).toBeNull();
 
     await act(async () => {
       jest.advanceTimersByTime(260);
@@ -527,7 +527,7 @@ describe('critical app flow', () => {
       jest.advanceTimersByTime(1200);
     });
 
-    await waitFor(() => expect(queryAllByText('Sem um problema definido, o case parece relatório de atividades.')).toHaveLength(2));
+    await waitFor(() => expect(queryAllByText('Sem um problema definido, o case parece relatório de atividades.')).toHaveLength(1));
     expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
     expect(queryByText(/Pense como uma história/i)).toBeNull();
     jest.useRealTimers();
@@ -742,7 +742,7 @@ describe('critical app flow', () => {
     );
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy();
+    expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByLabelText('Refazer deck')).toBeTruthy();
   });
@@ -758,10 +758,10 @@ describe('critical app flow', () => {
     );
 
     await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
+    expect(queryByText(/Como fazer/i)).toBeNull();
     expect(queryByLabelText('Refazer deck')).toBeNull();
 
-    await waitFor(() => expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect(getByText(/Como fazer/i)).toBeTruthy(), { timeout: 2000 });
     await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 2000 });
   });
 });

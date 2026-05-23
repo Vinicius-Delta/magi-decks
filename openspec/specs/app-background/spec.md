@@ -1,7 +1,7 @@
 # app-background Specification
 
 ## Purpose
-TBD - created by archiving change remove-smoke-ring-shader. Update Purpose after archive.
+Define the shared app-shell background contract: a non-interactive paper-toned background for Home, Card, and Review that avoids shader dependencies and respects reduced-motion preferences.
 ## Requirements
 ### Requirement: Global background is static and non-interactive
 The system SHALL render a shared non-interactive animated background behind Home, Card, and Review screens using the app's paper-toned visual language. The background SHALL NOT render animated smoke-ring shader layers and SHALL NOT require WebGL support. The system SHALL reduce or stop background motion when reduced motion is enabled.
