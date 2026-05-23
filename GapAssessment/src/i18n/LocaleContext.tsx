@@ -4,6 +4,8 @@ import { DEFAULT_LOCALE } from './types';
 import { translations } from './translations';
 import { resolveDeviceLocale } from './resolveLocale';
 import { loadSavedLocale, saveLocale } from '../storage/localeStorage';
+import { resolveStartupLocaleOverride } from './startupLocaleOverride';
+import { resolveInitialLocale } from './resolveInitialLocale';
 
 type TranslationParams = Record<string, string | number>;
 
@@ -31,12 +33,14 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const saved = await loadSavedLocale();
-      if (saved) {
-        setLocaleState(saved);
-      } else {
-        setLocaleState(resolveDeviceLocale());
-      }
+      const startupOverride = resolveStartupLocaleOverride();
+      const saved = startupOverride ? null : await loadSavedLocale();
+      const nextLocale = resolveInitialLocale({
+        startupOverride,
+        savedLocale: saved,
+        deviceLocale: resolveDeviceLocale(),
+      });
+      setLocaleState(nextLocale);
       setIsReady(true);
     })();
   }, []);

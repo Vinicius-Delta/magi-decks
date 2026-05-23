@@ -60,6 +60,10 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         t('onboarding.step2.point3'),
       ],
     },
+    {
+      title: t('onboarding.step3.title'),
+      body: t('onboarding.step3.body'),
+    },
   ], [t]);
   const [stepIndex, setStepIndex] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
@@ -418,17 +422,33 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                       {step.title}
                     </Text>
                     <View style={styles.rule} />
-                    <Text style={styles.body}>{step.body}</Text>
+                    {step.body ? <Text style={styles.body}>{step.body}</Text> : null}
                     {step.points ? (
                       <View style={styles.points}>
-                        {step.points.map((point, index) => (
-                          <View key={point} style={styles.pointRow}>
-                            <View style={styles.pointBadge}>
-                              <Text style={styles.pointBadgeText}>{index + 1}</Text>
+                        {stepIndex === 1 ? (
+                          <>
+                            <View style={styles.pointPairRow}>
+                              {step.points.slice(0, 2).map((point) => (
+                                <View key={point} style={styles.pointPairCard}>
+                                  <Text style={styles.pointText}>
+                                    <Text style={styles.pointTextLabel}>{point.split(':')[0]}</Text>
+                                    {`: ${point.split(':').slice(1).join(':').trim()}`}
+                                  </Text>
+                                </View>
+                              ))}
                             </View>
-                            <Text style={styles.pointText}>{point}</Text>
-                          </View>
-                        ))}
+                            {step.points[2] ? (
+                              <Text style={styles.pointSummaryText}>{step.points[2]}</Text>
+                            ) : null}
+                          </>
+                        ) : (
+                          step.points.map((point, index) => (
+                            <View key={point} style={styles.pointRow}>
+                              {index < 2 ? <View style={styles.pointMarker} /> : <View style={styles.pointMarkerSpacer} />}
+                              <Text style={styles.pointText}>{point}</Text>
+                            </View>
+                          ))
+                        )}
                       </View>
                     ) : null}
                   </View>
@@ -474,16 +494,6 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             </Text>
           </Pressable>
         </View>
-        {stepIndex === 0 ? (
-          <View style={styles.firstStepPrompt} accessible={false}>
-            <Text style={styles.firstStepPromptTitle}>{t('onboarding.hint.title')}</Text>
-            <Text style={styles.firstStepPromptBody}>
-              {isReviewMode
-                ? t('onboarding.hint.bodyReview')
-                : t('onboarding.hint.bodyFirstRun')}
-            </Text>
-          </View>
-        ) : null}
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
       </View>
     </Animated.View>
@@ -644,61 +654,59 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
     maxWidth: 340,
   },
-  firstStepPrompt: {
-    alignItems: 'center',
-    gap: 4,
-    paddingTop: SPACING.sm,
-    paddingBottom: SPACING.xs,
-    paddingHorizontal: SPACING.block,
-  },
-  firstStepPromptTitle: {
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    color: COLORS.ink,
-    letterSpacing: 0.2,
-    textAlign: 'center',
-  },
-  firstStepPromptBody: {
-    maxWidth: 320,
-    fontSize: TYPE_SCALE.sm,
-    lineHeight: 20,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    fontFamily: FONT_FAMILIES.regular,
-    letterSpacing: 0.1,
-  },
   points: {
     gap: SPACING.md,
     paddingTop: SPACING.sm,
+  },
+  pointPairRow: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  pointPairCard: {
+    flex: 1,
+    minWidth: 0,
+    gap: SPACING.sm,
+    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.paperBurn,
   },
   pointRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  pointBadge: {
-    width: 24,
-    height: 24,
+  pointMarker: {
+    width: 10,
+    height: 10,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperBurn,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: COLORS.ember,
+    marginTop: 6,
+    flexShrink: 0,
   },
-  pointBadgeText: {
-    color: COLORS.textSecondary,
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
+  pointMarkerSpacer: {
+    width: 10,
+    flexShrink: 0,
   },
   pointText: {
     color: COLORS.text,
     fontSize: TYPE_SCALE.body,
     lineHeight: 22,
-    fontWeight: FONT_WEIGHT.medium,
-    fontFamily: FONT_FAMILIES.medium,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  pointTextLabel: {
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  pointSummaryText: {
+    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 22,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
   },
   detachedButtonRow: {
     flexDirection: 'row',

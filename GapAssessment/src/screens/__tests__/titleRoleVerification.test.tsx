@@ -96,7 +96,7 @@ describe('shared title role verification', () => {
       />
     );
 
-    const titleText = 'Veja o que enfraquece sua candidatura antes de enviar de novo';
+    const titleText = 'Descubra o que enfraquece sua candidatura antes de enviar de novo';
     await waitFor(() => expect(getByText(titleText)).toBeTruthy());
 
     const titleElement = getByText(titleText);

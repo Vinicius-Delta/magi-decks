@@ -38,24 +38,35 @@ describe('onboarding flow conformance', () => {
       />
     );
 
-    expect(getByText('Primeiro passo')).toBeTruthy();
-    expect(
-      getByText(/Se você já sabe como funciona, pode pular e começar direto pelo deck que fizer mais sentido agora\./)
-    ).toBeTruthy();
     expect(getByTestId('onboarding-progress-bar')).toBeTruthy();
+    expect(getByText('Descubra o que enfraquece sua candidatura antes de enviar de novo')).toBeTruthy();
+    expect(
+      getByText(/Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para identificar o que precisa mudar/)
+    ).toBeTruthy();
 
     const firstStepSegments = getAllByTestId('onboarding-progress-segment');
-    expect(firstStepSegments).toHaveLength(2);
+    expect(firstStepSegments).toHaveLength(3);
     expect(StyleSheet.flatten(firstStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(firstStepSegments[1].props.style).backgroundColor).toBe(COLORS.singed);
+    expect(StyleSheet.flatten(firstStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
 
     fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('Responda do jeito que um recrutador leria esse material')).toBeTruthy());
-    expect(getByText(/Tudo que você marcar assim entra na revisão final\./)).toBeTruthy();
+    await waitFor(() => expect(getByText('Responda como quem avalia sua candidatura')).toBeTruthy());
+    expect(getByText('Confirmo: este ponto já sustenta sua candidatura')).toBeTruthy();
 
     const secondStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(StyleSheet.flatten(secondStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(secondStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
+    expect(StyleSheet.flatten(secondStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
+
+    fireEvent.press(getByLabelText('Próximo'));
+    await waitFor(() => expect(getByText('Saia com uma lista clara do que corrigir primeiro')).toBeTruthy());
+    expect(getByText(/No fim do deck, tudo que você marcou como "Vou melhorar" vira uma revisão objetiva/)).toBeTruthy();
+
+    const thirdStepSegments = getAllByTestId('onboarding-progress-segment');
+    expect(StyleSheet.flatten(thirdStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
+    expect(StyleSheet.flatten(thirdStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
+    expect(StyleSheet.flatten(thirdStepSegments[2].props.style).backgroundColor).toBe(COLORS.ember);
 
     fireEvent.press(getByLabelText('Abrir diagnóstico'));
 
@@ -174,7 +185,9 @@ describe('onboarding flow conformance', () => {
     );
 
     fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('Responda do jeito que um recrutador leria esse material')).toBeTruthy());
+    await waitFor(() => expect(getByText('Responda como quem avalia sua candidatura')).toBeTruthy());
+    fireEvent.press(getByLabelText('Próximo'));
+    await waitFor(() => expect(getByText('Saia com uma lista clara do que corrigir primeiro')).toBeTruthy());
 
     fireEvent.press(getByLabelText('Voltar à revisão'));
 
@@ -198,7 +211,7 @@ describe('onboarding flow conformance', () => {
     );
 
     await waitFor(() => expect(getByTestId('home-first-run-helper')).toBeTruthy());
-    expect(getByText('Comece pelo material que precisa de uma resposta agora.')).toBeTruthy();
+    expect(getByText('Abra primeiro o material que mais influencia sua próxima candidatura.')).toBeTruthy();
   });
 
   it('hides the first-run home helper after any saved answer exists', async () => {

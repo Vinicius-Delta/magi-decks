@@ -1720,12 +1720,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     alignItems: 'flex-end',
     overflow: 'visible',
-    paddingRight: SPACING.xs,
   },
   menuOverlayMenuWrap: {
     position: 'absolute',
     top: 0,
-    right: -SPACING.xs,
+    right: 0,
     zIndex: 31,
   },
   menuButton: {

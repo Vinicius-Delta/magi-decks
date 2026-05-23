@@ -29,10 +29,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.badge.startHere': 'COMECE AQUI',
     'home.card.swipe.idle': 'Deslize para\nabrir',
     'home.card.swipe.armed': 'Solte para\nabrir',
-    'home.firstRun.eyebrow': 'Antes de escolher',
-    'home.firstRun.title': 'Comece pelo material que precisa de uma resposta agora.',
+    'home.firstRun.eyebrow': 'Próximo passo',
+    'home.firstRun.title': 'Abra primeiro o material que mais influencia sua próxima candidatura.',
     'home.firstRun.body':
-      'Se as rejeições recentes apontam para um ponto específico, abra esse deck primeiro.\nSe não houver um sinal claro, comece pelo material que você mais envia.',
+      'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, revise primeiro o material que você mais envia.',
     'home.error.title': 'Não foi possível carregar os decks',
     'home.error.loadFailed': 'Não foi possível carregar seu progresso agora.',
     'home.error.openDeck': 'Não foi possível abrir este deck agora. Tente novamente.',
@@ -41,15 +41,20 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Onboarding
     'onboarding.kicker': 'Antes de começar',
-    'onboarding.step1.title': 'Veja o que enfraquece sua candidatura antes de enviar de novo',
+    'onboarding.step1.title': 'Descubra o que enfraquece sua candidatura antes de enviar de novo',
     'onboarding.step1.body':
-      'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para sair com uma lista objetiva do que precisa ajustar. O progresso fica salvo no seu aparelho.',
-    'onboarding.step2.title': 'Responda do jeito que um recrutador leria esse material',
-    'onboarding.step2.body':
-      'Use "Está claro" quando o ponto já estiver convincente. Use "Precisa melhorar" quando isso enfraquecer sua candidatura. Tudo que você marcar assim entra na revisão final.',
-    'onboarding.step2.point1': 'Está claro: já convence',
-    'onboarding.step2.point2': 'Precisa melhorar: vai para a lista final',
-    'onboarding.step2.point3': 'Abra o deck que fizer mais sentido para esta rodada',
+      'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para identificar o que precisa mudar antes da próxima candidatura. Seu progresso fica salvo neste aparelho.',
+    'onboarding.step2.title': 'Responda como quem avalia sua candidatura',
+    'onboarding.step2.body': '',
+    'onboarding.step2.point1': 'Vou melhorar: use quando o ponto ainda estiver vago, fraco ou difícil de provar.',
+    'onboarding.step2.point2': 'Confirmo: use quando a evidência já estiver clara, específica e convincente.',
+    'onboarding.step2.point3': 'Responda pensando no que alguém de fora conseguiria entender rápido ao bater o olho no material.',
+    'onboarding.step3.title': 'Saia com uma lista clara do que corrigir primeiro',
+    'onboarding.step3.body':
+      'No fim do deck, tudo que você marcou como "Vou melhorar" vira uma revisão objetiva para orientar sua próxima rodada de ajustes.',
+    'onboarding.step3.point1': 'Revise os pontos críticos em uma lista final, sem precisar anotar nada por fora',
+    'onboarding.step3.point2': 'Comece pelo deck que mais influencia a próxima vaga que você vai disputar',
+    'onboarding.step3.point3': 'Se não houver um sinal claro, abra primeiro o material que você mais envia hoje',
     'onboarding.next': 'Próximo',
     'onboarding.skip': 'Pular tutorial',
     'onboarding.back': 'Voltar',
@@ -61,10 +66,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.swipe.next': 'PRÓXIMO',
     'onboarding.swipe.open': 'ABRIR DIAGNÓSTICO',
     'onboarding.swipe.returnToReview': 'VOLTAR À REVISÃO',
-    'onboarding.hint.title': 'Primeiro passo',
-    'onboarding.hint.bodyFirstRun':
-      'Se você já sabe como funciona, pode pular e começar direto pelo deck que fizer mais sentido agora.',
-    'onboarding.hint.bodyReview': 'Relembre só o essencial e volte para o deck quando estiver pronto.',
     'onboarding.error.save': 'Não conseguimos abrir o diagnóstico agora. Tente de novo.',
 
     // Card
@@ -164,10 +165,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.badge.startHere': 'START HERE',
     'home.card.swipe.idle': 'Swipe to\nopen',
     'home.card.swipe.armed': 'Release to\nopen',
-    'home.firstRun.eyebrow': 'Before you choose',
-    'home.firstRun.title': 'Start with the material that needs an answer right now.',
+    'home.firstRun.eyebrow': 'Next step',
+    'home.firstRun.title': 'Open the deck that will most affect your next application first.',
     'home.firstRun.body':
-      "If recent rejections point to a specific issue, open that deck first.\nIf there's no clear signal, start with the material you send most often.",
+      "If recent rejections point to a specific issue, start with that deck. If there's no clear signal, review the material you send most often first.",
     'home.error.title': 'Could not load decks',
     'home.error.loadFailed': 'Could not load your progress right now.',
     'home.error.openDeck': 'Could not open this deck right now. Try again.',
@@ -176,15 +177,20 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Onboarding
     'onboarding.kicker': 'Before you start',
-    'onboarding.step1.title': 'See what weakens your application before submitting again',
+    'onboarding.step1.title': 'See what weakens your application before you submit again',
     'onboarding.step1.body':
-      'In 10 to 15 minutes, you review your resume, portfolio, and LinkedIn to leave with a clear list of what to fix. Progress is saved on your device.',
-    'onboarding.step2.title': 'Answer the way a recruiter would read this material',
-    'onboarding.step2.body':
-      'Use "Got it" when the point already convinces. Use "Needs work" when it weakens your application. Everything you flag goes into the final review.',
-    'onboarding.step2.point1': 'Got it: already convincing',
-    'onboarding.step2.point2': 'Needs work: goes to the final list',
-    'onboarding.step2.point3': 'Open the deck that makes the most sense for this round',
+      'In 10 to 15 minutes, you review your resume, portfolio, and LinkedIn to spot what needs to change before the next application. Progress stays saved on this device.',
+    'onboarding.step2.title': 'Answer the way someone would evaluate your application',
+    'onboarding.step2.body': '',
+    'onboarding.step2.point1': 'Needs work: use it when the point still feels vague, weak, or hard to prove.',
+    'onboarding.step2.point2': 'Got it: use it when the evidence is already clear, specific, and convincing.',
+    'onboarding.step2.point3': 'Answer based on what an outside reviewer could quickly understand from the material.',
+    'onboarding.step3.title': 'Leave with a clear list of what to fix first',
+    'onboarding.step3.body':
+      'At the end of the deck, everything you marked as "Needs work" becomes a focused review to guide your next round of edits.',
+    'onboarding.step3.point1': 'Review every critical point in one final list, without tracking notes elsewhere',
+    'onboarding.step3.point2': 'Start with the deck that matters most for the next role you want to pursue',
+    'onboarding.step3.point3': "If there's no clear signal, open the material you send most often first",
     'onboarding.next': 'Next',
     'onboarding.skip': 'Skip tutorial',
     'onboarding.back': 'Back',
@@ -196,10 +202,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.swipe.next': 'NEXT',
     'onboarding.swipe.open': 'OPEN DIAGNOSTIC',
     'onboarding.swipe.returnToReview': 'BACK TO REVIEW',
-    'onboarding.hint.title': 'First step',
-    'onboarding.hint.bodyFirstRun':
-      "If you already know how it works, skip ahead and start with the deck that makes the most sense right now.",
-    'onboarding.hint.bodyReview': "Just refresh the essentials and come back to the deck when you're ready.",
     'onboarding.error.save': "Couldn't open the diagnostic right now. Try again.",
 
     // Card
