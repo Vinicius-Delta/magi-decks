@@ -30,7 +30,7 @@ import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStor
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
@@ -789,12 +789,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   deckTitleText: {
+    ...TITLE_ROLES.screenHeaderTitle,
     fontSize: 15,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.semibold,
-    textAlign: 'center',
+    lineHeight: 20,
     letterSpacing: -0.2,
+    color: COLORS.text,
+    textAlign: 'center',
   },
   progressTrackWrap: {
     paddingHorizontal: SPACING.xs,
@@ -920,18 +920,14 @@ const styles = StyleSheet.create({
     paddingTop: 42,
   },
   affirmacao: {
+    ...TITLE_ROLES.promptTitle,
     fontSize: 30,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
     lineHeight: 40,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: -0.9,
     textAlign: 'left',
     maxWidth: 340,
   },
   affirmacaoCompact: {
-    fontSize: 20,
-    lineHeight: 26,
+    ...TITLE_ROLES.promptTitleCompact,
   },
   dicaText: {
     fontSize: 15,

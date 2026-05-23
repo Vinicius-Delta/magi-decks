@@ -30,7 +30,7 @@ import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deck
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
   answer: CardAnswer;
@@ -891,11 +891,10 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   headerTitle: {
+    ...TITLE_ROLES.screenHeaderTitle,
     fontSize: 21,
-    color: COLORS.text,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
     lineHeight: 30,
+    color: COLORS.text,
     maxWidth: '100%',
     letterSpacing: -0.1,
     textAlign: 'center',

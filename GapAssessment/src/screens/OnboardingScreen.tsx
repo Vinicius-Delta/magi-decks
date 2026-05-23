@@ -23,6 +23,7 @@ import {
   FONT_WEIGHT,
   RADII,
   SPACING,
+  TITLE_ROLES,
   TYPE_SCALE,
   ZERO_INSETS,
 } from '../theme/tokens';
@@ -616,18 +617,12 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   title: {
-    color: COLORS.text,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.9,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
+    ...TITLE_ROLES.promptTitle,
     textAlign: 'left',
     maxWidth: 340,
   },
   titleCompact: {
-    fontSize: 20,
-    lineHeight: 26,
+    ...TITLE_ROLES.promptTitleCompact,
   },
   rule: {
     height: 1,

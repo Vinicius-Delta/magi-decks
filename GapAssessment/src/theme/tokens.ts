@@ -130,6 +130,29 @@ export const ZERO_INSETS = {
   left: 0,
 } as const;
 
+export const TITLE_ROLES = {
+  screenHeaderTitle: {
+    fontSize: TYPE_SCALE.heroTitle,
+    lineHeight: 38,
+    letterSpacing: -0.6,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    color: COLORS.ink,
+  },
+  promptTitle: {
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.9,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    color: COLORS.text,
+  },
+  promptTitleCompact: {
+    fontSize: 20,
+    lineHeight: 26,
+  },
+} as const;
+
 export function withAlpha(hex: string, alpha: number) {
   const normalized = hex.replace('#', '');
   const value = normalized.length === 3

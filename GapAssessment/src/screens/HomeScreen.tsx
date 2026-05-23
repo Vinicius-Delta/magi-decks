@@ -38,6 +38,7 @@ import {
   FONT_WEIGHT,
   RADII,
   SPACING,
+  TITLE_ROLES,
   TYPE_SCALE,
   ZERO_INSETS,
   FONT_FAMILIES,
@@ -469,6 +470,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
     let completedCount = 0;
@@ -511,6 +513,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
+  const menuOverlayFrameRef = useRef<View | null>(null);
+  const menuPanelRef = useRef<View | null>(null);
   const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
   const cardEnterProgress = useSharedValue(0);
@@ -747,8 +751,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const scrollContentStyle = React.useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
   const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
   const menuOverlayFrameStyle = React.useMemo(
-    () => [styles.menuOverlayFrame, WEB_APP_FOREGROUND_FRAME, menuOverlayTopStyle],
+    () => [styles.menuOverlayFrame, menuOverlayTopStyle],
     [menuOverlayTopStyle]
+  );
+  const menuOverlayAnchorStyle = React.useMemo(
+    () => [styles.menuOverlayAnchor, WEB_APP_FOREGROUND_FRAME],
+    []
+  );
+  const menuPanelStyle = React.useMemo(
+    () => [styles.menuPanel, menuPanelShiftX !== 0 ? { transform: [{ translateX: menuPanelShiftX }] } : null],
+    [menuPanelShiftX]
   );
   const homeCardSwipeThreshold = getHomeCardSwipeThreshold(windowWidth);
   const card1SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
@@ -766,6 +778,49 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     homeCardSwipeThreshold,
     HOME_CARD_THEMES.linkedin.accent
   );
+
+  useEffect(() => {
+    if (!(Platform.OS === 'web' && isMenuOpen)) {
+      if (menuPanelShiftX !== 0) {
+        setMenuPanelShiftX(0);
+      }
+      return;
+    }
+
+    const frameNode = menuOverlayFrameRef.current;
+    const panelNode = menuPanelRef.current;
+
+    if (
+      !frameNode ||
+      !panelNode ||
+      typeof frameNode.measureInWindow !== 'function' ||
+      typeof panelNode.measureInWindow !== 'function'
+    ) {
+      return;
+    }
+
+    const frameInset = SPACING.xs;
+    const recalculateMenuPanelShift = () => {
+      frameNode.measureInWindow((frameX, _frameY, frameWidth) => {
+        panelNode.measureInWindow((panelX, _panelY, panelWidth) => {
+          const minX = frameX + frameInset;
+          const maxX = frameX + frameWidth - panelWidth - frameInset;
+          let nextShift = 0;
+
+          if (panelX < minX) {
+            nextShift = minX - panelX;
+          } else if (panelX > maxX) {
+            nextShift = maxX - panelX;
+          }
+
+          setMenuPanelShiftX((current) => (Math.abs(current - nextShift) < 0.5 ? current : nextShift));
+        });
+      });
+    };
+
+    const handle = setTimeout(recalculateMenuPanelShift, 0);
+    return () => clearTimeout(handle);
+  }, [isMenuOpen, menuPanelShiftX, windowWidth]);
 
   useEffect(() => {
     return () => {
@@ -1225,9 +1280,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             accessibilityRole="button"
             accessibilityLabel="Fechar menu"
           />
-          <View style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
-            <View style={styles.menuOverlayAnchor}>
-              <View style={styles.menuPanel}>
+          <View ref={menuOverlayFrameRef} style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
+            <View style={menuOverlayAnchorStyle}>
+              <View ref={menuPanelRef} style={menuPanelStyle}>
                 <Pressable
                   onPress={handleOpenTutorial}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
@@ -1637,13 +1692,17 @@ const styles = StyleSheet.create({
   },
   menuOverlayFrame: {
     position: 'absolute',
-    left: SPACING.screen,
-    right: SPACING.screen,
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
+    paddingHorizontal: SPACING.screen,
     zIndex: 20,
   },
   menuOverlayAnchor: {
+    width: '100%',
+    alignSelf: 'center',
     alignItems: 'flex-end',
+    overflow: 'visible',
+    paddingRight: SPACING.xs,
   },
   menuButton: {
     width: 40,
@@ -1677,10 +1736,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.emberGlow,
   },
   menuPanel: {
-    position: 'absolute',
-    top: 46,
-    right: 0,
+    marginTop: 46,
+    marginRight: 0,
     minWidth: 196,
+    maxWidth: '100%',
     borderRadius: RADII.soft,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.borderSoft, 0.82),
@@ -1712,12 +1771,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
   },
   title: {
-    fontSize: TYPE_SCALE.heroTitle,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.6,
-    lineHeight: 38,
+    ...TITLE_ROLES.screenHeaderTitle,
     flex: 1,
   },
   headerPreface: {
