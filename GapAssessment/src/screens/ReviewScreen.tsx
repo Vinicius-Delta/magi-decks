@@ -31,11 +31,32 @@ import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deck
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
 interface FlaggedCard extends Card {
   answer: CardAnswer;
 }
+
+const CARD_DECK_THEMES = {
+  curriculo: {
+    surface: COLORS.curriculoSurface,
+    surfaceMuted: COLORS.curriculoSurfaceMuted,
+    border: COLORS.curriculoBorder,
+    accent: COLORS.curriculoAccent,
+  },
+  portfolio: {
+    surface: COLORS.portfolioSurface,
+    surfaceMuted: COLORS.portfolioSurfaceMuted,
+    border: COLORS.portfolioBorder,
+    accent: COLORS.portfolioAccent,
+  },
+  linkedin: {
+    surface: COLORS.linkedinSurface,
+    surfaceMuted: COLORS.linkedinSurfaceMuted,
+    border: COLORS.linkedinBorder,
+    accent: COLORS.linkedinAccent,
+  },
+} as const;
 
 const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 const REVIEW_ENTER_MS = 220;
@@ -54,6 +75,11 @@ interface ReviewItemProps {
   stackDepth: number;
   hasExpandedCardAbove: boolean;
   isReducedMotion: boolean;
+  deckTintStyle: { backgroundColor: string; borderColor: string };
+  deckMutedTintStyle: { backgroundColor: string };
+  priorityMetaTintStyle: { backgroundColor: string; borderColor: string };
+  stepBadgeTintStyle: { backgroundColor: string; borderColor: string };
+  itemIndexTintStyle: { color: string };
   onPress: (cardId: string) => void;
 }
 
@@ -66,6 +92,11 @@ const ReviewItem = React.memo(function ReviewItem({
   stackDepth,
   hasExpandedCardAbove,
   isReducedMotion,
+  deckTintStyle,
+  deckMutedTintStyle,
+  priorityMetaTintStyle,
+  stepBadgeTintStyle,
+  itemIndexTintStyle,
   onPress,
 }: ReviewItemProps) {
   const { t } = useLocale();
@@ -154,6 +185,8 @@ const ReviewItem = React.memo(function ReviewItem({
         style={({ pressed }) => [
           styles.reviewItem,
           reviewItemToneStyle,
+          deckTintStyle,
+          itemNumber % 2 === 0 ? deckMutedTintStyle : null,
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
           pressed && styles.pressed,
@@ -175,13 +208,13 @@ const ReviewItem = React.memo(function ReviewItem({
       >
         <View style={styles.itemMetaRow}>
           {isPriorityCard ? (
-            <View style={styles.priorityMetaPill}>
+            <View style={[styles.priorityMetaPill, priorityMetaTintStyle]}>
               <Text style={styles.priorityMetaIndexText}>{t('review.item.label')} {cardNumberText}</Text>
               <View style={styles.priorityMetaDivider} />
               <Text style={styles.priorityBadgeText}>{t('review.item.priorityBadge')}</Text>
             </View>
           ) : (
-            <Text style={styles.itemIndexEyebrow}>{t('review.item.label')} {cardNumberText}</Text>
+            <Text style={[styles.itemIndexEyebrow, itemIndexTintStyle]}>{t('review.item.label')} {cardNumberText}</Text>
           )}
         </View>
         <View style={styles.itemHeader}>
@@ -203,7 +236,7 @@ const ReviewItem = React.memo(function ReviewItem({
                 <Text style={styles.sectionStamp}>{t('review.item.howTitle')}</Text>
                 {card.passos.map((passo, idx) => (
                   <View key={idx} style={styles.passoRow}>
-                    <View style={styles.stepBadge}>
+                    <View style={[styles.stepBadge, stepBadgeTintStyle]}>
                       <Text style={styles.stepBadgeText}>{idx + 1}</Text>
                     </View>
                     <Text style={styles.passoText}>{passo}</Text>
@@ -285,7 +318,37 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
   const retakeSwapProgress = useSharedValue(0);
+  const reviewDeckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
   const totalCards = deck?.cards.length ?? flaggedCards.length;
+  const reviewItemDeckTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(COLORS.surface, 0.96),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.42),
+    }),
+    [reviewDeckTheme]
+  );
+  const reviewItemDeckMutedTintStyle = useMemo(
+    () => ({ backgroundColor: withAlpha(COLORS.ritualPause, 0.94) }),
+    [reviewDeckTheme]
+  );
+  const priorityMetaDeckTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.22),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.34),
+    }),
+    [reviewDeckTheme]
+  );
+  const stepBadgeDeckTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.3),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.38),
+    }),
+    [reviewDeckTheme]
+  );
+  const itemIndexDeckTintStyle = useMemo(
+    () => ({ color: withAlpha(reviewDeckTheme.accent, 0.72) }),
+    [reviewDeckTheme]
+  );
   const prefersReducedMotion = isReducedMotion !== false;
   const scrollContentStyle = useMemo(() => getScreenFrameStyle(insets, { top: SPACING.sm }), [insets.bottom, insets.top]);
   const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -694,6 +757,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                     stackDepth={previewDepth}
                     hasExpandedCardAbove={hasExpandedCardAbove}
                     isReducedMotion={prefersReducedMotion}
+                    deckTintStyle={reviewItemDeckTintStyle}
+                    deckMutedTintStyle={reviewItemDeckMutedTintStyle}
+                    priorityMetaTintStyle={priorityMetaDeckTintStyle}
+                    stepBadgeTintStyle={stepBadgeDeckTintStyle}
+                    itemIndexTintStyle={itemIndexDeckTintStyle}
                     onPress={handleExpandCard}
                   />
                 </StaggerItem>

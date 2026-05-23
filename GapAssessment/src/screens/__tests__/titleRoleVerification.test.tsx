@@ -9,6 +9,7 @@ import { HomeScreen } from '../HomeScreen';
 import { ReviewScreen } from '../ReviewScreen';
 import { initDeckState } from '../../storage/deckStorage';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
+import { COLORS, withAlpha } from '../../theme/tokens';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -146,6 +147,49 @@ describe('shared title role verification', () => {
         lineHeight: 26,
       });
     });
+  });
+
+  it('applies softened deck-specific stack colors on CardScreen', async () => {
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const curriculo = render(
+      <CardScreen
+        navigation={navigation as never}
+        route={{ key: 'Card', name: 'Card', params: { deckId: 'curriculo' } } as never}
+      />
+    );
+    await waitFor(() => expect(curriculo.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    const curriculoBack = StyleSheet.flatten(curriculo.getByTestId('card-stack-back-secondary').props.style);
+    expect(curriculoBack.backgroundColor).toBe(withAlpha(COLORS.curriculoSurfaceMuted, 0.52));
+
+    const portfolio = render(
+      <CardScreen
+        navigation={navigation as never}
+        route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+    await waitFor(() => expect(portfolio.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    const portfolioBack = StyleSheet.flatten(portfolio.getByTestId('card-stack-back-secondary').props.style);
+    expect(portfolioBack.backgroundColor).toBe(withAlpha(COLORS.portfolioSurfaceMuted, 0.52));
+
+    const linkedin = render(
+      <CardScreen
+        navigation={navigation as never}
+        route={{ key: 'Card', name: 'Card', params: { deckId: 'linkedin' } } as never}
+      />
+    );
+    await waitFor(() => expect(linkedin.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    const linkedinBack = StyleSheet.flatten(linkedin.getByTestId('card-stack-back-secondary').props.style);
+    expect(linkedinBack.backgroundColor).toBe(withAlpha(COLORS.linkedinSurfaceMuted, 0.52));
   });
 
   it('navigates from Home into a deck and reaches Review without regression', async () => {

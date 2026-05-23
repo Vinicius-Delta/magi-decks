@@ -1,4 +1,4 @@
-import type { Locale } from './types';
+﻿import type { Locale } from './types';
 
 export type TranslationKey = keyof typeof translations['pt-BR'];
 
@@ -26,13 +26,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.subtitle.curriculo': 'Meu currículo abre portas',
     'home.card.subtitle.portfolio': 'Meus cases mostram meu impacto',
     'home.card.subtitle.linkedin': 'Meu LinkedIn me ajuda a ser encontrado',
-    'home.card.badge.startHere': 'COMECE AQUI',
+    'home.card.badge.startHere': 'RECOMENDADO',
     'home.card.swipe.idle': 'Deslize para\nabrir',
     'home.card.swipe.armed': 'Solte para\nabrir',
     'home.firstRun.eyebrow': 'Próximo passo',
-    'home.firstRun.title': 'Abra primeiro o material que mais influencia sua próxima candidatura.',
+    'home.firstRun.title': 'Escolha o primeiro deck.',
     'home.firstRun.body':
-      'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, revise primeiro o material que você mais envia.',
+      'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, remendamos que comece com o seu Currículo.',
     'home.error.title': 'Não foi possível carregar os decks',
     'home.error.loadFailed': 'Não foi possível carregar seu progresso agora.',
     'home.error.openDeck': 'Não foi possível abrir este deck agora. Tente novamente.',
@@ -162,11 +162,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.subtitle.curriculo': 'My resume opens doors',
     'home.card.subtitle.portfolio': 'My case studies show my impact',
     'home.card.subtitle.linkedin': 'My LinkedIn helps me be found',
-    'home.card.badge.startHere': 'START HERE',
+    'home.card.badge.startHere': 'RECOMMENDED',
     'home.card.swipe.idle': 'Swipe to\nopen',
     'home.card.swipe.armed': 'Release to\nopen',
     'home.firstRun.eyebrow': 'Next step',
-    'home.firstRun.title': 'Open the deck that will most affect your next application first.',
+    'home.firstRun.title': 'Choose the first deck.',
     'home.firstRun.body':
       "If recent rejections point to a specific issue, start with that deck. If there's no clear signal, review the material you send most often first.",
     'home.error.title': 'Could not load decks',
@@ -275,3 +275,4 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.back.a11y': 'Back to home',
   },
 };
+

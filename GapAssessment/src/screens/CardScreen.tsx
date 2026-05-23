@@ -31,7 +31,28 @@ import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStor
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
+
+const CARD_DECK_THEMES = {
+  curriculo: {
+    surface: COLORS.curriculoSurface,
+    surfaceMuted: COLORS.curriculoSurfaceMuted,
+    border: COLORS.curriculoBorder,
+    accent: COLORS.curriculoAccent,
+  },
+  portfolio: {
+    surface: COLORS.portfolioSurface,
+    surfaceMuted: COLORS.portfolioSurfaceMuted,
+    border: COLORS.portfolioBorder,
+    accent: COLORS.portfolioAccent,
+  },
+  linkedin: {
+    surface: COLORS.linkedinSurface,
+    surfaceMuted: COLORS.linkedinSurfaceMuted,
+    border: COLORS.linkedinBorder,
+    accent: COLORS.linkedinAccent,
+  },
+} as const;
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
@@ -133,6 +154,32 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const cardStackSurfaceStyle = useMemo(
     () => ({ minHeight: cardStackHeight, maxHeight: cardStackHeight }),
     [cardStackHeight]
+  );
+  const cardDeckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
+  const decorativeCardBackStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(cardDeckTheme.surfaceMuted, 0.52),
+      borderColor: withAlpha(cardDeckTheme.border, 0.4),
+    }),
+    [cardDeckTheme]
+  );
+  const decorativeCardFrontStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(cardDeckTheme.surface, 0.66),
+      borderColor: withAlpha(cardDeckTheme.border, 0.5),
+    }),
+    [cardDeckTheme]
+  );
+  const activeSegmentStyle = useMemo(
+    () => ({ backgroundColor: withAlpha(cardDeckTheme.accent, 0.62) }),
+    [cardDeckTheme]
+  );
+  const cardDeckSurfaceStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(COLORS.surface, 0.96),
+      borderColor: withAlpha(cardDeckTheme.border, 0.34),
+    }),
+    [cardDeckTheme]
   );
   const webCardCursorStyle = useMemo(
     () => Platform.select({
@@ -537,6 +584,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                 style={[
                   styles.segment,
                   idx <= currentIndex && styles.segmentActive,
+                  idx <= currentIndex && activeSegmentStyle,
                 ]}
               />
             ))}
@@ -545,13 +593,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       </View>
 
       <View style={[styles.cardStackContainer, cardStackContainerStyle]}> 
-        <View testID="card-stack-back-secondary" style={styles.decorativeCardBack} />
-        <View testID="card-stack-back-primary" style={styles.decorativeCardFront} />
+        <View testID="card-stack-back-secondary" style={[styles.decorativeCardBack, decorativeCardBackStyle]} />
+        <View testID="card-stack-back-primary" style={[styles.decorativeCardFront, decorativeCardFrontStyle]} />
         <GestureDetector gesture={panGesture}>
           <Animated.View
             {...getSharedTransitionProps(`deckCard-${deckId}`)}
             style={[
               styles.card,
+              cardDeckSurfaceStyle,
               cardStackSurfaceStyle,
               cardAnimatedStyle,
               webCardCursorStyle,
