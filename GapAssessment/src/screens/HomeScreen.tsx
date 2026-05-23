@@ -26,7 +26,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { HomeScreenProps } from '../navigation/types';
-import { decks, getDeckById } from '../data/decks';
+import { getDecks, getDeckById } from '../data/decks';
 import type { DeckState } from '../types';
 import { loadDeckState, markDeckStarted } from '../storage/deckStorage';
 import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
@@ -304,26 +304,7 @@ const HOME_CARD_GRADIENT_RECIPES = {
   },
 } as const;
 
-const HOME_CARD_STATUS = {
-  curriculo: {
-    new: 'Novo',
-    review: 'Revisar',
-  },
-  portfolio: {
-    new: 'Novo',
-    review: 'Revisar',
-  },
-  linkedin: {
-    new: 'Novo',
-    review: 'Revisar',
-  },
-} as const;
 
-const HOME_CARD_SUBTITLES = {
-  curriculo: 'Meu currículo abre portas',
-  portfolio: 'Meus cases mostram meu impacto',
-  linkedin: 'Meu LinkedIn me ajuda a ser encontrado',
-} as const;
 
 const HOME_CARD_VARIANTS = [
   {
@@ -477,7 +458,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     let answeredTotal = 0;
     let completedCount = 0;
 
-    const deckSummaries = decks.map((deck) => {
+    const deckSummaries = getDecks(locale).map((deck) => {
       const answered = Object.keys(deckStates[deck.id]?.answers ?? {}).length;
       const total = deck.cards.length;
       const completed = answered >= total;
@@ -498,7 +479,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return {
       answeredTotal,
       completedCount,
-      totalDecks: decks.length,
+      totalDecks: getDecks(locale).length,
       deckSummaries,
     };
   }, [deckStates]);
@@ -551,7 +532,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
     try {
       const deckEntries = await Promise.all(
-        decks.map(async (deck) => {
+        getDecks(locale).map(async (deck) => {
           const state = await loadDeckState(deck.id);
 
           return {
@@ -570,11 +551,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       setDeckStates(states);
     } catch (error) {
       console.error('Failed to load home screen state:', error);
-      setLoadError('Não foi possível carregar seu progresso agora.');
+      setLoadError(t('home.error.loadFailed'));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [locale, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -732,7 +713,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           await markDeckStarted(deckId);
           const metrics = await loadMetrics();
 
-          if (decks.some((deck) => deck.id !== deckId && metrics.deckCompletions[deck.id] > 0)) {
+          if (getDecks(locale).some((deck) => deck.id !== deckId && metrics.deckCompletions[deck.id] > 0)) {
             await recordCrossDeckEngagement();
           }
 
@@ -740,7 +721,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           navigation.navigate('Card', { deckId });
         } catch (error) {
           console.error('Failed to handle deck press:', error);
-          setLoadError('Não foi possível abrir este deck agora. Tente novamente.');
+          setLoadError(t('home.error.openDeck'));
           scale.value = withSpring(1, { stiffness: 300, damping: 28 });
           opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
           setIsNavigating(false);
@@ -969,6 +950,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
   const createCardPanGesture = (
     index: number,
+    deckId: string,
     dragX: typeof card1DragX,
     dragY: typeof card1DragY,
     dragActive: typeof card1DragActive,
@@ -1015,7 +997,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
           dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
           runOnJS(updateCardSwipeStage)(index, 'idle');
-          runOnJS(handleDeckPress)(decks[index].id, index, true);
+          runOnJS(handleDeckPress)(deckId, index, true);
           return;
         }
 
@@ -1036,9 +1018,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       });
   };
 
-  const card1Gesture = createCardPanGesture(0, card1DragX, card1DragY, card1DragActive, card1DragMoved);
-  const card2Gesture = createCardPanGesture(1, card2DragX, card2DragY, card2DragActive, card2DragMoved);
-  const card3Gesture = createCardPanGesture(2, card3DragX, card3DragY, card3DragActive, card3DragMoved);
+  const card1Gesture = createCardPanGesture(0, getDecks(locale)[0].id, card1DragX, card1DragY, card1DragActive, card1DragMoved);
+  const card2Gesture = createCardPanGesture(1, getDecks(locale)[1].id, card2DragX, card2DragY, card2DragActive, card2DragMoved);
+  const card3Gesture = createCardPanGesture(2, getDecks(locale)[2].id, card3DragX, card3DragY, card3DragActive, card3DragMoved);
 
   const card1GradientStyle = useAnimatedStyle(() => ({
     opacity: interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP) *
@@ -1250,6 +1232,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     navigation.navigate('Onboarding', { mode: 'review' });
   }, [navigation]);
 
+  const handleSwitchLanguage = useCallback(async () => {
+    const nextLocale = locale === 'pt-BR' ? 'en' : 'pt-BR';
+    setIsMenuOpen(false);
+    await setLocale(nextLocale);
+  }, [locale, setLocale]);
+
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1257,16 +1245,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   if (loadError) {
     return (
       <View style={styles.errorState}>
-        <Text style={styles.errorTitle}>Não foi possível carregar os decks</Text>
+        <Text style={styles.errorTitle}>{t('home.error.title')}</Text>
         <Text style={styles.errorText}>{loadError}</Text>
         <Pressable
           onPress={loadAllStates}
           style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Tentar carregar os decks novamente"
+          accessibilityLabel={t('home.error.retryA11y')}
         >
-          <Text style={styles.retryButtonText}>Tentar novamente</Text>
+          <Text style={styles.retryButtonText}>{t('home.error.retry')}</Text>
         </Pressable>
       </View>
     );
@@ -1280,7 +1268,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             style={styles.menuDismissLayer}
             onPress={() => setIsMenuOpen(false)}
             accessibilityRole="button"
-            accessibilityLabel="Fechar menu"
+            accessibilityLabel={t('home.menu.close')}
           />
           <View ref={menuOverlayFrameRef} style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
             <View style={menuOverlayAnchorStyle}>
@@ -1289,9 +1277,19 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   onPress={handleOpenTutorial}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel="Rever tutorial"
+                  accessibilityLabel={t('home.menu.tutorial')}
                 >
-                  <Text style={styles.menuItemText}>Rever tutorial</Text>
+                  <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleSwitchLanguage}
+                  style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('home.menu.language')}
+                >
+                  <Text style={styles.menuItemText}>
+                    {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
+                  </Text>
                 </Pressable>
               </View>
             </View>
@@ -1306,13 +1304,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         {!showCardAnimationDebug ? (
           <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
             <View style={styles.headerTopRow}>
-              <Animated.Text style={[styles.title, titleTransitionStyle]}>Decks de diagnóstico</Animated.Text>
+              <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
               <Animated.View style={[styles.menuWrap, menuTransitionStyle]}>
                 <Pressable
                   onPress={() => setIsMenuOpen((current) => !current)}
                   style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel="Abrir menu"
+                  accessibilityLabel={t('home.menu.open')}
                   hitSlop={10}
                 >
                   <View style={styles.menuDotsRow} accessible={false}>
@@ -1323,7 +1321,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 </Pressable>
               </Animated.View>
             </View>
-            <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>Escolha um deck e revise sua candidatura, item por item.</Animated.Text>
+            <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
             <View style={styles.headerProgressRail} accessible={false}>
               {deckProgress.deckSummaries.map((item, index) => (
                 <View
@@ -1347,36 +1345,30 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         <Animated.View style={[styles.deckList, WEB_APP_FOREGROUND_FRAME, deckListTransitionStyle]}>
           {showFirstRunHelper ? (
             <View style={styles.firstRunHelper} testID="home-first-run-helper">
-              <Text style={styles.firstRunHelperEyebrow}>Antes de escolher</Text>
-              <Text style={styles.firstRunHelperTitle}>Comece pelo material que precisa de uma resposta agora.</Text>
-              <Text style={styles.firstRunHelperBody}>
-                Se as rejeições recentes apontam para um ponto específico, abra esse deck primeiro.
-                Se não houver um sinal claro, comece pelo material que você mais envia.
-              </Text>
+              <Text style={styles.firstRunHelperEyebrow}>{t('home.firstRun.eyebrow')}</Text>
+              <Text style={styles.firstRunHelperTitle}>{t('home.firstRun.title')}</Text>
+              <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
             </View>
           ) : null}
-          {decks.map((deck, index) => {
+          {getDecks(locale).map((deck, index) => {
             const progress = getProgress(deck.id);
             const completed = isCompleted(deck.id);
             const cardTheme =
               HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
             const cardGradientRecipe =
               HOME_CARD_GRADIENT_RECIPES[deck.id as keyof typeof HOME_CARD_GRADIENT_RECIPES] ?? HOME_CARD_GRADIENT_RECIPES.curriculo;
-            const cardStatus =
-              HOME_CARD_STATUS[deck.id as keyof typeof HOME_CARD_STATUS] ?? HOME_CARD_STATUS.curriculo;
-            const cardSubtitle =
-              HOME_CARD_SUBTITLES[deck.id as keyof typeof HOME_CARD_SUBTITLES] ?? HOME_CARD_SUBTITLES.curriculo;
+            const cardSubtitle = t('home.card.subtitle.' + deck.id);
             const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
             const actionLabel = completed
-              ? 'Ver resumo'
+              ? t('home.card.review')
               : progress.answered === 0
-                ? 'Começar'
-                : 'Continuar';
+                ? t('home.card.start')
+                : t('home.card.continue');
             const statusLabel =
               completed
-                ? cardStatus.review
+                ? t('home.card.statusReview')
                 : progress.answered === 0
-                  ? cardStatus.new
+                  ? t('home.card.statusNew')
                   : null;
             const isDebugCard = showCardAnimationDebug;
             const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
@@ -1444,7 +1436,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     accessibilityRole="button"
                     accessibilityLabel={`${actionLabel} deck ${deck.title}`}
                     accessibilityHint={completed
-                      ? `${progress.answered} de ${progress.total} itens checados. Abre o resumo atual sem alterar suas respostas.`
+                      ? `${progress.answered} de ${progress.total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
                       : `${progress.answered} de ${progress.total} itens checados neste deck.`}
                   >
                     <Animated.View
@@ -1502,7 +1494,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                             ]}
                           >
                             <Text style={[styles.deckFirstRunBadgeText, { color: cardTheme.accent }]}>
-                              COMECE AQUI
+                              {t('home.card.badge.startHere')}
                             </Text>
                           </View>
                         ) : null}
@@ -1559,18 +1551,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                           numberOfLines={2}
                           style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.idleLabelStyle]}
                         >
-                          Deslize para
-                          {'\n'}
-                          abrir
+                          {t('home.card.swipe.idle')}
                         </Animated.Text>
                         <Animated.Text
                           testID={`home-swipe-hint-label-armed-${deck.id}`}
                           numberOfLines={2}
                           style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.armedLabelStyle]}
                         >
-                          Solte para
-                          {'\n'}
-                          abrir
+                          {t('home.card.swipe.armed')}
                         </Animated.Text>
                       </Animated.View>
                     </Animated.View>
@@ -1761,6 +1749,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderSoft,
+  },
+  menuItemLast: {
+    borderBottomWidth: 0,
   },
   menuItemPressed: {
     backgroundColor: COLORS.infoSurface,

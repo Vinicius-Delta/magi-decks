@@ -199,8 +199,8 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     expect(queryByText('EVIDENCIAS')).toBeNull();
-    expect(queryAllByText('Precisa melhorar').length).toBeGreaterThan(0);
-    expect(queryAllByText('Está claro').length).toBeGreaterThan(0);
+    expect(queryAllByText('Vou melhorar').length).toBeGreaterThan(0);
+    expect(queryAllByText('Confirmo').length).toBeGreaterThan(0);
     expect(getByTestId('card-stack-back-secondary')).toBeTruthy();
     expect(getByTestId('card-stack-back-primary')).toBeTruthy();
     expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
@@ -226,8 +226,8 @@ describe('critical app flow', () => {
 
     await answerDeck(getByLabelText, getByText, 8, 'Responder precisa melhorar', 3);
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
-    expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy();
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy();
     expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
     expect(queryByText(/Como fazer/i)).toBeNull();
     expect(queryByText(/Pense como uma história/i)).toBeNull();
@@ -313,7 +313,7 @@ describe('critical app flow', () => {
   });
 
   it('keeps the response guidance visible until the first answer', async () => {
-    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText, queryAllByText, getAllByText } = render(<FlowHarness />);
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
@@ -321,13 +321,19 @@ describe('critical app flow', () => {
       expect(getByText('Como responder')).toBeTruthy()
     );
     expect(
-      getByText(/Está claro quando este ponto já convence quem avalia\./)
+      getAllByText('Confirmo').length
+    ).toBeGreaterThan(0);
+    expect(
+      getByText('Confirmo quando este ponto já convence quem avalia.')
     ).toBeTruthy();
     expect(
-      getByText(/Precisa melhorar quando isso enfraquece sua candidatura e deve entrar na revisão final\./)
+      getAllByText('Vou melhorar').length
+    ).toBeGreaterThan(0);
+    expect(
+      getByText('Vou melhorar vai para a revisão.')
     ).toBeTruthy();
     expect(
-      getByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
+      getByText('Toque em uma resposta para continuar. Deslize o card se preferir.')
     ).toBeTruthy();
 
     fireEvent.press(getByLabelText('Responder está claro'));
@@ -336,10 +342,15 @@ describe('critical app flow', () => {
     await waitFor(() =>
       expect(queryByText('Como responder')).toBeNull()
     );
-    expect(queryByText(/Está claro quando este ponto já convence quem avalia\./)).toBeNull();
-    expect(queryByText(/Precisa melhorar quando isso enfraquece sua candidatura e deve entrar na revisão final\./)).toBeNull();
+    // 'Vou melhorar' button is still present for the next card — only hint block disappears
     expect(
-      queryByText(/Toque em uma resposta para continuar\..*Deslize o card se preferir\./)
+      queryByText('Confirmo quando este ponto já convence quem avalia.')
+    ).toBeNull();
+    expect(
+      queryByText('Vou melhorar vai para a revisão.')
+    ).toBeNull();
+    expect(
+      queryByText('Toque em uma resposta para continuar. Deslize o card se preferir.')
     ).toBeNull();
   });
 
@@ -401,7 +412,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
     fireEvent.press(getByLabelText('Desfazer última resposta'));
 
-    await waitFor(() => expect(getByText(/Não foi possível desfazer sua resposta/i)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Não foi possível carregar este deck agora\./i)).toBeTruthy());
     expect(getByText('Cada case começa com o problema definido')).toBeTruthy();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
@@ -452,7 +463,7 @@ describe('critical app flow', () => {
       />
     );
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(withSpringSpy).not.toHaveBeenCalled();
   });
 
@@ -503,7 +514,7 @@ describe('critical app flow', () => {
       />
     );
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
 
     await act(async () => {
@@ -565,8 +576,8 @@ describe('critical app flow', () => {
     const idleHintLabel = getByTestId('home-swipe-hint-label-idle-portfolio');
     const armedHintLabel = getByTestId('home-swipe-hint-label-armed-portfolio');
 
-    expect(idleHintLabel.props.children).toEqual(['Deslize para', '\n', 'abrir']);
-    expect(armedHintLabel.props.children).toEqual(['Solte para', '\n', 'abrir']);
+    expect(idleHintLabel.props.children).toEqual('Deslize para\nabrir');
+    expect(armedHintLabel.props.children).toEqual('Solte para\nabrir');
     expect(StyleSheet.flatten(idleHintLabel.props.style).opacity).toBeGreaterThan(0);
     expect(StyleSheet.flatten(armedHintLabel.props.style).opacity).toBe(0);
 
@@ -609,13 +620,13 @@ describe('critical app flow', () => {
 
     await completeDeck(getByLabelText, getByText, /Começar deck Portf/i, 10, 'Responder precisa melhorar');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     fireEvent.press(getByLabelText('Voltar ao início'));
 
     await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
     fireEvent.press(getByLabelText(/Ver resumo deck Portf/i));
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
 
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       deckId: 'portfolio',
@@ -629,13 +640,13 @@ describe('critical app flow', () => {
 
     await completeDeck(getByLabelText, getByText, /Come.*deck Curr/i, 12, 'Responder precisa melhorar');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     fireEvent.press(getByLabelText(/Voltar ao in/i));
 
     await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
     await swipeHomeDeckRight(getByTestId, 'curriculo');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     await expect(getArchivedResult('curriculo')).resolves.toBeNull();
   });
 
@@ -644,7 +655,7 @@ describe('critical app flow', () => {
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText('Refazer deck?')).toBeNull();
     expect(queryByText('Cancelar')).toBeNull();
 
@@ -680,7 +691,7 @@ describe('critical app flow', () => {
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
 
     await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(getByLabelText('Refazer deck'));
@@ -688,7 +699,7 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
     fireEvent.press(getByLabelText('Cancelar refazer avaliação'));
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText('Refazer deck?')).toBeNull();
     expect(queryByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeNull();
     await expect(loadDeckState('curriculo')).resolves.toMatchObject({
@@ -706,7 +717,7 @@ describe('critical app flow', () => {
 
     await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
 
     await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(getByLabelText('Refazer deck'));
@@ -715,7 +726,7 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
 
     await waitFor(() => expect(getByText(/Não foi possível reiniciar esta avaliação agora/i)).toBeTruthy());
-    expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy();
+    expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy();
     expect(getByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeTruthy();
   });
 
@@ -730,7 +741,7 @@ describe('critical app flow', () => {
       />
     );
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(getByText(/POR QUE ISSO IMPORTA/i)).toBeTruthy();
     expect(getByText(/Como fazer/i)).toBeTruthy();
     expect(getByLabelText('Refazer deck')).toBeTruthy();
@@ -746,7 +757,7 @@ describe('critical app flow', () => {
       />
     );
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos antes de se candidatar novamente\./)).toBeTruthy());
+    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
     expect(queryByText(/POR QUE ISSO IMPORTA/i)).toBeNull();
     expect(queryByLabelText('Refazer deck')).toBeNull();
 

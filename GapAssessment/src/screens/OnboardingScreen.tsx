@@ -15,6 +15,7 @@ import Animated, {
 import { useFocusEffect } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { OnboardingScreenProps } from '../navigation/types';
+import { useLocale } from '../i18n/LocaleContext';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import {
@@ -38,23 +39,28 @@ type OnboardingStep = {
   points?: string[];
 };
 
-const STEPS: OnboardingStep[] = [
-  {
-    title: 'Veja o que enfraquece sua candidatura antes de enviar de novo',
-    body: 'Em 10 a 15 minutos, você revisa currículo, portfólio e LinkedIn para sair com uma lista objetiva do que precisa ajustar. O progresso fica salvo no seu aparelho.',
-  },
-  {
-    title: 'Responda do jeito que um recrutador leria esse material',
-    body: 'Use "Está claro" quando o ponto já estiver convincente. Use "Precisa melhorar" quando isso enfraquecer sua candidatura. Tudo que você marcar assim entra na revisão final.',
-    points: ['Está claro: já convence', 'Precisa melhorar: vai para a lista final', 'Abra o deck que fizer mais sentido para esta rodada'],
-  },
-];
 
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const { t } = useLocale();
   const isWeb = Platform.OS === 'web';
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
+  const steps: OnboardingStep[] = React.useMemo(() => [
+    {
+      title: t('onboarding.step1.title'),
+      body: t('onboarding.step1.body'),
+    },
+    {
+      title: t('onboarding.step2.title'),
+      body: t('onboarding.step2.body'),
+      points: [
+        t('onboarding.step2.point1'),
+        t('onboarding.step2.point2'),
+        t('onboarding.step2.point3'),
+      ],
+    },
+  ], [t]);
   const [stepIndex, setStepIndex] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -62,8 +68,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [isAnimatingStep, setIsAnimatingStep] = useState(false);
   const [useCompactTitle, setUseCompactTitle] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
-  const step = STEPS[stepIndex];
-  const totalSteps = STEPS.length;
+  const step = steps[stepIndex];
+  const totalSteps = steps.length;
   const isReviewMode = mode === 'review';
   const completeFirstRunTransition = React.useCallback(() => {
     navigation.replace('Home', { entry: 'onboarding-first-run' });
@@ -74,18 +80,14 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   }, [stepIndex]);
 
   const canGoBack = stepIndex > 0;
-  const isLastStep = stepIndex === STEPS.length - 1;
+  const isLastStep = stepIndex === steps.length - 1;
   const primaryButtonLabel = isLastStep
     ? isReviewMode
-      ? 'Voltar à revisão'
-      : 'Abrir diagnóstico'
-    : 'Próximo';
-  const primaryButtonAccessibilityLabel = isLastStep
-    ? isReviewMode
-      ? 'Voltar à revisão'
-      : 'Abrir diagnóstico'
-    : 'Próximo';
-  const secondaryButtonLabel = canGoBack ? 'Voltar' : 'Pular tutorial';
+      ? t('onboarding.returnToReview')
+      : t('onboarding.open')
+    : t('onboarding.next');
+  const primaryButtonAccessibilityLabel = primaryButtonLabel;
+  const secondaryButtonLabel = canGoBack ? t('onboarding.back') : t('onboarding.skip');
   const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenOpacity = useSharedValue(1);
@@ -253,7 +255,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       }
     } catch (error) {
       console.error('Failed to complete onboarding:', error);
-      setSaveError('Não conseguimos abrir o diagnóstico agora. Tente de novo.');
+      setSaveError(t('onboarding.error.save'));
     } finally {
       if (shouldReleaseSaving) {
         setIsSaving(false);
@@ -372,7 +374,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
       <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets)]}>
         <View style={styles.headerContainer}>
-          <Text style={styles.kicker}>Antes de começar</Text>
+          <Text style={styles.kicker}>{t('onboarding.kicker')}</Text>
           <View style={styles.progressTrackWrap} testID="onboarding-progress-bar">
             <View style={styles.segmentedProgressContainer}>
               {Array.from({ length: totalSteps }).map((_, idx) => (
@@ -395,10 +397,16 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
           <GestureDetector gesture={panGesture}>
             <Animated.View style={[styles.card, { minHeight: cardStackHeight, maxHeight: cardStackHeight }, cardTransitionStyle]}>
               <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
-                <Text style={styles.swipeLabelText}>VOLTAR</Text>
+                <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
               </Animated.View>
               <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
-                <Text style={styles.swipeLabelText}>{isReviewMode && isLastStep ? 'VOLTAR À REVISÃO' : isLastStep ? 'ABRIR DIAGNÓSTICO' : 'PRÓXIMO'}</Text>
+                <Text style={styles.swipeLabelText}>
+                  {isReviewMode && isLastStep
+                    ? t('onboarding.swipe.returnToReview')
+                    : isLastStep
+                      ? t('onboarding.swipe.open')
+                      : t('onboarding.swipe.next')}
+                </Text>
               </Animated.View>
               <View style={styles.cardBody}>
                 <View style={styles.cardContent}>
@@ -460,19 +468,19 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             <Text style={styles.primaryButtonText}>
               {isSaving
                 ? isReviewMode
-                  ? 'Voltando...'
-                  : 'Abrindo diagnóstico...'
+                  ? t('onboarding.returning')
+                  : t('onboarding.opening')
                 : primaryButtonLabel}
             </Text>
           </Pressable>
         </View>
         {stepIndex === 0 ? (
           <View style={styles.firstStepPrompt} accessible={false}>
-            <Text style={styles.firstStepPromptTitle}>Primeiro passo</Text>
+            <Text style={styles.firstStepPromptTitle}>{t('onboarding.hint.title')}</Text>
             <Text style={styles.firstStepPromptBody}>
               {isReviewMode
-                ? 'Relembre só o essencial e volte para o deck quando estiver pronto.'
-                : 'Se você já sabe como funciona, pode pular e começar direto pelo deck que fizer mais sentido agora.'}
+                ? t('onboarding.hint.bodyReview')
+                : t('onboarding.hint.bodyFirstRun')}
             </Text>
           </View>
         ) : null}

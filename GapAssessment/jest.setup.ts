@@ -250,3 +250,20 @@ jest.mock('react-native-reanimated', () => {
     interpolate: interpolateValue,
   };
 });
+
+jest.mock('./src/i18n/LocaleContext', () => {
+  const translations = jest.requireActual('./src/i18n/translations').translations;
+  const t = (key: string, params?: Record<string, string>) => {
+    const dict = translations['pt-BR'] as Record<string, string>;
+    let value = dict[key] ?? key;
+    if (params) {
+      value = value.replace(/\{(\w+)\}/g, (_: string, k: string) => params[k] ?? `{${k}}`);
+    }
+    return value;
+  };
+  return {
+    __esModule: true,
+    LocaleProvider: ({ children }: { children: unknown }) => children,
+    useLocale: () => ({ locale: 'pt-BR', setLocale: jest.fn(), t }),
+  };
+});

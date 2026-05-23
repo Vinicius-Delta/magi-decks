@@ -25,6 +25,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
+import { useLocale } from '../i18n/LocaleContext';
 import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
@@ -67,6 +68,7 @@ const ReviewItem = React.memo(function ReviewItem({
   isReducedMotion,
   onPress,
 }: ReviewItemProps) {
+  const { t } = useLocale();
   const expandProgress = useSharedValue(isFeatured ? 1 : 0);
   const stackProgress = useSharedValue(stackDepth);
   const [isDetailMounted, setIsDetailMounted] = useState(isFeatured);
@@ -161,25 +163,25 @@ const ReviewItem = React.memo(function ReviewItem({
         accessibilityRole="button"
         accessibilityLabel={
           isFeatured
-            ? `Minimizar item ${card.affirmacao}`
-            : `Detalhes do item ${card.affirmacao}`
+            ? t('review.item.collapseA11y', { title: card.affirmacao })
+            : t('review.item.expandA11y', { title: card.affirmacao })
         }
         accessibilityHint={
           isFeatured
-            ? 'Recolhe este cartão mantendo os demais na mesma posição.'
-            : 'Traz este item para frente e revela a orientação completa.'
+            ? t('review.item.collapseHint')
+            : t('review.item.expandHint')
         }
         accessibilityState={{ expanded: isFeatured }}
       >
         <View style={styles.itemMetaRow}>
           {isPriorityCard ? (
             <View style={styles.priorityMetaPill}>
-              <Text style={styles.priorityMetaIndexText}>ITEM {cardNumberText}</Text>
+              <Text style={styles.priorityMetaIndexText}>{t('review.item.label')} {cardNumberText}</Text>
               <View style={styles.priorityMetaDivider} />
-              <Text style={styles.priorityBadgeText}>COMECE POR AQUI</Text>
+              <Text style={styles.priorityBadgeText}>{t('review.item.priorityBadge')}</Text>
             </View>
           ) : (
-            <Text style={styles.itemIndexEyebrow}>ITEM {cardNumberText}</Text>
+            <Text style={styles.itemIndexEyebrow}>{t('review.item.label')} {cardNumberText}</Text>
           )}
         </View>
         <View style={styles.itemHeader}>
@@ -194,11 +196,11 @@ const ReviewItem = React.memo(function ReviewItem({
             >
               <Text style={styles.itemResumo}>{card.dica}</Text>
               <View style={styles.dicaBox}>
-                <Text style={styles.sectionStamp}>POR QUE ISSO IMPORTA</Text>
+                <Text style={styles.sectionStamp}>{t('review.item.whyTitle')}</Text>
                 <Text style={styles.dicaText}>{card.dica}</Text>
               </View>
               <View style={styles.passosBox}>
-                <Text style={styles.sectionStamp}>COMO FAZER</Text>
+                <Text style={styles.sectionStamp}>{t('review.item.howTitle')}</Text>
                 {card.passos.map((passo, idx) => (
                   <View key={idx} style={styles.passoRow}>
                     <View style={styles.stepBadge}>
@@ -265,16 +267,10 @@ function StaggerItem({
 
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const { t, locale } = useLocale();
   const { deckId } = route.params;
-  const deck = getDeckById(deckId);
-  const reviewSurfaceLabel =
-    deckId === 'curriculo'
-      ? 'Currículo'
-      : deckId === 'portfolio'
-        ? 'Portfólio'
-        : deckId === 'linkedin'
-          ? 'LinkedIn'
-          : 'material';
+  const deck = getDeckById(deckId, locale);
+  const reviewSurfaceLabel = t('review.surface.' + deckId) || t('review.surface.default');
   const [flaggedCards, setFlaggedCards] = useState<FlaggedCard[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -346,7 +342,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       navigation.navigate('Home');
     } catch (error) {
       console.error('Failed to retake deck from review:', error);
-      setRetakeError('Não foi possível reiniciar esta avaliação agora. Tente novamente em instantes.');
+      setRetakeError(t('review.retake.error'));
     } finally {
       setIsRetakeSubmitting(false);
     }
@@ -364,7 +360,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     try {
       const state = await loadDeckState(deckId);
       if (!state || !deck) {
-        setScreenError('Não foi possível carregar o resumo desta avaliação.');
+        setScreenError(t('review.error.loadFailed'));
         return;
       }
 
@@ -401,7 +397,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       }
     } catch (error) {
       console.error('Failed to load review screen:', error);
-      setScreenError('Não foi possível carregar seus itens para revisar agora.');
+      setScreenError(t('review.error.loadItems'));
     } finally {
       setIsLoading(false);
     }
@@ -562,7 +558,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   if (screenError) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Não foi possível abrir a revisão</Text>
+        <Text style={styles.stateTitle}>{t('review.error.title')}</Text>
         <Text style={styles.stateText}>{screenError}</Text>
         <View style={styles.stateActions}>
           <Pressable
@@ -570,18 +566,18 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Tentar carregar a revisão novamente"
+            accessibilityLabel={t('review.error.retakeA11y')}
           >
-            <Text style={styles.primaryActionText}>Tentar novamente</Text>
+            <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
           </Pressable>
           <Pressable
             onPress={handleBackToHome}
             style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao início"
+            accessibilityLabel={t('review.back.a11y')}
           >
-            <Text style={styles.secondaryActionText}>Voltar ao início</Text>
+            <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
           </Pressable>
         </View>
       </View>
@@ -608,8 +604,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Voltar ao início"
-            >
+              accessibilityLabel={t('review.back.a11y')}>
               <Svg
                 accessible={false}
                 width={16}
@@ -632,19 +627,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           <Animated.View style={[styles.headerBody, titleStyle]}>
             <Text style={styles.headerTitle}>
               {flaggedCards.length === 0
-                ? 'Nenhum ponto crítico nesta rodada.'
-                : `Revise estes ${flaggedCards.length} pontos no seu ${reviewSurfaceLabel}:`}
+                ? t('review.header.empty')
+                : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })}
             </Text>
             {flaggedCards.length === 0 ? (
               <View style={styles.headerMetaRow}>
                 <Text style={styles.headerMetaPrimary}>
-                  {`${String(totalCards).padStart(2, '0')} itens verificados`}
+                  {t('review.meta.items', { count: String(totalCards).padStart(2, '0') })}
                 </Text>
               </View>
             ) : null}
             {flaggedCards.length === 0 ? (
               <Text style={styles.headerSupportText}>
-                Seu material passou por todos os critérios desta rodada de revisão.
+                {t('review.meta.supportText')}
               </Text>
             ) : null}
           </Animated.View>
@@ -653,20 +648,20 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         {flaggedCards.length === 0 ? (
           <Animated.View style={[styles.emptyState, emptyStyle]}>
             <View style={styles.resultHeaderRow}>
-              <Text style={styles.itemEyebrow}>RESULTADO</Text>
+              <Text style={styles.itemEyebrow}>{t('review.empty.label')}</Text>
               <View style={styles.approvedBadge}>
-                <Text style={styles.approvedBadgeText}>SEM PONTOS CRITICOS</Text>
+                <Text style={styles.approvedBadgeText}>{t('review.empty.badge')}</Text>
               </View>
             </View>
             <View style={styles.resultReading}>
               <Text style={styles.resultCount}>{String(totalCards).padStart(2, '0')}</Text>
               <Text style={styles.resultCountSub}>
-                {totalCards === 1 ? 'item verificado' : 'itens verificados'}
+                {totalCards === 1 ? t('review.meta.item', { count: totalCards }) : t('review.meta.items', { count: totalCards })}
               </Text>
             </View>
             <View style={styles.itemDivider} />
             <Text style={styles.emptySubtitle}>
-              Nenhum ponto crítico identificado nesta rodada. Seu material passou pelos critérios desta avaliação.
+              {t('review.empty.subtitle')}
             </Text>
           </Animated.View>
         ) : isFlaggedListVisible ? (
@@ -720,9 +715,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         >
           {isRetakeConfirming ? (
             <>
-              <Text style={styles.retakeConfirmTitle}>Refazer deck?</Text>
+              <Text style={styles.retakeConfirmTitle}>{t('review.retake.confirmTitle')}</Text>
               <Text style={styles.retakeConfirmText}>
-                Isso arquiva este resultado e reinicia o deck.
+                {t('review.retake.confirmText')}
               </Text>
               {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
               <View style={styles.retakeConfirmActions}>
@@ -736,9 +731,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   ]}
                   hitSlop={12}
                   accessibilityRole="button"
-                    accessibilityLabel="Cancelar refazer avaliação"
+                    accessibilityLabel={t('review.retake.cancelA11y')}
                 >
-                  <Text style={styles.retakeCancelActionText}>Cancelar</Text>
+                  <Text style={styles.retakeCancelActionText}>{t('review.retake.cancel')}</Text>
                 </Pressable>
                 <Pressable
                   onPress={handleConfirmRetake}
@@ -750,10 +745,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   ]}
                   hitSlop={12}
                   accessibilityRole="button"
-                    accessibilityLabel="Confirmar refazer avaliação"
+                    accessibilityLabel={t('review.retake.confirmA11y')}
                 >
                   <Text style={styles.retakeConfirmActionText}>
-                    {isRetakeSubmitting ? 'Refazendo...' : 'Refazer'}
+                    {isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
                   </Text>
                 </Pressable>
               </View>
@@ -764,10 +759,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Refazer deck"
-              accessibilityHint="Arquiva este resultado e reinicia o deck após confirmação."
+              accessibilityLabel={t('review.retake.actionA11y')}
+              accessibilityHint={t('review.retake.actionHint')}
             >
-              <Text style={styles.retakeActionText}>Refazer deck</Text>
+              <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
             </Pressable>
           )}
         </Animated.View>

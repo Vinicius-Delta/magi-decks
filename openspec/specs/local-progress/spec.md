@@ -1,5 +1,7 @@
-## ADDED Requirements
+## Purpose
 
+Document local persistence behavior for diagnostic progress and preferences.
+## Requirements
 ### Requirement: Responses are persisted locally
 The system SHALL persist every card response to local storage immediately upon user interaction. The persisted data SHALL include the deck identifier, card identifier, response value ("Já fiz" or "Preciso melhorar"), and timestamp.
 
@@ -32,3 +34,17 @@ The system SHALL NOT require user login, account creation, or network connectivi
 #### Scenario: New device install
 - **WHEN** the user installs the app on a new device
 - **THEN** no prior data is available and assessments start from scratch
+
+### Requirement: Local preferences persist language selection
+The system SHALL persist the user-selected app language locally and apply it on future launches before rendering primary diagnostic screens. If no saved preference exists, the system SHALL resolve locale from device settings with fallback to `pt-BR`.
+
+#### Scenario: User selects English in Home submenu
+- **WHEN** the user changes language to `en` from Home submenu
+- **THEN** the app persists that preference locally
+- **AND** subsequent app launches start in English until the user changes it again
+
+#### Scenario: First launch without saved preference
+- **WHEN** no language preference is stored
+- **THEN** the app resolves language from device locale mapping
+- **AND** falls back to `pt-BR` when device locale is unsupported
+

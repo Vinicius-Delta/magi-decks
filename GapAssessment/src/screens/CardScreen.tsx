@@ -25,6 +25,7 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
+import { useLocale } from '../i18n/LocaleContext';
 import type { CardResponse } from '../types';
 import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
@@ -35,9 +36,10 @@ import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_S
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
+  const { t, locale } = useLocale();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { deckId } = route.params;
-  const deck = getDeckById(deckId);
+  const deck = getDeckById(deckId, locale);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isUndoSubmitting, setIsUndoSubmitting] = useState(false);
@@ -85,7 +87,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     setActionError(null);
 
     if (!deck) {
-      setScreenError('Não encontramos este deck. Volte para a tela inicial e tente novamente.');
+      setScreenError(t('card.error.notFound'));
       setIsLoading(false);
       return;
     }
@@ -93,7 +95,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     try {
       const state = await loadDeckState(deckId);
       if (!state) {
-        setScreenError('Não foi possível retomar este deck agora.');
+        setScreenError(t('card.error.loadFailed'));
         return;
       }
 
@@ -110,7 +112,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
     } catch (error) {
       console.error('Failed to load deck state:', error);
-      setScreenError('Não foi possível carregar este deck agora.');
+      setScreenError(t('card.error.loadFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -236,7 +238,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       } catch (error) {
         console.error('Failed to save response:', error);
         setIsAnimating(false);
-        setActionError('Não foi possível salvar sua resposta. Tente novamente.');
+        setActionError(t('card.error.loadFailed'));
       }
     },
     [currentCard, deckId, goToNext]
@@ -287,7 +289,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     } catch (error) {
       console.error('Failed to undo response:', error);
       setIsAnimating(false);
-      setActionError('Não foi possível desfazer sua resposta. Tente novamente.');
+      setActionError(t('card.error.loadFailed'));
     } finally {
       setIsUndoSubmitting(false);
     }
@@ -435,7 +437,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (screenError) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Não foi possível abrir este deck</Text>
+        <Text style={styles.stateTitle}>{t('card.error.title')}</Text>
         <Text style={styles.stateText}>{screenError}</Text>
         <View style={styles.stateActions}>
           <Pressable
@@ -443,18 +445,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Tentar carregar este deck novamente"
+            accessibilityLabel={t('common.tryAgain')}
           >
-            <Text style={styles.primaryActionText}>Tentar novamente</Text>
+            <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
           </Pressable>
           <Pressable
             onPress={() => navigation.navigate('Home')}
             style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Voltar ao início"
+            accessibilityLabel={t('card.a11y.back')}
           >
-            <Text style={styles.secondaryActionText}>Voltar ao início</Text>
+            <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
           </Pressable>
         </View>
       </View>
@@ -464,16 +466,16 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (!deck || !currentCard) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>Deck não encontrado</Text>
-        <Text style={styles.stateText}>Volte para a tela inicial e selecione um deck válido.</Text>
+        <Text style={styles.stateTitle}>{t('card.error.titleNotFound')}</Text>
+        <Text style={styles.stateText}>{t('card.error.bodyNotFound')}</Text>
         <Pressable
           onPress={() => navigation.navigate('Home')}
           style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Voltar ao início"
+          accessibilityLabel={t('card.a11y.back')}
         >
-          <Text style={styles.primaryActionText}>Voltar ao início</Text>
+          <Text style={styles.primaryActionText}>{t('common.back')}</Text>
         </Pressable>
       </View>
     );
@@ -525,8 +527,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           hitSlop={8}
           testID="card-header-progress-tap-target"
           accessibilityRole="button"
-          accessibilityLabel={`Progresso do deck: ${progressText}. Toque para voltar ao início.`}
-          accessibilityHint="Mostra quantos cards já foram respondidos neste deck."
+          accessibilityLabel={t('card.a11y.progressLabel', { progress: progressText })}
+          accessibilityHint={t('card.a11y.progressHint')}
         >
           <View style={styles.segmentedProgressContainer}>
             {Array.from({ length: totalCards }).map((_, idx) => (
@@ -567,10 +569,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             })}
           >
             <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>CONFIRMO</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>{t('card.swipe.confirm')}</Text>
             </Animated.View>
             <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>VOU MELHORAR</Text>
+              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>{t('card.swipe.needsWork')}</Text>
             </Animated.View>
 
             <View key={currentCard.id} style={styles.cardBody}>
@@ -604,11 +606,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               disabled={isUndoSubmitting}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Responder precisa melhorar"
-              accessibilityHint="Marca este ponto como fraco na candidatura e envia esse item para a revisão final."
+              accessibilityLabel={t('card.a11y.needsWorkLabel')}
+              accessibilityHint={t('card.a11y.needsWorkHint')}
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
-              <Text style={styles.buttonTextSecondary}>Vou melhorar</Text>
+              <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
             </Pressable>
             <Pressable
               style={({ pressed }) => [
@@ -621,11 +623,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               disabled={isUndoSubmitting}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Responder está claro"
-              accessibilityHint="Marca este ponto como convincente e avança para o próximo card."
+              accessibilityLabel={t('card.a11y.confirmLabel')}
+              accessibilityHint={t('card.a11y.confirmHint')}
               accessibilityState={{ disabled: isUndoSubmitting }}
             >
-              <Text style={styles.buttonTextPrimary}>Confirmo</Text>
+              <Text style={styles.buttonTextPrimary}>{t('card.confirm')}</Text>
             </Pressable>
           </>
         )}
@@ -633,20 +635,20 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
       {answeredCount === 0 ? (
         <Animated.View style={[styles.firstStepPrompt, hintAnimatedStyle]} accessible={false}>
-          <Text style={styles.firstStepPromptTitle}>Como responder</Text>
+          <Text style={styles.firstStepPromptTitle}>{t('card.hint.title')}</Text>
           <Text style={styles.firstStepPromptBody}>
-            <Text style={styles.firstStepPromptBodyStrong}>Confirmo</Text>
-            {' '}quando este ponto já convence quem avalia.
+            <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.confirmLabel')}</Text>
+            {t('card.hint.bodyConfirm')}
           </Text>
           <Text style={styles.firstStepPromptBody}>
-            <Text style={styles.firstStepPromptBodyStrong}>Vou melhorar</Text>
-            {' '}vai para a revisão.
+            <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.needsWorkLabel')}</Text>
+            {t('card.hint.bodyNeedsWork')}
           </Text>
           <Text style={styles.firstStepPromptBody}>
-            <Text style={styles.firstStepPromptBodyStrong}>Toque</Text>
+            <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.tap')}</Text>
             {Platform.select({
-              web: ' em uma resposta para continuar. Arraste o card se preferir.',
-              default: ' em uma resposta para continuar. Deslize o card se preferir.',
+              web: t('card.hint.swipeWeb'),
+              default: t('card.hint.swipeNative'),
             })}
           </Text>
         </Animated.View>
@@ -658,8 +660,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           disabled={isUndoSubmitting}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Desfazer última resposta"
-          accessibilityHint="Volta para o card anterior e remove a resposta mais recente."
+          accessibilityLabel={t('card.a11y.undoLabel')}
+          accessibilityHint={t('card.a11y.undoHint')}
           accessibilityState={{ disabled: isUndoSubmitting, busy: isUndoSubmitting }}
           style={({ pressed }) => [
             styles.undoButton,
@@ -667,7 +669,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             pressed && styles.pressed,
           ]}
         >
-          <Text style={styles.undoButtonText}>{isUndoSubmitting ? 'Desfazendo...' : 'Desfazer'}</Text>
+          <Text style={styles.undoButtonText}>{isUndoSubmitting ? t('card.undoing') : t('card.undo')}</Text>
         </Pressable>
       ) : null}
 
