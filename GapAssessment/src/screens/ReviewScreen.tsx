@@ -227,9 +227,7 @@ const ReviewItem = React.memo(function ReviewItem({
               style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
               onLayout={handleExpandedBodyLayout}
             >
-              <Text style={styles.itemResumo}>{card.dica}</Text>
               <View style={styles.dicaBox}>
-                <Text style={styles.sectionStamp}>{t('review.item.whyTitle')}</Text>
                 <Text style={styles.dicaText}>{card.dica}</Text>
               </View>
               <View style={styles.passosBox}>
@@ -722,7 +720,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 {totalCards === 1 ? t('review.meta.item', { count: totalCards }) : t('review.meta.items', { count: totalCards })}
               </Text>
             </View>
-            <View style={styles.itemDivider} />
             <Text style={styles.emptySubtitle}>
               {t('review.empty.subtitle')}
             </Text>
@@ -1120,7 +1117,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
     overflow: 'hidden',
-    minHeight: 212,
+    minHeight: 198,
   },
   reviewItemFeatured: {
     shadowColor: COLORS.shadow,
@@ -1131,7 +1128,7 @@ const styles = StyleSheet.create({
   },
   reviewItemCollapsed: {
     justifyContent: 'flex-start',
-    paddingBottom: 88,
+    paddingBottom: 72,
   },
   reviewItemCollapsedTrailing: {
     minHeight: 172,
@@ -1157,14 +1154,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: SPACING.sm,
-    marginBottom: SPACING.sm,
+    marginBottom: SPACING.md,
   },
   itemHeader: {
     paddingTop: SPACING.xs,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
   },
   itemEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -1212,32 +1208,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   itemTitle: {
-    flex: 1,
+    width: '100%',
     fontSize: 21,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.text,
-    lineHeight: 28,
+    lineHeight: 30,
     fontFamily: FONT_FAMILIES.semibold,
-    maxWidth: '82%',
-  },
-  itemDivider: {
-    height: 1,
-    backgroundColor: COLORS.borderSoft,
-    marginTop: SPACING.lg,
-    marginBottom: SPACING.lg,
   },
   accordionWrap: {
     overflow: 'hidden',
   },
-  itemResumo: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.textSecondary,
-    lineHeight: 20,
-    fontFamily: FONT_FAMILIES.regular,
-    paddingTop: SPACING.lg,
-  },
   expandedContent: {
-    gap: SPACING.md,
+    gap: SPACING.lg,
   },
   expandedContentInner: {
     paddingTop: 0,
@@ -1245,8 +1227,6 @@ const styles = StyleSheet.create({
   dicaBox: {
     paddingTop: SPACING.lg,
     gap: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
   },
   sectionStamp: {
     alignSelf: 'flex-start',

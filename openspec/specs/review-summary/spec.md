@@ -34,3 +34,16 @@ The system SHALL render review summary headings, status messages, action labels,
 - **WHEN** review data fails to load
 - **THEN** the error title, body text, and retry action are shown in the active locale
 
+### Requirement: Expanded flagged card guidance is concise and non-duplicated
+The system SHALL render each expanded flagged review card with a single `dica` paragraph and a single `Como fazer` section. The `dica` paragraph SHALL appear without a dedicated "Why this matters" subtitle and without a separator line directly between the card title area and the `dica` paragraph.
+
+#### Scenario: User expands a flagged review card
+- **WHEN** the user expands a flagged item on `ReviewScreen`
+- **THEN** the card shows one `dica` paragraph (no duplicated intro block)
+- **AND** the card does not show the "Why this matters" subtitle above `dica`
+- **AND** the card does not show a divider line directly below the card title before `dica`
+
+#### Scenario: User reads action steps after the guidance paragraph
+- **WHEN** the expanded flagged card renders the action steps
+- **THEN** the `Como fazer` section remains visible with its ordered steps
+- **AND** existing flagged-item ordering and expansion behavior remain unchanged

@@ -169,6 +169,22 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     ])
   );
 
+  const changeStepAndFadeIn = React.useCallback((nextIdx: number) => {
+    cardTranslateX.value = 0;
+    cardOpacity.value = 0;
+    setStepIndex(nextIdx);
+    setTimeout(() => {
+      cardOpacity.value = withTiming(1, {
+        duration: 160,
+        easing: Easing.out(Easing.quad),
+      }, (finished) => {
+        if (finished) {
+          runOnJS(setIsAnimatingStep)(false);
+        }
+      });
+    }, 16);
+  }, [cardOpacity, cardTranslateX]);
+
   const animateStepChange = React.useCallback((nextIndex: number) => {
     if (nextIndex === stepIndex) {
       return;
@@ -183,31 +199,49 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       return;
     }
 
-    const direction = nextIndex > stepIndex ? 1 : -1;
-    const flyX = direction * foregroundWidth * 0.5;
+    const isNext = nextIndex > stepIndex;
 
-    swipeTranslateX.value = 0;
-    cardTranslateX.value = withTiming(flyX, {
-      duration: 180,
-      easing: Easing.bezier(0.4, 0, 1, 1),
-    });
-    cardOpacity.value = withTiming(0, { duration: 150, easing: Easing.out(Easing.quad) });
-
-    setTimeout(() => {
-      cardTranslateX.value = -flyX * 0.6;
+    if (isNext) {
+      // Next (Confirm) animation - fly out to right, fade in new card at 0
+      const flyX = foregroundWidth * 1.4;
+      swipeTranslateX.value = 0;
+      cardTranslateX.value = withTiming(flyX, {
+        duration: 180,
+        easing: Easing.bezier(0.4, 0, 1, 1),
+      });
+      cardOpacity.value = withTiming(
+        0,
+        { duration: 150, easing: Easing.out(Easing.quad) },
+        (finished) => {
+          if (finished) {
+            runOnJS(changeStepAndFadeIn)(nextIndex);
+          }
+        }
+      );
+    } else {
+      // Back (Go back) animation - slide in previous card from left offset
+      const undoOffset = -Math.min(foregroundWidth * 0.18, 72);
+      swipeTranslateX.value = 0;
+      cardTranslateX.value = undoOffset;
       cardOpacity.value = 0;
       setStepIndex(nextIndex);
-      cardTranslateX.value = withTiming(0, {
-        duration: 220,
-        easing: BREATH_EASE,
-      });
-      cardOpacity.value = withTiming(1, {
-        duration: 160,
-        easing: Easing.out(Easing.quad),
-      });
-      setIsAnimatingStep(false);
-    }, 100);
-  }, [cardOpacity, cardTranslateX, foregroundWidth, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
+
+      setTimeout(() => {
+        cardTranslateX.value = withTiming(0, {
+          duration: 220,
+          easing: Easing.bezier(0.22, 1, 0.36, 1),
+        });
+        cardOpacity.value = withTiming(1, {
+          duration: 200,
+          easing: Easing.out(Easing.quad),
+        }, (finished) => {
+          if (finished) {
+            runOnJS(setIsAnimatingStep)(false);
+          }
+        });
+      }, 16);
+    }
+  }, [cardOpacity, cardTranslateX, changeStepAndFadeIn, foregroundWidth, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
 
   const completeOnboarding = React.useCallback(async () => {
     let shouldReleaseSaving = true;
