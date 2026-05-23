@@ -52,6 +52,7 @@ import {
   HOME_CARD_NATIVE_GESTURE_LIMITS,
   isHomeCardSwipeArmed,
 } from './homeScreenMotion';
+import { useLocale } from '../i18n/LocaleContext';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
@@ -458,6 +459,7 @@ const HOME_CARD_VARIANTS = [
 
 
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
+  const { t, locale, setLocale } = useLocale();
   const showCardAnimationDebug =
     Platform.OS === 'web' &&
     typeof window !== 'undefined' &&

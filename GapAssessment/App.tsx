@@ -4,18 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  useFonts,
-  WorkSans_400Regular,
-  WorkSans_500Medium,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-} from '@expo-google-fonts/work-sans';
+import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
 import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
+import { LocaleProvider } from './src/i18n/LocaleContext';
 
 const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
 
@@ -134,27 +129,29 @@ export default function App() {
   }
 
   return (
-    <AppErrorBoundary>
-      <SafeAreaProvider>
-        <GestureHandlerRootView style={styles.appShell}>
-          <View
-            style={[
-              styles.appContent,
-              Platform.OS === 'web' && styles.webAppContent,
-              webAppContentWidthStyle,
-            ]}
-          >
-            <ShaderBackground />
-            <NavigationContainer
-              theme={navigationTheme}
+    <LocaleProvider>
+      <AppErrorBoundary>
+        <SafeAreaProvider>
+          <GestureHandlerRootView style={styles.appShell}>
+            <View
+              style={[
+                styles.appContent,
+                Platform.OS === 'web' && styles.webAppContent,
+                webAppContentWidthStyle,
+              ]}
             >
-              <StatusBar style="dark" />
-              <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
-            </NavigationContainer>
-          </View>
-        </GestureHandlerRootView>
-      </SafeAreaProvider>
-    </AppErrorBoundary>
+              <ShaderBackground />
+              <NavigationContainer
+                theme={navigationTheme}
+              >
+                <StatusBar style="dark" />
+                <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
+              </NavigationContainer>
+            </View>
+          </GestureHandlerRootView>
+        </SafeAreaProvider>
+      </AppErrorBoundary>
+    </LocaleProvider>
   );
 }
 

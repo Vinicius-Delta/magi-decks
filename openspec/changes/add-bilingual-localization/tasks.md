@@ -1,9 +1,9 @@
 ## 1. Localization Foundation
 
-- [ ] 1.1 Add locale model with supported locales `pt-BR` and `en`.
-- [ ] 1.2 Add locale resolution flow: saved preference -> device locale -> `pt-BR`.
-- [ ] 1.3 Add translation dictionaries for shared UI strings.
-- [ ] 1.4 Add persistence API for language preference.
+- [x] 1.1 Add locale model with supported locales `pt-BR` and `en`.
+- [x] 1.2 Add locale resolution flow: saved preference -> device locale -> `pt-BR`.
+- [x] 1.3 Add translation dictionaries for shared UI strings.
+- [x] 1.4 Add persistence API for language preference.
 
 ## 2. UI Copy Migration
 
