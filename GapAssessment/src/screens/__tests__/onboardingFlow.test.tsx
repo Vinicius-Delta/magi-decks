@@ -95,7 +95,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByLabelText, queryByTestId } = render(
+    const { getByLabelText, getByTestId, queryByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home' } as never}
@@ -104,10 +104,58 @@ describe('onboarding flow conformance', () => {
 
     await waitFor(() => expect(getByLabelText('Abrir menu')).toBeTruthy());
     expect(queryByTestId('home-first-run-helper')).toBeNull();
-    fireEvent.press(getByLabelText('Abrir menu'));
+    fireEvent.press(getByTestId('home-menu-trigger'));
     fireEvent.press(getByLabelText('Rever tutorial'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('Onboarding', { mode: 'review' });
+  });
+
+  it('toggles the Home overflow menu closed from the same trigger', async () => {
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByLabelText, getByTestId, queryByLabelText } = render(
+      <HomeScreen
+        navigation={navigation as never}
+        route={{ key: 'Home', name: 'Home' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByLabelText('Rever tutorial')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(queryByLabelText('Rever tutorial')).toBeNull());
+  });
+
+  it('closes the Home overflow menu when tapping outside', async () => {
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByLabelText, getByTestId, queryByLabelText } = render(
+      <HomeScreen
+        navigation={navigation as never}
+        route={{ key: 'Home', name: 'Home' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByLabelText('Rever tutorial')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-dismiss'));
+    await waitFor(() => expect(queryByLabelText('Rever tutorial')).toBeNull());
   });
 
   it('returns to the previous screen when review-mode onboarding finishes', async () => {

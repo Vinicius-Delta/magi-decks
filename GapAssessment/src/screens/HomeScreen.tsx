@@ -525,6 +525,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [card1SwipeStage, setCard1SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card2SwipeStage, setCard2SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card3SwipeStage, setCard3SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
+  const openMenu = useCallback(() => {
+    setIsMenuOpen(true);
+  }, []);
+  const toggleMenu = useCallback(() => {
+    setIsMenuOpen((current) => !current);
+  }, []);
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -1228,15 +1237,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
 
   const handleOpenTutorial = useCallback(() => {
-    setIsMenuOpen(false);
+    closeMenu();
     navigation.navigate('Onboarding', { mode: 'review' });
-  }, [navigation]);
+  }, [closeMenu, navigation]);
 
   const handleSwitchLanguage = useCallback(async () => {
     const nextLocale = locale === 'pt-BR' ? 'en' : 'pt-BR';
-    setIsMenuOpen(false);
+    closeMenu();
     await setLocale(nextLocale);
-  }, [locale, setLocale]);
+  }, [closeMenu, locale, setLocale]);
 
   if (isLoading) {
     return <View style={styles.screen} />;
@@ -1260,19 +1269,39 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     );
   }
 
+  const menuTrigger = (
+    <Pressable
+      onPress={toggleMenu}
+      style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
+      accessibilityRole="button"
+      accessibilityLabel={isMenuOpen ? t('home.menu.close') : t('home.menu.open')}
+      accessibilityState={{ expanded: isMenuOpen }}
+      hitSlop={10}
+      testID="home-menu-trigger"
+    >
+      <View style={styles.menuDotsRow} accessible={false}>
+        <View style={styles.menuDot} />
+        <View style={styles.menuDot} />
+        <View style={styles.menuDot} />
+      </View>
+    </Pressable>
+  );
+
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
       {isMenuOpen && !showCardAnimationDebug ? (
         <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
           <Pressable
             style={styles.menuDismissLayer}
-            onPress={() => setIsMenuOpen(false)}
+            onPress={closeMenu}
             accessibilityRole="button"
             accessibilityLabel={t('home.menu.close')}
+            testID="home-menu-dismiss"
           />
           <View ref={menuOverlayFrameRef} style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
             <View style={menuOverlayAnchorStyle}>
-              <View ref={menuPanelRef} style={menuPanelStyle}>
+              <View style={styles.menuOverlayMenuWrap}>{menuTrigger}</View>
+              <View ref={menuPanelRef} style={menuPanelStyle} testID="home-menu-panel">
                 <Pressable
                   onPress={handleOpenTutorial}
                   style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
@@ -1305,20 +1334,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
             <View style={styles.headerTopRow}>
               <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
-              <Animated.View style={[styles.menuWrap, menuTransitionStyle]}>
-                <Pressable
-                  onPress={() => setIsMenuOpen((current) => !current)}
-                  style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.menu.open')}
-                  hitSlop={10}
-                >
-                  <View style={styles.menuDotsRow} accessible={false}>
-                    <View style={styles.menuDot} />
-                    <View style={styles.menuDot} />
-                    <View style={styles.menuDot} />
-                  </View>
-                </Pressable>
+              <Animated.View style={[styles.menuWrap, isMenuOpen && styles.menuWrapOpen, menuTransitionStyle]}>
+                {isMenuOpen ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
               </Animated.View>
             </View>
             <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
@@ -1645,6 +1662,9 @@ const styles = StyleSheet.create({
   content: {
   },
   header: {
+    position: 'relative',
+    zIndex: 30,
+    overflow: 'visible',
     marginBottom: SPACING.block,
     gap: SPACING.sm,
   },
@@ -1679,13 +1699,21 @@ const styles = StyleSheet.create({
   },
   menuWrap: {
     position: 'relative',
+    overflow: 'visible',
+  },
+  menuWrapOpen: {
+    zIndex: 21,
+  },
+  menuTriggerPlaceholder: {
+    width: 40,
+    height: 40,
   },
   menuOverlayFrame: {
     position: 'absolute',
     left: 0,
     right: 0,
     paddingHorizontal: SPACING.screen,
-    zIndex: 20,
+    zIndex: 30,
   },
   menuOverlayAnchor: {
     width: '100%',
@@ -1693,6 +1721,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     overflow: 'visible',
     paddingRight: SPACING.xs,
+  },
+  menuOverlayMenuWrap: {
+    position: 'absolute',
+    top: 0,
+    right: -SPACING.xs,
+    zIndex: 31,
   },
   menuButton: {
     width: 40,
@@ -1734,7 +1768,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: withAlpha(COLORS.borderSoft, 0.82),
     backgroundColor: COLORS.surface,
-    zIndex: 20,
+    zIndex: 30,
     overflow: 'hidden',
     shadowColor: COLORS.shadow,
     shadowOpacity: 0.06,
