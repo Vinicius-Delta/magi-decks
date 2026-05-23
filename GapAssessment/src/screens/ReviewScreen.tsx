@@ -768,69 +768,69 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         ) : null}
 
         {isRetakeVisible ? (
-        <Animated.View
-          style={[
-            styles.retakeZone,
-            isRetakeConfirming && styles.retakeZoneConfirming,
-            retakeZoneStyle,
-          ]}
-          accessible={isRetakeConfirming}
-          accessibilityRole={isRetakeConfirming ? 'alert' : undefined}
-          testID="review-retake-zone"
-        >
-          {isRetakeConfirming ? (
-            <>
-              <Text style={styles.retakeConfirmTitle}>{t('review.retake.confirmTitle')}</Text>
-              <Text style={styles.retakeConfirmText}>
-                {t('review.retake.confirmText')}
-              </Text>
-              {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
-              <View style={styles.retakeConfirmActions}>
-                <Pressable
-                  onPress={handleCancelRetake}
-                  disabled={isRetakeSubmitting}
-                  style={({ pressed }) => [
-                    styles.retakeCancelAction,
-                    pressed && styles.pressed,
-                    isRetakeSubmitting && styles.disabledAction,
-                  ]}
-                  hitSlop={12}
-                  accessibilityRole="button"
+          <Animated.View
+            style={[
+              styles.retakeZone,
+              isRetakeConfirming && styles.retakeZoneConfirming,
+              retakeZoneStyle,
+            ]}
+            accessible={isRetakeConfirming}
+            accessibilityRole={isRetakeConfirming ? 'alert' : undefined}
+            testID="review-retake-zone"
+          >
+            {isRetakeConfirming ? (
+              <>
+                <Text style={styles.retakeConfirmTitle}>{t('review.retake.confirmTitle')}</Text>
+                <Text style={styles.retakeConfirmText}>
+                  {t('review.retake.confirmText')}
+                </Text>
+                {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
+                <View style={styles.retakeConfirmActions}>
+                  <Pressable
+                    onPress={handleCancelRetake}
+                    disabled={isRetakeSubmitting}
+                    style={({ pressed }) => [
+                      styles.retakeCancelAction,
+                      pressed && styles.pressed,
+                      isRetakeSubmitting && styles.disabledAction,
+                    ]}
+                    hitSlop={12}
+                    accessibilityRole="button"
                     accessibilityLabel={t('review.retake.cancelA11y')}
-                >
-                  <Text style={styles.retakeCancelActionText}>{t('review.retake.cancel')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleConfirmRetake}
-                  disabled={isRetakeSubmitting}
-                  style={({ pressed }) => [
-                    styles.retakeConfirmAction,
-                    pressed && styles.pressed,
-                    isRetakeSubmitting && styles.disabledAction,
-                  ]}
-                  hitSlop={12}
-                  accessibilityRole="button"
+                  >
+                    <Text style={styles.retakeCancelActionText}>{t('review.retake.cancel')}</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleConfirmRetake}
+                    disabled={isRetakeSubmitting}
+                    style={({ pressed }) => [
+                      styles.retakeConfirmAction,
+                      pressed && styles.pressed,
+                      isRetakeSubmitting && styles.disabledAction,
+                    ]}
+                    hitSlop={12}
+                    accessibilityRole="button"
                     accessibilityLabel={t('review.retake.confirmA11y')}
-                >
-                  <Text style={styles.retakeConfirmActionText}>
-                    {isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
-                  </Text>
-                </Pressable>
-              </View>
-            </>
-          ) : (
-            <Pressable
-              onPress={handleRetake}
-              style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('review.retake.actionA11y')}
-              accessibilityHint={t('review.retake.actionHint')}
-            >
-              <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
-            </Pressable>
-          )}
-        </Animated.View>
+                  >
+                    <Text style={styles.retakeConfirmActionText}>
+                      {isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
+                    </Text>
+                  </Pressable>
+                </View>
+              </>
+            ) : (
+              <Pressable
+                onPress={handleRetake}
+                style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('review.retake.actionA11y')}
+                accessibilityHint={t('review.retake.actionHint')}
+              >
+                <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
+              </Pressable>
+            )}
+          </Animated.View>
         ) : null}
       </ScrollView>
     </Animated.View>
