@@ -429,18 +429,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       };
     });
 
-    const orderedCompletedCount = deckSummaries.findIndex((summary) => !summary.completed);
-    const completedPrefixCount = orderedCompletedCount === -1 ? deckSummaries.length : orderedCompletedCount;
-    const hasAnyProgress = answeredTotal > 0;
-    const inProgressIndex =
-      completedPrefixCount < deckSummaries.length && hasAnyProgress ? completedPrefixCount : -1;
+    const inProgressIndex = deckSummaries.findIndex(
+      (summary) => summary.answered > 0 && !summary.completed
+    );
 
     return {
       answeredTotal,
       completedCount,
       totalDecks: decks.length,
       deckSummaries,
-      completedPrefixCount,
       inProgressIndex,
     };
   }, [deckStates, decks]);
@@ -1381,7 +1378,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               {deckProgress.deckSummaries.map((item, index) => {
                 const deckTheme =
                   HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-                const isCompleted = index < deckProgress.completedPrefixCount;
+                const isCompleted = item.completed;
                 const isInProgress = index === deckProgress.inProgressIndex;
                 const segmentToneStyle = isCompleted
                   ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
@@ -2046,8 +2043,8 @@ const styles = StyleSheet.create({
   deckTitle: {
     fontSize: 28,
     lineHeight: 34,
-    fontWeight: FONT_WEIGHT.medium,
-    fontFamily: FONT_FAMILIES.medium,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: -0.6,
     color: COLORS.ink,
   },
@@ -2105,7 +2102,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 0,
+    top: '50%',
+    transform: [{ translateY: -7 }],
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 14,
@@ -2134,5 +2132,3 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 });
-
-

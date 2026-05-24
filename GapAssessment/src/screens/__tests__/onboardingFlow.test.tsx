@@ -219,10 +219,10 @@ describe('onboarding flow conformance', () => {
     );
 
     await waitFor(() => expect(getByTestId('home-first-run-helper')).toBeTruthy());
-    expect(getByText('Escolha o primeiro deck.')).toBeTruthy();
+    expect(getByText('Vamos escolher seu primeiro deck.')).toBeTruthy();
     expect(
       getByText(
-        'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, remendamos que comece com o seu Currículo.'
+        'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, recomendamos começar pelo seu Currículo.'
       )
     ).toBeTruthy();
   });

@@ -9,6 +9,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.tryAgain': 'Tentar novamente',
     'common.cancel': 'Cancelar',
 
+    // Splash
+    'splash.title': 'MAGI',
+    'splash.subtitle': 'Decks de diagnóstico',
+
     // Home
     'home.title': 'Decks de diagnóstico',
     'home.preface': 'Escolha um deck e vamos revisar sua candidatura juntos.',
@@ -146,6 +150,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.back': 'Back to home',
     'common.tryAgain': 'Try again',
     'common.cancel': 'Cancel',
+
+    // Splash
+    'splash.title': 'MAGI',
+    'splash.subtitle': 'Diagnostic decks',
 
     // Home
     'home.title': 'Diagnostic decks',

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { ShaderBackground } from './src/components/ShaderBackground';
+import { StartupSplash } from './src/components/StartupSplash';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
 import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
@@ -57,7 +58,8 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
-  const [initialRouteName, setInitialRouteName] = React.useState<'Onboarding' | 'Home' | null>(null);
+  const [initialRouteName, setInitialRouteName] = useState<'Onboarding' | 'Home' | null>(null);
+  const [splashDone, setSplashDone] = useState(false);
   const webAppContentWidthStyle = useMemo(
     () => getWebOnlyStyle({ maxWidth: Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) }),
     [windowWidth]
@@ -68,6 +70,8 @@ export default function App() {
     WorkSans_600SemiBold,
     WorkSans_700Bold,
   });
+  const isBootstrapReady = (fontsLoaded || !!fontError) && initialRouteName !== null;
+  const handleSplashComplete = useCallback(() => setSplashDone(true), []);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -124,30 +128,35 @@ export default function App() {
     };
   }, []);
 
-  if ((!fontsLoaded && !fontError) || initialRouteName === null) {
-    return <View style={styles.loadingShell} />;
-  }
+  const showSplash = !splashDone || initialRouteName === null;
 
   return (
     <LocaleProvider>
       <AppErrorBoundary>
         <SafeAreaProvider>
           <GestureHandlerRootView style={styles.appShell}>
-            <View
-              style={[
-                styles.appContent,
-                Platform.OS === 'web' && styles.webAppContent,
-                webAppContentWidthStyle,
-              ]}
-            >
-              <ShaderBackground />
-              <NavigationContainer
-                theme={navigationTheme}
+            {showSplash ? (
+              <StartupSplash
+                isBootstrapReady={isBootstrapReady}
+                onComplete={handleSplashComplete}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.appContent,
+                  Platform.OS === 'web' && styles.webAppContent,
+                  webAppContentWidthStyle,
+                ]}
               >
-                <StatusBar style="dark" />
-                <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
-              </NavigationContainer>
-            </View>
+                <ShaderBackground />
+                <NavigationContainer
+                  theme={navigationTheme}
+                >
+                  <StatusBar style="dark" />
+                  <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
+                </NavigationContainer>
+              </View>
+            )}
           </GestureHandlerRootView>
         </SafeAreaProvider>
       </AppErrorBoundary>
@@ -157,10 +166,6 @@ export default function App() {
 
 const styles = StyleSheet.create({
   appShell: {
-    flex: 1,
-    backgroundColor: COLORS.canvas,
-  },
-  loadingShell: {
     flex: 1,
     backgroundColor: COLORS.canvas,
   },
