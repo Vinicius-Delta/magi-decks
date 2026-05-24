@@ -98,6 +98,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
   const screenScale = useSharedValue(1);
+  const firstScreenEnterProgress = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
   const cardTranslateX = useSharedValue(0);
   const cardTranslateY = useSharedValue(0);
@@ -111,6 +112,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         screenTranslateX.value = 0;
         screenTranslateY.value = 0;
         screenScale.value = 1;
+        firstScreenEnterProgress.value = 1;
         cardOpacity.value = 1;
         cardTranslateX.value = 0;
         cardTranslateY.value = 0;
@@ -120,6 +122,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
       screenOpacity.value = 0;
       screenScale.value = 1;
+      firstScreenEnterProgress.value = mode === 'review' ? 1 : 0;
       cardOpacity.value = 1;
       cardTranslateX.value = 0;
       cardTranslateY.value = 0;
@@ -155,11 +158,21 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
           easing: BREATH_EASE,
         })
       );
+      if (mode !== 'review') {
+        firstScreenEnterProgress.value = withDelay(
+          120,
+          withTiming(1, {
+            duration: 620,
+            easing: BREATH_EASE,
+          })
+        );
+      }
     }, [
       cardOpacity,
       cardScale,
       cardTranslateX,
       cardTranslateY,
+      firstScreenEnterProgress,
       isReducedMotion,
       mode,
       screenOpacity,
@@ -388,6 +401,100 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     ],
   }));
 
+  const firstScreenHeaderStyle = useAnimatedStyle(() => ({
+    opacity: firstScreenEnterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [8, 0],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
+
+  const firstScreenStackStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(firstScreenEnterProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateY: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [18, 0],
+          Extrapolation.CLAMP
+        ),
+      },
+      {
+        scale: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [0.985, 1],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
+
+  const firstScreenBackLayerStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(firstScreenEnterProgress.value, [0, 1], [0, 0.68], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateY: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [8, -2],
+          Extrapolation.CLAMP
+        ),
+      },
+      {
+        scale: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [0.975, 1],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
+
+  const firstScreenFrontLayerStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(firstScreenEnterProgress.value, [0, 1], [0, 0.84], Extrapolation.CLAMP),
+    transform: [
+      {
+        translateY: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [4, -1],
+          Extrapolation.CLAMP
+        ),
+      },
+      {
+        scale: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [0.99, 1],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
+
+  const firstScreenActionsStyle = useAnimatedStyle(() => ({
+    opacity: firstScreenEnterProgress.value,
+    transform: [
+      {
+        translateY: interpolate(
+          firstScreenEnterProgress.value,
+          [0, 1],
+          [12, 0],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
+  }));
+
   const nextLabelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       swipeTranslateX.value,
@@ -411,7 +518,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
       <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets)]}>
-        <View style={styles.headerContainer}>
+        <Animated.View style={[styles.headerContainer, firstScreenHeaderStyle]}>
           <Text style={styles.kicker}>{t('onboarding.kicker')}</Text>
           <View style={styles.progressTrackWrap} testID="onboarding-progress-bar">
             <View style={styles.segmentedProgressContainer}>
@@ -427,11 +534,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
               ))}
             </View>
           </View>
-        </View>
+        </Animated.View>
 
-        <View style={[styles.cardStackContainer, { height: cardStackHeight }]}>
-          <View style={styles.decorativeCardBack} />
-          <View style={styles.decorativeCardFront} />
+        <Animated.View style={[styles.cardStackContainer, { height: cardStackHeight }, firstScreenStackStyle]}>
+          <Animated.View style={[styles.decorativeCardBack, firstScreenBackLayerStyle]} />
+          <Animated.View style={[styles.decorativeCardFront, firstScreenFrontLayerStyle]} />
           <GestureDetector gesture={panGesture}>
             <Animated.View style={[styles.card, { minHeight: cardStackHeight, maxHeight: cardStackHeight }, cardTransitionStyle]}>
               <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
@@ -490,9 +597,9 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
               </View>
             </Animated.View>
           </GestureDetector>
-        </View>
+        </Animated.View>
 
-        <View style={styles.detachedButtonRow}>
+        <Animated.View style={[styles.detachedButtonRow, firstScreenActionsStyle]}>
           <Pressable
             onPress={canGoBack ? () => animateStepChange(Math.max(0, stepIndex - 1)) : handleSkip}
             disabled={isSaving || isAnimatingStep}
@@ -527,7 +634,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 : primaryButtonLabel}
             </Text>
           </Pressable>
-        </View>
+        </Animated.View>
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
       </View>
     </Animated.View>
