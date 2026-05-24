@@ -16,6 +16,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { OnboardingScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
+import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import {
@@ -70,18 +71,14 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isAnimatingStep, setIsAnimatingStep] = useState(false);
-  const [useCompactTitle, setUseCompactTitle] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
   const step = steps[stepIndex];
   const totalSteps = steps.length;
   const isReviewMode = mode === 'review';
+  const { useCompactTitle, handleTextLayout } = useLockedCompactTitle(stepIndex);
   const completeFirstRunTransition = React.useCallback(() => {
     navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
-
-  React.useEffect(() => {
-    setUseCompactTitle(false);
-  }, [stepIndex]);
 
   const canGoBack = stepIndex > 0;
   const isLastStep = stepIndex === steps.length - 1;
@@ -339,14 +336,6 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     void completeOnboarding();
   }, [completeOnboarding]);
 
-  const handleTitleLayout = React.useCallback(
-    ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
-      const shouldUseCompact = nativeEvent.lines.length > 3;
-      setUseCompactTitle((previous) => (previous === shouldUseCompact ? previous : shouldUseCompact));
-    },
-    []
-  );
-
   const handleSwipeDirection = React.useCallback((direction: 'left' | 'right') => {
     if (direction === 'right') {
       if (isLastStep) {
@@ -561,7 +550,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 <View style={styles.cardContent}>
                   <View style={styles.cardIntroBlock}>
                     <Text
-                      onTextLayout={handleTitleLayout}
+                      onTextLayout={handleTextLayout}
                       style={[styles.title, useCompactTitle && styles.titleCompact]}
                     >
                       {step.title}

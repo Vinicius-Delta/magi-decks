@@ -114,6 +114,61 @@ describe('shared title role verification', () => {
     });
   });
 
+  it('keeps onboarding title compact after overflow until the step changes', async () => {
+    const navigation = {
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByText } = render(
+      <OnboardingScreen
+        navigation={navigation as never}
+        route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
+      />
+    );
+
+    const firstTitleMatcher = /Vamos descobrir o que enfraquece sua candidatura antes do pr.+ximo envio/;
+    await waitFor(() => expect(getByText(firstTitleMatcher)).toBeTruthy());
+
+    const firstTitle = getByText(firstTitleMatcher);
+    expect(StyleSheet.flatten(firstTitle.props.style)).toMatchObject({
+      fontSize: 28,
+      lineHeight: 37,
+    });
+
+    fireEvent(firstTitle, 'textLayout', {
+      nativeEvent: { lines: [{}, {}, {}, {}] },
+    });
+
+    await waitFor(() => {
+      expect(StyleSheet.flatten(getByText(firstTitleMatcher).props.style)).toMatchObject({
+        fontSize: 20,
+        lineHeight: 26,
+      });
+    });
+
+    fireEvent(getByText(firstTitleMatcher), 'textLayout', {
+      nativeEvent: { lines: [{}, {}, {}] },
+    });
+
+    expect(StyleSheet.flatten(getByText(firstTitleMatcher).props.style)).toMatchObject({
+      fontSize: 20,
+      lineHeight: 26,
+    });
+
+    fireEvent.press(getByText(/Pr.+ximo/));
+
+    const secondTitleMatcher = /Agora, responda como algu.+m que est.+ avaliando sua candidatura/;
+    await waitFor(() => expect(getByText(secondTitleMatcher)).toBeTruthy());
+
+    expect(StyleSheet.flatten(getByText(secondTitleMatcher).props.style)).toMatchObject({
+      fontSize: 28,
+      lineHeight: 37,
+    });
+  });
+
   it('falls back to compact affirmation title on card screen when the affirmation spans more than three lines', async () => {
     await initDeckState('portfolio');
 
@@ -146,6 +201,63 @@ describe('shared title role verification', () => {
         fontSize: 20,
         lineHeight: 26,
       });
+    });
+  });
+
+  it('keeps card affirmation compact after overflow until the card changes', async () => {
+    await initDeckState('portfolio');
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByText, getByLabelText } = render(
+      <CardScreen
+        navigation={navigation as never}
+        route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    const firstAffirmationMatcher = /Meus cases t.+m narrativa clara e objetiva/;
+    await waitFor(() => expect(getByText(firstAffirmationMatcher)).toBeTruthy());
+
+    expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+      fontSize: 28,
+      lineHeight: 37,
+    });
+
+    fireEvent(getByText(firstAffirmationMatcher), 'textLayout', {
+      nativeEvent: { lines: [{}, {}, {}, {}] },
+    });
+
+    await waitFor(() => {
+      expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+        fontSize: 20,
+        lineHeight: 26,
+      });
+    });
+
+    fireEvent(getByText(firstAffirmationMatcher), 'textLayout', {
+      nativeEvent: { lines: [{}, {}, {}] },
+    });
+
+    expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+      fontSize: 20,
+      lineHeight: 26,
+    });
+
+    fireEvent.press(getByLabelText(/Responder precisa melhorar/i));
+
+    const secondAffirmationMatcher = /Cada case come.+a com o problema definido/;
+    await waitFor(() => expect(getByText(secondAffirmationMatcher)).toBeTruthy());
+
+    expect(StyleSheet.flatten(getByText(secondAffirmationMatcher).props.style)).toMatchObject({
+      fontSize: 28,
+      lineHeight: 37,
     });
   });
 

@@ -25,6 +25,7 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
+import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useLocale } from '../i18n/LocaleContext';
 import type { CardResponse } from '../types';
 import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState } from '../storage/deckStorage';
@@ -73,7 +74,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const isReducedMotion = useReducedMotionPreference() === true;
-  const [useCompactAffirmation, setUseCompactAffirmation] = useState(false);
   const [answeredCount, setAnsweredCount] = useState(0);
 
   const translateX = useSharedValue(0);
@@ -191,6 +191,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }, [cardOpacity, currentIndex, isReducedMotion, translateX]);
 
   const currentCard = deck?.cards[currentIndex] ?? null;
+  const { useCompactTitle: useCompactAffirmation, handleTextLayout: handleAffirmationLayout } =
+    useLockedCompactTitle(currentCard?.id ?? currentIndex);
   const totalCards = deck?.cards.length ?? 0;
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
@@ -235,10 +237,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     }),
     [isAnimating, isDragging]
   );
-
-  useEffect(() => {
-    setUseCompactAffirmation(false);
-  }, [currentIndex]);
 
   useFocusEffect(
     useCallback(() => {
@@ -495,14 +493,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }));
 
   const canUndoResponse = currentIndex > 0 && answeredCount >= currentIndex && !isAnimating && !isUndoSubmitting;
-
-  const handleAffirmationLayout = useCallback(
-    ({ nativeEvent }: { nativeEvent: { lines: Array<unknown> } }) => {
-      const shouldUseCompact = nativeEvent.lines.length > 3;
-      setUseCompactAffirmation((previous) => (previous === shouldUseCompact ? previous : shouldUseCompact));
-    },
-    []
-  );
 
   if (isLoading) {
     return <View style={styles.container} />;
