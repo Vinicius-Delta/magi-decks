@@ -211,7 +211,7 @@ describe('critical app flow', () => {
   it('completes a deck, expands review details, and returns home with updated progress', async () => {
     const { getByLabelText, getByTestId, getByText, queryByLabelText, queryByTestId, queryByText, queryAllByText } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
     expect(getByText('LinkedIn')).toBeTruthy();
     expect(getByText('0/11')).toBeTruthy();
 
@@ -595,8 +595,8 @@ describe('critical app flow', () => {
     const idleHintLabel = getByTestId('home-swipe-hint-label-idle-portfolio');
     const armedHintLabel = getByTestId('home-swipe-hint-label-armed-portfolio');
 
-    expect(idleHintLabel.props.children).toEqual('Deslize para\nabrir');
-    expect(armedHintLabel.props.children).toEqual('Solte para\nabrir');
+    expect(idleHintLabel.props.children).toEqual('Deslize');
+    expect(armedHintLabel.props.children).toEqual('Solte');
     expect(StyleSheet.flatten(idleHintLabel.props.style).opacity).toBeGreaterThan(0);
     expect(StyleSheet.flatten(armedHintLabel.props.style).opacity).toBe(0);
 

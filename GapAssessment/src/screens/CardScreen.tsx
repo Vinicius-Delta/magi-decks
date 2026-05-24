@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
   affirmacao: {
     ...TITLE_ROLES.promptTitle,
     fontSize: 28,
-    lineHeight: '133%',
+    lineHeight: 37,
     paddingBottom: SPACING.md,
     textAlign: 'left',
     width: '100%',
