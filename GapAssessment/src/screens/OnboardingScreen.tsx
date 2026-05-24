@@ -366,9 +366,13 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     .activeOffsetX([-20, 20])
     .failOffsetY([-10, 10])
     .onUpdate((e) => {
+      'worklet';
+
       swipeTranslateX.value = e.translationX;
     })
     .onEnd((e) => {
+      'worklet';
+
       const nextDisabled = isAnimatingStep || isSaving;
       const prevDisabled = !canGoBack || isAnimatingStep || isSaving;
       if (e.translationX > swipeThreshold && !nextDisabled) {

@@ -15,6 +15,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.open': 'Abrir menu',
     'home.menu.close': 'Fechar menu',
     'home.menu.tutorial': 'Rever tutorial',
+    'home.menu.shortcut': 'Adicionar atalho',
+    'home.menu.shortcut.fallback.ios':
+      'Para adicionar este app à tela inicial: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".',
+    'home.menu.shortcut.fallback.android':
+      'Para adicionar este app à tela inicial: abra o menu do navegador e toque em "Adicionar à tela inicial" ou "Instalar app".',
+    'home.menu.shortcut.fallback.desktop':
+      'Para adicionar este app: abra o menu do navegador e procure por "Instalar app" ou "Adicionar atalho".',
     'home.menu.language': 'Idioma',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',
@@ -150,6 +157,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.open': 'Open menu',
     'home.menu.close': 'Close menu',
     'home.menu.tutorial': 'Review tutorial',
+    'home.menu.shortcut': 'Add shortcut',
+    'home.menu.shortcut.fallback.ios':
+      'To add this app to your home screen: tap Share in Safari, then choose "Add to Home Screen".',
+    'home.menu.shortcut.fallback.android':
+      'To add this app to your home screen: open your browser menu, then tap "Add to Home screen" or "Install app".',
+    'home.menu.shortcut.fallback.desktop':
+      'To add this app: open your browser menu and look for "Install app" or "Create shortcut".',
     'home.menu.language': 'Language',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',

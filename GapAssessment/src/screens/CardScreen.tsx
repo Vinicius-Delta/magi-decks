@@ -407,6 +407,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
     if (Platform.OS === 'web') {
       gesture.onBegin(() => {
+        'worklet';
+
         runOnJS(setIsDragging)(true);
       });
     } else {
@@ -414,15 +416,21 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         .activeOffsetX([-20, 20])
         .failOffsetY([-10, 10])
         .onStart(() => {
+          'worklet';
+
           runOnJS(setIsDragging)(true);
         });
     }
 
     return gesture
       .onUpdate((e) => {
+        'worklet';
+
         translateX.value = e.translationX;
       })
       .onEnd((e) => {
+        'worklet';
+
         runOnJS(setIsDragging)(false);
         if (e.translationX > swipeThreshold) {
           runOnJS(animateSwipe)('right');
@@ -437,6 +445,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         }
       })
       .onFinalize(() => {
+        'worklet';
+
         runOnJS(setIsDragging)(false);
       });
   }, [animateSwipe, swipeThreshold, translateX]);

@@ -59,7 +59,14 @@ import { useLocale } from '../i18n/LocaleContext';
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
 
+type BeforeInstallPromptEventLike = Event & {
+  prompt: () => Promise<void>;
+  userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+};
+
 function compressProgress(progress: number, start: number, end: number) {
+  'worklet';
+
   if (end <= start) {
     return progress >= end ? 1 : 0;
   }
@@ -88,6 +95,8 @@ function useHomeCardSwipeFeedbackStyles(
   const armedArrowBackgroundColor = withAlpha(accent, 0.36);
   const idleArrowBorderColor = withAlpha(accent, 0.1);
   const armedArrowBorderColor = withAlpha(accent, 0.56);
+  const idleLabelColor = withAlpha(accent, 0.24);
+  const armedLabelColor = withAlpha(accent, 1);
 
   const hintStyle = useAnimatedStyle(() => {
     const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
@@ -115,7 +124,7 @@ function useHomeCardSwipeFeedbackStyles(
     return {
       opacity: 1 - visualProgress,
       transform: [{ translateY: interpolate(progress, [0, 1], [0, -1], Extrapolation.CLAMP) }],
-      color: interpolateColor(visualProgress, [0, 1], [withAlpha(accent, 0.24), COLORS.textSecondary]),
+      color: interpolateColor(visualProgress, [0, 1], [idleLabelColor, COLORS.textSecondary]),
     };
   });
 
@@ -126,7 +135,7 @@ function useHomeCardSwipeFeedbackStyles(
     return {
       opacity: visualProgress,
       transform: [{ translateY: interpolate(progress, [0, 1], [6, 0], Extrapolation.CLAMP) }],
-      color: interpolateColor(visualProgress, [0, 1], [COLORS.textSecondary, withAlpha(accent, 1)]),
+      color: interpolateColor(visualProgress, [0, 1], [COLORS.textSecondary, armedLabelColor]),
     };
   });
 
@@ -396,6 +405,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<BeforeInstallPromptEventLike | null>(null);
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -419,11 +429,19 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       };
     });
 
+    const orderedCompletedCount = deckSummaries.findIndex((summary) => !summary.completed);
+    const completedPrefixCount = orderedCompletedCount === -1 ? deckSummaries.length : orderedCompletedCount;
+    const hasAnyProgress = answeredTotal > 0;
+    const inProgressIndex =
+      completedPrefixCount < deckSummaries.length && hasAnyProgress ? completedPrefixCount : -1;
+
     return {
       answeredTotal,
       completedCount,
       totalDecks: decks.length,
       deckSummaries,
+      completedPrefixCount,
+      inProgressIndex,
     };
   }, [deckStates, decks]);
   const deckSummaryById = useMemo(
@@ -481,6 +499,30 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return;
+    }
+
+    const handleBeforeInstallPrompt = (event: Event) => {
+      const installEvent = event as BeforeInstallPromptEventLike;
+      installEvent.preventDefault();
+      setDeferredInstallPrompt(installEvent);
+    };
+
+    const clearInstallPrompt = () => {
+      setDeferredInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', clearInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', clearInstallPrompt);
+    };
+  }, []);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -917,11 +959,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
     return gesture
       .onStart(() => {
+        'worklet';
+
         dragActive.value = 1;
         dragMoved.value = 0;
         runOnJS(updateCardSwipeStage)(index, 'dragging');
       })
       .onUpdate((event) => {
+        'worklet';
+
         const nextX = clampHomeCardDrag(event.translationX, 'x');
         const nextY = clampHomeCardDrag(event.translationY * 0.35, 'y');
         dragX.value = nextX;
@@ -940,6 +986,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         }
       })
       .onEnd((event) => {
+        'worklet';
+
         if (isHomeCardSwipeArmed(event.translationX, homeCardSwipeThreshold)) {
           dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
           dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
@@ -957,6 +1005,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         runOnJS(updateCardSwipeStage)(index, 'idle');
       })
       .onFinalize(() => {
+        'worklet';
+
         dragActive.value = 0;
         dragMoved.value = 0;
         dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
@@ -1195,6 +1245,36 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     await setLocale(nextLocale);
   }, [closeMenu, locale, setLocale]);
 
+  const handleAddShortcut = useCallback(async () => {
+    closeMenu();
+
+    if (Platform.OS !== 'web' || typeof window === 'undefined') {
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      try {
+        await deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        setDeferredInstallPrompt(null);
+        return;
+      } catch (error) {
+        console.error('Install prompt failed:', error);
+      }
+    }
+
+    const userAgent = window.navigator?.userAgent ?? '';
+    const isIos = /iPad|iPhone|iPod/i.test(userAgent);
+    const isAndroid = /Android/i.test(userAgent);
+    const fallbackMessage = isIos
+      ? t('home.menu.shortcut.fallback.ios')
+      : isAndroid
+        ? t('home.menu.shortcut.fallback.android')
+        : t('home.menu.shortcut.fallback.desktop');
+
+    window.alert(fallbackMessage);
+  }, [closeMenu, deferredInstallPrompt, t]);
+
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1258,6 +1338,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 >
                   <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
                 </Pressable>
+                {Platform.OS === 'web' ? (
+                  <Pressable
+                    onPress={handleAddShortcut}
+                    style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.menu.shortcut')}
+                  >
+                    <Text style={styles.menuItemText}>{t('home.menu.shortcut')}</Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
                   onPress={handleSwitchLanguage}
                   style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}
@@ -1288,21 +1378,29 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             </View>
             <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
             <View style={styles.headerProgressRail} accessible={false}>
-              {deckProgress.deckSummaries.map((item, index) => (
+              {deckProgress.deckSummaries.map((item, index) => {
+                const deckTheme =
+                  HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+                const isCompleted = index < deckProgress.completedPrefixCount;
+                const isInProgress = index === deckProgress.inProgressIndex;
+                const segmentToneStyle = isCompleted
+                  ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
+                  : isInProgress
+                    ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
+                    : styles.headerProgressSegmentIdle;
+
+                return (
                 <View
                   key={item.deck.id}
                   style={[
                     styles.headerProgressSegment,
-                    item.completed
-                      ? styles.headerProgressSegmentComplete
-                      : item.answered > 0
-                        ? styles.headerProgressSegmentActive
-                        : styles.headerProgressSegmentIdle,
+                    segmentToneStyle,
                     index === 0 && styles.headerProgressSegmentFirst,
                     index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
                   ]}
                 />
-              ))}
+                );
+              })}
             </View>
           </Animated.View>
         ) : null}

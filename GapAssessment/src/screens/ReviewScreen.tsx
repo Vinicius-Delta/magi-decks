@@ -7,7 +7,6 @@ import {
   ScrollView,
   BackHandler,
   Platform,
-  type LayoutChangeEvent,
 } from 'react-native';
 import { useRef } from 'react';
 import Animated, {
@@ -103,16 +102,11 @@ const ReviewItem = React.memo(function ReviewItem({
   const expandProgress = useSharedValue(isFeatured ? 1 : 0);
   const stackProgress = useSharedValue(stackDepth);
   const [isDetailMounted, setIsDetailMounted] = useState(isFeatured);
-  const [expandedBodyHeight, setExpandedBodyHeight] = useState(0);
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
   const reviewItemToneStyle = itemNumber % 2 === 1 ? styles.reviewItemToneOdd : styles.reviewItemToneEven;
 
   const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
-  const handleExpandedBodyLayout = useCallback((event: LayoutChangeEvent) => {
-    const nextHeight = Math.ceil(event.nativeEvent.layout.height);
-    setExpandedBodyHeight((currentHeight) => (currentHeight === nextHeight ? currentHeight : nextHeight));
-  }, []);
 
   useEffect(() => {
     if (isReducedMotion) {
@@ -164,7 +158,6 @@ const ReviewItem = React.memo(function ReviewItem({
   }));
 
   const accordionBodyStyle = useAnimatedStyle(() => ({
-    height: expandedBodyHeight * expandProgress.value,
     opacity: interpolate(expandProgress.value, [0, 0.15, 1], [0, 0.6, 1], Extrapolation.CLAMP),
   }));
 
@@ -231,7 +224,6 @@ const ReviewItem = React.memo(function ReviewItem({
           <Animated.View style={[styles.accordionWrap, accordionBodyStyle]}>
             <Animated.View
               style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
-              onLayout={handleExpandedBodyLayout}
             >
               <View style={styles.dicaBox}>
                 <Text style={styles.dicaText}>{card.dica}</Text>
