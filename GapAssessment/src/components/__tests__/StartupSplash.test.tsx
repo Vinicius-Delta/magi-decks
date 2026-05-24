@@ -30,16 +30,22 @@ describe('StartupSplash', () => {
     expect(getByText('Decks de diagnóstico')).toBeTruthy();
   });
 
-  it('renders three ember-colored progress segments under reduced motion', () => {
+  it('renders three deck-accent progress segments under reduced motion', () => {
     const { getAllByTestId } = render(
       <StartupSplash isBootstrapReady={false} onComplete={jest.fn()} />
     );
 
     const segments = getAllByTestId('startup-splash-segment');
     expect(segments).toHaveLength(3);
-    segments.forEach((segment) => {
-      expect(StyleSheet.flatten(segment.props.style).backgroundColor).toBe(COLORS.ember);
-    });
+    const segmentColors = segments.map((segment) =>
+      StyleSheet.flatten(segment.props.style).backgroundColor
+    );
+
+    expect(segmentColors).toEqual([
+      COLORS.curriculoAccent,
+      COLORS.portfolioAccent,
+      COLORS.linkedinAccent,
+    ]);
   });
 
   it('does not call onComplete until bootstrap becomes ready', () => {
@@ -66,6 +72,18 @@ describe('StartupSplash', () => {
 
     act(() => {
       jest.advanceTimersByTime(400);
+    });
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onComplete without minimum dwell when bootstrap is already ready on mount', () => {
+    const onComplete = jest.fn();
+
+    render(<StartupSplash isBootstrapReady onComplete={onComplete} />);
+
+    act(() => {
+      jest.advanceTimersByTime(200);
     });
 
     expect(onComplete).toHaveBeenCalledTimes(1);

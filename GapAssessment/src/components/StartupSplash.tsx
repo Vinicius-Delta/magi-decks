@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolateColor,
@@ -23,15 +23,20 @@ import {
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
-const MIN_VISIBLE_MS = 1400;
-const REDUCED_MOTION_MIN_MS = 300;
-const FADE_OUT_MS = 300;
+const MIN_VISIBLE_MS = 900;
+const REDUCED_MOTION_MIN_MS = 180;
+const FADE_OUT_MS = 240;
 const REDUCED_MOTION_FADE_MS = 120;
+const SEGMENT_STAGGER_MS = 120;
+const SEGMENT_FILL_MS = 280;
+const TITLE_REVEAL_DELAY_MS = 300;
+const SUBTITLE_REVEAL_DELAY_MS = 420;
+const COPY_REVEAL_MS = 320;
+const TITLE_SCALE_IN_MS = 420;
 
-const MARK_SIZE = 88;
-const MARK_RADIUS = 22;
-const SEGMENT_WIDTH = 32;
-const SEGMENT_HEIGHT = 6;
+const SEGMENT_WIDTH = 44;
+const SEGMENT_HEIGHT = 8;
+const SPLASH_MAX_WIDTH = 360;
 
 type StartupSplashProps = {
   isBootstrapReady: boolean;
@@ -43,10 +48,9 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
   const isReducedMotion = useReducedMotionPreference() === true;
 
   const overlayOpacity = useSharedValue(1);
-  const markOpacity = useSharedValue(isReducedMotion ? 1 : 0);
-  const markScale = useSharedValue(isReducedMotion ? 1 : 0.94);
   const titleOpacity = useSharedValue(isReducedMotion ? 1 : 0);
   const titleTranslateY = useSharedValue(isReducedMotion ? 0 : 8);
+  const titleScale = useSharedValue(isReducedMotion ? 1 : 0.96);
   const subtitleOpacity = useSharedValue(isReducedMotion ? 1 : 0);
   const subtitleTranslateY = useSharedValue(isReducedMotion ? 0 : 8);
   const segment0Fill = useSharedValue(isReducedMotion ? 1 : 0);
@@ -55,6 +59,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
 
   const mountedAtRef = useRef<number | null>(null);
   const completedRef = useRef(false);
+  const wasReadyOnMountRef = useRef(isBootstrapReady);
 
   useEffect(() => {
     mountedAtRef.current = Date.now();
@@ -63,49 +68,49 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
       return;
     }
 
-    markOpacity.value = withTiming(1, { duration: 360, easing: BREATH_EASE });
-    markScale.value = withTiming(1, { duration: 480, easing: BREATH_EASE });
-
     segment0Fill.value = withDelay(
-      220,
-      withTiming(1, { duration: 320, easing: BREATH_EASE })
+      SEGMENT_STAGGER_MS,
+      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
     );
     segment1Fill.value = withDelay(
-      380,
-      withTiming(1, { duration: 320, easing: BREATH_EASE })
+      SEGMENT_STAGGER_MS * 2,
+      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
     );
     segment2Fill.value = withDelay(
-      540,
-      withTiming(1, { duration: 320, easing: BREATH_EASE })
+      SEGMENT_STAGGER_MS * 3,
+      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
     );
 
     titleOpacity.value = withDelay(
-      360,
-      withTiming(1, { duration: 380, easing: BREATH_EASE })
+      TITLE_REVEAL_DELAY_MS,
+      withTiming(1, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
     );
     titleTranslateY.value = withDelay(
-      360,
-      withTiming(0, { duration: 380, easing: BREATH_EASE })
+      TITLE_REVEAL_DELAY_MS,
+      withTiming(0, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
+    );
+    titleScale.value = withDelay(
+      TITLE_REVEAL_DELAY_MS,
+      withTiming(1, { duration: TITLE_SCALE_IN_MS, easing: BREATH_EASE })
     );
 
     subtitleOpacity.value = withDelay(
-      520,
-      withTiming(1, { duration: 380, easing: BREATH_EASE })
+      SUBTITLE_REVEAL_DELAY_MS,
+      withTiming(1, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
     );
     subtitleTranslateY.value = withDelay(
-      520,
-      withTiming(0, { duration: 380, easing: BREATH_EASE })
+      SUBTITLE_REVEAL_DELAY_MS,
+      withTiming(0, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
     );
   }, [
     isReducedMotion,
-    markOpacity,
-    markScale,
     segment0Fill,
     segment1Fill,
     segment2Fill,
     subtitleOpacity,
     subtitleTranslateY,
     titleOpacity,
+    titleScale,
     titleTranslateY,
   ]);
 
@@ -133,6 +138,11 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
       return;
     }
 
+    if (wasReadyOnMountRef.current) {
+      finalize();
+      return;
+    }
+
     const minMs = isReducedMotion ? REDUCED_MOTION_MIN_MS : MIN_VISIBLE_MS;
     const elapsed =
       mountedAtRef.current === null ? 0 : Date.now() - mountedAtRef.current;
@@ -151,14 +161,9 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     opacity: overlayOpacity.value,
   }));
 
-  const markStyle = useAnimatedStyle(() => ({
-    opacity: markOpacity.value,
-    transform: [{ scale: markScale.value }],
-  }));
-
   const titleStyle = useAnimatedStyle(() => ({
     opacity: titleOpacity.value,
-    transform: [{ translateY: titleTranslateY.value }],
+    transform: [{ translateY: titleTranslateY.value }, { scale: titleScale.value }],
   }));
 
   const subtitleStyle = useAnimatedStyle(() => ({
@@ -170,7 +175,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     backgroundColor: interpolateColor(
       segment0Fill.value,
       [0, 1],
-      [COLORS.singed, COLORS.ember]
+      [COLORS.singed, COLORS.curriculoAccent]
     ),
     opacity: 0.68 + segment0Fill.value * 0.32,
   }));
@@ -179,7 +184,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     backgroundColor: interpolateColor(
       segment1Fill.value,
       [0, 1],
-      [COLORS.singed, COLORS.ember]
+      [COLORS.singed, COLORS.portfolioAccent]
     ),
     opacity: 0.68 + segment1Fill.value * 0.32,
   }));
@@ -188,7 +193,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     backgroundColor: interpolateColor(
       segment2Fill.value,
       [0, 1],
-      [COLORS.singed, COLORS.ember]
+      [COLORS.singed, COLORS.linkedinAccent]
     ),
     opacity: 0.68 + segment2Fill.value * 0.32,
   }));
@@ -205,13 +210,14 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     >
       <ShaderBackground />
       <View style={styles.center}>
-        <Animated.View style={[styles.markFrame, markStyle]}>
-          <Image
-            source={require('../../assets/icon.png')}
-            style={styles.markImage}
-            resizeMode="cover"
-          />
-        </Animated.View>
+        <View style={styles.textBlock}>
+          <Animated.Text style={[styles.title, titleStyle]}>
+            {t('splash.title')}
+          </Animated.Text>
+          <Animated.Text style={[styles.subtitle, subtitleStyle]}>
+            {t('splash.subtitle')}
+          </Animated.Text>
+        </View>
 
         <View style={styles.segments}>
           <Animated.View
@@ -226,15 +232,6 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
             testID="startup-splash-segment"
             style={[styles.segment, segment2Style]}
           />
-        </View>
-
-        <View style={styles.textBlock}>
-          <Animated.Text style={[styles.title, titleStyle]}>
-            {t('splash.title')}
-          </Animated.Text>
-          <Animated.Text style={[styles.subtitle, subtitleStyle]}>
-            {t('splash.subtitle')}
-          </Animated.Text>
         </View>
       </View>
     </Animated.View>
@@ -251,23 +248,10 @@ const styles = StyleSheet.create({
   center: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.lg,
-    paddingHorizontal: SPACING.xxl,
-  },
-  markFrame: {
-    width: MARK_SIZE,
-    height: MARK_SIZE,
-    borderRadius: MARK_RADIUS,
-    borderCurve: 'continuous',
-    overflow: 'hidden',
-    backgroundColor: COLORS.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.borderSoft,
-    boxShadow: '0 6px 24px rgba(42, 35, 30, 0.08)',
-  },
-  markImage: {
     width: '100%',
-    height: '100%',
+    maxWidth: SPLASH_MAX_WIDTH,
+    gap: SPACING.xxl,
+    paddingHorizontal: SPACING.xxl,
   },
   segments: {
     flexDirection: 'row',
@@ -281,16 +265,17 @@ const styles = StyleSheet.create({
   },
   textBlock: {
     alignItems: 'center',
-    gap: SPACING.xs,
-    marginTop: SPACING.sm,
+    width: '100%',
+    gap: SPACING.sm,
+    marginTop: SPACING.xs,
   },
   title: {
-    fontSize: 44,
-    lineHeight: 52,
+    fontSize: 50,
+    lineHeight: 58,
     color: COLORS.ink,
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 2,
+    letterSpacing: 2.8,
     textAlign: 'center',
   },
   subtitle: {
