@@ -16,9 +16,9 @@ describe('TITLE_ROLES', () => {
     expect(TITLE_ROLES.promptTitle).toEqual({
       fontSize: 24,
       lineHeight: 30,
-      letterSpacing: -0.9,
-      fontWeight: FONT_WEIGHT.bold,
-      fontFamily: FONT_FAMILIES.bold,
+      letterSpacing: -0.5,
+      fontWeight: FONT_WEIGHT.semibold,
+      fontFamily: FONT_FAMILIES.semibold,
       color: COLORS.text,
     });
 

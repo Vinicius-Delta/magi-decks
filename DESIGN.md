@@ -34,23 +34,32 @@ colors:
   border-soft: "#DDD0C0"
 typography:
   display:
-    fontFamily: "WorkSans_700Bold"
+    fontFamily: "WorkSans_600SemiBold"
     fontSize: "48px"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.125
     letterSpacing: "-1.8px"
   headline:
-    fontFamily: "WorkSans_700Bold"
+    fontFamily: "WorkSans_600SemiBold"
     fontSize: "30px"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-1px"
   title:
-    fontFamily: "WorkSans_700Bold"
+    fontFamily: "WorkSans_600SemiBold"
     fontSize: "28px"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.214
     letterSpacing: "-0.8px"
+  prompt-title:
+    fontFamily: "WorkSans_600SemiBold"
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: 1.33
+    letterSpacing: "-0.5px"
+    marginTop: "0px"
+    paddingTop: "4px"
+    paddingBottom: "12px"
   body:
     fontFamily: "WorkSans_400Regular"
     fontSize: "14px"
@@ -58,9 +67,9 @@ typography:
     lineHeight: 1.57
     letterSpacing: "normal"
   label:
-    fontFamily: "WorkSans_700Bold"
+    fontFamily: "WorkSans_600SemiBold"
     fontSize: "13px"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.385
     letterSpacing: "0.6px"
 rounded:
@@ -149,6 +158,11 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.xl}"
     padding: "24px"
+  prompt-title-block:
+    typography: "{typography.prompt-title}"
+    introGap: "0px"
+    introPaddingTop: "0px"
+    bodyPaddingTop: "12px"
 ---
 
 # Design System: Gap Assessment
@@ -214,7 +228,8 @@ The palette is warm, dry, and restrained. Most of the UI lives in paper neutrals
 ### Hierarchy
 - **Display** (700, 48px, 1.125): Reserved for the home title and the strongest result counts.
 - **Headline** (700, 30px, 1.2): Used for major error states and large screen-level messages.
-- **Title** (700, 28px, 1.214): Used for deck titles and primary card prompts.
+- **Title** (600, 28px, 1.214): Used for deck titles and primary card prompts.
+- **Prompt Title** (600, 28px, 1.33): Used for Onboarding step titles and Card affirmation statements. Sits flush in the intro block with 4px top padding and 12px bottom padding; no top margin and no gap between the title and divider. Explanatory body copy below the divider uses 12px top padding.
 - **Body** (400, 14px, 1.57): Used for advice, summaries, review details, and action support copy.
 - **Label** (700, 13px, 0.6px tracking): Used for pills, compact actions, metadata, and most short utility text.
 
@@ -239,7 +254,7 @@ Direct and compact.
 - **Shape:** Rounded rectangles with 8px to 10px corners for most actions.
 - **Primary:** Ember-green fill with dark ink text, 48px minimum height, used for confirmation and retry actions.
 - **Secondary:** Warm paper fill with a light border, same core structure as primary, used for back or review actions.
-- **Detached Response Buttons:** On the card screen, the answer buttons sit below the main card as a separate control row, with "Preciso melhorar" on `paper-burn` and "Já fiz" on `success-fill`.
+- **Detached Response Buttons:** On the card screen, the answer buttons sit below the main card as a separate control row, with "Preciso melhorar" on `paper-burn` and "Já fiz" on `success-fill`. Before the first answer only, a compact utility hint below the buttons shows the section title plus one line on tap/swipe to continue. It does not restate what each button means.
 
 ### Chips
 Sparse and purposeful.
@@ -251,7 +266,7 @@ Sparse and purposeful.
 ### Cards / Containers
 Paper-led and stacked.
 - **Home Deck Cards:** Three implemented states. The lead deck uses `dark-surface` with inverse text, the secondary deck uses `muted-surface`, and completed decks use `success-surface`.
-- **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps.
+- **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps. The intro block keeps `gap: 0` between the prompt title and divider; the prompt title uses the `prompt-title` role with no top margin. Body copy directly under the divider uses 12px top padding before the first line.
 - **Review Item:** Expandable `surface` card with an item index, a fused first-item priority cue, a multi-line title, a divider, a terse summary-at-rest, and a hidden detail body. Active items stack above the previous collapsed item when selected from lower in the list; the final collapsed item may be shorter to finish the stack cleanly. The row should scan as a checklist item first, not as a disclosure widget.
 - **Review Detail Body:** Expanded review content is split into two stamped sections, `POR QUE ISSO IMPORTA` and `COMO FAZER`. The first explains the hiring relevance of the gap; the second turns it into concrete follow-up steps.
 - **Loading Placeholders:** Skeleton cards use the same surface shapes and borders as the live UI, with singed-paper shimmer lines.

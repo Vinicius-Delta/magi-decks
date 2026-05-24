@@ -1565,7 +1565,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                             style={[
                               styles.deckCountPill,
                               {
-                                backgroundColor: withAlpha(cardTheme.accent, 0.12),
+                                backgroundColor: withAlpha(cardTheme.surface, 0.12),
                               },
                               { borderColor: withAlpha(cardTheme.accent, 0.18) },
                             ]}
@@ -1843,6 +1843,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TITLE_ROLES.screenHeaderTitle,
+    fontSize: 29,
     flex: 1,
   },
   headerPreface: {
@@ -2004,7 +2005,6 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    backgroundColor: withAlpha(COLORS.surface, 0.94),
     justifyContent: 'center',
     overflow: 'hidden',
     shadowColor: COLORS.shadow,
@@ -2046,14 +2046,15 @@ const styles = StyleSheet.create({
   deckTitle: {
     fontSize: 28,
     lineHeight: 34,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
     letterSpacing: -0.6,
     color: COLORS.ink,
   },
   deckSubtitle: {
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.body,
     lineHeight: 20,
+    paddingBottom: 4,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0,

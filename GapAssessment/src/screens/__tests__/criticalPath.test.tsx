@@ -333,25 +333,13 @@ describe('critical app flow', () => {
   });
 
   it('keeps the response guidance visible until the first answer', async () => {
-    const { getByLabelText, getByText, queryByText, queryAllByText, getAllByText } = render(<FlowHarness />);
+    const { getByLabelText, getByText, queryByText } = render(<FlowHarness />);
 
     await openDeck(getByLabelText, /Começar deck Portf/i);
 
     await waitFor(() =>
       expect(getByText('Como responder')).toBeTruthy()
     );
-    expect(
-      getAllByText('Confirmo').length
-    ).toBeGreaterThan(0);
-    expect(
-      getByText('Confirmo quando este ponto já convence quem avalia.')
-    ).toBeTruthy();
-    expect(
-      getAllByText('Vou melhorar').length
-    ).toBeGreaterThan(0);
-    expect(
-      getByText('Vou melhorar vai para a revisão.')
-    ).toBeTruthy();
     expect(
       getByText('Toque em uma resposta para continuar. Deslize o card se preferir.')
     ).toBeTruthy();
@@ -362,13 +350,6 @@ describe('critical app flow', () => {
     await waitFor(() =>
       expect(queryByText('Como responder')).toBeNull()
     );
-    // 'Vou melhorar' button is still present for the next card — only hint block disappears
-    expect(
-      queryByText('Confirmo quando este ponto já convence quem avalia.')
-    ).toBeNull();
-    expect(
-      queryByText('Vou melhorar vai para a revisão.')
-    ).toBeNull();
     expect(
       queryByText('Toque em uma resposta para continuar. Deslize o card se preferir.')
     ).toBeNull();

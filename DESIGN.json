@@ -92,7 +92,8 @@
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Home title and page-level anchors." },
       "headline": { "displayName": "Headline", "purpose": "Review headers and empty-state headings." },
-      "title": { "displayName": "Title", "purpose": "Card affirmations and primary task statements." },
+      "title": { "displayName": "Title", "purpose": "Deck titles and other primary task statements." },
+      "prompt-title": { "displayName": "Prompt Title", "purpose": "Onboarding step titles and card affirmation statements inside the swipe-card intro block." },
       "body": { "displayName": "Body", "purpose": "Guidance, summaries, and explanatory copy." },
       "label": { "displayName": "Label", "purpose": "Buttons, status chips, and compact UI labels." }
     },
@@ -140,12 +141,20 @@
       "css": ".ds-decision-success { display: inline-flex; align-items: center; justify-content: center; background: #E3ECD8; color: #1F271C; padding: 12px 18px; border: 1px solid #7E9960; border-radius: 8px; font: 700 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-decision-success:hover { background: #D8E4C9; } .ds-decision-success:focus-visible { outline: 2px solid #7E9960; outline-offset: 2px; } .ds-decision-success:active { opacity: 0.9; }"
     },
     {
+      "name": "First Answer Hint",
+      "kind": "custom",
+      "refersTo": "button-secondary",
+      "description": "Utility copy shown below detached decision buttons only before the first answer. Title plus one tap/swipe line; no per-button legend.",
+      "html": "<div class=\"ds-first-answer-hint\"><p class=\"ds-first-answer-hint-title\">How to answer</p><p class=\"ds-first-answer-hint-body\"><strong>Tap</strong> an answer to continue. Swipe the card if you prefer.</p></div>",
+      "css": ".ds-first-answer-hint { display: flex; flex-direction: column; gap: 4px; padding: 20px 0 8px 4px; text-align: left; } .ds-first-answer-hint-title { margin: 0; font: 700 13px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; letter-spacing: 0.2px; color: #2A231E; } .ds-first-answer-hint-body { margin: 0; font: 400 13px/1.54 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; color: #695D52; } .ds-first-answer-hint-body strong { color: #2A231E; font-weight: 700; }"
+    },
+    {
       "name": "Deck Card",
       "kind": "card",
       "refersTo": "deck-card",
       "description": "Home-screen container for each assessment deck and its progress state.",
       "html": "<article class=\"ds-deck-card\"><div class=\"ds-deck-main\"><div><h3>Currículo</h3><p>4/12 verificados</p></div><span class=\"ds-arrow\">→</span></div><button class=\"ds-card-link\">Refazer</button></article>",
-      "css": ".ds-deck-card { width: 280px; background: #FCFDF8; border-radius: 8px; border: 1px solid #273020; overflow: hidden; color: #1F271C; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; } .ds-deck-main { display: flex; align-items: center; justify-content: space-between; padding: 20px; gap: 16px; } .ds-deck-card h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; font-weight: 700; } .ds-deck-card p { margin: 0; font-size: 14px; line-height: 1.43; color: #656E5D; } .ds-arrow { font-size: 20px; color: #627C44; } .ds-card-link { width: 100%; padding: 14px; border: none; border-top: 1px solid #CAD4BA; background: #EEF2E7; color: #465A31; font: 500 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out; } .ds-card-link:hover { background: #E3ECD8; } .ds-card-link:focus-visible { outline: 2px solid #7E9960; outline-offset: -2px; }"
+      "css": ".ds-deck-card { width: 280px; background: #FCFDF8; border-radius: 8px; border: 1px solid #273020; overflow: hidden; color: #1F271C; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; } .ds-deck-main { display: flex; align-items: center; justify-content: space-between; padding: 20px; gap: 16px; } .ds-deck-card h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; font-weight: 600; } .ds-deck-card p { margin: 0; font-size: 14px; line-height: 1.43; color: #656E5D; } .ds-arrow { font-size: 20px; color: #627C44; } .ds-card-link { width: 100%; padding: 14px; border: none; border-top: 1px solid #CAD4BA; background: #EEF2E7; color: #465A31; font: 500 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out; } .ds-card-link:hover { background: #E3ECD8; } .ds-card-link:focus-visible { outline: 2px solid #7E9960; outline-offset: -2px; }"
     },
     {
       "name": "Review Item",
@@ -153,7 +162,7 @@
       "refersTo": "review-item",
       "description": "Compact expandable review row with summary-at-rest behavior.",
       "html": "<button class=\"ds-review-item\"><div class=\"ds-review-head\"><strong>Meu currículo é visualmente simples</strong><span>▼</span></div><p>Visual simples comunica profissionalismo e evita problemas com ATS.</p></button>",
-      "css": ".ds-review-item { width: 320px; text-align: left; background: #FCFDF8; color: #1F271C; border: 1px solid #273020; border-radius: 8px; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-review-item:hover { background: #F6F8F1; } .ds-review-item:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ds-review-head strong { font-size: 15px; line-height: 1.33; font-weight: 700; } .ds-review-head span { font-size: 12px; color: #656E5D; } .ds-review-item p { margin: 0; font-size: 13px; line-height: 1.38; color: #656E5D; }"
+      "css": ".ds-review-item { width: 320px; text-align: left; background: #FCFDF8; color: #1F271C; border: 1px solid #273020; border-radius: 8px; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-review-item:hover { background: #F6F8F1; } .ds-review-item:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ds-review-head strong { font-size: 15px; line-height: 1.33; font-weight: 600; } .ds-review-head span { font-size: 12px; color: #656E5D; } .ds-review-item p { margin: 0; font-size: 13px; line-height: 1.38; color: #656E5D; }"
     },
     {
       "name": "Back Navigation",
@@ -162,6 +171,14 @@
       "description": "Minimal text-led back action that frames the task without introducing a toolbar system.",
       "html": "<button class=\"ds-back-button\">VOLTAR</button>",
       "css": ".ds-back-button { background: #FCFDF8; color: #1F271C; border: 1px solid #273020; padding: 10px 14px; border-radius: 8px; font: 700 13px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; letter-spacing: 0.8px; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-back-button:hover { background: #F0F4E9; } .ds-back-button:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-back-button:active { opacity: 0.9; }"
+    },
+    {
+      "name": "Prompt Title Block",
+      "kind": "custom",
+      "refersTo": "prompt-title-block",
+      "description": "Onboarding and card-screen prompt title with zero-gap intro spacing before the divider and 12px top padding on body copy after it.",
+      "html": "<div class=\"ds-prompt-intro\"><h2 class=\"ds-prompt-title\">Answer the way someone would evaluate your application</h2><hr class=\"ds-prompt-rule\" /><p class=\"ds-prompt-body\">In 10 to 15 minutes, you review your resume, portfolio, and LinkedIn to spot what needs to change before the next application.</p></div>",
+      "css": ".ds-prompt-intro { display: flex; flex-direction: column; gap: 0; padding-top: 0; z-index: 1; } .ds-prompt-title { margin: 0; padding: 4px 0 12px; font: 600 28px/1.33 Work Sans, system-ui, sans-serif; letter-spacing: -0.5px; color: #2A231E; text-align: left; } .ds-prompt-rule { margin: 0; border: none; border-top: 1px solid #DDD0C0; } .ds-prompt-body { margin: 0; padding-top: 12px; font: 400 15px/1.6 Work Sans, system-ui, sans-serif; color: #695D52; }"
     },
     {
       "name": "Info Note",

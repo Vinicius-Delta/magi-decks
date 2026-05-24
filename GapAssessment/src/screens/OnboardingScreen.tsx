@@ -776,11 +776,18 @@ const styles = StyleSheet.create({
   },
   cardIntroBlock: {
     zIndex: 1,
-    gap: SPACING.md,
+    gap: 0,
     paddingTop: 0,
   },
   title: {
     ...TITLE_ROLES.promptTitle,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: 28,
+    lineHeight: 37,
+    marginTop: 0,
+    paddingTop: SPACING.xs,
+    paddingBottom: SPACING.md,
     textAlign: 'left',
     width: '100%',
     flexShrink: 1,
@@ -800,10 +807,11 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
     width: '100%',
     flexShrink: 1,
+    paddingTop: SPACING.md,
   },
   points: {
     gap: SPACING.md,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.md,
   },
   pointPairRow: {
     flexDirection: 'row',
@@ -852,8 +860,8 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontSize: TYPE_SCALE.body,
     lineHeight: 22,
-    fontWeight: FONT_WEIGHT.regular,
-    fontFamily: FONT_FAMILIES.regular,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
   },
   detachedButtonRow: {
     flexDirection: 'row',

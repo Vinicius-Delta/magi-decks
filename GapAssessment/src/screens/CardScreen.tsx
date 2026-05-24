@@ -660,6 +660,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                   >
                     {currentCard.affirmacao}
                   </Text>
+                  <View style={styles.rule} />
                   <Text style={styles.dicaText}>{currentCard.dica}</Text>
                 </View>
               </View>
@@ -708,14 +709,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       {answeredCount === 0 ? (
         <Animated.View style={[styles.firstStepPrompt, hintAnimatedStyle]} accessible={false}>
           <Text style={styles.firstStepPromptTitle}>{t('card.hint.title')}</Text>
-          <Text style={styles.firstStepPromptBody}>
-            <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.confirmLabel')}</Text>
-            {t('card.hint.bodyConfirm')}
-          </Text>
-          <Text style={styles.firstStepPromptBody}>
-            <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.needsWorkLabel')}</Text>
-            {t('card.hint.bodyNeedsWork')}
-          </Text>
           <Text style={styles.firstStepPromptBody}>
             <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.tap')}</Text>
             {Platform.select({
@@ -990,19 +983,24 @@ const styles = StyleSheet.create({
   },
   cardIntroBlock: {
     zIndex: 1,
-    gap: SPACING.md,
-    paddingTop: 42,
+    gap: 0,
+    paddingTop: 60,
   },
   affirmacao: {
     ...TITLE_ROLES.promptTitle,
-    fontSize: 30,
-    lineHeight: 40,
+    fontSize: 28,
+    lineHeight: '133%',
+    paddingBottom: SPACING.md,
     textAlign: 'left',
     width: '100%',
     flexShrink: 1,
   },
   affirmacaoCompact: {
     ...TITLE_ROLES.promptTitleCompact,
+  },
+  rule: {
+    height: 1,
+    backgroundColor: COLORS.borderSoft,
   },
   dicaText: {
     fontSize: 15,
@@ -1011,6 +1009,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
     width: '100%',
     flexShrink: 1,
+    paddingTop: SPACING.md,
   },
   detachedButtonRow: {
     flexDirection: 'row',
@@ -1100,10 +1099,10 @@ const styles = StyleSheet.create({
     opacity: 0.62,
   },
   undoButtonText: {
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.bold,
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.medium,
     color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.bold,
+    fontFamily: FONT_FAMILIES.medium,
     letterSpacing: 0.3,
     textAlign: 'center',
   },
