@@ -595,8 +595,8 @@ describe('critical app flow', () => {
     const idleHintLabel = getByTestId('home-swipe-hint-label-idle-portfolio');
     const armedHintLabel = getByTestId('home-swipe-hint-label-armed-portfolio');
 
-    expect(idleHintLabel.props.children).toEqual('Deslize');
-    expect(armedHintLabel.props.children).toEqual('Solte');
+    expect(idleHintLabel.props.children.props.children).toEqual('Deslize');
+    expect(armedHintLabel.props.children.props.children).toEqual('Solte');
     expect(StyleSheet.flatten(idleHintLabel.props.style).opacity).toBeGreaterThan(0);
     expect(StyleSheet.flatten(armedHintLabel.props.style).opacity).toBe(0);
 
