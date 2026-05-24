@@ -21,7 +21,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.gapassessment.app",
+      "bundleIdentifier": "com.magi.app",
       "buildNumber": "1.0.0"
     },
     "android": {
@@ -31,7 +31,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.gapassessment.app",
+      "package": "com.magi.app",
       "versionCode": 1
     },
     "web": {
