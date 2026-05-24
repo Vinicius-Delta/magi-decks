@@ -5,6 +5,7 @@ import {
   loadMetrics,
   recordCompletion,
   recordCrossDeckEngagement,
+  recordDeckEntry,
   recordStart,
 } from '../metricsStorage';
 
@@ -46,6 +47,16 @@ describe('metricsStorage', () => {
       deckStarts: {},
       deckCompletions: {},
       crossDeckEngagements: 0,
+    });
+  });
+
+  it('records a deck entry with cross-deck engagement in one update path', async () => {
+    await recordDeckEntry('linkedin', true);
+
+    await expect(loadMetrics()).resolves.toEqual({
+      deckStarts: { linkedin: 1 },
+      deckCompletions: {},
+      crossDeckEngagements: 1,
     });
   });
 });

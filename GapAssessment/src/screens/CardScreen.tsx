@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useContext, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,7 @@ import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
 import { useLocale } from '../i18n/LocaleContext';
 import type { CardResponse } from '../types';
-import { deleteResponse, loadDeckState, saveResponse } from '../storage/deckStorage';
+import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
@@ -54,6 +54,10 @@ const CARD_DECK_THEMES = {
   },
 } as const;
 
+type PendingCardTransition =
+  | { type: 'next' }
+  | { type: 'undo'; offset: number };
+
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -78,6 +82,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenTranslateX = useSharedValue(0);
   const hintOpacity = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
+  const pendingCardTransitionRef = useRef<PendingCardTransition | null>(null);
 
   useEffect(() => {
     if (answeredCount === 0) {
@@ -142,6 +147,48 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   useEffect(() => {
     loadState();
   }, [loadState]);
+
+  useEffect(() => {
+    const pendingTransition = pendingCardTransitionRef.current;
+    if (!pendingTransition) {
+      return;
+    }
+
+    pendingCardTransitionRef.current = null;
+
+    if (pendingTransition.type === 'next') {
+      if (isReducedMotion) {
+        cardOpacity.value = 1;
+      } else {
+        cardOpacity.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.quad) });
+      }
+      return;
+    }
+
+    if (isReducedMotion) {
+      translateX.value = 0;
+      cardOpacity.value = 1;
+      setIsAnimating(false);
+      return;
+    }
+
+    translateX.value = pendingTransition.offset;
+    cardOpacity.value = 0;
+    translateX.value = withTiming(0, {
+      duration: 220,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+    });
+    cardOpacity.value = withTiming(
+      1,
+      {
+        duration: 200,
+        easing: Easing.out(Easing.quad),
+      },
+      () => {
+        runOnJS(setIsAnimating)(false);
+      }
+    );
+  }, [cardOpacity, currentIndex, isReducedMotion, translateX]);
 
   const currentCard = deck?.cards[currentIndex] ?? null;
   const totalCards = deck?.cards.length ?? 0;
@@ -259,16 +306,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     }
 
     cardOpacity.value = 0;
+    pendingCardTransitionRef.current = { type: 'next' };
     setCurrentIndex(nextIndex);
     setIsAnimating(false);
-
-    if (isReducedMotion) {
-      cardOpacity.value = 1;
-    } else {
-      setTimeout(() => {
-        cardOpacity.value = withTiming(1, { duration: 160, easing: Easing.out(Easing.quad) });
-      }, 16);
-    }
   }, [currentIndex, deck, deckId, isReducedMotion, navigation, screenOpacity, translateX, cardOpacity]);
 
   const doSaveAndAdvance = useCallback(
@@ -279,8 +319,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
       try {
         setActionError(null);
-        await saveResponse(deckId, currentCard.id, response);
-        setAnsweredCount((count) => count + 1);
+        const nextState = await saveResponseAndReturnState(deckId, currentCard.id, response);
+        setAnsweredCount(Object.keys(nextState.answers).length);
         goToNext();
       } catch (error) {
         console.error('Failed to save response:', error);
@@ -305,9 +345,9 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       setActionError(null);
       setIsUndoSubmitting(true);
       setIsAnimating(true);
-      const previousResponse = (await loadDeckState(deckId))?.answers[previousCard.id]?.response;
-      await deleteResponse(deckId, previousCard.id);
-      setAnsweredCount((count) => Math.max(0, count - 1));
+      const { deletedAnswer, state } = await deleteResponseAndReturnState(deckId, previousCard.id);
+      const previousResponse = deletedAnswer?.response;
+      setAnsweredCount(Object.keys(state.answers).length);
 
       if (isReducedMotion) {
         translateX.value = 0;
@@ -318,21 +358,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       }
 
       const undoOffset = Math.min(foregroundWidth * 0.18, 72);
-      translateX.value = previousResponse === 'ja-fiz' ? undoOffset : -undoOffset;
-      cardOpacity.value = 0;
+      pendingCardTransitionRef.current = {
+        type: 'undo',
+        offset: previousResponse === 'ja-fiz' ? undoOffset : -undoOffset,
+      };
       setCurrentIndex(currentIndex - 1);
-
-      setTimeout(() => {
-        translateX.value = withTiming(0, {
-          duration: 220,
-          easing: Easing.bezier(0.22, 1, 0.36, 1),
-        });
-        cardOpacity.value = withTiming(1, {
-          duration: 200,
-          easing: Easing.out(Easing.quad),
-        });
-        setIsAnimating(false);
-      }, 16);
     } catch (error) {
       console.error('Failed to undo response:', error);
       setIsAnimating(false);
@@ -372,57 +402,44 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     [handleResponse]
   );
 
-  const panGesture = Platform.OS === 'web'
-    ? Gesture.Pan()
-        .onBegin(() => {
-          runOnJS(setIsDragging)(true);
-        })
-        .onUpdate((e) => {
-          translateX.value = e.translationX;
-        })
-        .onEnd((e) => {
-          runOnJS(setIsDragging)(false);
-          if (e.translationX > swipeThreshold) {
-            runOnJS(animateSwipe)('right');
-          } else if (e.translationX < -swipeThreshold) {
-            runOnJS(animateSwipe)('left');
-          } else {
-            translateX.value = withSpring(0, {
-              stiffness: 300,
-              damping: 28,
-              mass: 0.8,
-            });
-          }
-        })
-        .onFinalize(() => {
-          runOnJS(setIsDragging)(false);
-        })
-    : Gesture.Pan()
+  const panGesture = useMemo(() => {
+    const gesture = Gesture.Pan();
+
+    if (Platform.OS === 'web') {
+      gesture.onBegin(() => {
+        runOnJS(setIsDragging)(true);
+      });
+    } else {
+      gesture
         .activeOffsetX([-20, 20])
         .failOffsetY([-10, 10])
         .onStart(() => {
           runOnJS(setIsDragging)(true);
-        })
-        .onUpdate((e) => {
-          translateX.value = e.translationX;
-        })
-        .onEnd((e) => {
-          runOnJS(setIsDragging)(false);
-          if (e.translationX > swipeThreshold) {
-            runOnJS(animateSwipe)('right');
-          } else if (e.translationX < -swipeThreshold) {
-            runOnJS(animateSwipe)('left');
-          } else {
-            translateX.value = withSpring(0, {
-              stiffness: 300,
-              damping: 28,
-              mass: 0.8,
-            });
-          }
-        })
-        .onFinalize(() => {
-          runOnJS(setIsDragging)(false);
         });
+    }
+
+    return gesture
+      .onUpdate((e) => {
+        translateX.value = e.translationX;
+      })
+      .onEnd((e) => {
+        runOnJS(setIsDragging)(false);
+        if (e.translationX > swipeThreshold) {
+          runOnJS(animateSwipe)('right');
+        } else if (e.translationX < -swipeThreshold) {
+          runOnJS(animateSwipe)('left');
+        } else {
+          translateX.value = withSpring(0, {
+            stiffness: 300,
+            damping: 28,
+            mass: 0.8,
+          });
+        }
+      })
+      .onFinalize(() => {
+        runOnJS(setIsDragging)(false);
+      });
+  }, [animateSwipe, swipeThreshold, translateX]);
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({
     opacity: cardOpacity.value,

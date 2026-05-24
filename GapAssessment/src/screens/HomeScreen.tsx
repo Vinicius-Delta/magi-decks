@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
+  cancelAnimation,
   useSharedValue,
   useAnimatedStyle,
   withTiming,
@@ -18,6 +19,7 @@ import Animated, {
   withSequence,
   withRepeat,
   interpolate,
+  interpolateColor,
   Extrapolation,
   Easing,
   runOnJS,
@@ -26,10 +28,10 @@ import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { HomeScreenProps } from '../navigation/types';
-import { getDecks, getDeckById } from '../data/decks';
+import { getDecks } from '../data/decks';
 import type { DeckState } from '../types';
-import { loadDeckState, markDeckStarted } from '../storage/deckStorage';
-import { recordStart, recordCrossDeckEngagement, loadMetrics } from '../storage/metricsStorage';
+import { loadDeckStates, markDeckStarted } from '../storage/deckStorage';
+import { recordDeckEntry } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { WEB_APP_FOREGROUND_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, getScreenFrameStyle, useTopOffsetStyle } from '../theme/layout';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
@@ -56,66 +58,6 @@ import { useLocale } from '../i18n/LocaleContext';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
-
-type RgbaColor = { red: number; green: number; blue: number; alpha: number };
-
-function parseColor(color: string): RgbaColor | null {
-  const normalized = color.trim();
-
-  if (normalized.startsWith('#')) {
-    const hex = normalized.slice(1);
-    const expanded =
-      hex.length === 3
-        ? hex
-            .split('')
-            .map((char) => `${char}${char}`)
-            .join('')
-        : hex;
-
-    if (expanded.length !== 6) {
-      return null;
-    }
-
-    return {
-      red: Number.parseInt(expanded.slice(0, 2), 16),
-      green: Number.parseInt(expanded.slice(2, 4), 16),
-      blue: Number.parseInt(expanded.slice(4, 6), 16),
-      alpha: 1,
-    };
-  }
-
-  const match = normalized.match(
-    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+)\s*)?\)$/
-  );
-
-  if (!match) {
-    return null;
-  }
-
-  return {
-    red: Number.parseInt(match[1], 10),
-    green: Number.parseInt(match[2], 10),
-    blue: Number.parseInt(match[3], 10),
-    alpha: match[4] ? Number.parseFloat(match[4]) : 1,
-  };
-}
-
-function mixColors(start: string, end: string, progress: number) {
-  const from = parseColor(start);
-  const to = parseColor(end);
-
-  if (!from || !to) {
-    return progress < 0.5 ? start : end;
-  }
-
-  const clamped = Math.max(0, Math.min(1, progress));
-  const red = Math.round(from.red + (to.red - from.red) * clamped);
-  const green = Math.round(from.green + (to.green - from.green) * clamped);
-  const blue = Math.round(from.blue + (to.blue - from.blue) * clamped);
-  const alpha = from.alpha + (to.alpha - from.alpha) * clamped;
-
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-}
 
 function compressProgress(progress: number, start: number, end: number) {
   if (end <= start) {
@@ -158,8 +100,8 @@ function useHomeCardSwipeFeedbackStyles(
         { translateY: interpolate(progress, [0, 1], [9, 0], Extrapolation.CLAMP) },
         { scale: interpolate(progress, [0, 1], [0.94, 1.06], Extrapolation.CLAMP) },
       ],
-      borderColor: mixColors(idleHintBorderColor, armedHintBorderColor, visualProgress),
-      backgroundColor: mixColors(idleHintBackgroundColor, armedHintBackgroundColor, visualProgress),
+      borderColor: interpolateColor(visualProgress, [0, 1], [idleHintBorderColor, armedHintBorderColor]),
+      backgroundColor: interpolateColor(visualProgress, [0, 1], [idleHintBackgroundColor, armedHintBackgroundColor]),
       shadowColor: accent,
       shadowOpacity: interpolate(visualProgress, [0, 1], [0.03, 0.22], Extrapolation.CLAMP),
       shadowRadius: interpolate(visualProgress, [0, 1], [6, 15], Extrapolation.CLAMP),
@@ -173,7 +115,7 @@ function useHomeCardSwipeFeedbackStyles(
     return {
       opacity: 1 - visualProgress,
       transform: [{ translateY: interpolate(progress, [0, 1], [0, -1], Extrapolation.CLAMP) }],
-      color: mixColors(withAlpha(accent, 0.24), COLORS.textSecondary, visualProgress),
+      color: interpolateColor(visualProgress, [0, 1], [withAlpha(accent, 0.24), COLORS.textSecondary]),
     };
   });
 
@@ -184,7 +126,7 @@ function useHomeCardSwipeFeedbackStyles(
     return {
       opacity: visualProgress,
       transform: [{ translateY: interpolate(progress, [0, 1], [6, 0], Extrapolation.CLAMP) }],
-      color: mixColors(COLORS.textSecondary, withAlpha(accent, 1), visualProgress),
+      color: interpolateColor(visualProgress, [0, 1], [COLORS.textSecondary, withAlpha(accent, 1)]),
     };
   });
 
@@ -454,11 +396,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
+  const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
     let completedCount = 0;
 
-    const deckSummaries = getDecks(locale).map((deck) => {
+    const deckSummaries = decks.map((deck) => {
       const answered = Object.keys(deckStates[deck.id]?.answers ?? {}).length;
       const total = deck.cards.length;
       const completed = answered >= total;
@@ -479,10 +422,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     return {
       answeredTotal,
       completedCount,
-      totalDecks: getDecks(locale).length,
+      totalDecks: decks.length,
       deckSummaries,
     };
-  }, [deckStates]);
+  }, [deckStates, decks]);
+  const deckSummaryById = useMemo(
+    () => Object.fromEntries(deckProgress.deckSummaries.map((summary) => [summary.deck.id, summary])),
+    [deckProgress.deckSummaries]
+  );
   const showFirstRunHelper =
     route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
   const screenOpacity = useSharedValue(1);
@@ -498,8 +445,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const hasConsumedFirstRunEntry = useRef(false);
   const menuOverlayFrameRef = useRef<View | null>(null);
   const menuPanelRef = useRef<View | null>(null);
-  const cardEnterDelayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
+  const isNavigatingRef = useRef(false);
+  const deckSummaryByIdRef = useRef(deckSummaryById);
   const cardEnterProgress = useSharedValue(0);
   const card1Breath = useSharedValue(0);
   const card2Motion = useSharedValue(0);
@@ -525,6 +473,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [card1SwipeStage, setCard1SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card2SwipeStage, setCard2SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card3SwipeStage, setCard3SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
+
+  useEffect(() => {
+    isNavigatingRef.current = isNavigating;
+  }, [isNavigating]);
+
+  useEffect(() => {
+    deckSummaryByIdRef.current = deckSummaryById;
+  }, [deckSummaryById]);
+
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
@@ -540,31 +497,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     setLoadError(null);
 
     try {
-      const deckEntries = await Promise.all(
-        getDecks(locale).map(async (deck) => {
-          const state = await loadDeckState(deck.id);
-
-          return {
-            deckId: deck.id,
-            state,
-          };
-        })
-      );
-
-      const states = Object.fromEntries(
-        deckEntries
-          .filter((entry): entry is typeof entry & { state: DeckState } => !!entry.state)
-          .map((entry) => [entry.deckId, entry.state])
-      );
-
-      setDeckStates(states);
+      setDeckStates(await loadDeckStates(decks.map((deck) => deck.id)));
     } catch (error) {
       console.error('Failed to load home screen state:', error);
       setLoadError(t('home.error.loadFailed'));
     } finally {
       setIsLoading(false);
     }
-  }, [locale, t]);
+  }, [decks, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -656,21 +596,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ])
   );
 
-  const getProgress = useCallback((deckId: string) => {
-    const deck = getDeckById(deckId);
-    const total = deck?.cards.length ?? 0;
-    const answered = Object.keys(deckStates[deckId]?.answers ?? {}).length;
-
-    return { answered, total };
-  }, [deckStates]);
-
-  const isCompleted = useCallback((deckId: string) => {
-    const deck = getDeckById(deckId);
-    if (!deck) return false;
-
-    return Object.keys(deckStates[deckId]?.answers ?? {}).length >= deck.cards.length;
-  }, [deckStates]);
-
   const blockCardPress = useCallback((index: number) => {
     cardPressBlockedUntilRef.current[index] = Date.now() + 180;
   }, []);
@@ -695,49 +620,72 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     },
     []
   );
+  const resetNavigatingState = useCallback(() => {
+    isNavigatingRef.current = false;
+    setIsNavigating(false);
+  }, []);
 
   const handleDeckPress = useCallback(
-    async (deckId: string, index: number, skipPressBlock = false) => {
-      if (isNavigating) return;
+    async (deckId: string, index: number) => {
+      try {
+        await markDeckStarted(deckId);
+        const deckSummary = deckSummaryByIdRef.current[deckId];
+        const hasCompletedOtherDeck = Object.values(deckSummaryByIdRef.current).some(
+          (summary) => summary.deck.id !== deckId && summary.completed
+        );
+        await recordDeckEntry(deckId, hasCompletedOtherDeck);
+        navigation.navigate('Card', { deckId });
+      } catch (error) {
+        console.error('Failed to handle deck press:', error);
+        setLoadError(t('home.error.openDeck'));
+        const scale = index === 0 ? card1PressScale : index === 1 ? card2PressScale : card3PressScale;
+        const opacity = index === 0 ? card1PressOpacity : index === 1 ? card2PressOpacity : card3PressOpacity;
+        scale.value = withSpring(1, { stiffness: 300, damping: 28 });
+        opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
+        resetNavigatingState();
+      }
+    },
+    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, navigation, resetNavigatingState, t]
+  );
+
+  const startDeckPress = useCallback(
+    (deckId: string, index: number, skipPressBlock = false) => {
+      if (isNavigatingRef.current) {
+        return;
+      }
+
       if (!skipPressBlock && (cardPressBlockedUntilRef.current[index] ?? 0) > Date.now()) {
         return;
       }
-      setIsNavigating(true);
 
-      if (isCompleted(deckId)) {
+      setIsNavigating(true);
+      isNavigatingRef.current = true;
+
+      const deckSummary = deckSummaryByIdRef.current[deckId];
+      if (deckSummary?.completed) {
         navigation.navigate('Review', { deckId });
+        resetNavigatingState();
         return;
       }
 
       const scale = index === 0 ? card1PressScale : index === 1 ? card2PressScale : card3PressScale;
       const opacity = index === 0 ? card1PressOpacity : index === 1 ? card2PressOpacity : card3PressOpacity;
 
-      if (!isReducedMotion) {
-        scale.value = withTiming(0.972, { duration: 170, easing: BREATH_EASE });
-        opacity.value = withTiming(0.88, { duration: 170, easing: BREATH_EASE });
+      if (isReducedMotion) {
+        handleDeckPress(deckId, index);
+        return;
       }
 
-      setTimeout(async () => {
-        try {
-          await markDeckStarted(deckId);
-          const metrics = await loadMetrics();
-
-          if (getDecks(locale).some((deck) => deck.id !== deckId && metrics.deckCompletions[deck.id] > 0)) {
-            await recordCrossDeckEngagement();
-          }
-
-          await recordStart(deckId);
-          navigation.navigate('Card', { deckId });
-        } catch (error) {
-          console.error('Failed to handle deck press:', error);
-          setLoadError(t('home.error.openDeck'));
-          scale.value = withSpring(1, { stiffness: 300, damping: 28 });
-          opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
-          setIsNavigating(false);
+      scale.value = withTiming(0.972, { duration: 180, easing: BREATH_EASE });
+      opacity.value = withTiming(
+        0.88,
+        { duration: 180, easing: BREATH_EASE },
+        () => {
+          runOnJS(handleDeckPress)(deckId, index);
         }
-      }, isReducedMotion ? 0 : 180);
+      );
     },
-    [isCompleted, isNavigating, isReducedMotion, navigation, card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale]
+    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, handleDeckPress, isReducedMotion, navigation, resetNavigatingState]
   );
 
   const scrollContentStyle = React.useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
@@ -815,16 +763,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   }, [isMenuOpen, menuPanelShiftX, windowWidth]);
 
   useEffect(() => {
-    return () => {
-      if (cardEnterDelayTimeoutRef.current) {
-        clearTimeout(cardEnterDelayTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
       hasLoadedOnce.current = true;
+      cancelAnimation(cardEnterProgress);
 
       if (isReducedMotion) {
         headerEnterProgress.value = 1;
@@ -856,16 +797,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             : 820;
 
         cardEnterProgress.value = 0;
-        if (cardEnterDelayTimeoutRef.current) {
-          clearTimeout(cardEnterDelayTimeoutRef.current);
-        }
-        cardEnterDelayTimeoutRef.current = setTimeout(() => {
-          cardEnterProgress.value = withTiming(1, {
+        cardEnterProgress.value = withDelay(
+          cardEnterDelay,
+          withTiming(1, {
             duration: cardEnterDuration,
             easing: BREATH_EASE,
-          });
-          cardEnterDelayTimeoutRef.current = null;
-        }, cardEnterDelay);
+          })
+        );
       }
     }
   }, [cardEnterProgress, isLoading, isReducedMotion, loadError, route.params?.entry]);
@@ -1006,7 +944,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           dragX.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
           dragY.value = withSpring(0, { stiffness: 260, damping: 24, mass: 0.9 });
           runOnJS(updateCardSwipeStage)(index, 'idle');
-          runOnJS(handleDeckPress)(deckId, index, true);
+          runOnJS(startDeckPress)(deckId, index, true);
           return;
         }
 
@@ -1027,9 +965,18 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       });
   };
 
-  const card1Gesture = createCardPanGesture(0, getDecks(locale)[0].id, card1DragX, card1DragY, card1DragActive, card1DragMoved);
-  const card2Gesture = createCardPanGesture(1, getDecks(locale)[1].id, card2DragX, card2DragY, card2DragActive, card2DragMoved);
-  const card3Gesture = createCardPanGesture(2, getDecks(locale)[2].id, card3DragX, card3DragY, card3DragActive, card3DragMoved);
+  const card1Gesture = useMemo(
+    () => createCardPanGesture(0, decks[0].id, card1DragX, card1DragY, card1DragActive, card1DragMoved),
+    [blockCardPress, card1DragActive, card1DragMoved, card1DragX, card1DragY, clearCardPressBlock, decks, homeCardSwipeThreshold, startDeckPress, updateCardSwipeStage]
+  );
+  const card2Gesture = useMemo(
+    () => createCardPanGesture(1, decks[1].id, card2DragX, card2DragY, card2DragActive, card2DragMoved),
+    [blockCardPress, card2DragActive, card2DragMoved, card2DragX, card2DragY, clearCardPressBlock, decks, homeCardSwipeThreshold, startDeckPress, updateCardSwipeStage]
+  );
+  const card3Gesture = useMemo(
+    () => createCardPanGesture(2, decks[2].id, card3DragX, card3DragY, card3DragActive, card3DragMoved),
+    [blockCardPress, card3DragActive, card3DragMoved, card3DragX, card3DragY, clearCardPressBlock, decks, homeCardSwipeThreshold, startDeckPress, updateCardSwipeStage]
+  );
 
   const card1GradientStyle = useAnimatedStyle(() => ({
     opacity: interpolate(cardEnterProgress.value, [0, 0.50], [0, 1], Extrapolation.CLAMP) *
@@ -1212,7 +1159,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       card3DragY.value = 0;
       card3DragActive.value = 0;
       card3DragMoved.value = 0;
-      setIsNavigating(false);
+      resetNavigatingState();
       setIsMenuOpen(false);
     }, [
       card1DragActive,
@@ -1233,6 +1180,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       card3DragMoved,
       card3PressOpacity,
       card3PressScale,
+      resetNavigatingState,
     ])
   );
 
@@ -1367,9 +1315,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
             </View>
           ) : null}
-          {getDecks(locale).map((deck, index) => {
-            const progress = getProgress(deck.id);
-            const completed = isCompleted(deck.id);
+          {deckProgress.deckSummaries.map((summary, index) => {
+            const { deck, answered, total, completed } = summary;
             const cardTheme =
               HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
             const cardGradientRecipe =
@@ -1378,13 +1325,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
             const actionLabel = completed
               ? t('home.card.review')
-              : progress.answered === 0
+              : answered === 0
                 ? t('home.card.start')
                 : t('home.card.continue');
             const statusLabel =
               completed
                 ? t('home.card.statusReview')
-                : progress.answered === 0
+                : answered === 0
                   ? t('home.card.statusNew')
                   : null;
             const isDebugCard = showCardAnimationDebug;
@@ -1447,14 +1394,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       showCardAnimationDebug && styles.deckCardDebug,
                       pressed && styles.deckMainPressed,
                     ]}
-                    onPress={() => handleDeckPress(deck.id, index)}
+                    onPress={() => startDeckPress(deck.id, index)}
                     disabled={isNavigating}
                     hitSlop={12}
                     accessibilityRole="button"
                     accessibilityLabel={`${actionLabel} deck ${deck.title}`}
                     accessibilityHint={completed
-                      ? `${progress.answered} de ${progress.total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
-                      : `${progress.answered} de ${progress.total} itens checados neste deck.`}
+                      ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
+                      : `${answered} de ${total} itens checados neste deck.`}
                   >
                     <Animated.View
                       pointerEvents="none"
@@ -1526,7 +1473,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                             ]}
                           >
                             <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
-                              {`${progress.answered}/${progress.total}`}
+                              {`${answered}/${total}`}
                             </Text>
                           </View>
                           <View style={styles.deckTopRight}>

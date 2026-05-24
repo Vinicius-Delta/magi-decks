@@ -11,11 +11,27 @@ function createDefaultMetrics(): AppMetrics {
   };
 }
 
+async function saveMetrics(metrics: AppMetrics): Promise<void> {
+  try {
+    await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(metrics));
+  } catch (error) {
+    console.error('Failed to save metrics:', error);
+    throw error;
+  }
+}
+
+async function updateMetrics(updater: (metrics: AppMetrics) => void): Promise<AppMetrics> {
+  const metrics = await loadMetrics();
+  updater(metrics);
+  await saveMetrics(metrics);
+  return metrics;
+}
+
 export async function recordStart(deckId: string): Promise<void> {
   try {
-    const metrics = await loadMetrics();
-    metrics.deckStarts[deckId] = (metrics.deckStarts[deckId] || 0) + 1;
-    await saveMetrics(metrics);
+    await updateMetrics((metrics) => {
+      metrics.deckStarts[deckId] = (metrics.deckStarts[deckId] || 0) + 1;
+    });
   } catch (error) {
     console.error('Failed to record deck start:', error);
   }
@@ -23,9 +39,9 @@ export async function recordStart(deckId: string): Promise<void> {
 
 export async function recordCompletion(deckId: string): Promise<void> {
   try {
-    const metrics = await loadMetrics();
-    metrics.deckCompletions[deckId] = (metrics.deckCompletions[deckId] || 0) + 1;
-    await saveMetrics(metrics);
+    await updateMetrics((metrics) => {
+      metrics.deckCompletions[deckId] = (metrics.deckCompletions[deckId] || 0) + 1;
+    });
   } catch (error) {
     console.error('Failed to record deck completion:', error);
   }
@@ -33,11 +49,24 @@ export async function recordCompletion(deckId: string): Promise<void> {
 
 export async function recordCrossDeckEngagement(): Promise<void> {
   try {
-    const metrics = await loadMetrics();
-    metrics.crossDeckEngagements += 1;
-    await saveMetrics(metrics);
+    await updateMetrics((metrics) => {
+      metrics.crossDeckEngagements += 1;
+    });
   } catch (error) {
     console.error('Failed to record cross-deck engagement:', error);
+  }
+}
+
+export async function recordDeckEntry(deckId: string, hasCompletedOtherDeck: boolean): Promise<void> {
+  try {
+    await updateMetrics((metrics) => {
+      metrics.deckStarts[deckId] = (metrics.deckStarts[deckId] || 0) + 1;
+      if (hasCompletedOtherDeck) {
+        metrics.crossDeckEngagements += 1;
+      }
+    });
+  } catch (error) {
+    console.error('Failed to record deck entry:', error);
   }
 }
 
@@ -49,15 +78,6 @@ export async function loadMetrics(): Promise<AppMetrics> {
   } catch (error) {
     console.error('Failed to load metrics:', error);
     return createDefaultMetrics();
-  }
-}
-
-export async function saveMetrics(metrics: AppMetrics): Promise<void> {
-  try {
-    await AsyncStorage.setItem(METRICS_KEY, JSON.stringify(metrics));
-  } catch (error) {
-    console.error('Failed to save metrics:', error);
-    throw error;
   }
 }
 

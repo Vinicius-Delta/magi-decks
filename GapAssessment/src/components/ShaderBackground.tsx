@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, withAlpha } from '../theme/tokens';
 
-export function ShaderBackground() {
+export const ShaderBackground = React.memo(function ShaderBackground() {
   return (
     <View pointerEvents="none" style={styles.container}>
       <LinearGradient
@@ -52,7 +52,7 @@ export function ShaderBackground() {
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

@@ -209,6 +209,7 @@ jest.mock('react-native-reanimated', () => {
     runOnJS: (fn: (...args: unknown[]) => unknown) => fn,
     useSharedValue: (initial: number) => React.useRef({ value: initial }).current,
     useAnimatedStyle: (updater: () => unknown) => updater(),
+    cancelAnimation: jest.fn(),
     withSpring: (
       value: number,
       _config?: unknown,
@@ -248,6 +249,14 @@ jest.mock('react-native-reanimated', () => {
       return value;
     },
     interpolate: interpolateValue,
+    interpolateColor: (
+      value: number,
+      inputRange: number[],
+      outputRange: string[]
+    ) => {
+      const midpoint = (inputRange[0] + inputRange[inputRange.length - 1]) / 2;
+      return value >= midpoint ? outputRange[outputRange.length - 1] : outputRange[0];
+    },
   };
 });
 

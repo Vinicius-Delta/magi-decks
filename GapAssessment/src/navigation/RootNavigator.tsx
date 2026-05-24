@@ -8,6 +8,16 @@ import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+const defaultScreenOptions = {
+  headerShown: false,
+  animation: 'slide_from_right' as const,
+  animationDuration: 260,
+  animationMatchesGesture: true,
+  gestureEnabled: true,
+  fullScreenGestureEnabled: true,
+  contentStyle: { backgroundColor: 'transparent' },
+};
+
 type RootNavigatorProps = {
   initialRouteName?: keyof RootStackParamList;
 };
@@ -16,15 +26,7 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-        animationDuration: 260,
-        animationMatchesGesture: true,
-        gestureEnabled: true,
-        fullScreenGestureEnabled: true,
-        contentStyle: { backgroundColor: 'transparent' },
-      }}
+      screenOptions={defaultScreenOptions}
     >
       <Stack.Screen
         name="Onboarding"

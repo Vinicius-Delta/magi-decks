@@ -9,6 +9,9 @@ import { CardScreen } from '../CardScreen';
 import { ReviewScreen } from '../ReviewScreen';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { getDeckById } from '../../data/decks';
+import * as LocaleContextModule from '../../i18n/LocaleContext';
+import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
+import { translations } from '../../i18n/translations';
 import {
   getArchivedResult,
   initDeckState,
@@ -417,7 +420,7 @@ describe('critical app flow', () => {
 
   it('keeps the current card visible when undo fails and shows the error inline', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    jest.spyOn(require('../../storage/deckStorage'), 'deleteResponse').mockRejectedValueOnce(new Error('boom'));
+    jest.spyOn(require('../../storage/deckStorage'), 'deleteResponseAndReturnState').mockRejectedValueOnce(new Error('boom'));
 
     const { getByLabelText, getByText } = render(<FlowHarness />);
 
@@ -554,6 +557,39 @@ describe('critical app flow', () => {
       deckCompletions: { portfolio: 1 },
       crossDeckEngagements: 1,
     });
+  });
+
+  it('switches the home screen locale without changing the flow', async () => {
+    let locale: Locale = DEFAULT_LOCALE;
+    const setLocale = jest.fn(async (nextLocale: Locale) => {
+      locale = nextLocale;
+    });
+    const t = (key: string, params?: Record<string, string | number>) => {
+      const template = translations[locale][key] ?? translations[DEFAULT_LOCALE][key] ?? key;
+      return template.replace(/\{(\w+)\}/g, (_, token) => {
+        const value = params?.[token];
+        return value !== undefined ? String(value) : `{${token}}`;
+      });
+    };
+
+    jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => ({
+      locale,
+      setLocale,
+      t,
+    }));
+
+    const screen = render(<FlowHarness />);
+    const { getByTestId, getByText, rerender } = screen;
+
+    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+
+    await waitFor(() => expect(getByText('English')).toBeTruthy());
+    fireEvent.press(getByText('English'));
+    await act(async () => {});
+    rerender(<FlowHarness />);
+
+    await waitFor(() => expect(getByText('Diagnostic decks')).toBeTruthy());
   });
 
   it('starts an untouched deck when the user right-swipes the home card', async () => {

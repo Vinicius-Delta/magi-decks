@@ -2,12 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   archiveResult,
+  deleteResponseAndReturnState,
   deleteResponse,
   getArchivedResult,
   initDeckState,
   loadDeckState,
+  loadDeckStates,
   markDeckCompleted,
   markDeckStarted,
+  saveResponseAndReturnState,
   saveResponse,
 } from '../deckStorage';
 
@@ -61,6 +64,66 @@ describe('deckStorage', () => {
       startedAt: null,
       completedAt: null,
       archivedAt: null,
+    });
+  });
+
+  it('loads multiple deck states in one read path', async () => {
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+
+    await expect(loadDeckStates(['curriculo', 'portfolio', 'linkedin'])).resolves.toEqual({
+      curriculo: {
+        deckId: 'curriculo',
+        answers: {},
+        startedAt: null,
+        completedAt: null,
+        archivedAt: null,
+      },
+      portfolio: {
+        deckId: 'portfolio',
+        answers: {},
+        startedAt: null,
+        completedAt: null,
+        archivedAt: null,
+      },
+    });
+  });
+
+  it('returns updated state from single-pass save and delete helpers', async () => {
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValueOnce(1700000000000)
+      .mockReturnValueOnce(1700000000100);
+
+    await initDeckState('curriculo');
+
+    await expect(saveResponseAndReturnState('curriculo', 'card-1', 'ja-fiz')).resolves.toEqual({
+      deckId: 'curriculo',
+      answers: {
+        'card-1': {
+          cardId: 'card-1',
+          response: 'ja-fiz',
+          timestamp: 1700000000000,
+        },
+      },
+      startedAt: null,
+      completedAt: null,
+      archivedAt: null,
+    });
+
+    await expect(deleteResponseAndReturnState('curriculo', 'card-1')).resolves.toEqual({
+      deletedAnswer: {
+        cardId: 'card-1',
+        response: 'ja-fiz',
+        timestamp: 1700000000000,
+      },
+      state: {
+        deckId: 'curriculo',
+        answers: {},
+        startedAt: null,
+        completedAt: null,
+        archivedAt: null,
+      },
     });
   });
 
