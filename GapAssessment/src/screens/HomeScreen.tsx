@@ -1605,20 +1605,22 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   >
                     <Animated.View style={[styles.deckSwipeHintPill, cardSwipeFeedbackStyles.hintStyle]}>
                       <Animated.View style={styles.deckSwipeHintStack}>
-                        <Animated.Text
+                        <Animated.View
                           testID={`home-swipe-hint-label-idle-${deck.id}`}
-                          numberOfLines={2}
-                          style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.idleLabelStyle]}
+                          style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.idleLabelStyle]}
                         >
-                          {t('home.card.swipe.idle')}
-                        </Animated.Text>
-                        <Animated.Text
+                          <Text numberOfLines={1} style={styles.deckSwipeHintText}>
+                            {t('home.card.swipe.idle')}
+                          </Text>
+                        </Animated.View>
+                        <Animated.View
                           testID={`home-swipe-hint-label-armed-${deck.id}`}
-                          numberOfLines={2}
-                          style={[styles.deckSwipeHintText, cardSwipeFeedbackStyles.armedLabelStyle]}
+                          style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.armedLabelStyle]}
                         >
-                          {t('home.card.swipe.armed')}
-                        </Animated.Text>
+                          <Text numberOfLines={1} style={styles.deckSwipeHintText}>
+                            {t('home.card.swipe.armed')}
+                          </Text>
+                        </Animated.View>
                       </Animated.View>
                     </Animated.View>
                   </Animated.View>
@@ -2095,15 +2097,20 @@ const styles = StyleSheet.create({
   },
   deckSwipeHintStack: {
     position: 'relative',
-    alignSelf: 'stretch',
+    alignSelf: 'center',
+    width: '100%',
     minHeight: 28,
   },
-  deckSwipeHintText: {
+  deckSwipeHintLabelLayer: {
     position: 'absolute',
-    left: 0,
+    top: 0,
     right: 0,
-    top: '50%',
-    transform: [{ translateY: -7 }],
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deckSwipeHintText: {
     textAlign: 'center',
     fontSize: 12,
     lineHeight: 14,
@@ -2111,6 +2118,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     letterSpacing: 0.4,
     color: COLORS.ink,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
   deckSwipeHintArmedText: {
     letterSpacing: 0.4,
