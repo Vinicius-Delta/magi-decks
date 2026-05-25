@@ -38,7 +38,7 @@ describe('bilingual deck content parity', () => {
   it('getDecks returns en content for en locale', () => {
     const enDecks = getDecks('en');
     const enDeck = enDecks.find((d) => d.id === 'curriculo');
-    expect(enDeck?.title).toBe('Resume');
+    expect(enDeck).toEqual(generatedDecksEn.find((d) => d.id === 'curriculo'));
   });
 
   it('getDeckById returns deck for both locales', () => {

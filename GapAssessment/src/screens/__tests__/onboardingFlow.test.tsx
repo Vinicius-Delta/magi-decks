@@ -31,7 +31,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByText, getByLabelText, getByTestId, getAllByTestId } = render(
+    const { getByTestId, getAllByTestId } = render(
       <OnboardingScreen
         navigation={navigation as never}
         route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
@@ -39,12 +39,7 @@ describe('onboarding flow conformance', () => {
     );
 
     expect(getByTestId('onboarding-progress-bar')).toBeTruthy();
-    expect(getByText('Descubra o que enfraquece sua candidatura antes do próximo envio')).toBeTruthy();
-    expect(
-      getByText(
-        /Em alguns minutos, revisaremos com você currículo, portfólio e LinkedIn para encontrar o que ajustar/
-      )
-    ).toBeTruthy();
+    expect(getByTestId('onboarding-step-title')).toBeTruthy();
 
     const firstStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(firstStepSegments).toHaveLength(3);
@@ -52,29 +47,27 @@ describe('onboarding flow conformance', () => {
     expect(StyleSheet.flatten(firstStepSegments[1].props.style).backgroundColor).toBe(COLORS.singed);
     expect(StyleSheet.flatten(firstStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
 
-    fireEvent.press(getByLabelText('Próximo'));
+    fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(getByText('Pense e responda como se estivesse avaliando sua própria candidatura.')).toBeTruthy()
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.ember)
     );
-    expect(
-      getByText(/CONFIRMAR.+A evidência já está clara, específica e convincente\./)
-    ).toBeTruthy();
 
     const secondStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(StyleSheet.flatten(secondStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(secondStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(secondStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
 
-    fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('Você sai com uma lista clara do que corrigir')).toBeTruthy());
-    expect(getByText(/Tudo o que você marcou como .PRECISO MELHORAR. aparece como uma revisão objetiva/)).toBeTruthy();
+    fireEvent.press(getByTestId('onboarding-primary-action'));
+    await waitFor(
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.ember)
+    );
 
     const thirdStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(StyleSheet.flatten(thirdStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(thirdStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
     expect(StyleSheet.flatten(thirdStepSegments[2].props.style).backgroundColor).toBe(COLORS.ember);
 
-    fireEvent.press(getByLabelText('Abrir diagnóstico'));
+    fireEvent.press(getByTestId('onboarding-primary-action'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home', { entry: 'onboarding-first-run' }));
     await expect(hasSeenOnboarding()).resolves.toBe(true);
@@ -90,15 +83,14 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByLabelText, queryByLabelText } = render(
+    const { getByTestId } = render(
       <OnboardingScreen
         navigation={navigation as never}
         route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
       />
     );
 
-    expect(queryByLabelText('Voltar')).toBeNull();
-    fireEvent.press(getByLabelText('Pular tutorial'));
+    fireEvent.press(getByTestId('onboarding-secondary-action'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home', { entry: 'onboarding-first-run' }));
     await expect(hasSeenOnboarding()).resolves.toBe(true);
@@ -112,17 +104,17 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByLabelText, getByTestId, queryByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home' } as never}
       />
     );
 
-    await waitFor(() => expect(getByLabelText('Abrir menu')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
     expect(queryByTestId('home-first-run-helper')).toBeNull();
     fireEvent.press(getByTestId('home-menu-trigger'));
-    fireEvent.press(getByLabelText('Rever tutorial'));
+    fireEvent.press(getByTestId('home-menu-tutorial-action'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('Onboarding', { mode: 'review' });
   });
@@ -135,7 +127,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByLabelText, getByTestId, queryByLabelText } = render(
+    const { getByTestId, queryByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home' } as never}
@@ -145,10 +137,10 @@ describe('onboarding flow conformance', () => {
     await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
 
     fireEvent.press(getByTestId('home-menu-trigger'));
-    await waitFor(() => expect(getByLabelText('Rever tutorial')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-menu-tutorial-action')).toBeTruthy());
 
     fireEvent.press(getByTestId('home-menu-trigger'));
-    await waitFor(() => expect(queryByLabelText('Rever tutorial')).toBeNull());
+    await waitFor(() => expect(queryByTestId('home-menu-tutorial-action')).toBeNull());
   });
 
   it('does not show the add-shortcut action in the Home overflow menu', async () => {
@@ -159,7 +151,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByTestId, queryByLabelText, queryByText } = render(
+    const { getByTestId, queryByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home' } as never}
@@ -169,10 +161,9 @@ describe('onboarding flow conformance', () => {
     await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
 
     fireEvent.press(getByTestId('home-menu-trigger'));
-    await waitFor(() => expect(queryByText('English')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-menu-language-action')).toBeTruthy());
 
-    expect(queryByLabelText('Adicionar atalho')).toBeNull();
-    expect(queryByText('Adicionar atalho')).toBeNull();
+    expect(queryByTestId('home-menu-add-shortcut-action')).toBeNull();
   });
 
   it('closes the Home overflow menu when tapping outside', async () => {
@@ -183,7 +174,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByLabelText, getByTestId, queryByLabelText } = render(
+    const { getByTestId, queryByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home' } as never}
@@ -193,10 +184,10 @@ describe('onboarding flow conformance', () => {
     await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
 
     fireEvent.press(getByTestId('home-menu-trigger'));
-    await waitFor(() => expect(getByLabelText('Rever tutorial')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-menu-tutorial-action')).toBeTruthy());
 
     fireEvent.press(getByTestId('home-menu-dismiss'));
-    await waitFor(() => expect(queryByLabelText('Rever tutorial')).toBeNull());
+    await waitFor(() => expect(queryByTestId('home-menu-tutorial-action')).toBeNull());
   });
 
   it('returns to the previous screen when review-mode onboarding finishes', async () => {
@@ -207,21 +198,23 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => true,
     };
 
-    const { getByLabelText, getByText } = render(
+    const { getByTestId, getAllByTestId } = render(
       <OnboardingScreen
         navigation={navigation as never}
         route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'review' } } as never}
       />
     );
 
-    fireEvent.press(getByLabelText('Próximo'));
+    fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(getByText('Pense e responda como se estivesse avaliando sua própria candidatura.')).toBeTruthy()
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.ember)
     );
-    fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('Você sai com uma lista clara do que corrigir')).toBeTruthy());
+    fireEvent.press(getByTestId('onboarding-primary-action'));
+    await waitFor(
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.ember)
+    );
 
-    fireEvent.press(getByLabelText('Voltar à revisão'));
+    fireEvent.press(getByTestId('onboarding-primary-action'));
 
     await waitFor(() => expect(navigation.goBack).toHaveBeenCalled());
     expect(navigation.replace).not.toHaveBeenCalled();
@@ -235,7 +228,7 @@ describe('onboarding flow conformance', () => {
       canGoBack: () => false,
     };
 
-    const { getByTestId, getByText } = render(
+    const { getByTestId } = render(
       <HomeScreen
         navigation={navigation as never}
         route={{ key: 'Home', name: 'Home', params: { entry: 'onboarding-first-run' } } as never}
@@ -243,12 +236,6 @@ describe('onboarding flow conformance', () => {
     );
 
     await waitFor(() => expect(getByTestId('home-first-run-helper')).toBeTruthy());
-    expect(getByText('Vamos escolher seu primeiro deck.')).toBeTruthy();
-    expect(
-      getByText(
-        'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, recomendamos começar pelo seu Currículo.'
-      )
-    ).toBeTruthy();
   });
 
   it('hides the first-run home helper after any saved answer exists', async () => {

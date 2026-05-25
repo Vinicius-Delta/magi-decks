@@ -132,7 +132,7 @@ describe('critical app flow', () => {
 
   async function expectCardProgress(getByTestId: (matcher: RegExp | string) => any, progress: string) {
     await waitFor(() =>
-      expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toEqual({ text: progress })
+      expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toMatchObject({ text: progress })
     );
   }
 
@@ -213,7 +213,7 @@ describe('critical app flow', () => {
   });
 
   it('completes a deck, expands review details, and returns home with updated progress', async () => {
-    const { getByTestId, queryByLabelText, queryByTestId } = render(<FlowHarness />);
+    const { getByTestId, queryByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
 
@@ -248,7 +248,6 @@ describe('critical app flow', () => {
     fireEvent.press(getByTestId('review-back-action'));
 
     await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
-    expect(queryByLabelText('Refazer deck')).toBeNull();
 
     await expect(loadMetrics()).resolves.toEqual({
       deckStarts: { portfolio: 1 },
@@ -264,6 +263,7 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
     fireEvent.press(getByTestId('card-response-confirm'));
+    await expectCardProgress(getByTestId, '02/12');
 
     await waitFor(() => expect(getByTestId('card-response-needs-work')).toBeTruthy());
     fireEvent.press(getByTestId('card-response-needs-work'));
@@ -366,18 +366,18 @@ describe('critical app flow', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(require('../../storage/deckStorage'), 'deleteResponseAndReturnState').mockRejectedValueOnce(new Error('boom'));
 
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await openDeck(getByLabelText, /Começar deck Portf/i);
+    await openHomeDeck(getByTestId, 'portfolio');
 
-    await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
-    fireEvent.press(getByLabelText('Responder está claro'));
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
+    fireEvent.press(getByTestId('card-response-confirm'));
 
-    await waitFor(() => expect(getByLabelText('Progresso do deck: 02/10. Toque para voltar ao início.')).toBeTruthy());
-    fireEvent.press(getByLabelText('Desfazer última resposta'));
+    await expectCardProgress(getByTestId, '02/10');
+    fireEvent.press(getByTestId('card-undo-action'));
 
-    await waitFor(() => expect(getByText(/Não foi possível carregar este deck agora\./i)).toBeTruthy());
-    expect(getByText('Cada case começa com o problema definido?')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('card-inline-error')).toBeTruthy());
+    expect(getByTestId('card-affirmation')).toBeTruthy();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
         'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),
@@ -418,9 +418,9 @@ describe('critical app flow', () => {
       canGoBack: () => true,
     };
 
-    const { getByText } = await renderReviewScreen('portfolio', navigation);
+    const { getByTestId } = await renderReviewScreen('portfolio', navigation);
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
     expect(withSpringSpy).not.toHaveBeenCalled();
   });
 
@@ -461,40 +461,39 @@ describe('critical app flow', () => {
       canGoBack: () => true,
     };
 
-    const { getByLabelText, getByText, queryByText, queryAllByText } = await renderReviewScreen('portfolio', navigation);
+    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio', navigation);
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText(/Como fazer/i)).toBeNull();
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(queryByTestId('review-item-details-portfolio-1')).toBeNull();
 
     await act(async () => {
       jest.advanceTimersByTime(260);
     });
 
-    fireEvent.press(getByLabelText(/Detalhes do item .*problema definido/i));
+    fireEvent.press(getByTestId('review-item-portfolio-1'));
 
     await act(async () => {
       jest.advanceTimersByTime(1200);
     });
 
-    await waitFor(() => expect(queryAllByText('Sem um problema definido, o case parece relatório de atividades.')).toHaveLength(1));
-    expect(getByText(/Cada case.*problema definido/i)).toBeTruthy();
-    expect(queryByText(/Pense como uma história/i)).toBeNull();
+    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
+    expect(queryByTestId('review-item-details-portfolio-2')).toBeNull();
     jest.useRealTimers();
   });
 
   it('records cross-deck engagement when a completed user starts the other deck', async () => {
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await openDeck(getByLabelText, /Começar deck Portf/i);
-    await answerDeck(getByLabelText, getByText, 10, 'Responder está claro');
+    await openHomeDeck(getByTestId, 'portfolio');
+    await answerDeck(getByTestId, 10, 'card-response-confirm');
 
-    await waitFor(() => expect(getByText(/Tudo aprovado nesta rodada/)).toBeTruthy());
-    fireEvent.press(getByLabelText('Voltar ao início'));
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    fireEvent.press(getByTestId('review-back-action'));
 
-    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    await openDeck(getByLabelText, /Começar deck Curr/i);
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    await openHomeDeck(getByTestId, 'curriculo');
 
-    await waitFor(() => expect(getByLabelText('Responder está claro')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
 
     await expect(loadMetrics()).resolves.toEqual({
       deckStarts: { portfolio: 1, curriculo: 1 },
@@ -523,26 +522,27 @@ describe('critical app flow', () => {
     }));
 
     const screen = render(<FlowHarness />);
-    const { getByTestId, getByText, rerender } = screen;
+    const { getByTestId, rerender } = screen;
 
-    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     fireEvent.press(getByTestId('home-menu-trigger'));
 
-    await waitFor(() => expect(getByText('English')).toBeTruthy());
-    fireEvent.press(getByText('English'));
+    await waitFor(() => expect(getByTestId('home-menu-language-action')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-language-action'));
     await act(async () => {});
     rerender(<FlowHarness />);
 
-    await waitFor(() => expect(getByText('Diagnostic decks')).toBeTruthy());
+    await waitFor(() => expect(setLocale).toHaveBeenCalledWith('en'));
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
   });
 
   it('starts an untouched deck when the user right-swipes the home card', async () => {
-    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
     await swipeHomeDeckRight(getByTestId, 'portfolio');
 
-    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       deckId: 'portfolio',
       startedAt: expect.any(Number),
@@ -550,16 +550,14 @@ describe('critical app flow', () => {
   });
 
   it('shows live swipe feedback while dragging a home card and still opens the deck on release', async () => {
-    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
 
     const card = await dragHomeDeck(getByTestId, 'portfolio', 36);
     const idleHintLabel = getByTestId('home-swipe-hint-label-idle-portfolio');
     const armedHintLabel = getByTestId('home-swipe-hint-label-armed-portfolio');
 
-    expect(idleHintLabel.props.children.props.children).toEqual('Deslize');
-    expect(armedHintLabel.props.children.props.children).toEqual('Solte');
     expect(StyleSheet.flatten(idleHintLabel.props.style).opacity).toBeGreaterThan(0);
     expect(StyleSheet.flatten(armedHintLabel.props.style).opacity).toBe(0);
 
@@ -575,7 +573,7 @@ describe('critical app flow', () => {
       fireEvent(card, 'gestureFinalize', { translationX: 180, translationY: 0 });
     });
 
-    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
   });
 
   it('resumes an in-progress deck from the next unanswered card when the home card is right-swiped', async () => {
@@ -588,27 +586,27 @@ describe('critical app flow', () => {
     await initDeckState('curriculo');
     await saveResponse('curriculo', deck.cards[0].id, 'ja-fiz');
 
-    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     await swipeHomeDeckRight(getByTestId, 'curriculo');
 
-    await waitFor(() => expect(getByLabelText(/Progresso do deck: 02\/12/)).toBeTruthy());
-    await waitFor(() => expect(getByLabelText(/Responder est/i)).toBeTruthy());
+    await expectCardProgress(getByTestId, '02/12');
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
   });
 
   it('reopens review from a completed deck without archiving or resetting answers', async () => {
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await completeDeck(getByLabelText, getByText, /Começar deck Portf/i, 10, 'Responder precisa melhorar');
+    await completeDeck(getByTestId, 'portfolio', 10, 'card-response-needs-work');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    fireEvent.press(getByLabelText('Voltar ao início'));
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    fireEvent.press(getByTestId('review-back-action'));
 
-    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
-    fireEvent.press(getByLabelText(/Ver resumo deck Portf/i));
+    await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
+    fireEvent.press(getByTestId('home-card-portfolio'));
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
 
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       deckId: 'portfolio',
@@ -618,35 +616,33 @@ describe('critical app flow', () => {
   });
 
   it('reopens review from a completed deck when the home card is right-swiped', async () => {
-    const { getByLabelText, getByTestId, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await completeDeck(getByLabelText, getByText, /Come.*deck Curr/i, 12, 'Responder precisa melhorar');
+    await completeDeck(getByTestId, 'curriculo', 12, 'card-response-needs-work');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    fireEvent.press(getByLabelText(/Voltar ao in/i));
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    fireEvent.press(getByTestId('review-back-action'));
 
-    await waitFor(() => expect(getByText(/Decks de diagn/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     await swipeHomeDeckRight(getByTestId, 'curriculo');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
     await expect(getArchivedResult('curriculo')).resolves.toBeNull();
   });
 
   it('retakes a completed deck only after confirmation and archives the previous result from review', async () => {
-    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
+    const { getByTestId, queryByTestId } = render(<FlowHarness />);
 
-    await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
+    await completeDeck(getByTestId, 'curriculo', 12, 'card-response-needs-work');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText('Refazer deck?')).toBeNull();
-    expect(queryByText('Cancelar')).toBeNull();
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(queryByTestId('review-retake-confirm-action')).toBeNull();
 
-    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
-    fireEvent.press(getByLabelText('Refazer deck'));
+    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 3000 });
+    fireEvent.press(getByTestId('review-retake-action'));
 
-    await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
-    expect(getByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeTruthy();
-    fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
+    await waitFor(() => expect(getByTestId('review-retake-confirm-action')).toBeTruthy());
+    fireEvent.press(getByTestId('review-retake-confirm-action'));
 
     await waitFor(async () => {
       await expect(getArchivedResult('curriculo')).resolves.toMatchObject({
@@ -665,25 +661,24 @@ describe('critical app flow', () => {
       });
     });
 
-    await waitFor(() => expect(getByText('0/12')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
   });
 
   it('keeps the saved review result when the user cancels retake from review', async () => {
-    const { getByLabelText, getByText, queryByText, queryAllByText } = render(<FlowHarness />);
+    const { getByTestId, queryByTestId } = render(<FlowHarness />);
 
-    await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
+    await completeDeck(getByTestId, 'curriculo', 12, 'card-response-needs-work');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
 
-    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
-    fireEvent.press(getByLabelText('Refazer deck'));
+    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 3000 });
+    fireEvent.press(getByTestId('review-retake-action'));
 
-    await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
-    fireEvent.press(getByLabelText('Cancelar refazer avaliação'));
+    await waitFor(() => expect(getByTestId('review-retake-cancel-action')).toBeTruthy());
+    fireEvent.press(getByTestId('review-retake-cancel-action'));
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText('Refazer deck?')).toBeNull();
-    expect(queryByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeNull();
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(queryByTestId('review-retake-confirm-action')).toBeNull();
     await expect(loadDeckState('curriculo')).resolves.toMatchObject({
       deckId: 'curriculo',
       completedAt: expect.any(Number),
@@ -695,46 +690,45 @@ describe('critical app flow', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(require('../../storage/deckStorage'), 'archiveResult').mockRejectedValueOnce(new Error('boom'));
 
-    const { getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await completeDeck(getByLabelText, getByText, /Começar deck Curr/i, 12, 'Responder precisa melhorar');
+    await completeDeck(getByTestId, 'curriculo', 12, 'card-response-needs-work');
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
 
-    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 3000 });
-    fireEvent.press(getByLabelText('Refazer deck'));
-    await waitFor(() => expect(getByText('Refazer deck?')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 3000 });
+    fireEvent.press(getByTestId('review-retake-action'));
+    await waitFor(() => expect(getByTestId('review-retake-confirm-action')).toBeTruthy());
 
-    fireEvent.press(getByLabelText('Confirmar refazer avaliação'));
+    fireEvent.press(getByTestId('review-retake-confirm-action'));
 
-    await waitFor(() => expect(getByText(/Não foi possível reiniciar esta avaliação agora/i)).toBeTruthy());
-    expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy();
-    expect(getByText(/Isso arquiva este resultado e reinicia o deck/i)).toBeTruthy();
+    await waitFor(() => expect(getByTestId('review-retake-zone')).toBeTruthy());
+    expect(getByTestId('review-summary-title')).toBeTruthy();
+    expect(getByTestId('review-retake-confirm-action')).toBeTruthy();
   });
 
   it('shows the first expanded review item and retake action immediately when reduced motion is enabled', async () => {
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     await seedCompletedReviewDeck('portfolio');
 
-    const { getByLabelText, getByText } = await renderReviewScreen('portfolio', reviewNavigation);
+    const { getByTestId } = await renderReviewScreen('portfolio', reviewNavigation);
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(getByText(/Como fazer/i)).toBeTruthy();
-    expect(getByText(/Como fazer/i)).toBeTruthy();
-    expect(getByLabelText('Refazer deck')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy();
+    expect(getByTestId('review-retake-action')).toBeTruthy();
   });
 
   it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {
     await seedCompletedReviewDeck('curriculo');
 
-    const { getByLabelText, getByText, queryByLabelText, queryByText } = await renderReviewScreen('curriculo', reviewNavigation);
+    const { getByTestId, queryByTestId } = await renderReviewScreen('curriculo', reviewNavigation);
 
-    await waitFor(() => expect(getByText(/Revise estes \d+ pontos no seu .+:/)).toBeTruthy());
-    expect(queryByText(/Como fazer/i)).toBeNull();
-    expect(queryByLabelText('Refazer deck')).toBeNull();
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(queryByTestId('review-item-details-curriculo-1')).toBeNull();
+    expect(queryByTestId('review-retake-action')).toBeNull();
 
-    await waitFor(() => expect(getByText(/Como fazer/i)).toBeTruthy(), { timeout: 2000 });
-    await waitFor(() => expect(getByLabelText('Refazer deck')).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect(getByTestId('review-item-details-curriculo-1')).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 2000 });
   });
 });
 

@@ -205,10 +205,10 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
       <ShaderBackground />
       <View style={styles.center}>
         <View style={styles.textBlock}>
-          <Animated.Text style={[styles.title, titleStyle]}>
+          <Animated.Text testID="startup-splash-title" style={[styles.title, titleStyle]}>
             {t('splash.title')}
           </Animated.Text>
-          <Animated.Text style={[styles.subtitle, subtitleStyle]}>
+          <Animated.Text testID="startup-splash-subtitle" style={[styles.subtitle, subtitleStyle]}>
             {t('splash.subtitle')}
           </Animated.Text>
         </View>

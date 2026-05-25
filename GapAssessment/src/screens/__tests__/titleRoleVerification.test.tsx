@@ -90,23 +90,22 @@ describe('shared title role verification', () => {
       canGoBack: () => false,
     };
 
-    const { getByText } = render(
+    const { getByTestId } = render(
       <OnboardingScreen
         navigation={navigation as never}
         route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
       />
     );
 
-    const titleText = 'Descubra o que enfraquece sua candidatura antes do próximo envio';
-    await waitFor(() => expect(getByText(titleText)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('onboarding-step-title')).toBeTruthy());
 
-    const titleElement = getByText(titleText);
+    const titleElement = getByTestId('onboarding-step-title');
     fireEvent(titleElement, 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}, {}] },
     });
 
     await waitFor(() => {
-      const updatedTitle = getByText(titleText);
+      const updatedTitle = getByTestId('onboarding-step-title');
       expect(StyleSheet.flatten(updatedTitle.props.style)).toMatchObject({
         fontSize: 20,
         lineHeight: 26,
@@ -122,17 +121,16 @@ describe('shared title role verification', () => {
       canGoBack: () => false,
     };
 
-    const { getByText } = render(
+    const { getByTestId } = render(
       <OnboardingScreen
         navigation={navigation as never}
         route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
       />
     );
 
-    const firstTitleMatcher = /Descubra o que enfraquece sua candidatura antes do pr.+ximo envio/;
-    await waitFor(() => expect(getByText(firstTitleMatcher)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('onboarding-step-title')).toBeTruthy());
 
-    const firstTitle = getByText(firstTitleMatcher);
+    const firstTitle = getByTestId('onboarding-step-title');
     expect(StyleSheet.flatten(firstTitle.props.style)).toMatchObject({
       fontSize: 28,
       lineHeight: 37,
@@ -143,30 +141,30 @@ describe('shared title role verification', () => {
     });
 
     await waitFor(() => {
-      expect(StyleSheet.flatten(getByText(firstTitleMatcher).props.style)).toMatchObject({
+      expect(StyleSheet.flatten(getByTestId('onboarding-step-title').props.style)).toMatchObject({
         fontSize: 20,
         lineHeight: 26,
       });
     });
 
-    fireEvent(getByText(firstTitleMatcher), 'textLayout', {
+    fireEvent(getByTestId('onboarding-step-title'), 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}] },
     });
 
-    expect(StyleSheet.flatten(getByText(firstTitleMatcher).props.style)).toMatchObject({
+    expect(StyleSheet.flatten(getByTestId('onboarding-step-title').props.style)).toMatchObject({
       fontSize: 20,
       lineHeight: 26,
     });
 
-    fireEvent.press(getByText(/Pr.+ximo/));
+    fireEvent.press(getByTestId('onboarding-primary-action'));
 
-    const secondTitleMatcher = /Pense e responda como se estivesse avaliando sua pr.+pria candidatura/;
-    await waitFor(() => expect(getByText(secondTitleMatcher)).toBeTruthy());
+    await waitFor(() =>
+      expect(StyleSheet.flatten(getByTestId('onboarding-step-title').props.style)).toMatchObject({
+        fontSize: 28,
+        lineHeight: 37,
+      })
+    );
 
-    expect(StyleSheet.flatten(getByText(secondTitleMatcher).props.style)).toMatchObject({
-      fontSize: 28,
-      lineHeight: 37,
-    });
   });
 
   it('falls back to compact affirmation title on card screen when the affirmation spans more than three lines', async () => {
@@ -179,24 +177,23 @@ describe('shared title role verification', () => {
       canGoBack: () => false,
     };
 
-    const { getByText, getByLabelText } = render(
+    const { getByTestId } = render(
       <CardScreen
         navigation={navigation as never}
         route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
       />
     );
 
-    await waitFor(() => expect(getByLabelText(/Progresso do deck:/)).toBeTruthy());
-    const affirmationText = 'Meus cases têm narrativa clara e objetiva?';
-    await waitFor(() => expect(getByText(affirmationText)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-affirmation')).toBeTruthy());
 
-    const affirmationElement = getByText(affirmationText);
+    const affirmationElement = getByTestId('card-affirmation');
     fireEvent(affirmationElement, 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}, {}] },
     });
 
     await waitFor(() => {
-      const updatedAffirmation = getByText(affirmationText);
+      const updatedAffirmation = getByTestId('card-affirmation');
       expect(StyleSheet.flatten(updatedAffirmation.props.style)).toMatchObject({
         fontSize: 20,
         lineHeight: 26,
@@ -214,48 +211,46 @@ describe('shared title role verification', () => {
       canGoBack: () => false,
     };
 
-    const { getByText, getByLabelText } = render(
+    const { getByTestId } = render(
       <CardScreen
         navigation={navigation as never}
         route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
       />
     );
 
-    await waitFor(() => expect(getByLabelText(/Progresso do deck:/)).toBeTruthy());
-    const firstAffirmationMatcher = /Meus cases t.+m narrativa clara e objetiva/;
-    await waitFor(() => expect(getByText(firstAffirmationMatcher)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-affirmation')).toBeTruthy());
 
-    expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+    expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
       fontSize: 28,
       lineHeight: 37,
     });
 
-    fireEvent(getByText(firstAffirmationMatcher), 'textLayout', {
+    fireEvent(getByTestId('card-affirmation'), 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}, {}] },
     });
 
     await waitFor(() => {
-      expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+      expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
         fontSize: 20,
         lineHeight: 26,
       });
     });
 
-    fireEvent(getByText(firstAffirmationMatcher), 'textLayout', {
+    fireEvent(getByTestId('card-affirmation'), 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}] },
     });
 
-    expect(StyleSheet.flatten(getByText(firstAffirmationMatcher).props.style)).toMatchObject({
+    expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
       fontSize: 20,
       lineHeight: 26,
     });
 
-    fireEvent.press(getByLabelText(/Responder precisa melhorar/i));
+    fireEvent.press(getByTestId('card-response-needs-work'));
 
-    const secondAffirmationMatcher = /Cada case come.+a com o problema definido/;
-    await waitFor(() => expect(getByText(secondAffirmationMatcher)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toEqual({ text: '02/10' }));
 
-    expect(StyleSheet.flatten(getByText(secondAffirmationMatcher).props.style)).toMatchObject({
+    expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
       fontSize: 28,
       lineHeight: 37,
     });
@@ -279,7 +274,7 @@ describe('shared title role verification', () => {
         route={{ key: 'Card', name: 'Card', params: { deckId: 'curriculo' } } as never}
       />
     );
-    await waitFor(() => expect(curriculo.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    await waitFor(() => expect(curriculo.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const curriculoBack = StyleSheet.flatten(curriculo.getByTestId('card-stack-back-secondary').props.style);
     expect(curriculoBack.backgroundColor).toBe(withAlpha(COLORS.curriculoSurfaceMuted, 0.52));
 
@@ -289,7 +284,7 @@ describe('shared title role verification', () => {
         route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
       />
     );
-    await waitFor(() => expect(portfolio.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    await waitFor(() => expect(portfolio.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const portfolioBack = StyleSheet.flatten(portfolio.getByTestId('card-stack-back-secondary').props.style);
     expect(portfolioBack.backgroundColor).toBe(withAlpha(COLORS.portfolioSurfaceMuted, 0.52));
 
@@ -299,7 +294,7 @@ describe('shared title role verification', () => {
         route={{ key: 'Card', name: 'Card', params: { deckId: 'linkedin' } } as never}
       />
     );
-    await waitFor(() => expect(linkedin.getByLabelText(/Progresso do deck:/)).toBeTruthy());
+    await waitFor(() => expect(linkedin.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const linkedinBack = StyleSheet.flatten(linkedin.getByTestId('card-stack-back-secondary').props.style);
     expect(linkedinBack.backgroundColor).toBe(withAlpha(COLORS.linkedinSurfaceMuted, 0.52));
   });
@@ -307,21 +302,23 @@ describe('shared title role verification', () => {
   it('navigates from Home into a deck and reaches Review without regression', async () => {
     await initDeckState('curriculo');
 
-    const { getByTestId, getByLabelText, getByText } = render(<FlowHarness />);
+    const { getByTestId } = render(<FlowHarness />);
 
-    await waitFor(() => expect(getByText('Decks de diagnóstico')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     fireEvent.press(getByTestId('home-card-curriculo'));
 
-    await waitFor(() => expect(getByLabelText(/Responder precisa melhorar/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('card-response-needs-work')).toBeTruthy());
     for (let cardNumber = 1; cardNumber <= 12; cardNumber += 1) {
-      fireEvent.press(getByLabelText(/Responder precisa melhorar/i));
+      fireEvent.press(getByTestId('card-response-needs-work'));
       if (cardNumber < 12) {
         await waitFor(() =>
-          expect(getByLabelText(new RegExp(`^Progresso do deck: 0*${cardNumber + 1}/`))).toBeTruthy()
+          expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toEqual({
+            text: `${String(cardNumber + 1).padStart(2, '0')}/12`,
+          })
         );
       }
     }
 
-    await waitFor(() => expect(getByText(/Revise estes 12 pontos/i)).toBeTruthy());
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
   });
 });

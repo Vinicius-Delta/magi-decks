@@ -21,13 +21,13 @@ describe('StartupSplash', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the MAGI wordmark and the pt-BR subtitle', () => {
-    const { getByText } = render(
+  it('renders the wordmark and subtitle structure', () => {
+    const { getByTestId } = render(
       <StartupSplash isBootstrapReady={false} onComplete={jest.fn()} />
     );
 
-    expect(getByText('MAGI')).toBeTruthy();
-    expect(getByText('Decks de diagnóstico')).toBeTruthy();
+    expect(getByTestId('startup-splash-title')).toBeTruthy();
+    expect(getByTestId('startup-splash-subtitle')).toBeTruthy();
   });
 
   it('renders three deck-accent progress segments under reduced motion', () => {
