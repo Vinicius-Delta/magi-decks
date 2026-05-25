@@ -48,6 +48,26 @@ _Avoid_: Topic dump, stitched checklist
 A sharp yes-or-no audit statement that helps the user judge whether a specific part of an artifact is already strong or needs improvement.
 _Avoid_: Mini lesson, long-form explanation
 
+**Sonic Feedback**:
+Short, restrained audio cues tied to meaningful transitions in the diagnostic flow.
+_Avoid_: Sound effects, game sounds, celebration sounds
+
+**Committed State Change**:
+A user action or system transition that changes assessment progress, navigation state, or saved review state.
+_Avoid_: Hover feedback, drag feedback, decorative motion
+
+**Sonic Feedback Toggle**:
+A visible Home screen submenu control that lets the user turn Sonic Feedback off or back on.
+_Avoid_: Hidden audio setting, reduced-motion setting
+
+**Confirm Cue**:
+A Sonic Feedback cue for a Card response that marks evidence as already present.
+_Avoid_: Success sound, correct-answer sound
+
+**Flag Cue**:
+A Sonic Feedback cue for a Card response that marks evidence as needing review.
+_Avoid_: Failure sound, wrong-answer sound
+
 **Deck Admission Rule**:
 A new top-level deck qualifies only when it audits a distinct job-search artifact the user can inspect directly.
 _Avoid_: Generic coaching topic, behavior habit deck
@@ -68,6 +88,10 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - **Section Coverage** can be broader than card count when topics are merged thoughtfully
 - A **Merged Card** helps a **Compact Deck** preserve broad **Section Coverage**
 - A **Card** should begin with one **Diagnostic Prompt**
+- **Sonic Feedback** supports meaningful transitions without turning the product into a game-like reward loop
+- **Sonic Feedback** should occur only on a **Committed State Change**
+- The **Sonic Feedback Toggle** controls whether **Sonic Feedback** plays
+- **Confirm Cue** and **Flag Cue** are sibling diagnostic choices, not success and failure states
 - A new **First-Class Deck** should satisfy the **Deck Admission Rule**
 
 ## Example dialogue
@@ -99,6 +123,18 @@ _Avoid_: Generic coaching topic, behavior habit deck
 > **Dev:** "Should the card prompt teach LinkedIn strategy directly?"
 > **Domain expert:** "No, start with a **Diagnostic Prompt** and keep the teaching in the supporting guidance."
 
+> **Dev:** "Should completing a deck play a celebration sound?"
+> **Domain expert:** "No, use **Sonic Feedback** as a restrained completion cue, not a game-like reward."
+
+> **Dev:** "Should a card make sound while the user drags it?"
+> **Domain expert:** "No, only play **Sonic Feedback** once the drag produces a **Committed State Change**."
+
+> **Dev:** "Should Sonic Feedback follow reduced motion?"
+> **Domain expert:** "No, use a separate **Sonic Feedback Toggle** in the Home screen submenu."
+
+> **Dev:** "Should 'Já fiz' sound successful and 'Preciso melhorar' sound wrong?"
+> **Domain expert:** "No, use a **Confirm Cue** for present evidence and a **Flag Cue** for evidence that needs review."
+
 > **Dev:** "Can we add any useful career topic as a new top-level deck later?"
 > **Domain expert:** "No, a new top-level deck must satisfy the **Deck Admission Rule** by auditing a distinct, directly inspectable artifact."
 
@@ -113,4 +149,8 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "all sections" could imply one card per research heading; resolved: preserve **Section Coverage** by merging related topics when needed.
 - "all sections" could also imply a long deck; resolved: use **Merged Cards** to keep the **LinkedIn Deck** compact.
 - "helpful copy" could drift into lesson-style cards; resolved: each **Card** starts with a **Diagnostic Prompt** and teaches through guidance.
+- "sound effects" could imply game-like reward audio; resolved: use **Sonic Feedback** for restrained diagnostic transition cues.
+- "drag sound" could imply continuous audio during movement; resolved: **Sonic Feedback** only plays on a **Committed State Change**.
+- "accessibility preference" could conflate audio with motion sensitivity; resolved: use a separate **Sonic Feedback Toggle**.
+- "success/failure sounds" could punish diagnostic honesty; resolved: use **Confirm Cue** and **Flag Cue** as neutral sibling choices.
 - "future deck" could mean any career topic; resolved: new top-level decks must satisfy the **Deck Admission Rule**.
