@@ -11,4 +11,4 @@
 ## 3. Verify scope and behavior
 
 - [x] 3.1 Validate that `Add shortcut` appears on web and is absent on native platforms.
-- [ ] 3.2 Manually validate one prompt-available browser path and one fallback-only path, and confirm no regression to existing submenu actions.
+- [x] 3.2 Manually validate one prompt-available browser path and one fallback-only path, and confirm no regression to existing submenu actions.

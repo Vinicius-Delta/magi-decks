@@ -13,6 +13,7 @@ This handoff defines the first Sonic Feedback palette for Gap Assessment. The so
 - Disabling sound should be silent; silence is the confirmation.
 - Keep each cue short, quiet, and tactile.
 - Prefer one sound per committed action; avoid stacked sounds during a single transition.
+- Onboarding reuses Assessment Deck cues instead of introducing a separate onboarding sound palette.
 
 ## Priority Summary
 
@@ -49,18 +50,19 @@ These cues carry the main product loop: choose a deck, answer cards, finish an A
 
 These cues support moments users will notice, but they should not compete with the P0 diagnostic loop.
 
+### Onboarding Reuse
+
+| Moment | Cue name | Intent | Direction | Notes |
+| --- | --- | --- | --- | --- |
+| Onboarding step advance | `answer-confirm` | The next guidance card is committed | Reuse the Assessment Deck confirm cue | Play when moving forward to another onboarding step by button or committed swipe. Do not add a separate page-turn cue. |
+| Onboarding step back | `undo-reverse` | The previous guidance card is restored | Reuse the Assessment Deck undo cue | Play when moving back by button or committed swipe. |
+| Onboarding completion / open diagnostic | `deck-start` | The user finished onboarding and is entering the diagnostic | Reuse the deck start cue | Play before routing to Home in first-run mode. Avoid a separate ready or celebration sound. |
+
 ### Paper Navigation
 
 | Moment | Cue name | Intent | Direction | Notes |
 | --- | --- | --- | --- | --- |
-| Onboarding step advance | `page-turn-soft` | The next guidance card is committed | Soft page turn | Play when moving forward to another onboarding step by button or committed swipe. |
 | First review item expanded after entering Review | `paper-unfold` | The tactical plan opens | Very soft paper unfold | Play once per Review screen entry. Do not play for repeated expand/collapse. |
-
-### Onboarding Completion
-
-| Moment | Cue name | Intent | Direction | Notes |
-| --- | --- | --- | --- | --- |
-| Onboarding completion | `ready-soft` | The first-run setup is complete | Quiet ready cue | Play before routing to Home. Avoid a celebration sound. |
 
 ### Reversal
 
@@ -97,10 +99,9 @@ Use these families when auditioning assets so similar sounds stay coherent.
 
 ### Paper Family
 
-- `page-turn-soft`
 - `paper-unfold`
 
-Character: dry, close, low-noise paper movement. These should feel like a card/page changing state, not like a book Foley flourish.
+Character: dry, close, low-noise paper movement. This should feel like a review item opening, not like a book Foley flourish. Onboarding does not use a separate paper cue.
 
 Recommended sources:
 
@@ -140,10 +141,9 @@ Recommended sources:
 ### Completion Family
 
 - `deck-complete`
-- `ready-soft`
 - `review-landing`
 
-Character: restrained resolution, not celebration. `deck-complete` can be the clearest tonal cue; `ready-soft` and `review-landing` should be smaller echoes.
+Character: restrained resolution, not celebration. `deck-complete` can be the clearest tonal cue; `review-landing` should be a smaller echo.
 
 Recommended sources:
 
@@ -158,14 +158,12 @@ Recommended sources:
 | `answer-confirm` | P0 | Diagnostic Mark | Dry stamp-like cue | Kenney crisp click if stamp is too literal |
 | `answer-flag` | P0 | Diagnostic Mark | Softer Kenney click/mark | Edited paper tick |
 | `deck-complete` | P0 | Completion | Short Kenney Music Jingle | Layered soft UI chime |
-| `page-turn-soft` | P1 | Paper | BigSoundBank Turned Page | Freesound Page Turn |
 | `paper-unfold` | P1 | Paper | Freesound Paper/Folding edit | BigSoundBank page turn trimmed quieter |
-| `ready-soft` | P1 | Completion | Kenney soft positive cue | Very short completion chime edit |
 | `undo-reverse` | P1 | Tactile UI | Kenney reverse/down tick | Soft click pitched down |
 | `sound-on` | P1 | Tactile UI | Kenney warm tick | `switch-tick` variant |
 | `switch-tick` | P1 | Tactile UI | Kenney switch/click | Soft click variant |
-| `shortcut-confirm` | P2 | Tactile UI | Kenney confirmation click/chime | `ready-soft` variant |
-| `review-landing` | P2 | Completion | Softer `deck-complete` sibling | `ready-soft` variant |
+| `shortcut-confirm` | P2 | Tactile UI | Kenney confirmation click/chime | `switch-tick` variant |
+| `review-landing` | P2 | Completion | Softer `deck-complete` sibling | Short Kenney UI chime |
 
 ## Implementation Acceptance Checklist
 
@@ -174,6 +172,7 @@ Recommended sources:
 - Sound preference persists across app restarts.
 - Sound does not play while dragging, hovering, scrolling, or during decorative entrance animations.
 - `answer-confirm` and `answer-flag` feel like sibling diagnostic choices.
+- Onboarding reuses `answer-confirm`, `undo-reverse`, and `deck-start` instead of adding onboarding-only sounds.
 - `deck-complete` does not feel motivational, arcade-like, or louder than the app's visual tone.
 - Review item expansion plays only once per Review screen entry.
 - Language change sound plays only after locale persistence succeeds.

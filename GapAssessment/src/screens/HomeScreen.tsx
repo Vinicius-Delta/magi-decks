@@ -55,6 +55,7 @@ import {
   isHomeCardSwipeArmed,
 } from './homeScreenMotion';
 import { useLocale } from '../i18n/LocaleContext';
+import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
@@ -643,6 +644,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           (summary) => summary.deck.id !== deckId && summary.completed
         );
         await recordDeckEntry(deckId, hasCompletedOtherDeck);
+        await triggerDiagnosticHaptic('deck-start');
         navigation.navigate('Card', { deckId });
       } catch (error) {
         console.error('Failed to handle deck press:', error);

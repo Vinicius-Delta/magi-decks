@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Animated, StyleSheet } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
+import { triggerDiagnosticHaptic } from '../../utils/diagnosticHaptics';
 
 import { HomeScreen } from '../HomeScreen';
 import { CardScreen } from '../CardScreen';
@@ -25,6 +26,10 @@ jest.setTimeout(20000);
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../utils/diagnosticHaptics', () => ({
+  triggerDiagnosticHaptic: jest.fn(() => Promise.resolve()),
 }));
 
 type TestRoute =
@@ -209,7 +214,56 @@ describe('critical app flow', () => {
       stop: jest.fn(),
       reset: jest.fn(),
     })) as typeof Animated.timing);
+    (triggerDiagnosticHaptic as jest.Mock).mockClear();
     await AsyncStorage.clear();
+  });
+
+  it('fires a deck-start haptic after committed deck entry', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await openHomeDeck(getByTestId, 'portfolio');
+
+    await waitFor(() =>
+      expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('deck-start')
+    );
+  });
+
+  it('does not fire haptics for a cancelled home-card drag', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
+    const card = await dragHomeDeck(getByTestId, 'portfolio', 24);
+
+    act(() => {
+      fireEvent(card, 'gestureEnd', { translationX: 24, translationY: 0 });
+      fireEvent(card, 'gestureFinalize', { translationX: 24, translationY: 0 });
+    });
+
+    await waitFor(() => expect(getByTestId('home-card-portfolio')).toBeTruthy());
+    expect(triggerDiagnosticHaptic).not.toHaveBeenCalled();
+  });
+
+  it('fires confirm and completion haptics after committed answer persistence', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await openHomeDeck(getByTestId, 'portfolio');
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
+    (triggerDiagnosticHaptic as jest.Mock).mockClear();
+
+    fireEvent.press(getByTestId('card-response-confirm'));
+    await expectCardProgress(getByTestId, '02/10');
+
+    await waitFor(() =>
+      expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('answer-confirm')
+    );
+
+    (triggerDiagnosticHaptic as jest.Mock).mockClear();
+    await answerDeck(getByTestId, 9, 'card-response-confirm', 2);
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+
+    const calls = (triggerDiagnosticHaptic as jest.Mock).mock.calls.map((entry) => entry[0]);
+    expect(calls.filter((cue) => cue === 'answer-confirm')).toHaveLength(9);
+    expect(calls.filter((cue) => cue === 'deck-complete')).toHaveLength(1);
   });
 
   it('completes a deck, expands review details, and returns home with updated progress', async () => {

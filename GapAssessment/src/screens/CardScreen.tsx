@@ -31,6 +31,7 @@ import type { CardResponse } from '../types';
 import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState } from '../storage/deckStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
+import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
@@ -318,6 +319,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       try {
         setActionError(null);
         const nextState = await saveResponseAndReturnState(deckId, currentCard.id, response);
+        await triggerDiagnosticHaptic(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
+        if (deck && Object.keys(nextState.answers).length >= deck.cards.length) {
+          await triggerDiagnosticHaptic('deck-complete');
+        }
         setAnsweredCount(Object.keys(nextState.answers).length);
         goToNext();
       } catch (error) {
@@ -326,7 +331,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         setActionError(t('card.error.loadFailed'));
       }
     },
-    [currentCard, deckId, goToNext]
+    [currentCard, deck, deckId, goToNext]
   );
 
   const handleUndoResponse = useCallback(async () => {

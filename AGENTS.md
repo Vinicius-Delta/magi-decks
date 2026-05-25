@@ -71,3 +71,9 @@ For multi-step tasks, state a brief plan:
 3. [Step] → verify: [check]
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+## 5. Restricted Paths
+
+Do not access `openspec/changes/archive/` unless the user explicitly asks for it.
+
+This folder contains archived (completed) change proposals. Reading it is rarely useful for current work and adds noise to context. Skip it when exploring the codebase, searching for patterns, or gathering context — unless the user specifically references an archived change.
