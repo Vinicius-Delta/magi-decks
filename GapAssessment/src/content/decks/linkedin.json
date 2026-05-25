@@ -4,8 +4,8 @@
   "cards": [
     {
       "id": "linkedin-1",
-      "affirmacao": "Minha foto e capa parecem atuais e profissionais",
-      "dica": "A primeira impressão é a foto. Se ela não passa profissionalismo, você não convence.",
+      "affirmacao": "Minha foto e capa parecem atuais e profissionais?",
+      "dica": "A primeira impressão é a foto. Se ela não passa profissionalismo, dependendo da vaga, pode te custar a candidatura logo de cara.",
       "passos": [
         "Use uma foto recente com seu rosto bem visível",
         "Remova imagens casuais, filtros pesados e recortes ruins",
@@ -16,8 +16,8 @@
     },
     {
       "id": "linkedin-2",
-      "affirmacao": "Minha headline usa termos da vaga",
-      "dica": "Pense na headline como o título do seu perfil. Ela precisa dizer o que você faz em menos de uma linha.",
+      "affirmacao": "O meu título do perfil está alinhado com a vaga que eu quero?",
+      "dica": "Ela precisa dizer o que você faz e como você faz em menos de uma linha.",
       "passos": [
         "Pesquise os títulos mais usados nas vagas que você quer",
         "Compare com perfis de profissionais que já trabalham onde você quer chegar",
@@ -28,8 +28,8 @@
     },
     {
       "id": "linkedin-3",
-      "affirmacao": "Meu Sobre destaca minhas hard skills",
-      "dica": "O Sobre é onde você fala sobre você para além do currículo. Mas não tente colocar tudo.",
+      "affirmacao": "Meu Sobre destaca minhas hard skills?",
+      "dica": "Hard skills são suas habilidades técnicas (ferramentas, métodos e linguagens que você domina. Destaque no Sobre as mais relevantes, sem tentar colocar tudo.",
       "passos": [
         "Liste as hard skills mais relevantes para a vaga",
         "Priorize especialidades, ferramentas e métodos que você domina",
@@ -40,7 +40,7 @@
     },
     {
       "id": "linkedin-4",
-      "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade",
+      "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade?",
       "dica": "Skills espalhadas passam a impressão de generalista. Concentre no que você domina de verdade.",
       "passos": [
         "Selecione as skills mais fortes e mais alinhadas ao objetivo",
@@ -52,7 +52,7 @@
     },
     {
       "id": "linkedin-5",
-      "affirmacao": "Open to Work está ativado e configurado",
+      "affirmacao": "Open to Work está ativado e configurado?",
       "dica": "Ative essa opção, mas você não precisa mostrar para todos.",
       "passos": [
         "Ative o Open to Work para recrutadores",
@@ -64,19 +64,17 @@
     },
     {
       "id": "linkedin-6",
-      "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto",
-      "dica": "Descrição de cargo é diferente de conquista. Mostre o que mudou por causa do seu trabalho.",
+      "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto?",
+      "dica": "Mostre o que você fez com verbos fortes, ferramentas relevantes e resultados mensuráveis.",
       "passos": [
-        "Detalhe o que você fez com verbos fortes",
-        "Mencione ferramentas, métodos e contextos relevantes",
-        "Adicione resultados mensuráveis ou marcos claros",
         "Remova descrições genéricas",
+        "Adicione resultados mensuráveis ou marcos claros",
         "Revise se cada experiência reforça a vaga alvo"
       ]
     },
     {
       "id": "linkedin-7",
-      "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links",
+      "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links?",
       "dica": "Garanta que todos os projetos estejam completos e claros.",
       "passos": [
         "Descreva objetivo, desafio e ferramentas em cada projeto",
@@ -87,7 +85,7 @@
     },
     {
       "id": "linkedin-8",
-      "affirmacao": "Meus Destaques contém meu melhor trabalho",
+      "affirmacao": "Meus Destaques contém meu melhor trabalho?",
       "dica": "Destaques devem mostrar só o que você considera mais relevante.",
       "passos": [
         "Priorize cases fortes, portfólio principal e certificações relevantes",
@@ -98,7 +96,7 @@
     },
     {
       "id": "linkedin-9",
-      "affirmacao": "Minha formação e certificações reforçam meu foco",
+      "affirmacao": "Minha formação e certificações reforçam meu foco?",
       "dica": "Certificação que não tem nada a ver com a vaga não soma. Mantenha só o que reforça seu foco.",
       "passos": [
         "Adicione formação acadêmica com nomes corretos e completos",
@@ -108,7 +106,7 @@
     },
     {
       "id": "linkedin-10",
-      "affirmacao": "Tenho perfil criado em outros idiomas que domine",
+      "affirmacao": "Tenho perfil criado em outros idiomas que domine?",
       "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
       "passos": [
         "Preencha os idiomas relevantes com nível honesto",
@@ -119,7 +117,7 @@
     },
     {
       "id": "linkedin-11",
-      "affirmacao": "Possuo recomendações que reforçam minha credibilidade",
+      "affirmacao": "Possuo recomendações que reforçam minha credibilidade?",
       "dica": "Peça recomendações a colegas, líderes ou clientes próximos.",
       "passos": [
         "Priorize pessoas que falem de resultado e colaboração",

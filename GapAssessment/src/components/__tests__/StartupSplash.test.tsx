@@ -77,13 +77,19 @@ describe('StartupSplash', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onComplete without minimum dwell when bootstrap is already ready on mount', () => {
+  it('still enforces reduced-motion minimum dwell when bootstrap is already ready on mount', () => {
     const onComplete = jest.fn();
 
     render(<StartupSplash isBootstrapReady onComplete={onComplete} />);
 
     act(() => {
-      jest.advanceTimersByTime(200);
+      jest.advanceTimersByTime(100);
+    });
+
+    expect(onComplete).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(100);
     });
 
     expect(onComplete).toHaveBeenCalledTimes(1);

@@ -4,10 +4,10 @@
   "cards": [
     {
       "id": "curriculo-1",
-      "affirmacao": "Meu currículo foi criado no Word ou Google Docs",
-      "dica": "O que fica bonito no Figma vira bagunça quando o ATS tenta ler.",
+      "affirmacao": "Meu currículo foi criado no Word ou Google Docs?",
+      "dica": "O que fica bonito no Canva, Figma, PowerPoint ou Photoshop vira uma bagunça quando os programas de RH (ATS, Applicant Tracking System) tentam ler.",
       "passos": [
-        "Exporte o texto do Figma em texto simples",
+        "Exporte o conteúdo como texto simples",
         "Cole o conteúdo no Google Docs ou Word",
         "Aplique fontes simples, sem decorações",
         "Revise o arquivo final em PDF"
@@ -15,8 +15,8 @@
     },
     {
       "id": "curriculo-2",
-      "affirmacao": "Meu currículo é simples e direto visualmente",
-      "dica": "Quando tem muita coisa visual, o ATS se perde (e o recrutador provavelmente também).",
+      "affirmacao": "Meu currículo é simples e direto visualmente?",
+      "dica": "Muita informação dificulta o ATS (e até o recrutador) de ler suas informações.",
       "passos": [
         "Remova gráficos, barras de progresso e infográficos",
         "Use uma cor de destaque, no máximo",
@@ -26,8 +26,8 @@
     },    
     {
       "id": "curriculo-3",
-      "affirmacao": "Meu currículo tem seções claras e organizadas",
-      "dica": "O recrutador passa uns 6 segundos no currículo. Estrutura clara é o que faz você avançar para a próxima etapa.",
+      "affirmacao": "Meu currículo tem seções claras e organizadas?",
+      "dica": "Na triagem inicial, os recrutadores passam apenas alguns segundos em cada currículo. Ter uma estrutura clara te ajuda a avançar para a próxima etapa.",
       "passos": [
         "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
         "Destaque cada seção com cabeçalho consistente",
@@ -37,8 +37,8 @@
     },
     {
       "id": "curriculo-4",
-      "affirmacao": "Minhas seções têm nomes claros e padronizados",
-      "dica": "O recrutador escaneia pelo nome da seção. Criatividade aqui só cria confusão.",
+      "affirmacao": "As seções do meu currículo têm nomes claros, de fácil entendimento e padronizados?",
+      "dica": "O recrutador escaneia suas habilidades pelos nomes de seção. Ser criativo aqui só causa confusão.",
       "passos": [
         "Use nomes padrão, como Experiência Profissional e Formação Acadêmica",
         "Inclua uma seção de Habilidades com palavras-chave da vaga",
@@ -47,10 +47,10 @@
     },
     {
       "id": "curriculo-5",
-      "affirmacao": "Meu currículo não usa imagens, ícones ou gráficos",
-      "dica": "Conteúdo em imagem fica invisível para ATS.",
+      "affirmacao": "Retirei do meu currículo todas as imagens, ícones e objetos gráficos?",
+      "dica": "Conteúdo em imagem ou objetos ficam invisíveis para a ATS.",
       "passos": [
-        "Remova fotos, avatares e imagens decorativas",
+        "Remova fotos, gráficos e imagens decorativas",
         "Troque ícones de habilidade por texto simples",
         "Converta infográficos em descrições textuais",
         "Confirme que nada importante depende de imagem"
@@ -58,8 +58,8 @@
     },
     {
       "id": "curriculo-6",
-      "affirmacao": "Eu adapto meu currículo para cada vaga",
-      "dica": "Currículo genérico é o caminho mais rápido para o silêncio.",
+      "affirmacao": "Eu adapto meu currículo para cada vaga?",
+      "dica": "O ATS pontua aderência aos termos da vaga, e o recrutador percebe em segundos quando o currículo é genérico. Sem adaptação, você compete em desvantagem mesmo sendo qualificado.",
       "passos": [
         "Leia a descrição da vaga e destaque palavras-chave",
         "Ajuste o resumo para a posição alvo",
@@ -69,7 +69,7 @@
     },
     {
       "id": "curriculo-7",
-      "affirmacao": "Minhas experiências mostram métricas e resultados claros",
+      "affirmacao": "Minhas experiências mostram métricas e resultados claros?",
       "dica": "Números tornam suas entregas verificáveis.",
       "passos": [
         "Troque descrições vagas por ações específicas",
@@ -80,19 +80,20 @@
     },
     {
       "id": "curriculo-8",
-      "affirmacao": "Meu currículo inclui palavras-chave da vaga",
-      "dica": "Sem termos da vaga, você perde visibilidade.",
+      "affirmacao": "Meu currículo inclui palavras-chave da vaga?",
+      "dica": "O ATS e o recrutador buscam por termos exatos da vaga. Variações genéricas (como \"ferramenta de design\" no lugar de \"Figma\") reduzem suas chances mesmo quando você é qualificado.",
       "passos": [
-        "Extraia palavras-chave e habilidades da descrição da vaga",
-        "Compare esses termos com sua experiência real",
-        "Inclua os termos no resumo, nas suas habilidades e nas descrições",
-        "Evite forçar palavras que você não domina"
+        "Reúna 3 a 5 vagas parecidas e marque os termos que mais se repetem",
+        "Identifique ferramentas, métodos e responsabilidades — copie exatamente como aparecem",
+        "Separe entre requisitos obrigatórios e diferenciais para saber o que priorizar",
+        "Distribua os termos pelo resumo, habilidades e descrições das experiências",
+        "Para cada palavra incluída, garanta que você consegue contar uma história real por trás"
       ]
     },
     {
       "id": "curriculo-9",
-      "affirmacao": "Meus contatos ficam claros no topo",
-      "dica": "Contato difícil de achar corta o interesse cedo.",
+      "affirmacao": "Meus contatos ficam claros no topo?",
+      "dica": "Dados difíceis de acessar logo de cara dificultam o interesse.",
       "passos": [
         "Inclua nome, telefone, email e localização (cidade/estado)",
         "Adicione links para LinkedIn e portfólio",
@@ -101,7 +102,7 @@
     },
     {
       "id": "curriculo-10",
-      "affirmacao": "Meu arquivo tem nome profissional e claro",
+      "affirmacao": "Meu arquivo tem nome profissional e claro?",
       "dica": "Nomes genéricos dificultam organização e busca.",
       "passos": [
         "Use o formato Nome_Sobrenome_CV_CargoDaVaga.pdf",
@@ -111,7 +112,7 @@
     },
     {
       "id": "curriculo-11",
-      "affirmacao": "Meu LinkedIn bate com meu currículo",
+      "affirmacao": "Meu LinkedIn bate com meu currículo?",
       "dica": "Quando os dados não batem, a credibilidade cai antes mesmo da entrevista.",
       "passos": [
         "Confira se datas de emprego batem exatamente",
@@ -122,7 +123,7 @@
     },
     {
       "id": "curriculo-12",
-      "affirmacao": "Tenho versões de currículo por tipo de vaga",
+      "affirmacao": "Tenho versões de currículo por tipo de vaga?",
       "dica": "Um arquivo base adaptado para cada tipo de vaga chega muito mais longe do que o mesmo currículo enviado para todo mundo.",
       "passos": [
         "Separe seus 2 ou 3 tipos de vaga principais",

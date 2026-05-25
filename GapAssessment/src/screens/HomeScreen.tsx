@@ -59,11 +59,6 @@ import { useLocale } from '../i18n/LocaleContext';
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
 
-type BeforeInstallPromptEventLike = Event & {
-  prompt: () => Promise<void>;
-  userChoice?: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
-};
-
 function compressProgress(progress: number, start: number, end: number) {
   'worklet';
 
@@ -405,7 +400,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
-  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<BeforeInstallPromptEventLike | null>(null);
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -496,30 +490,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
-
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') {
-      return;
-    }
-
-    const handleBeforeInstallPrompt = (event: Event) => {
-      const installEvent = event as BeforeInstallPromptEventLike;
-      installEvent.preventDefault();
-      setDeferredInstallPrompt(installEvent);
-    };
-
-    const clearInstallPrompt = () => {
-      setDeferredInstallPrompt(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', clearInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', clearInstallPrompt);
-    };
-  }, []);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -1242,36 +1212,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     await setLocale(nextLocale);
   }, [closeMenu, locale, setLocale]);
 
-  const handleAddShortcut = useCallback(async () => {
-    closeMenu();
-
-    if (Platform.OS !== 'web' || typeof window === 'undefined') {
-      return;
-    }
-
-    if (deferredInstallPrompt) {
-      try {
-        await deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        setDeferredInstallPrompt(null);
-        return;
-      } catch (error) {
-        console.error('Install prompt failed:', error);
-      }
-    }
-
-    const userAgent = window.navigator?.userAgent ?? '';
-    const isIos = /iPad|iPhone|iPod/i.test(userAgent);
-    const isAndroid = /Android/i.test(userAgent);
-    const fallbackMessage = isIos
-      ? t('home.menu.shortcut.fallback.ios')
-      : isAndroid
-        ? t('home.menu.shortcut.fallback.android')
-        : t('home.menu.shortcut.fallback.desktop');
-
-    window.alert(fallbackMessage);
-  }, [closeMenu, deferredInstallPrompt, t]);
-
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1335,16 +1275,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 >
                   <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
                 </Pressable>
-                {Platform.OS === 'web' ? (
-                  <Pressable
-                    onPress={handleAddShortcut}
-                    style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('home.menu.shortcut')}
-                  >
-                    <Text style={styles.menuItemText}>{t('home.menu.shortcut')}</Text>
-                  </Pressable>
-                ) : null}
                 <Pressable
                   onPress={handleSwitchLanguage}
                   style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}

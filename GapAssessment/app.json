@@ -35,6 +35,7 @@
       "versionCode": 1
     },
     "web": {
+      "output": "single",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [

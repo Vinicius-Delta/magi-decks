@@ -58,7 +58,6 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       points: [
         t('onboarding.step2.point1'),
         t('onboarding.step2.point2'),
-        t('onboarding.step2.point3'),
       ],
     },
     {
@@ -560,21 +559,16 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                     {step.points ? (
                       <View style={styles.points}>
                         {stepIndex === 1 ? (
-                          <>
-                            <View style={styles.pointPairRow}>
-                              {step.points.slice(0, 2).map((point) => (
-                                <View key={point} style={styles.pointPairCard}>
-                                  <Text style={styles.pointText}>
-                                    <Text style={styles.pointTextLabel}>{point.split(':')[0]}</Text>
-                                    {`: ${point.split(':').slice(1).join(':').trim()}`}
-                                  </Text>
-                                </View>
-                              ))}
-                            </View>
-                            {step.points[2] ? (
-                              <Text style={styles.pointSummaryText}>{step.points[2]}</Text>
-                            ) : null}
-                          </>
+                          <View style={styles.pointPairRow}>
+                            {step.points.slice(0, 2).map((point) => (
+                              <View key={point} style={styles.pointPairCard}>
+                                <Text style={styles.pointText}>
+                                  <Text style={styles.pointTextLabel}>{point.split(':')[0]}</Text>
+                                  {`: ${point.split(':').slice(1).join(':').trim()}`}
+                                </Text>
+                              </View>
+                            ))}
+                          </View>
                         ) : (
                           step.points.map((point, index) => (
                             <View key={point} style={styles.pointRow}>
@@ -842,13 +836,6 @@ const styles = StyleSheet.create({
   pointTextLabel: {
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-  },
-  pointSummaryText: {
-    color: COLORS.textSecondary,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 22,
-    fontWeight: FONT_WEIGHT.medium,
-    fontFamily: FONT_FAMILIES.medium,
   },
   detachedButtonRow: {
     flexDirection: 'row',

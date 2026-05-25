@@ -974,7 +974,7 @@ const styles = StyleSheet.create({
   cardIntroBlock: {
     zIndex: 1,
     gap: 0,
-    paddingTop: 60,
+    paddingTop: 40,
   },
   affirmacao: {
     ...TITLE_ROLES.promptTitle,
@@ -1009,12 +1009,11 @@ const styles = StyleSheet.create({
   },
   firstStepPrompt: {
     alignSelf: 'stretch',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 4,
     paddingTop: 20,
     paddingBottom: SPACING.xs,
-    paddingLeft: 4,
-    paddingRight: 0,
+    paddingHorizontal: 4,
   },
   firstStepPromptTitle: {
     fontSize: TYPE_SCALE.sm,
@@ -1022,14 +1021,14 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.2,
-    textAlign: 'left',
+    textAlign: 'center',
   },
   firstStepPromptBody: {
     width: '100%',
     fontSize: TYPE_SCALE.sm,
     lineHeight: 20,
     color: COLORS.textSecondary,
-    textAlign: 'left',
+    textAlign: 'center',
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0.1,
   },

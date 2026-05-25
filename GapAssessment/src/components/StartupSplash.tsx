@@ -23,7 +23,7 @@ import {
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
-const MIN_VISIBLE_MS = 900;
+const MIN_VISIBLE_MS = 1200;
 const REDUCED_MOTION_MIN_MS = 180;
 const FADE_OUT_MS = 240;
 const REDUCED_MOTION_FADE_MS = 120;
@@ -59,7 +59,6 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
 
   const mountedAtRef = useRef<number | null>(null);
   const completedRef = useRef(false);
-  const wasReadyOnMountRef = useRef(isBootstrapReady);
 
   useEffect(() => {
     mountedAtRef.current = Date.now();
@@ -135,11 +134,6 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
 
   useEffect(() => {
     if (!isBootstrapReady || completedRef.current) {
-      return;
-    }
-
-    if (wasReadyOnMountRef.current) {
-      finalize();
       return;
     }
 

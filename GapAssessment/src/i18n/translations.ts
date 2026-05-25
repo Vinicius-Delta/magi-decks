@@ -19,13 +19,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.open': 'Abrir menu',
     'home.menu.close': 'Fechar menu',
     'home.menu.tutorial': 'Rever tutorial',
-    'home.menu.shortcut': 'Adicionar atalho',
-    'home.menu.shortcut.fallback.ios':
-      'Para adicionar este app à tela inicial: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".',
-    'home.menu.shortcut.fallback.android':
-      'Para adicionar este app à tela inicial: abra o menu do navegador e toque em "Adicionar à tela inicial" ou "Instalar app".',
-    'home.menu.shortcut.fallback.desktop':
-      'Para adicionar este app: abra o menu do navegador e procure por "Instalar app" ou "Adicionar atalho".',
     'home.menu.language': 'Idioma',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',
@@ -52,17 +45,16 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Onboarding
     'onboarding.kicker': 'Vamos começar?',
-    'onboarding.step1.title': 'Vamos descobrir o que enfraquece sua candidatura antes do próximo envio',
+    'onboarding.step1.title': 'Descubra o que enfraquece sua candidatura antes do próximo envio',
     'onboarding.step1.body':
-      'Em 10 a 15 minutos, a gente revisa currículo, portfólio e LinkedIn com você para encontrar o que ajustar antes da próxima candidatura. Seu progresso fica salvo neste aparelho.',
-    'onboarding.step2.title': 'Agora, responda como alguém que está avaliando sua candidatura',
+      'Em alguns minutos, revisaremos com você currículo, portfólio e LinkedIn para encontrar o que ajustar antes da sua próxima candidatura.\n\nSeu progresso ficará salvo neste aparelho e somente nele.',
+    'onboarding.step2.title': 'Pense e responda como se estivesse avaliando sua própria candidatura.',
     'onboarding.step2.body': '',
-    'onboarding.step2.point1': 'Vou melhorar: escolha quando o ponto ainda estiver vago, fraco ou difícil de provar.',
-    'onboarding.step2.point2': 'Confirmo: escolha quando a evidência já estiver clara, específica e convincente.',
-    'onboarding.step2.point3': 'Pense no que alguém de fora entenderia rápido ao bater o olho no seu material.',
-    'onboarding.step3.title': 'No fim, você sai com uma lista clara do que corrigir primeiro',
+    'onboarding.step2.point1': 'PRECISO MELHORAR: Marque quando o ponto ainda estiver vago, ‘fraco’ ou difícil de provar.',
+    'onboarding.step2.point2': 'CONFIRMAR: A evidência já está clara, específica e convincente.',
+    'onboarding.step3.title': 'Você sai com uma lista clara do que corrigir',
     'onboarding.step3.body':
-      'No fim do deck, tudo que você marcou como "Vou melhorar" vira uma revisão objetiva para guiar sua próxima rodada de ajustes.',
+      'Tudo o que você marcou como ‘PRECISO MELHORAR’ aparece como uma revisão objetiva para guiar essa rodada de ajustes.',
     'onboarding.step3.point1': 'Revise os pontos críticos em uma lista final, sem precisar anotar nada fora do app',
     'onboarding.step3.point2': 'Comece pelo deck que mais influencia a próxima vaga que você quer disputar',
     'onboarding.step3.point3': 'Se não houver um sinal claro, comece pelo material que você mais envia hoje',
@@ -80,10 +72,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.error.save': 'Não conseguimos abrir o diagnóstico agora. Tente de novo.',
 
     // Card
-    'card.confirm': 'Confirmo',
-    'card.needsWork': 'Vou melhorar',
-    'card.swipe.confirm': 'CONFIRMO',
-    'card.swipe.needsWork': 'VOU MELHORAR',
+    'card.confirm': 'Confirmar',
+    'card.needsWork': 'Preciso melhorar',
+    'card.swipe.confirm': 'CONFIRMAR',
+    'card.swipe.needsWork': 'PRECISO MELHORAR',
     'card.undo': 'Desfazer',
     'card.undoing': 'Desfazendo...',
     'card.hint.title': 'Como responder',
@@ -161,13 +153,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.open': 'Open menu',
     'home.menu.close': 'Close menu',
     'home.menu.tutorial': 'Review tutorial',
-    'home.menu.shortcut': 'Add shortcut',
-    'home.menu.shortcut.fallback.ios':
-      'To add this app to your home screen: tap Share in Safari, then choose "Add to Home Screen".',
-    'home.menu.shortcut.fallback.android':
-      'To add this app to your home screen: open your browser menu, then tap "Add to Home screen" or "Install app".',
-    'home.menu.shortcut.fallback.desktop':
-      'To add this app: open your browser menu and look for "Install app" or "Create shortcut".',
     'home.menu.language': 'Language',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',
@@ -194,17 +179,16 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Onboarding
     'onboarding.kicker': 'Ready to start?',
-    'onboarding.step1.title': 'Let’s spot what weakens your application before your next submission',
+    'onboarding.step1.title': 'Spot what weakens your application before your next submission',
     'onboarding.step1.body':
-      'In 10 to 15 minutes, we’ll review your resume, portfolio, and LinkedIn with you to find what to improve before the next application. Your progress stays saved on this device.',
-    'onboarding.step2.title': 'Now answer like someone reviewing your application',
+      'In just a few minutes, we’ll review your resume, portfolio, and LinkedIn with you to find what to improve before your next application.\n\nYour progress stays saved on this device — and nowhere else.',
+    'onboarding.step2.title': 'Think and answer as if you were reviewing your own application.',
     'onboarding.step2.body': '',
-    'onboarding.step2.point1': 'Needs work: choose this when the point still feels vague, weak, or hard to prove.',
-    'onboarding.step2.point2': 'Got it: choose this when the evidence is already clear, specific, and convincing.',
-    'onboarding.step2.point3': 'Think about what an outside reviewer could understand at a quick glance.',
-    'onboarding.step3.title': 'By the end, you’ll have a clear list of what to fix first',
+    'onboarding.step2.point1': 'NEEDS WORK: Mark this when the point still feels vague, ‘weak’, or hard to prove.',
+    'onboarding.step2.point2': 'CONFIRM: The evidence is already clear, specific, and convincing.',
+    'onboarding.step3.title': 'You’ll leave with a clear list of what to fix',
     'onboarding.step3.body':
-      'At the end of the deck, everything you marked as "Needs work" becomes a focused review to guide your next round of edits.',
+      'Everything you marked as ‘NEEDS WORK’ shows up as a focused review to guide this round of edits.',
     'onboarding.step3.point1': 'Review every critical point in one final list, without tracking notes outside the app',
     'onboarding.step3.point2': 'Start with the deck that matters most for the next role you want to pursue',
     'onboarding.step3.point3': "If there’s no clear signal, start with the material you send most often",
@@ -222,9 +206,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.error.save': "Couldn't open the diagnostic right now. Try again.",
 
     // Card
-    'card.confirm': 'Got it',
+    'card.confirm': 'Confirm',
     'card.needsWork': 'Needs work',
-    'card.swipe.confirm': 'GOT IT',
+    'card.swipe.confirm': 'CONFIRM',
     'card.swipe.needsWork': 'NEEDS WORK',
     'card.undo': 'Undo',
     'card.undoing': 'Undoing...',
@@ -287,4 +271,3 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.back.a11y': 'Back to home',
   },
 };
-

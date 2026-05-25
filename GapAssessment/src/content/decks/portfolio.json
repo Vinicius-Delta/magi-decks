@@ -4,7 +4,7 @@
   "cards": [
     {
       "id": "portfolio-1",
-      "affirmacao": "Meus cases têm narrativa clara e objetiva",
+      "affirmacao": "Meus cases têm narrativa clara e objetiva?",
       "dica": "Pense como uma história: problema no começo, seu raciocínio no meio e impacto no fim.",
       "passos": [
         "Abra cada case com uma frase de contexto",
@@ -16,7 +16,7 @@
     },
     {
       "id": "portfolio-2",
-      "affirmacao": "Cada case começa com o problema definido",
+      "affirmacao": "Cada case começa com o problema definido?",
       "dica": "Sem um problema definido, o case parece relatório de atividades.",
       "passos": [
         "Formule o problema em uma ou duas frases",
@@ -28,7 +28,7 @@
     },
     {
       "id": "portfolio-3",
-      "affirmacao": "Meu case mostra processo e resultado",
+      "affirmacao": "Meu case mostra processo e resultado?",
       "dica": "Quem avalia precisa ver como você pensou.",
       "passos": [
         "Descreva o contexto ou a pesquisa",
@@ -38,7 +38,7 @@
     },
     {
       "id": "portfolio-4",
-      "affirmacao": "Meu papel em cada projeto está claro",
+      "affirmacao": "Meu papel em cada projeto está claro?",
       "dica": "O case precisa deixar claro o que você fez individualmente.",
       "passos": [
         "Descreva seu cargo ou função principal",
@@ -50,7 +50,7 @@
     },
     {
       "id": "portfolio-5",
-      "affirmacao": "Cada case mostra impacto mensurável",
+      "affirmacao": "Cada case mostra impacto mensurável?",
       "dica": "Números transformam uma boa história em prova real.",
       "passos": [
         "Inclua métricas quando disponíveis: conversão, taxa de conclusão, NPS",
@@ -62,7 +62,7 @@
     },
     {
       "id": "portfolio-6",
-      "affirmacao": "Meus cases mostram desafios e aprendizados reais",
+      "affirmacao": "Meus cases mostram desafios e aprendizados reais?",
       "dica": "Um case que mostra o que não funcionou convence mais do que um case perfeito.",
       "passos": [
         "Inclua uma seção de Desafios ou Aprendizados",
@@ -74,7 +74,7 @@
     },
     {
       "id": "portfolio-7",
-      "affirmacao": "Meu portfólio mantém consistência visual",
+      "affirmacao": "Meu portfólio mantém consistência visual?",
       "dica": "Consistência visual facilita navegação e leitura.",
       "passos": [
         "Escolha uma paleta de 2 ou 3 cores",
@@ -86,7 +86,7 @@
     },
     {
       "id": "portfolio-8",
-      "affirmacao": "Meus cases são curtos e escaneáveis",
+      "affirmacao": "Meus cases são curtos e escaneáveis?",
       "dica": "Cases curtos recebem mais leitura.",
       "passos": [
         "Mantenha cada case entre 800 e 1500 palavras",
@@ -98,7 +98,7 @@
     },
     {
       "id": "portfolio-9",
-      "affirmacao": "Meu portfólio funciona bem no mobile",
+      "affirmacao": "Meu portfólio funciona bem no mobile?",
       "dica": "Um portfólio que não funciona no celular pode custar uma oportunidade.",
       "passos": [
         "Teste seu portfólio em um smartphone real",
@@ -109,7 +109,7 @@
     },
     {
       "id": "portfolio-10",
-      "affirmacao": "Meu portfólio deixa contato",
+      "affirmacao": "Meu portfólio deixa contato?",
       "dica": "Se o recrutador tiver que procurar como te contatar, provavelmente não vai procurar.",
       "passos": [
         "Adicione um CTA claro, como 'Fale comigo' ou 'Vamos conversar'",

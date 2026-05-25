@@ -219,8 +219,8 @@ describe('critical app flow', () => {
 
     await waitFor(() => expect(getByLabelText('Responder precisa melhorar')).toBeTruthy());
     expect(queryByText('EVIDENCIAS')).toBeNull();
-    expect(queryAllByText('Vou melhorar').length).toBeGreaterThan(0);
-    expect(queryAllByText('Confirmo').length).toBeGreaterThan(0);
+    expect(queryAllByText('Preciso melhorar').length).toBeGreaterThan(0);
+    expect(queryAllByText('Confirmar').length).toBeGreaterThan(0);
     expect(getByTestId('card-stack-back-secondary')).toBeTruthy();
     expect(getByTestId('card-stack-back-primary')).toBeTruthy();
     expect(queryByTestId('card-stack-back-tertiary')).toBeNull();
@@ -414,7 +414,7 @@ describe('critical app flow', () => {
     fireEvent.press(getByLabelText('Desfazer última resposta'));
 
     await waitFor(() => expect(getByText(/Não foi possível carregar este deck agora\./i)).toBeTruthy());
-    expect(getByText('Cada case começa com o problema definido')).toBeTruthy();
+    expect(getByText('Cada case começa com o problema definido?')).toBeTruthy();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({
       answers: {
         'portfolio-1': expect.objectContaining({ response: 'ja-fiz' }),

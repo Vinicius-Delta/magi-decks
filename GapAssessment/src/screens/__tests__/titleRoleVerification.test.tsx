@@ -97,7 +97,7 @@ describe('shared title role verification', () => {
       />
     );
 
-    const titleText = 'Vamos descobrir o que enfraquece sua candidatura antes do próximo envio';
+    const titleText = 'Descubra o que enfraquece sua candidatura antes do próximo envio';
     await waitFor(() => expect(getByText(titleText)).toBeTruthy());
 
     const titleElement = getByText(titleText);
@@ -129,7 +129,7 @@ describe('shared title role verification', () => {
       />
     );
 
-    const firstTitleMatcher = /Vamos descobrir o que enfraquece sua candidatura antes do pr.+ximo envio/;
+    const firstTitleMatcher = /Descubra o que enfraquece sua candidatura antes do pr.+ximo envio/;
     await waitFor(() => expect(getByText(firstTitleMatcher)).toBeTruthy());
 
     const firstTitle = getByText(firstTitleMatcher);
@@ -160,7 +160,7 @@ describe('shared title role verification', () => {
 
     fireEvent.press(getByText(/Pr.+ximo/));
 
-    const secondTitleMatcher = /Agora, responda como algu.+m que est.+ avaliando sua candidatura/;
+    const secondTitleMatcher = /Pense e responda como se estivesse avaliando sua pr.+pria candidatura/;
     await waitFor(() => expect(getByText(secondTitleMatcher)).toBeTruthy());
 
     expect(StyleSheet.flatten(getByText(secondTitleMatcher).props.style)).toMatchObject({
@@ -187,7 +187,7 @@ describe('shared title role verification', () => {
     );
 
     await waitFor(() => expect(getByLabelText(/Progresso do deck:/)).toBeTruthy());
-    const affirmationText = 'Meus cases têm narrativa clara e objetiva';
+    const affirmationText = 'Meus cases têm narrativa clara e objetiva?';
     await waitFor(() => expect(getByText(affirmationText)).toBeTruthy());
 
     const affirmationElement = getByText(affirmationText);

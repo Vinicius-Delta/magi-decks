@@ -8,10 +8,10 @@ export const generatedDecksEn: Deck[] = [
     "cards": [
       {
         "id": "curriculo-1",
-        "affirmacao": "My resume was created in Word or Google Docs",
-        "dica": "What looks great in Figma turns into a mess when an ATS tries to read it.",
+        "affirmacao": "My resume was created in Word or Google Docs?",
+        "dica": "What looks great in Canva, Figma, PowerPoint, or Photoshop turns into a mess when HR software (ATS, or Applicant Tracking System) tries to read it.",
         "passos": [
-          "Export text from Figma as plain text",
+          "Export the content as plain text",
           "Paste the content into Google Docs or Word",
           "Apply simple fonts with no decorations",
           "Review the final file in PDF"
@@ -19,8 +19,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-2",
-        "affirmacao": "My resume is visually simple and direct",
-        "dica": "Too many visual elements confuse the ATS—and likely the recruiter too.",
+        "affirmacao": "My resume is visually simple and direct?",
+        "dica": "Too much information makes it harder for the ATS (and even the recruiter) to read your details.",
         "passos": [
           "Remove graphs, progress bars, and infographics",
           "Use at most one accent color",
@@ -30,8 +30,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-3",
-        "affirmacao": "My resume has clear, organized sections",
-        "dica": "Recruiters spend about 6 seconds on a resume. Clear structure is what moves you to the next round.",
+        "affirmacao": "My resume has clear, organized sections?",
+        "dica": "During the initial screening, recruiters spend just a few seconds on each resume. A clear structure helps you advance to the next stage.",
         "passos": [
           "Organize sections: Contact, Summary, Experience, Education, and Skills",
           "Use a consistent heading for each section",
@@ -41,8 +41,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-4",
-        "affirmacao": "My sections have clear, standard names",
-        "dica": "Recruiters scan by section name. Creativity here only creates confusion.",
+        "affirmacao": "The sections in my resume have clear, easy-to-understand, and standard names?",
+        "dica": "Recruiters scan your skills by section name. Being creative here only causes confusion.",
         "passos": [
           "Use standard names like Work Experience and Education",
           "Include a Skills section with job-relevant keywords",
@@ -51,10 +51,10 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-5",
-        "affirmacao": "My resume doesn't use images, icons, or graphics",
-        "dica": "Content inside images is invisible to ATS.",
+        "affirmacao": "I removed all images, icons, and graphic objects from my resume?",
+        "dica": "Content inside images or objects is invisible to ATS.",
         "passos": [
-          "Remove photos, avatars, and decorative images",
+          "Remove photos, graphics, and decorative images",
           "Replace skill icons with plain text",
           "Convert infographics into text descriptions",
           "Confirm nothing important depends on an image"
@@ -62,8 +62,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-6",
-        "affirmacao": "I tailor my resume for each job",
-        "dica": "A generic resume is the fastest path to silence.",
+        "affirmacao": "I tailor my resume for each job?",
+        "dica": "ATS scores how well your resume matches the job's terms, and recruiters can tell within seconds when a resume is generic. Without tailoring, you compete at a disadvantage even when qualified.",
         "passos": [
           "Read the job description and highlight keywords",
           "Adjust your summary to match the target role",
@@ -73,7 +73,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-7",
-        "affirmacao": "My experience entries show clear metrics and results",
+        "affirmacao": "My experience entries show clear metrics and results?",
         "dica": "Numbers make your contributions verifiable.",
         "passos": [
           "Replace vague descriptions with specific actions",
@@ -84,19 +84,20 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-8",
-        "affirmacao": "My resume includes keywords from the job posting",
-        "dica": "Without job-specific terms, you lose visibility.",
+        "affirmacao": "My resume includes keywords from the job posting?",
+        "dica": "ATS and recruiters search for the exact terms from the job description. Generic variations (like \"design tool\" instead of \"Figma\") reduce your chances even when you're qualified.",
         "passos": [
-          "Extract keywords and skills from the job description",
-          "Compare those terms against your actual experience",
-          "Include the terms in your summary, skills, and descriptions",
-          "Avoid forcing keywords you don't truly have"
+          "Gather 3 to 5 similar job postings and mark the terms that repeat most",
+          "Identify tools, methods, and responsibilities — copy them exactly as they appear",
+          "Separate required terms from nice-to-haves so you know what to prioritize",
+          "Distribute the terms across your summary, skills, and experience descriptions",
+          "For each term you include, make sure you can tell a real story behind it"
         ]
       },
       {
         "id": "curriculo-9",
-        "affirmacao": "My contact details are clearly visible at the top",
-        "dica": "Hard-to-find contact info kills interest early.",
+        "affirmacao": "My contact details are clearly visible at the top?",
+        "dica": "Information that's hard to access at first glance discourages interest.",
         "passos": [
           "Include name, phone, email, and location (city/state)",
           "Add links to LinkedIn and portfolio",
@@ -105,8 +106,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-10",
-        "affirmacao": "My file has a professional, clear name",
-        "dica": "Generic file names make it hard to organize and search.",
+        "affirmacao": "My file has a professional, clear name?",
+        "dica": "Generic names make it hard to organize and search.",
         "passos": [
           "Use the format FirstName_LastName_Resume_TargetRole.pdf",
           "Avoid spaces, accents, and special characters",
@@ -115,7 +116,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-11",
-        "affirmacao": "My LinkedIn matches my resume",
+        "affirmacao": "My LinkedIn matches my resume?",
         "dica": "When the data doesn't match, credibility drops before the interview even starts.",
         "passos": [
           "Check that employment dates match exactly",
@@ -126,7 +127,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "curriculo-12",
-        "affirmacao": "I have resume versions tailored by job type",
+        "affirmacao": "I have resume versions tailored by job type?",
         "dica": "A base file adapted per job type goes much further than the same resume sent to everyone.",
         "passos": [
           "Identify your 2 or 3 main target job types",
@@ -143,8 +144,8 @@ export const generatedDecksEn: Deck[] = [
     "cards": [
       {
         "id": "linkedin-1",
-        "affirmacao": "My profile photo and banner look current and professional",
-        "dica": "The first impression is your photo. If it doesn't signal professionalism, you don't convince.",
+        "affirmacao": "My profile photo and banner look current and professional?",
+        "dica": "The first impression is your photo. If it doesn't signal professionalism, depending on the role, it can cost you the application right off the bat.",
         "passos": [
           "Use a recent photo with your face clearly visible",
           "Remove casual images, heavy filters, and bad crops",
@@ -155,8 +156,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-2",
-        "affirmacao": "My headline uses job-related keywords",
-        "dica": "Think of the headline as your profile's title. It needs to say what you do in less than one line.",
+        "affirmacao": "My profile title is aligned with the job I want?",
+        "dica": "It needs to say what you do and how you do it in less than one line.",
         "passos": [
           "Research the most common titles in the jobs you want",
           "Compare with profiles of professionals already working where you want to be",
@@ -167,8 +168,8 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-3",
-        "affirmacao": "My About section highlights my hard skills",
-        "dica": "The About section is where you speak about yourself beyond the resume. But don't try to include everything.",
+        "affirmacao": "My About section highlights my hard skills?",
+        "dica": "Hard skills are your technical abilities — tools, methods, and languages you master. Highlight the most relevant ones in your About, without trying to include everything.",
         "passos": [
           "List the hard skills most relevant to the role",
           "Prioritize specialties, tools, and methods you master",
@@ -179,7 +180,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-4",
-        "affirmacao": "My Skills and Services reinforce my specialty",
+        "affirmacao": "My Skills and Services reinforce my specialty?",
         "dica": "Scattered skills give the impression of a generalist. Focus on what you truly master.",
         "passos": [
           "Select your strongest skills, most aligned with your goal",
@@ -191,7 +192,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-5",
-        "affirmacao": "Open to Work is enabled and configured",
+        "affirmacao": "Open to Work is enabled and configured?",
         "dica": "Enable this option, but you don't have to show it to everyone.",
         "passos": [
           "Enable Open to Work for recruiters",
@@ -203,19 +204,17 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-6",
-        "affirmacao": "My experience entries include context, tools, and impact",
-        "dica": "A job description is different from an achievement. Show what changed because of your work.",
+        "affirmacao": "My experience entries include context, tools, and impact?",
+        "dica": "Show what you did with strong verbs, relevant tools, and measurable results.",
         "passos": [
-          "Detail what you did using strong verbs",
-          "Mention relevant tools, methods, and contexts",
-          "Add measurable results or clear milestones",
           "Remove generic descriptions",
+          "Add measurable results or clear milestones",
           "Review whether each experience reinforces your target role"
         ]
       },
       {
         "id": "linkedin-7",
-        "affirmacao": "My projects show objective, challenge, tools, and links",
+        "affirmacao": "My projects show objective, challenge, tools, and links?",
         "dica": "Make sure all projects are complete and clear.",
         "passos": [
           "Describe objective, challenge, and tools in each project",
@@ -226,7 +225,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-8",
-        "affirmacao": "My Featured section contains my best work",
+        "affirmacao": "My Featured section contains my best work?",
         "dica": "Featured should show only what you consider most relevant.",
         "passos": [
           "Prioritize strong case studies, your main portfolio, and relevant certifications",
@@ -237,7 +236,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-9",
-        "affirmacao": "My education and certifications reinforce my focus",
+        "affirmacao": "My education and certifications reinforce my focus?",
         "dica": "A certification unrelated to your target role adds nothing. Keep only what reinforces your focus.",
         "passos": [
           "Add academic education with correct and complete names",
@@ -248,7 +247,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-10",
-        "affirmacao": "I have a profile in other languages I speak",
+        "affirmacao": "I have a profile in other languages I speak?",
         "dica": "Languages and secondary profiles need to sound natural in the target market.",
         "passos": [
           "Fill in relevant languages with an honest proficiency level",
@@ -259,7 +258,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "linkedin-11",
-        "affirmacao": "I have recommendations that reinforce my credibility",
+        "affirmacao": "I have recommendations that reinforce my credibility?",
         "dica": "Ask for recommendations from close colleagues, managers, or clients.",
         "passos": [
           "Prioritize people who can speak to results and collaboration",
@@ -275,7 +274,7 @@ export const generatedDecksEn: Deck[] = [
     "cards": [
       {
         "id": "portfolio-1",
-        "affirmacao": "My case studies have a clear, objective narrative",
+        "affirmacao": "My case studies have a clear, objective narrative?",
         "dica": "Think of it as a story: problem at the start, your reasoning in the middle, and impact at the end.",
         "passos": [
           "Open each case with a one-line context statement",
@@ -287,7 +286,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-2",
-        "affirmacao": "Each case study starts with a defined problem",
+        "affirmacao": "Each case study starts with a defined problem?",
         "dica": "Without a defined problem, the case looks like an activity log.",
         "passos": [
           "State the problem in one or two sentences",
@@ -299,7 +298,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-3",
-        "affirmacao": "My case study shows both process and result",
+        "affirmacao": "My case study shows both process and result?",
         "dica": "Reviewers need to see how you think.",
         "passos": [
           "Describe the research or discovery phase",
@@ -309,7 +308,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-4",
-        "affirmacao": "My role in each project is clear",
+        "affirmacao": "My role in each project is clear?",
         "dica": "The case needs to clearly show what you did individually.",
         "passos": [
           "Describe your role or primary function",
@@ -321,7 +320,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-5",
-        "affirmacao": "Each case study shows measurable impact",
+        "affirmacao": "Each case study shows measurable impact?",
         "dica": "Numbers turn a good story into real proof.",
         "passos": [
           "Include metrics when available: conversion, completion rate, NPS",
@@ -333,7 +332,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-6",
-        "affirmacao": "My case studies show real challenges and learnings",
+        "affirmacao": "My case studies show real challenges and learnings?",
         "dica": "A case that shows what didn't work is more convincing than a perfect one.",
         "passos": [
           "Include a Challenges or Learnings section",
@@ -345,7 +344,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-7",
-        "affirmacao": "My portfolio maintains visual consistency",
+        "affirmacao": "My portfolio maintains visual consistency?",
         "dica": "Visual consistency makes navigation and reading easier.",
         "passos": [
           "Choose a palette of 2 or 3 colors",
@@ -357,7 +356,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-8",
-        "affirmacao": "My case studies are concise and scannable",
+        "affirmacao": "My case studies are concise and scannable?",
         "dica": "Shorter cases get more reads.",
         "passos": [
           "Keep each case between 800 and 1500 words",
@@ -369,7 +368,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-9",
-        "affirmacao": "My portfolio works well on mobile",
+        "affirmacao": "My portfolio works well on mobile?",
         "dica": "A portfolio that doesn't work on mobile could cost you an opportunity.",
         "passos": [
           "Test your portfolio on a real smartphone",
@@ -380,7 +379,7 @@ export const generatedDecksEn: Deck[] = [
       },
       {
         "id": "portfolio-10",
-        "affirmacao": "My portfolio provides contact information",
+        "affirmacao": "My portfolio provides contact information?",
         "dica": "If the recruiter has to search for how to contact you, they probably won't.",
         "passos": [
           "Add a clear CTA like 'Get in touch' or 'Let's talk'",

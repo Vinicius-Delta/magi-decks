@@ -39,10 +39,10 @@ describe('onboarding flow conformance', () => {
     );
 
     expect(getByTestId('onboarding-progress-bar')).toBeTruthy();
-    expect(getByText('Vamos descobrir o que enfraquece sua candidatura antes do próximo envio')).toBeTruthy();
+    expect(getByText('Descubra o que enfraquece sua candidatura antes do próximo envio')).toBeTruthy();
     expect(
       getByText(
-        /Em 10 a 15 minutos, a gente revisa currículo, portfólio e LinkedIn com você para encontrar o que ajustar/
+        /Em alguns minutos, revisaremos com você currículo, portfólio e LinkedIn para encontrar o que ajustar/
       )
     ).toBeTruthy();
 
@@ -54,10 +54,10 @@ describe('onboarding flow conformance', () => {
 
     fireEvent.press(getByLabelText('Próximo'));
     await waitFor(
-      () => expect(getByText('Agora, responda como alguém que está avaliando sua candidatura')).toBeTruthy()
+      () => expect(getByText('Pense e responda como se estivesse avaliando sua própria candidatura.')).toBeTruthy()
     );
     expect(
-      getByText('Confirmo: escolha quando a evidência já estiver clara, específica e convincente.')
+      getByText(/CONFIRMAR.+A evidência já está clara, específica e convincente\./)
     ).toBeTruthy();
 
     const secondStepSegments = getAllByTestId('onboarding-progress-segment');
@@ -66,8 +66,8 @@ describe('onboarding flow conformance', () => {
     expect(StyleSheet.flatten(secondStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
 
     fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('No fim, você sai com uma lista clara do que corrigir primeiro')).toBeTruthy());
-    expect(getByText(/No fim do deck, tudo que você marcou como "Vou melhorar" vira uma revisão objetiva/)).toBeTruthy();
+    await waitFor(() => expect(getByText('Você sai com uma lista clara do que corrigir')).toBeTruthy());
+    expect(getByText(/Tudo o que você marcou como .PRECISO MELHORAR. aparece como uma revisão objetiva/)).toBeTruthy();
 
     const thirdStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(StyleSheet.flatten(thirdStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
@@ -151,6 +151,30 @@ describe('onboarding flow conformance', () => {
     await waitFor(() => expect(queryByLabelText('Rever tutorial')).toBeNull());
   });
 
+  it('does not show the add-shortcut action in the Home overflow menu', async () => {
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByTestId, queryByLabelText, queryByText } = render(
+      <HomeScreen
+        navigation={navigation as never}
+        route={{ key: 'Home', name: 'Home' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(queryByText('English')).toBeTruthy());
+
+    expect(queryByLabelText('Adicionar atalho')).toBeNull();
+    expect(queryByText('Adicionar atalho')).toBeNull();
+  });
+
   it('closes the Home overflow menu when tapping outside', async () => {
     const navigation = {
       navigate: jest.fn(),
@@ -192,10 +216,10 @@ describe('onboarding flow conformance', () => {
 
     fireEvent.press(getByLabelText('Próximo'));
     await waitFor(
-      () => expect(getByText('Agora, responda como alguém que está avaliando sua candidatura')).toBeTruthy()
+      () => expect(getByText('Pense e responda como se estivesse avaliando sua própria candidatura.')).toBeTruthy()
     );
     fireEvent.press(getByLabelText('Próximo'));
-    await waitFor(() => expect(getByText('No fim, você sai com uma lista clara do que corrigir primeiro')).toBeTruthy());
+    await waitFor(() => expect(getByText('Você sai com uma lista clara do que corrigir')).toBeTruthy());
 
     fireEvent.press(getByLabelText('Voltar à revisão'));
 
