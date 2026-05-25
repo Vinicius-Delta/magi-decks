@@ -198,6 +198,7 @@ const ReviewItem = React.memo(function ReviewItem({
             : t('review.item.expandHint')
         }
         accessibilityState={{ expanded: isFeatured }}
+        testID={`review-item-${card.id}`}
       >
         <View style={styles.itemMetaRow}>
           {isPriorityCard ? (
@@ -221,7 +222,10 @@ const ReviewItem = React.memo(function ReviewItem({
         </View>
 
         {isDetailMounted ? (
-          <Animated.View style={[styles.accordionWrap, accordionBodyStyle]}>
+          <Animated.View
+            style={[styles.accordionWrap, accordionBodyStyle]}
+            testID={`review-item-details-${card.id}`}
+          >
             <Animated.View
               style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
             >
@@ -568,13 +572,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     ],
   }));
 
-  const emptyStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(entranceProgress.value, [0, 0.4, 1], [0, 1, 1], Extrapolation.CLAMP),
-    transform: [
-      { scale: interpolate(entranceProgress.value, [0, 0.4], [0.96, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
     transform: [{ translateY: screenTranslateY.value }],
@@ -663,7 +660,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel={t('review.back.a11y')}>
+              accessibilityLabel={t('review.back.a11y')}
+              testID="review-back-action"
+            >
               <Svg
                 accessible={false}
                 width={16}
@@ -684,45 +683,20 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
 
           <Animated.View style={[styles.headerBody, titleStyle]}>
-            <Text style={styles.headerTitle}>
+            <Text style={styles.headerTitle} testID="review-summary-title">
               {flaggedCards.length === 0
                 ? t('review.header.empty')
                 : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })}
             </Text>
             {flaggedCards.length === 0 ? (
-              <View style={styles.headerMetaRow}>
-                <Text style={styles.headerMetaPrimary}>
-                  {t('review.meta.items', { count: String(totalCards).padStart(2, '0') })}
-                </Text>
-              </View>
-            ) : null}
-            {flaggedCards.length === 0 ? (
               <Text style={styles.headerSupportText}>
-                {t('review.meta.supportText')}
+                {t('review.empty.subtitle', { count: totalCards })}
               </Text>
             ) : null}
           </Animated.View>
         </View>
 
-        {flaggedCards.length === 0 ? (
-          <Animated.View style={[styles.emptyState, emptyStyle]}>
-            <View style={styles.resultHeaderRow}>
-              <Text style={styles.itemEyebrow}>{t('review.empty.label')}</Text>
-              <View style={styles.approvedBadge}>
-                <Text style={styles.approvedBadgeText}>{t('review.empty.badge')}</Text>
-              </View>
-            </View>
-            <View style={styles.resultReading}>
-              <Text style={styles.resultCount}>{String(totalCards).padStart(2, '0')}</Text>
-              <Text style={styles.resultCountSub}>
-                {totalCards === 1 ? t('review.meta.item', { count: totalCards }) : t('review.meta.items', { count: totalCards })}
-              </Text>
-            </View>
-            <Text style={styles.emptySubtitle}>
-              {t('review.empty.subtitle')}
-            </Text>
-          </Animated.View>
-        ) : isFlaggedListVisible ? (
+        {flaggedCards.length > 0 && isFlaggedListVisible ? (
           <View style={styles.list}>
             {flaggedCards.map((card, index) => {
               const expandedIndex = flaggedCards.findIndex((flaggedCard) => flaggedCard.id === expandedId);
@@ -795,6 +769,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                     hitSlop={12}
                     accessibilityRole="button"
                     accessibilityLabel={t('review.retake.cancelA11y')}
+                    testID="review-retake-cancel-action"
                   >
                     <Text style={styles.retakeCancelActionText}>{t('review.retake.cancel')}</Text>
                   </Pressable>
@@ -809,6 +784,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                     hitSlop={12}
                     accessibilityRole="button"
                     accessibilityLabel={t('review.retake.confirmA11y')}
+                    testID="review-retake-confirm-action"
                   >
                     <Text style={styles.retakeConfirmActionText}>
                       {isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
@@ -824,6 +800,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 accessibilityRole="button"
                 accessibilityLabel={t('review.retake.actionA11y')}
                 accessibilityHint={t('review.retake.actionHint')}
+                testID="review-retake-action"
               >
                 <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
               </Pressable>
@@ -957,27 +934,13 @@ const styles = StyleSheet.create({
     letterSpacing: -0.1,
     textAlign: 'center',
   },
-  headerMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: SPACING.md,
-    flexWrap: 'wrap',
-  },
-  headerMetaPrimary: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-  },
   headerSupportText: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
     maxWidth: '96%',
+    textAlign: 'center',
   },
   scrollView: {
     flex: 1,
@@ -1160,13 +1123,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
   },
-  itemEyebrow: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.emberGlow,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 1.4,
-  },
   itemIndexEyebrow: {
     fontSize: TYPE_SCALE.xs,
     color: COLORS.textSecondary,
@@ -1274,58 +1230,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     lineHeight: 20,
     flex: 1,
-    fontFamily: FONT_FAMILIES.regular,
-  },
-  emptyState: {
-    alignItems: 'flex-start',
-    paddingTop: SPACING.block,
-    paddingHorizontal: SPACING.block,
-    paddingBottom: SPACING.block,
-    borderWidth: 1,
-    borderColor: COLORS.successSurface,
-    borderRadius: RADII.xl,
-    backgroundColor: COLORS.successSurface,
-  },
-  resultHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  approvedBadge: {
-    backgroundColor: COLORS.successFill,
-    borderRadius: RADII.sm,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 3,
-  },
-  approvedBadgeText: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    color: COLORS.ink,
-    letterSpacing: 1.0,
-  },
-  resultReading: {
-    marginTop: SPACING.xl,
-    gap: SPACING.xs,
-  },
-  resultCount: {
-    fontSize: TYPE_SCALE.display,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    color: COLORS.ink,
-    lineHeight: TYPE_SCALE.display,
-    letterSpacing: -1.8,
-  },
-  resultCountSub: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.bodySlate,
-    fontFamily: FONT_FAMILIES.regular,
-  },
-  emptySubtitle: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.textSecondary,
-    lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
   },
 });

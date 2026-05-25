@@ -592,6 +592,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           testID="card-header-progress-tap-target"
           accessibilityRole="button"
           accessibilityLabel={t('card.a11y.progressLabel', { progress: progressText })}
+          accessibilityValue={{ text: progressText }}
           accessibilityHint={t('card.a11y.progressHint')}
         >
           <View style={styles.segmentedProgressContainer}>
@@ -646,6 +647,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                 <View style={styles.cardIntroBlock}>
                   <Text
                     onTextLayout={handleAffirmationLayout}
+                    testID="card-affirmation"
                     style={[styles.affirmacao, useCompactAffirmation && styles.affirmacaoCompact]}
                   >
                     {currentCard.affirmacao}
@@ -674,6 +676,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.needsWorkLabel')}
           accessibilityHint={t('card.a11y.needsWorkHint')}
           accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
+          testID="card-response-needs-work"
         >
           <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
         </Pressable>
@@ -691,13 +694,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.confirmLabel')}
           accessibilityHint={t('card.a11y.confirmHint')}
           accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
+          testID="card-response-confirm"
         >
           <Text style={styles.buttonTextPrimary}>{t('card.confirm')}</Text>
         </Pressable>
       </View>
 
       {answeredCount === 0 ? (
-        <Animated.View style={[styles.firstStepPrompt, hintAnimatedStyle]} accessible={false}>
+        <Animated.View
+          style={[styles.firstStepPrompt, hintAnimatedStyle]}
+          accessible={false}
+          testID="card-response-guidance"
+        >
           <Text style={styles.firstStepPromptTitle}>{t('card.hint.title')}</Text>
           <Text style={styles.firstStepPromptBody}>
             <Text style={styles.firstStepPromptBodyStrong}>{t('card.hint.tap')}</Text>
@@ -718,6 +726,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           accessibilityLabel={t('card.a11y.undoLabel')}
           accessibilityHint={t('card.a11y.undoHint')}
           accessibilityState={{ disabled: isUndoSubmitting, busy: isUndoSubmitting }}
+          testID="card-undo-action"
           style={({ pressed }) => [
             styles.undoButton,
             isUndoSubmitting && styles.undoButtonDisabled,
@@ -732,6 +741,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         <Text
           style={styles.inlineErrorText}
           accessibilityLiveRegion="polite"
+          testID="card-inline-error"
         >
           {actionError}
         </Text>

@@ -1272,6 +1272,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
                   accessibilityRole="button"
                   accessibilityLabel={t('home.menu.tutorial')}
+                  testID="home-menu-tutorial-action"
                 >
                   <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
                 </Pressable>
@@ -1280,6 +1281,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}
                   accessibilityRole="button"
                   accessibilityLabel={t('home.menu.language')}
+                  testID="home-menu-language-action"
                 >
                   <Text style={styles.menuItemText}>
                     {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}

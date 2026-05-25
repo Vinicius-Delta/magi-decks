@@ -550,6 +550,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                   <View style={styles.cardIntroBlock}>
                     <Text
                       onTextLayout={handleTextLayout}
+                      testID="onboarding-step-title"
                       style={[styles.title, useCompactTitle && styles.titleCompact]}
                     >
                       {step.title}
@@ -592,6 +593,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
             accessibilityLabel={secondaryButtonLabel}
+            testID="onboarding-secondary-action"
             style={({ pressed }) => [
               styles.button,
               styles.secondaryButton,
@@ -606,6 +608,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             disabled={isSaving || isAnimatingStep}
             accessibilityRole="button"
             accessibilityLabel={primaryButtonAccessibilityLabel}
+            testID="onboarding-primary-action"
             style={({ pressed }) => [
               styles.button,
               styles.primaryButton,
