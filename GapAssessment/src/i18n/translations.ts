@@ -15,7 +15,7 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Home
     'home.title': 'Decks de diagnóstico',
-    'home.preface': 'Escolha um deck e vamos revisar sua candidatura juntos.',
+    'home.preface': 'Em 10 minutos, identifique o que você precisa ajustar.',
     'home.menu.open': 'Abrir menu',
     'home.menu.close': 'Fechar menu',
     'home.menu.tutorial': 'Rever tutorial',
@@ -157,7 +157,7 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Home
     'home.title': 'Diagnostic decks',
-    'home.preface': "Choose a deck and let's review your application together.",
+    'home.preface': 'In 10 minutes, identify what you need to fix.',
     'home.menu.open': 'Open menu',
     'home.menu.close': 'Close menu',
     'home.menu.tutorial': 'Review tutorial',
