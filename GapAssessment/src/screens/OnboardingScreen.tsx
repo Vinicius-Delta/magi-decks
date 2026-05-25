@@ -770,8 +770,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TITLE_ROLES.promptTitle,
-    fontWeight: FONT_WEIGHT.medium,
-    fontFamily: FONT_FAMILIES.medium,
     fontSize: 28,
     lineHeight: 37,
     marginTop: 0,

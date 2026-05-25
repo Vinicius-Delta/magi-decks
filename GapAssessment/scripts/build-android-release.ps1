@@ -27,11 +27,11 @@ $env:ANDROID_HOME = $androidSdk
 $env:ANDROID_SDK_ROOT = $androidSdk
 $env:ANDROID_NDK_HOME = Join-Path $androidSdk "ndk\$ndkVersion"
 $env:GRADLE_USER_HOME = $gradleUserHome
-$env:NODE_ENV = 'production'
 $env:PATH = "$($env:JAVA_HOME)\bin;$($env:ANDROID_HOME)\platform-tools;$($env:PATH)"
 
 if (-not $SkipReleaseCheck) {
   Write-Host 'Running release checks...'
+  $env:NODE_ENV = 'test'
   & npm run release:check
   if ($LASTEXITCODE -ne 0) {
     throw "release:check failed with exit code $LASTEXITCODE."
@@ -41,6 +41,7 @@ if (-not $SkipReleaseCheck) {
 $gradleArgs = @('-p', 'android', 'assembleRelease')
 
 Write-Host 'Building Android release APK...'
+$env:NODE_ENV = 'production'
 & .\android\gradlew.bat @gradleArgs
 if ($LASTEXITCODE -ne 0) {
   throw "Gradle build failed with exit code $LASTEXITCODE."

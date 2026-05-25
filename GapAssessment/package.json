@@ -10,7 +10,7 @@
     "generate:decks": "node ./scripts/generate-decks.cjs",
     "test": "jest --runInBand",
     "typecheck": "tsc --noEmit",
-    "test:critical": "jest --runInBand src/storage/__tests__ src/screens/__tests__/criticalPath.test.tsx",
+    "test:critical": "jest --runInBand src/screens/__tests__/criticalPath.test.tsx && jest --runInBand src/storage/__tests__",
     "release:check": "npm run typecheck && npm run test:critical && npx expo install --check",
     "package:android:apk": "android\\gradlew.bat -p android assembleRelease",
     "build:android:release": "powershell -ExecutionPolicy Bypass -File .\\scripts\\build-android-release.ps1"
@@ -44,7 +44,7 @@
     "babel-preset-expo": "~54.0.10",
     "jest": "^29.7.0",
     "jest-expo": "~54.0.17",
-    "react-test-renderer": "^19.1.0",
+    "react-test-renderer": "19.1.0",
     "typescript": "~5.9.2"
   },
   "jest": {

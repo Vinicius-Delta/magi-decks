@@ -1790,8 +1790,8 @@ const styles = StyleSheet.create({
     opacity: 0.84,
   },
   menuDotsRow: {
-    marginTop: -1,
-    flexDirection: 'row',
+    marginTop: 0,
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.xs,
