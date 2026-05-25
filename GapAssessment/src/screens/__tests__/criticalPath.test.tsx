@@ -772,6 +772,58 @@ describe('critical app flow', () => {
     expect(getByTestId('review-retake-action')).toBeTruthy();
   });
 
+  it('shows the completed-deck panel and keeps retake available when all items are approved', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await seedCompletedReviewDeck('portfolio', 0);
+
+    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio', reviewNavigation);
+
+    await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
+    expect(getByTestId('review-completed-panel')).toBeTruthy();
+    expect(getByTestId('review-completed-visual')).toBeTruthy();
+    expect(getByTestId('review-completed-count').props.children).toBe('10');
+    expect(getByTestId('review-completed-support').props.children).toBe(
+      '10 itens verificados sem pontos críticos.'
+    );
+    expect(queryByTestId('review-item-portfolio-1')).toBeNull();
+    expect(getByTestId('review-retake-action')).toBeTruthy();
+  });
+
+  it('localizes the completed-deck supporting copy for pt-BR and en', async () => {
+    const makeTranslator = (locale: Locale) => (key: string, params?: Record<string, string | number>) => {
+      const template = translations[locale][key] ?? translations[DEFAULT_LOCALE][key] ?? key;
+      return template.replace(/\{(\w+)\}/g, (_, token) => {
+        const value = params?.[token];
+        return value !== undefined ? String(value) : `{${token}}`;
+      });
+    };
+
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await seedCompletedReviewDeck('portfolio', 0);
+
+    jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => ({
+      locale: 'pt-BR',
+      setLocale: jest.fn(async () => {}),
+      t: makeTranslator('pt-BR'),
+    }));
+    const pt = await renderReviewScreen('portfolio', reviewNavigation);
+    await waitFor(() => expect(pt.getByTestId('review-completed-support')).toBeTruthy());
+    expect(pt.getByTestId('review-completed-support').props.children).toBe(
+      '10 itens verificados sem pontos críticos.'
+    );
+
+    jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => ({
+      locale: 'en',
+      setLocale: jest.fn(async () => {}),
+      t: makeTranslator('en'),
+    }));
+    const en = await renderReviewScreen('portfolio', reviewNavigation);
+    await waitFor(() => expect(en.getByTestId('review-completed-support')).toBeTruthy());
+    expect(en.getByTestId('review-completed-support').props.children).toBe(
+      '10 items checked with no critical points.'
+    );
+  });
+
   it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {
     await seedCompletedReviewDeck('curriculo');
 

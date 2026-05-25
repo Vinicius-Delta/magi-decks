@@ -298,6 +298,31 @@ function StaggerItem({
   );
 }
 
+function CompletedDeckPanel() {
+  return (
+    <View style={styles.completedDeckPanel} testID="review-completed-panel" accessible={false}>
+      <View style={styles.completedDeckVisual} testID="review-completed-visual" accessible={false}>
+        <View style={[styles.completedDeckLayer, styles.completedDeckLayerBack]} />
+        <View style={[styles.completedDeckLayer, styles.completedDeckLayerMiddle]} />
+        <View style={styles.completedDeckFace}>
+          <View style={styles.completedDeckSeal}>
+            <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
+              <Path
+                d="M3.5 8.5 6.7 11.3 12.5 5.5"
+                fill="none"
+                stroke={COLORS.ink}
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t, locale } = useLocale();
@@ -696,6 +721,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </Animated.View>
         </View>
 
+        {flaggedCards.length === 0 ? (
+          <CompletedDeckPanel />
+        ) : null}
+
         {flaggedCards.length > 0 && isFlaggedListVisible ? (
           <View style={styles.list}>
             {flaggedCards.map((card, index) => {
@@ -815,11 +844,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   centerState: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,
@@ -946,6 +975,63 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+  },
+  completedDeckPanel: {
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.md,
+    paddingHorizontal: SPACING.sm,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.sm,
+    alignItems: 'center',
+  },
+  completedDeckVisual: {
+    width: 160,
+    height: 108,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
+  completedDeckLayer: {
+    position: 'absolute',
+    width: 124,
+    height: 74,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+  },
+  completedDeckLayerBack: {
+    transform: [{ translateY: -14 }, { rotate: '-3deg' }],
+    backgroundColor: withAlpha(COLORS.curriculoSurfaceMuted, 0.42),
+    borderColor: withAlpha(COLORS.borderSoft, 0.9),
+  },
+  completedDeckLayerMiddle: {
+    transform: [{ translateY: -8 }, { rotate: '2deg' }],
+    backgroundColor: withAlpha(COLORS.portfolioSurfaceMuted, 0.4),
+    borderColor: withAlpha(COLORS.borderSoft, 0.95),
+  },
+  completedDeckFace: {
+    width: 130,
+    height: 78,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.ritualPause,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 1,
+  },
+  completedDeckSeal: {
+    width: 36,
+    height: 36,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.successFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   retakeZone: {
     marginTop: SPACING.section,
