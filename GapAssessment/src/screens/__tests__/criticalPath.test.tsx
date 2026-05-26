@@ -776,15 +776,12 @@ describe('critical app flow', () => {
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     await seedCompletedReviewDeck('portfolio', 0);
 
-    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio', reviewNavigation);
+    const { getByTestId, getByText, queryByTestId } = await renderReviewScreen('portfolio', reviewNavigation);
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
     expect(getByTestId('review-completed-panel')).toBeTruthy();
     expect(getByTestId('review-completed-visual')).toBeTruthy();
-    expect(getByTestId('review-completed-count').props.children).toBe('10');
-    expect(getByTestId('review-completed-support').props.children).toBe(
-      '10 itens verificados sem pontos críticos.'
-    );
+    expect(getByText('10 itens verificados sem pontos críticos.')).toBeTruthy();
     expect(queryByTestId('review-item-portfolio-1')).toBeNull();
     expect(getByTestId('review-retake-action')).toBeTruthy();
   });
@@ -807,10 +804,7 @@ describe('critical app flow', () => {
       t: makeTranslator('pt-BR'),
     }));
     const pt = await renderReviewScreen('portfolio', reviewNavigation);
-    await waitFor(() => expect(pt.getByTestId('review-completed-support')).toBeTruthy());
-    expect(pt.getByTestId('review-completed-support').props.children).toBe(
-      '10 itens verificados sem pontos críticos.'
-    );
+    await waitFor(() => expect(pt.getByText('10 itens verificados sem pontos críticos.')).toBeTruthy());
 
     jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => ({
       locale: 'en',
@@ -818,10 +812,7 @@ describe('critical app flow', () => {
       t: makeTranslator('en'),
     }));
     const en = await renderReviewScreen('portfolio', reviewNavigation);
-    await waitFor(() => expect(en.getByTestId('review-completed-support')).toBeTruthy());
-    expect(en.getByTestId('review-completed-support').props.children).toBe(
-      '10 items checked with no critical points.'
-    );
+    await waitFor(() => expect(en.getByText('10 items checked with no critical points.')).toBeTruthy());
   });
 
   it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {

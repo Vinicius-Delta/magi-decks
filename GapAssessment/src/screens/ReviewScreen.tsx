@@ -64,6 +64,7 @@ const REVIEW_HEADER_LEAD_MS = 110;
 const REVIEW_CARD_STAGGER_MS = 70;
 const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
 const REVIEW_FOCUS_DELAY_MS = 40;
+const RETAKE_FOOTER_RESERVED_SPACE = 220;
 
 interface ReviewItemProps {
   card: FlaggedCard;
@@ -375,7 +376,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     [reviewDeckTheme]
   );
   const prefersReducedMotion = isReducedMotion !== false;
-  const scrollContentStyle = useMemo(() => getScreenFrameStyle(insets, { top: SPACING.sm }), [insets.bottom, insets.top]);
+  const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
+  const scrollContentBottomPadding = useMemo(
+    () => ({ paddingBottom: RETAKE_FOOTER_RESERVED_SPACE }),
+    []
+  );
   const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -671,11 +676,12 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         styles.container,
         screenTransitionStyle,
         WEB_APP_FOREGROUND_FRAME,
+        screenFrameStyle,
       ]}
     >
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[styles.content, scrollContentStyle]}
+        contentContainerStyle={[styles.content, scrollContentBottomPadding]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.headerContainer}>
@@ -705,6 +711,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 />
               </Svg>
             </Pressable>
+            <View style={styles.headerTitleBlock}>
+              <Text style={styles.deckTitleText}>{deck?.title}</Text>
+            </View>
           </View>
 
           <Animated.View style={[styles.headerBody, titleStyle]}>
@@ -768,7 +777,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </View>
         ) : null}
 
-        {isRetakeVisible ? (
+      </ScrollView>
+      {isRetakeVisible ? (
+        <View style={styles.retakeFooter}>
           <Animated.View
             style={[
               styles.retakeZone,
@@ -835,8 +846,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               </Pressable>
             )}
           </Animated.View>
-        ) : null}
-      </ScrollView>
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -941,6 +952,18 @@ const styles = StyleSheet.create({
   headerMenuChevron: {
     marginTop: -1,
   },
+  headerTitleBlock: {
+    maxWidth: '64%',
+    alignItems: 'center',
+  },
+  deckTitleText: {
+    ...TITLE_ROLES.screenHeaderTitle,
+    fontSize: 15,
+    lineHeight: 20,
+    letterSpacing: -0.2,
+    color: COLORS.text,
+    textAlign: 'center',
+  },
   headerBody: {
     gap: SPACING.sm,
     alignItems: 'center',
@@ -975,6 +998,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+  },
+  retakeFooter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 0,
+    paddingBottom: SPACING.section,
+    backgroundColor: COLORS.backdrop,
   },
   completedDeckPanel: {
     marginTop: SPACING.sm,
