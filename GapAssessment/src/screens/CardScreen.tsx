@@ -764,7 +764,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
           testID="card-response-needs-work"
         >
-          <View pointerEvents="none" style={styles.notchCorner} />
           <View style={styles.buttonContent}>
             <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
           </View>
@@ -1178,17 +1177,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: SPACING.sm,
     maxWidth: '100%',
-  },
-  notchCorner: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 0,
-    height: 0,
-    borderTopWidth: 18,
-    borderRightWidth: 18,
-    borderTopColor: COLORS.paperBurn,
-    borderRightColor: 'transparent',
   },
   buttonTextPrimary: {
     fontSize: 15,
