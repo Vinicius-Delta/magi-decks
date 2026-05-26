@@ -337,6 +337,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
+  const retakeEntranceProgress = useSharedValue(0);
   const retakeSwapProgress = useSharedValue(0);
   const reviewDeckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
   const totalCards = deck?.cards.length ?? flaggedCards.length;
@@ -598,6 +599,24 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }));
 
   useEffect(() => {
+    if (!isRetakeVisible) {
+      retakeEntranceProgress.value = 0;
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      retakeEntranceProgress.value = 1;
+      return;
+    }
+
+    retakeEntranceProgress.value = 0;
+    retakeEntranceProgress.value = withTiming(1, {
+      duration: REVIEW_ENTER_MS,
+      easing: REVIEW_EASE,
+    });
+  }, [isRetakeVisible, prefersReducedMotion, retakeEntranceProgress]);
+
+  useEffect(() => {
     if (prefersReducedMotion) {
       retakeSwapProgress.value = isRetakeConfirming ? 1 : 0;
       return;
@@ -609,9 +628,37 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     });
   }, [isRetakeConfirming, prefersReducedMotion, retakeSwapProgress]);
 
-  const retakeZoneStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(retakeSwapProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP),
-  }));
+  const retakeZoneStyle = useAnimatedStyle(() => {
+    const entranceTranslateY = interpolate(
+      retakeEntranceProgress.value,
+      [0, 1],
+      [18, 0],
+      Extrapolation.CLAMP
+    );
+    const confirmTranslateY = interpolate(
+      retakeSwapProgress.value,
+      [0, 1],
+      [0, -4],
+      Extrapolation.CLAMP
+    );
+
+    return {
+      opacity:
+        interpolate(retakeEntranceProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP)
+        * interpolate(retakeSwapProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateY: entranceTranslateY + confirmTranslateY },
+        {
+          scale: interpolate(
+            retakeEntranceProgress.value,
+            [0, 1],
+            [0.985, 1],
+            Extrapolation.CLAMP
+          ),
+        },
+      ],
+    };
+  });
 
   const handleExpandCard = useCallback((cardId: string) => {
     introAutoExpandCancelledRef.current = true;
