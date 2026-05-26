@@ -683,7 +683,10 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
           testID="card-response-needs-work"
         >
-          <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
+          <View pointerEvents="none" style={styles.notchCorner} />
+          <View style={styles.buttonContent}>
+            <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
+          </View>
         </Pressable>
         <Pressable
           style={({ pressed }) => [
@@ -1058,12 +1061,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 64,
     paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.md,
     borderRadius: RADII.lg,
     borderWidth: 1,
+    overflow: 'hidden',
   },
   precisoButton: {
-    backgroundColor: COLORS.ritualPause,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.warningSurface,
+    borderColor: COLORS.warningFill,
     borderWidth: 1,
   },
   jaFizButton: {
@@ -1071,17 +1076,39 @@ const styles = StyleSheet.create({
     borderColor: COLORS.successFill,
     borderWidth: 1,
   },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+    maxWidth: '100%',
+  },
+  notchCorner: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    borderTopWidth: 18,
+    borderRightWidth: 18,
+    borderTopColor: COLORS.paperBurn,
+    borderRightColor: 'transparent',
+  },
   buttonTextPrimary: {
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   buttonTextSecondary: {
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   buttonDisabled: {
     opacity: 0.56,
