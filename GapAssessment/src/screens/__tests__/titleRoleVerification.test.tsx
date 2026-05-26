@@ -9,7 +9,7 @@ import { HomeScreen } from '../HomeScreen';
 import { ReviewScreen } from '../ReviewScreen';
 import { initDeckState } from '../../storage/deckStorage';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
-import { COLORS, withAlpha } from '../../theme/tokens';
+import { COLORS } from '../../theme/tokens';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -256,7 +256,7 @@ describe('shared title role verification', () => {
     });
   });
 
-  it('applies softened deck-specific stack colors on CardScreen', async () => {
+  it('keeps CardScreen back stack layers neutral across decks', async () => {
     await initDeckState('curriculo');
     await initDeckState('portfolio');
     await initDeckState('linkedin');
@@ -276,7 +276,7 @@ describe('shared title role verification', () => {
     );
     await waitFor(() => expect(curriculo.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const curriculoBack = StyleSheet.flatten(curriculo.getByTestId('card-stack-back-secondary').props.style);
-    expect(curriculoBack.backgroundColor).toBe(withAlpha(COLORS.curriculoSurfaceMuted, 0.52));
+    expect(curriculoBack.backgroundColor).toBe(COLORS.paperBurn);
 
     const portfolio = render(
       <CardScreen
@@ -286,7 +286,7 @@ describe('shared title role verification', () => {
     );
     await waitFor(() => expect(portfolio.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const portfolioBack = StyleSheet.flatten(portfolio.getByTestId('card-stack-back-secondary').props.style);
-    expect(portfolioBack.backgroundColor).toBe(withAlpha(COLORS.portfolioSurfaceMuted, 0.52));
+    expect(portfolioBack.backgroundColor).toBe(COLORS.paperBurn);
 
     const linkedin = render(
       <CardScreen
@@ -296,7 +296,7 @@ describe('shared title role verification', () => {
     );
     await waitFor(() => expect(linkedin.getByTestId('card-header-progress-tap-target')).toBeTruthy());
     const linkedinBack = StyleSheet.flatten(linkedin.getByTestId('card-stack-back-secondary').props.style);
-    expect(linkedinBack.backgroundColor).toBe(withAlpha(COLORS.linkedinSurfaceMuted, 0.52));
+    expect(linkedinBack.backgroundColor).toBe(COLORS.paperBurn);
   });
 
   it('navigates from Home into a deck and reaches Review without regression', async () => {

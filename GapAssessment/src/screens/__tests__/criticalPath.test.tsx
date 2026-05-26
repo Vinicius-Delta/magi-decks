@@ -372,6 +372,28 @@ describe('critical app flow', () => {
     );
   });
 
+  it('shows a confirm wave while the chosen response is committing', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await openHomeDeck(getByTestId, 'portfolio');
+
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
+    fireEvent.press(getByTestId('card-response-confirm'));
+
+    await waitFor(() => expect(getByTestId('card-response-wave-ja-fiz')).toBeTruthy());
+  });
+
+  it('shows a needs-work wave while the chosen response is committing', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await openHomeDeck(getByTestId, 'portfolio');
+
+    await waitFor(() => expect(getByTestId('card-response-needs-work')).toBeTruthy());
+    fireEvent.press(getByTestId('card-response-needs-work'));
+
+    await waitFor(() => expect(getByTestId('card-response-wave-preciso-melhorar')).toBeTruthy());
+  });
+
   it('lets the user undo the latest answer and return to the previous card', async () => {
     const { getByTestId, queryByTestId } = render(<FlowHarness />);
 

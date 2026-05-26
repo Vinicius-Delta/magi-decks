@@ -19,6 +19,7 @@ import Animated, {
   withDelay,
   runOnJS,
   interpolate,
+  interpolateColor,
   Extrapolation,
   Easing,
 } from 'react-native-reanimated';
@@ -60,6 +61,14 @@ type PendingCardTransition =
   | { type: 'next' }
   | { type: 'undo'; offset: number };
 
+type SelectedResponseFeedback = {
+  cardId: string;
+  response: CardResponse;
+  originX: number;
+};
+
+const RESPONSE_WAVE_SIZE = 520;
+
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -76,6 +85,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const [isDragging, setIsDragging] = useState(false);
   const isReducedMotion = useReducedMotionPreference() === true;
   const [answeredCount, setAnsweredCount] = useState(0);
+  const [selectedResponse, setSelectedResponse] = useState<SelectedResponseFeedback | null>(null);
 
   const translateX = useSharedValue(0);
   const isHovered = useSharedValue(0);
@@ -83,6 +93,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenTranslateX = useSharedValue(0);
   const hintOpacity = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
+  const waveProgress = useSharedValue(0);
   const pendingCardTransitionRef = useRef<PendingCardTransition | null>(null);
 
   useEffect(() => {
@@ -156,6 +167,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     }
 
     pendingCardTransitionRef.current = null;
+    waveProgress.value = 0;
 
     if (pendingTransition.type === 'next') {
       if (isReducedMotion) {
@@ -189,14 +201,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         runOnJS(setIsAnimating)(false);
       }
     );
-  }, [cardOpacity, currentIndex, isReducedMotion, translateX]);
+  }, [cardOpacity, currentIndex, isReducedMotion, translateX, waveProgress]);
 
   const currentCard = deck?.cards[currentIndex] ?? null;
+  const activeSelectedResponse =
+    selectedResponse && selectedResponse.cardId === currentCard?.id ? selectedResponse.response : null;
   const { useCompactTitle: useCompactAffirmation, handleTextLayout: handleAffirmationLayout } =
     useLockedCompactTitle(currentCard?.id ?? currentIndex);
   const totalCards = deck?.cards.length ?? 0;
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
+  const cardContentWidth = Math.max(1, foregroundWidth - SPACING.screen * 2);
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
   const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
@@ -208,17 +223,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const cardDeckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
   const decorativeCardBackStyle = useMemo(
     () => ({
-      backgroundColor: withAlpha(cardDeckTheme.surfaceMuted, 0.52),
-      borderColor: withAlpha(cardDeckTheme.border, 0.4),
+      backgroundColor: COLORS.paperBurn,
+      borderColor: COLORS.borderSoft,
     }),
-    [cardDeckTheme]
+    []
   );
   const decorativeCardFrontStyle = useMemo(
     () => ({
-      backgroundColor: withAlpha(cardDeckTheme.surface, 0.66),
-      borderColor: withAlpha(cardDeckTheme.border, 0.5),
+      backgroundColor: COLORS.ritualPause,
+      borderColor: COLORS.borderSoft,
     }),
-    [cardDeckTheme]
+    []
   );
   const activeSegmentStyle = useMemo(
     () => ({ backgroundColor: withAlpha(cardDeckTheme.accent, 0.62) }),
@@ -328,10 +343,12 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       } catch (error) {
         console.error('Failed to save response:', error);
         setIsAnimating(false);
+        setSelectedResponse(null);
+        waveProgress.value = 0;
         setActionError(t('card.error.loadFailed'));
       }
     },
-    [currentCard, deck, deckId, goToNext]
+    [currentCard, deck, deckId, goToNext, waveProgress]
   );
 
   const handleUndoResponse = useCallback(async () => {
@@ -355,6 +372,8 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       if (isReducedMotion) {
         translateX.value = 0;
         cardOpacity.value = 1;
+        setSelectedResponse(null);
+        waveProgress.value = 0;
         setCurrentIndex(currentIndex - 1);
         setIsAnimating(false);
         return;
@@ -365,37 +384,54 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         type: 'undo',
         offset: previousResponse === 'ja-fiz' ? undoOffset : -undoOffset,
       };
+      setSelectedResponse(null);
+      waveProgress.value = 0;
       setCurrentIndex(currentIndex - 1);
     } catch (error) {
       console.error('Failed to undo response:', error);
       setIsAnimating(false);
+      setSelectedResponse(null);
+      waveProgress.value = 0;
       setActionError(t('card.error.loadFailed'));
     } finally {
       setIsUndoSubmitting(false);
     }
-  }, [cardOpacity, currentIndex, deck, deckId, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, translateX]);
+  }, [cardOpacity, currentIndex, deck, deckId, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, translateX, waveProgress]);
 
   const handleResponse = useCallback(
-    (response: CardResponse) => {
+    (response: CardResponse, originX?: number) => {
       if (!currentCard || isAnimating || isUndoSubmitting) return;
       setIsAnimating(true);
 
       if (isReducedMotion) {
+        setSelectedResponse(null);
+        waveProgress.value = 0;
         doSaveAndAdvance(response);
         return;
       }
 
+      setSelectedResponse({
+        cardId: currentCard.id,
+        response,
+        originX: originX ?? (response === 'ja-fiz' ? cardContentWidth * 0.8 : cardContentWidth * 0.2),
+      });
+      waveProgress.value = 0;
+      waveProgress.value = withTiming(1, {
+        duration: 220,
+        easing: Easing.out(Easing.quad),
+      });
+
       const flyX = response === 'ja-fiz' ? foregroundWidth * 1.4 : -foregroundWidth * 1.4;
-      translateX.value = withTiming(flyX, { duration: 180, easing: Easing.bezier(0.4, 0, 1, 1) });
+      translateX.value = withTiming(flyX, { duration: 300, easing: Easing.bezier(0.4, 0, 1, 1) });
       cardOpacity.value = withTiming(
         0,
-        { duration: 150, easing: Easing.out(Easing.quad) },
+        { duration: 260, easing: Easing.out(Easing.quad) },
         () => {
           runOnJS(doSaveAndAdvance)(response);
         }
       );
     },
-    [currentCard, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, doSaveAndAdvance, translateX, cardOpacity]
+    [cardContentWidth, currentCard, foregroundWidth, isAnimating, isReducedMotion, isUndoSubmitting, doSaveAndAdvance, translateX, cardOpacity, waveProgress]
   );
 
   const animateSwipe = useCallback(
@@ -455,6 +491,15 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }, [animateSwipe, swipeThreshold, translateX]);
 
   const cardAnimatedStyle = useAnimatedStyle(() => ({
+    backgroundColor: activeSelectedResponse
+      ? activeSelectedResponse === 'ja-fiz'
+        ? COLORS.successSurface
+        : COLORS.warningSurface
+      : interpolateColor(
+          translateX.value,
+          [-swipeThreshold, 0, swipeThreshold],
+          [COLORS.warningSurface, COLORS.surface, COLORS.successSurface]
+        ),
     opacity: cardOpacity.value,
     transform: [
       { translateX: translateX.value },
@@ -471,21 +516,44 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   }));
 
   const jaFizStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      translateX.value,
-      [0, swipeThreshold],
-      [0, 1],
-      Extrapolation.CLAMP
-    ),
+    opacity: activeSelectedResponse
+      ? 0
+      : interpolate(
+          translateX.value,
+          [0, swipeThreshold],
+          [0, 1],
+          Extrapolation.CLAMP
+        ),
   }));
 
   const precisoMelhorarStyle = useAnimatedStyle(() => ({
+    opacity: activeSelectedResponse
+      ? 0
+      : interpolate(
+          translateX.value,
+          [-swipeThreshold, 0],
+          [1, 0],
+          Extrapolation.CLAMP
+        ),
+  }));
+
+  const responseWaveStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
-      translateX.value,
-      [-swipeThreshold, 0],
-      [1, 0],
+      waveProgress.value,
+      [0, 0.28, 1],
+      [0, 0.34, 0],
       Extrapolation.CLAMP
     ),
+    transform: [
+      {
+        scale: interpolate(
+          waveProgress.value,
+          [0, 1],
+          [0.18, 1],
+          Extrapolation.CLAMP
+        ),
+      },
+    ],
   }));
 
   const hintAnimatedStyle = useAnimatedStyle(() => ({
@@ -640,6 +708,19 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               default: {},
             })}
           >
+            {activeSelectedResponse ? (
+              <Animated.View
+                pointerEvents="none"
+                testID={`card-response-wave-${activeSelectedResponse}`}
+                style={[
+                  styles.responseWave,
+                  { left: (selectedResponse?.originX ?? cardContentWidth / 2) - RESPONSE_WAVE_SIZE / 2 },
+                  activeSelectedResponse === 'ja-fiz' ? styles.responseWaveConfirm : styles.responseWaveNeedsWork,
+                  responseWaveStyle,
+                ]}
+              />
+            ) : null}
+
             <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
               <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>{t('card.swipe.confirm')}</Text>
             </Animated.View>
@@ -674,7 +755,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
             pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
           ]}
-          onPress={() => handleResponse('preciso-melhorar')}
+          onPress={() => handleResponse('preciso-melhorar', 0)}
           disabled={isUndoSubmitting || isAnimating}
           hitSlop={12}
           accessibilityRole="button"
@@ -695,7 +776,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
             (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
             pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
           ]}
-          onPress={() => handleResponse('ja-fiz')}
+          onPress={() => handleResponse('ja-fiz', cardContentWidth)}
           disabled={isUndoSubmitting || isAnimating}
           hitSlop={12}
           accessibilityRole="button"
@@ -948,6 +1029,21 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     flex: 1,
+    zIndex: 1,
+  },
+  responseWave: {
+    position: 'absolute',
+    bottom: -170,
+    width: RESPONSE_WAVE_SIZE,
+    height: RESPONSE_WAVE_SIZE,
+    borderRadius: RESPONSE_WAVE_SIZE / 2,
+    zIndex: 0,
+  },
+  responseWaveConfirm: {
+    backgroundColor: COLORS.successSurface,
+  },
+  responseWaveNeedsWork: {
+    backgroundColor: COLORS.warningSurface,
   },
   cardContent: {
     flex: 1,
@@ -969,7 +1065,7 @@ const styles = StyleSheet.create({
   jaFizLabel: {
     left: SPACING.xl,
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.emberSoft,
+    borderColor: COLORS.successFill,
   },
   precisoLabel: {
     right: SPACING.xl,
