@@ -12,9 +12,45 @@ _Avoid_: Slide deck, presentation, module
 A single evaluative prompt inside an assessment deck with supporting guidance and follow-up steps.
 _Avoid_: Slide, screen tip, lesson
 
+**Card ID**:
+A stable Card identity used to match saved answers to their source Card across saved progress and deck content changes.
+_Avoid_: Card position, carousel index, prompt text
+
 **Review Summary**:
 The post-completion view that collects only the cards marked as needing improvement.
 _Avoid_: Results page, report, feedback feed
+
+**Improvement Collection**:
+A read-only cross-deck view that collects answered Cards flagged for improvement from the current user/session's latest local saved progress of each currently visible First-Class Deck.
+_Avoid_: Global review summary, need-work deck, failure pile
+
+**Improve Destination**:
+The Global Navigation destination label for the Improvement Collection, shown without a flagged-card count.
+_Avoid_: Needs Work, Failure List, Improvement Collection label, badge count
+
+**Deck-Ordered Collection**:
+An Improvement Collection ordering rule where flagged Cards are presented by source Assessment Deck in Deck Catalog order, preserving original Card order within each deck.
+_Avoid_: Random card feed, priority queue, grouped report
+
+**Source Deck Title**:
+The Assessment Deck name shown as the title on each Card inside the Improvement Collection.
+_Avoid_: Category tag, hidden deck metadata, carousel section header
+
+**Carousel Navigation**:
+The no-button interaction model for moving through the Improvement Collection using swipe or drag gestures and keyboard arrows, stopping at the first and last card.
+_Avoid_: Auto-rotation, infinite loop, next button, previous button
+
+**Clear Improvement State**:
+The empty state shown when at least one Assessment Deck has saved progress and no latest saved progress contains Cards flagged for improvement.
+_Avoid_: Empty deck, no-results page, completion celebration
+
+**Unstarted Improvement State**:
+The blank state shown when the Improvement Collection is opened before any Assessment Deck has saved progress.
+_Avoid_: Clear state, no-results page, failed load
+
+**Global Navigation**:
+The persistent app navigation surface on top-level screens that provides access to cross-product destinations.
+_Avoid_: Deck controls, card actions, review summary links
 
 **LinkedIn Deck**:
 An assessment deck that evaluates the completeness and hiring-signal quality of a user's LinkedIn profile.
@@ -75,8 +111,21 @@ _Avoid_: Generic coaching topic, behavior habit deck
 ## Relationships
 
 - An **Assessment Deck** contains many **Cards**
+- A **Card ID** identifies a **Card** independently of its display position
 - A completed **Assessment Deck** leads to one **Review Summary**
 - A **Review Summary** includes only **Cards** flagged for improvement
+- An **Improvement Collection** includes answered **Cards** flagged for improvement from the current user/session's latest local saved progress of each currently visible **First-Class Deck**
+- A **Deck-Ordered Collection** presents the **Improvement Collection** by source **Assessment Deck**
+- A **Source Deck Title** identifies each **Card** in the **Improvement Collection**
+- Cards in the **Improvement Collection** show their full Card content
+- **Carousel Navigation** moves through the **Improvement Collection** without visible buttons
+- A **Clear Improvement State** appears only when at least one **Assessment Deck** has saved progress and the **Improvement Collection** has no **Cards**
+- An **Unstarted Improvement State** appears when the **Improvement Collection** is opened before any **Assessment Deck** has saved progress
+- **Global Navigation** appears on top-level screens
+- **Global Navigation** includes the **Deck Catalog** and the **Improvement Collection**
+- The **Improvement Collection** is accessed from **Global Navigation**
+- The **Improve Destination** opens the **Improvement Collection**
+- The **Improve Destination** is always visible in **Global Navigation**
 - The **LinkedIn Deck** is one type of **Assessment Deck**
 - The **Deck Catalog** contains many **Assessment Decks**
 - A **First-Class Deck** appears inside the **Deck Catalog**
@@ -138,6 +187,78 @@ _Avoid_: Generic coaching topic, behavior habit deck
 > **Dev:** "Can we add any useful career topic as a new top-level deck later?"
 > **Domain expert:** "No, a new top-level deck must satisfy the **Deck Admission Rule** by auditing a distinct, directly inspectable artifact."
 
+> **Dev:** "Should cards flagged across multiple decks appear in each deck's **Review Summary** only?"
+> **Domain expert:** "No, each deck still has its own **Review Summary**, but the cross-deck **Improvement Collection** gathers flagged cards from the latest saved progress of visible decks."
+
+> **Dev:** "If someone completes the same **Assessment Deck** twice, should the **Improvement Collection** keep both sets of flagged cards?"
+> **Domain expert:** "No, it should show only cards flagged in the latest saved progress of each visible **Assessment Deck**."
+
+> **Dev:** "Should the **Improvement Collection** wait until a deck is completed before showing its flagged cards?"
+> **Domain expert:** "No, it includes flagged cards from the latest saved progress of incomplete and completed visible decks."
+
+> **Dev:** "Can unanswered cards from an incomplete deck appear in the **Improvement Collection**?"
+> **Domain expert:** "No, only answered cards that were flagged for improvement appear."
+
+> **Dev:** "If a user changes a card from flagged to confirmed inside a deck, should it stay in **Improve**?"
+> **Domain expert:** "No, the **Improvement Collection** mirrors latest saved progress and removes cards that are no longer flagged."
+
+> **Dev:** "Should saved answers match cards by deck position?"
+> **Domain expert:** "No, use **Card ID** for stable card identity."
+
+> **Dev:** "Should **Improve** combine flagged cards from multiple users or profiles?"
+> **Domain expert:** "No, the **Improvement Collection** is scoped to the current user/session."
+
+> **Dev:** "Does the **Improvement Collection** depend on server or account sync?"
+> **Domain expert:** "No, it uses the current user/session's local saved progress."
+
+> **Dev:** "Should the **Improvement Collection** include cards from hidden or removed decks?"
+> **Domain expert:** "No, include only currently visible **First-Class Decks**."
+
+> **Dev:** "Can the user mark a card as improved directly from the **Improvement Collection**?"
+> **Domain expert:** "No, the first version of the **Improvement Collection** is read-only."
+
+> **Dev:** "Should the **Improvement Collection** mix flagged cards from every deck randomly?"
+> **Domain expert:** "No, use a **Deck-Ordered Collection** so cards are presented by source **Assessment Deck** in **Deck Catalog** order, while preserving original card order within each deck."
+
+> **Dev:** "Should completed decks with no flagged cards appear as empty sections in the **Improvement Collection**?"
+> **Domain expert:** "No, omit decks with no flagged cards; when all latest saved progress is clear, show the **Clear Improvement State**."
+
+> **Dev:** "Can the **Clear Improvement State** appear before any deck is completed?"
+> **Domain expert:** "It applies after at least one **Assessment Deck** has saved progress, even if the deck is not completed."
+
+> **Dev:** "What should the **Improvement Collection** show before any deck is completed?"
+> **Domain expert:** "Show the **Unstarted Improvement State** before any deck has saved progress, not merely before completion."
+
+> **Dev:** "Should the **Improvement Collection** be opened from a deck's **Review Summary**?"
+> **Domain expert:** "No, it is a cross-product destination accessed from **Global Navigation**."
+
+> **Dev:** "Should **Global Navigation** appear inside an active **Assessment Deck**?"
+> **Domain expert:** "No, the first version of **Global Navigation** appears only on top-level screens."
+
+> **Dev:** "Should the first **Global Navigation** include only the **Improvement Collection**?"
+> **Domain expert:** "No, it includes both the **Deck Catalog** and the **Improvement Collection**."
+
+> **Dev:** "Should the nav item be labeled **Improvement Collection**?"
+> **Domain expert:** "No, use **Improve Destination** as the user-facing nav label for the **Improvement Collection**."
+
+> **Dev:** "Should the **Improve Destination** show a flagged-card count?"
+> **Domain expert:** "No, the first version uses the label without a count."
+
+> **Dev:** "Should the **Improve Destination** be hidden before any deck is completed?"
+> **Domain expert:** "No, it is always visible in **Global Navigation** and shows the appropriate blank state when needed."
+
+> **Dev:** "Should cards in the **Improvement Collection** hide which deck they came from?"
+> **Domain expert:** "No, each card should show a **Source Deck Title** like the deck title shown on the Card screen."
+
+> **Dev:** "Should the **Improvement Collection** show only each card's **Diagnostic Prompt**?"
+> **Domain expert:** "No, show the full **Card** content so the user can review the flagged item clearly."
+
+> **Dev:** "Should the 3D carousel rotate automatically?"
+> **Domain expert:** "No, use **Carousel Navigation** with swipe or drag gestures and keyboard arrows."
+
+> **Dev:** "Must the **Improvement Collection** remember the user's carousel position after they leave?"
+> **Domain expert:** "No, position persistence is only an optional enhancement if it is trivial to implement."
+
 ## Flagged ambiguities
 
 - "deck" was used ambiguously to mean either a slide presentation or an in-app assessment flow; resolved: in this product, **Assessment Deck** is the canonical term.
@@ -154,3 +275,19 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "accessibility preference" could conflate audio with motion sensitivity; resolved: use a separate **Sonic Feedback Toggle**.
 - "success/failure sounds" could punish diagnostic honesty; resolved: use **Confirm Cue** and **Flag Cue** as neutral sibling choices.
 - "future deck" could mean any career topic; resolved: new top-level decks must satisfy the **Deck Admission Rule**.
+- "all need-work cards" could blur a per-deck **Review Summary** with a cross-deck view; resolved: use **Improvement Collection** for flagged cards gathered across the latest saved progress of visible **Assessment Decks**.
+- "all completed deck results" could imply historical accumulation; resolved: the **Improvement Collection** uses only the latest saved progress of each visible **Assessment Deck**.
+- "latest saved progress" could imply unanswered future cards; resolved: the **Improvement Collection** includes only answered cards flagged for improvement.
+- "read-only" could imply stale contents; resolved: the **Improvement Collection** mirrors latest saved progress and removes cards no longer flagged.
+- "original card order" could imply position-based identity; resolved: use **Card ID** to match saved answers to cards.
+- "collection" could imply task management; resolved: the first **Improvement Collection** is read-only and does not change card status directly.
+- "3D carousel" could sound like a domain concept; resolved: it is only a visual presentation of the **Improvement Collection**.
+- "all cards" could imply a mixed feed; resolved: the **Improvement Collection** should be a **Deck-Ordered Collection**.
+- "deck order" could mean completion order; resolved: **Deck-Ordered Collection** uses **Deck Catalog** order.
+- "empty collection" could mean no saved deck progress or no flagged cards; resolved: **Clear Improvement State** applies only after at least one **Assessment Deck** has saved progress.
+- "blank state" could blur no diagnostic history with no flagged cards; resolved: use **Unstarted Improvement State** before any **Assessment Deck** has saved progress.
+- "where to open the collection" could imply ownership by a single deck; resolved: the **Improvement Collection** is accessed from **Global Navigation**.
+- "Improvement Collection" could be too formal for navigation copy; resolved: use **Improve Destination** as the nav label.
+- "deck-ordered" could still leave individual cards ambiguous; resolved: each card shows a **Source Deck Title**.
+- "no buttons" could imply passive animation; resolved: use **Carousel Navigation** without auto-rotation.
+- "persistence if possible" could imply a required state contract; resolved: carousel position persistence is optional only if trivial.

@@ -14,4 +14,4 @@
 
 - [x] 3.1 Add or update tests for the all-approved panel, absent flagged items, retake availability, and localized copy.
 - [x] 3.2 Verify reduced-motion mode does not depend on staged animation for the success panel.
-- [ ] 3.3 Manually QA mobile and web constrained layouts for clipping, overlap, and restrained color usage.
+- [x] 3.3 Manually QA mobile and web constrained layouts for clipping, overlap, and restrained color usage.

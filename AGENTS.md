@@ -10,8 +10,6 @@ State your assumptions explicitly. If uncertain, ask.
 
 If multiple interpretations exist, present them - don't pick silently.
 
-If a simpler approach exists, say so. Push back when warranted.
-
 If something is unclear, stop. Name what's confusing. Ask.
 
 ## 2. Simplicity First
@@ -36,29 +34,25 @@ Touch only what you must. Clean up only your own mess.
 
 When editing existing code:
 
-Don't "improve" adjacent code, comments, or formatting.
+Don't "improve" adjacent code, without arking first.
 
-Don't refactor things that aren't broken.
+Don't refactor things that aren't broken, without asking.
 
 Match existing style, even if you'd do it differently.
 
-If you notice unrelated dead code, mention it - don't delete it.
+If you notice unrelated dead code, mention it - don't delete it without asking.
 
 When your changes create orphans:
 
 Remove imports/variables/functions that YOUR changes made unused.
 
-Don't remove pre-existing dead code unless asked.
+Don't remove pre-existing dead code unless confirming.
 
 The test: Every changed line should trace directly to the user's request.
 
 ## 4. Goal-Driven Execution
 
 Define success criteria. Loop until verified.
-
-Transform tasks into verifiable goals:
-
-"Add validation" → "Write tests for invalid inputs, then make them pass"
 
 "Fix the bug" → "Write a test that reproduces it, then make it pass"
 
@@ -76,4 +70,4 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Do not access `openspec/changes/archive/` unless the user explicitly asks for it.
 
-This folder contains archived (completed) change proposals. Reading it is rarely useful for current work and adds noise to context. Skip it when exploring the codebase, searching for patterns, or gathering context — unless the user specifically references an archived change.
+This folder contains archived (completed) change proposals. Skip it when exploring the codebase, searching for patterns, or gathering context — unless the user specifically references an archived change.
