@@ -64,7 +64,7 @@ const REVIEW_HEADER_LEAD_MS = 110;
 const REVIEW_CARD_STAGGER_MS = 70;
 const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
 const REVIEW_FOCUS_DELAY_MS = 40;
-const RETAKE_FOOTER_RESERVED_SPACE = 220;
+const RETAKE_FOOTER_RESERVED_SPACE = 110;
 
 interface ReviewItemProps {
   card: FlaggedCard;
@@ -779,7 +779,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
       </ScrollView>
       {isRetakeVisible ? (
-        <View style={styles.retakeFooter}>
+        <View style={[styles.retakeFooter, isRetakeConfirming ? styles.retakeFooterConfirming : null]}>
           <Animated.View
             style={[
               styles.retakeZone,
@@ -920,7 +920,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     paddingHorizontal: 0,
     paddingTop: SPACING.xs,
-    paddingBottom: SPACING.xxl,
+    paddingBottom: SPACING.xl,
     gap: 0,
   },
   headerTopRow: {
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
   headerBody: {
     gap: SPACING.sm,
     alignItems: 'center',
-    marginTop: SPACING.xl,
+    marginTop: SPACING.lg,
   },
   headerEyebrow: {
     fontSize: TYPE_SCALE.xs,
@@ -1004,13 +1004,21 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    minHeight: RETAKE_FOOTER_RESERVED_SPACE,
     paddingHorizontal: 0,
-    paddingBottom: SPACING.section,
+    paddingTop: 0,
+    paddingBottom: 0,
     backgroundColor: COLORS.backdrop,
+    borderTopWidth: 1,
+    borderTopColor: withAlpha(COLORS.borderSoft, 0.65),
+    justifyContent: 'center',
+  },
+  retakeFooterConfirming: {
+    paddingBottom: 0,
   },
   completedDeckPanel: {
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.md,
+    marginTop: SPACING.md,
+    marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.sm,
     paddingTop: SPACING.sm,
     paddingBottom: SPACING.sm,
@@ -1066,23 +1074,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   retakeZone: {
-    marginTop: SPACING.section,
+    marginTop: 0,
   },
   retakeZoneConfirming: {
+    flex: 1,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSoft,
     paddingTop: SPACING.inset,
+    paddingHorizontal: SPACING.inset,
+    paddingBottom: SPACING.sm,
+    borderRadius: RADII.xl,
+    backgroundColor: withAlpha(COLORS.surface, 0.9),
+    justifyContent: 'center',
   },
   retakeAction: {
-    minHeight: 48,
+    minHeight: 44,
     borderRadius: RADII.lg,
     borderWidth: 1,
     borderColor: COLORS.borderSoft,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: SPACING.inset,
-    paddingVertical: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    maxWidth: 420,
+    alignSelf: 'center',
+    width: '100%',
   },
   retakeActionText: {
     color: COLORS.text,
@@ -1096,6 +1113,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.4,
+    marginBottom: SPACING.xxs,
   },
   retakeConfirmText: {
     fontSize: TYPE_SCALE.base,
@@ -1114,7 +1132,7 @@ const styles = StyleSheet.create({
   retakeConfirmActions: {
     flexDirection: 'row',
     gap: SPACING.md,
-    marginTop: SPACING.md,
+    marginTop: SPACING.lg,
   },
   retakeCancelAction: {
     flex: 1,
@@ -1153,7 +1171,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   list: {
-    gap: 0,
+    gap: SPACING.xs,
   },
   staggerItem: {
     position: 'relative',
