@@ -64,7 +64,7 @@ const REVIEW_HEADER_LEAD_MS = 110;
 const REVIEW_CARD_STAGGER_MS = 70;
 const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
 const REVIEW_FOCUS_DELAY_MS = 40;
-const RETAKE_FOOTER_RESERVED_SPACE = 110;
+const RETAKE_FOOTER_RESERVED_SPACE = 90;
 
 interface ReviewItemProps {
   card: FlaggedCard;
@@ -76,7 +76,6 @@ interface ReviewItemProps {
   hasExpandedCardAbove: boolean;
   isReducedMotion: boolean;
   deckTintStyle: { backgroundColor: string; borderColor: string };
-  deckMutedTintStyle: { backgroundColor: string };
   priorityMetaTintStyle: { backgroundColor: string; borderColor: string };
   stepBadgeTintStyle: { backgroundColor: string; borderColor: string };
   itemIndexTintStyle: { color: string };
@@ -93,7 +92,6 @@ const ReviewItem = React.memo(function ReviewItem({
   hasExpandedCardAbove,
   isReducedMotion,
   deckTintStyle,
-  deckMutedTintStyle,
   priorityMetaTintStyle,
   stepBadgeTintStyle,
   itemIndexTintStyle,
@@ -105,8 +103,6 @@ const ReviewItem = React.memo(function ReviewItem({
   const [isDetailMounted, setIsDetailMounted] = useState(isFeatured);
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
-  const reviewItemToneStyle = itemNumber % 2 === 1 ? styles.reviewItemToneOdd : styles.reviewItemToneEven;
-
   const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
 
   useEffect(() => {
@@ -178,9 +174,7 @@ const ReviewItem = React.memo(function ReviewItem({
       <Pressable
         style={({ pressed }) => [
           styles.reviewItem,
-          reviewItemToneStyle,
           deckTintStyle,
-          itemNumber % 2 === 0 ? deckMutedTintStyle : null,
           isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
           isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
           pressed && styles.pressed,
@@ -349,12 +343,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const reviewItemDeckTintStyle = useMemo(
     () => ({
       backgroundColor: withAlpha(COLORS.surface, 0.96),
-      borderColor: withAlpha(reviewDeckTheme.border, 0.42),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.34),
     }),
-    [reviewDeckTheme]
-  );
-  const reviewItemDeckMutedTintStyle = useMemo(
-    () => ({ backgroundColor: withAlpha(COLORS.ritualPause, 0.94) }),
     [reviewDeckTheme]
   );
   const priorityMetaDeckTintStyle = useMemo(
@@ -614,18 +604,13 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     }
 
     retakeSwapProgress.value = withTiming(isRetakeConfirming ? 1 : 0, {
-      duration: isRetakeConfirming ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
+      duration: isRetakeConfirming ? 260 : 180,
       easing: REVIEW_EASE,
     });
   }, [isRetakeConfirming, prefersReducedMotion, retakeSwapProgress]);
 
   const retakeZoneStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(retakeSwapProgress.value, [0, 0.5, 1], [1, 0.94, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(retakeSwapProgress.value, [0, 0.5, 1], [0, -4, 0], Extrapolation.CLAMP),
-      },
-    ],
+    opacity: interpolate(retakeSwapProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP),
   }));
 
   const handleExpandCard = useCallback((cardId: string) => {
@@ -765,7 +750,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                     hasExpandedCardAbove={hasExpandedCardAbove}
                     isReducedMotion={prefersReducedMotion}
                     deckTintStyle={reviewItemDeckTintStyle}
-                    deckMutedTintStyle={reviewItemDeckMutedTintStyle}
                     priorityMetaTintStyle={priorityMetaDeckTintStyle}
                     stepBadgeTintStyle={stepBadgeDeckTintStyle}
                     itemIndexTintStyle={itemIndexDeckTintStyle}
@@ -779,7 +763,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
       </ScrollView>
       {isRetakeVisible ? (
-        <View style={[styles.retakeFooter, isRetakeConfirming ? styles.retakeFooterConfirming : null]}>
+        <View style={[
+          styles.retakeFooter,
+          isRetakeConfirming ? styles.retakeFooterConfirming : styles.retakeFooterResting,
+        ]}>
           <Animated.View
             style={[
               styles.retakeZone,
@@ -792,7 +779,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           >
             {isRetakeConfirming ? (
               <>
-                <Text style={styles.retakeConfirmTitle}>{t('review.retake.confirmTitle')}</Text>
                 <Text style={styles.retakeConfirmText}>
                   {t('review.retake.confirmText')}
                 </Text>
@@ -1013,8 +999,13 @@ const styles = StyleSheet.create({
     borderTopColor: withAlpha(COLORS.borderSoft, 0.65),
     justifyContent: 'center',
   },
+  retakeFooterResting: {
+    height: RETAKE_FOOTER_RESERVED_SPACE,
+    paddingBottom: SPACING.lg,
+  },
   retakeFooterConfirming: {
     paddingBottom: 0,
+    justifyContent: 'stretch',
   },
   completedDeckPanel: {
     marginTop: SPACING.md,
@@ -1075,17 +1066,20 @@ const styles = StyleSheet.create({
   },
   retakeZone: {
     marginTop: 0,
+    width: '100%',
+    alignSelf: 'center',
   },
   retakeZoneConfirming: {
     flex: 1,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderSoft,
-    paddingTop: SPACING.inset,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.inset,
-    paddingBottom: SPACING.sm,
+    paddingBottom: SPACING.inset + 20,
     borderRadius: RADII.xl,
     backgroundColor: withAlpha(COLORS.surface, 0.9),
     justifyContent: 'center',
+    alignSelf: 'stretch',
   },
   retakeAction: {
     minHeight: 44,
@@ -1100,6 +1094,7 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     alignSelf: 'center',
     width: '100%',
+    marginVertical: 0,
   },
   retakeActionText: {
     color: COLORS.text,
@@ -1132,7 +1127,7 @@ const styles = StyleSheet.create({
   retakeConfirmActions: {
     flexDirection: 'row',
     gap: SPACING.md,
-    marginTop: SPACING.lg,
+    marginTop: SPACING.xl,
   },
   retakeCancelAction: {
     flex: 1,
@@ -1239,12 +1234,6 @@ const styles = StyleSheet.create({
   reviewItemStacked: {
     marginTop: -72,
     marginHorizontal: 0,
-  },
-  reviewItemToneOdd: {
-    backgroundColor: COLORS.surface,
-  },
-  reviewItemToneEven: {
-    backgroundColor: COLORS.ritualPause,
   },
   itemMetaRow: {
     flexDirection: 'row',
