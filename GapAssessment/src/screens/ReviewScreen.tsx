@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     paddingTop: 0,
     paddingBottom: 0,
-    backgroundColor: COLORS.backdrop,
+    backgroundColor: COLORS.canvas,
     borderTopWidth: 1,
     borderTopColor: withAlpha(COLORS.borderSoft, 0.65),
     justifyContent: 'center',
@@ -1052,7 +1052,7 @@ const styles = StyleSheet.create({
   },
   retakeFooterConfirming: {
     paddingBottom: 0,
-    justifyContent: 'stretch',
+    alignItems: 'stretch',
   },
   completedDeckPanel: {
     marginTop: SPACING.md,

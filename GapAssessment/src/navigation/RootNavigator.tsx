@@ -2,6 +2,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { HomeScreen } from '../screens/HomeScreen';
+import { ImprovementCollectionScreen } from '../screens/ImprovementCollectionScreen';
+import { LegacyImprovementCarouselPreviewScreen } from '../screens/LegacyImprovementCarouselPreviewScreen';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
 import type { RootStackParamList } from './types';
@@ -20,9 +22,10 @@ const defaultScreenOptions = {
 
 type RootNavigatorProps = {
   initialRouteName?: keyof RootStackParamList;
+  allowImproveCarouselPreview?: boolean;
 };
 
-export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps) {
+export function RootNavigator({ initialRouteName = 'Home', allowImproveCarouselPreview = false }: RootNavigatorProps) {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
@@ -43,6 +46,22 @@ export function RootNavigator({ initialRouteName = 'Home' }: RootNavigatorProps)
           animation: route.params?.entry === 'onboarding-first-run' ? 'none' : 'fade',
         })}
       />
+      <Stack.Screen
+        name="ImprovementCollection"
+        component={ImprovementCollectionScreen}
+        options={{
+          animation: 'fade',
+        }}
+      />
+      {allowImproveCarouselPreview ? (
+        <Stack.Screen
+          name="ImproveCarouselPreview"
+          component={LegacyImprovementCarouselPreviewScreen}
+          options={{
+            animation: 'fade',
+          }}
+        />
+      ) : null}
       <Stack.Screen
         name="Card"
         component={CardScreen}

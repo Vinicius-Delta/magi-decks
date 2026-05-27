@@ -68,6 +68,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## 5. Restricted Paths
 
-Do not access `openspec/changes/archive/` unless the user explicitly asks for it.
+Do not access `openspec/changes/archive/` or `legacy_documentation` unless the user explicitly asks for it.
 
 This folder contains archived (completed) change proposals. Skip it when exploring the codebase, searching for patterns, or gathering context — unless the user specifically references an archived change.

@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { isImproveCarouselPreviewAvailable, resolveImproveCarouselPreviewInitialRoute } from './src/navigation/improveCarouselPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
@@ -58,8 +59,9 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
-  const [initialRouteName, setInitialRouteName] = useState<'Onboarding' | 'Home' | null>(null);
+  const [initialRouteName, setInitialRouteName] = useState<'Onboarding' | 'Home' | 'ImproveCarouselPreview' | null>(null);
   const [splashDone, setSplashDone] = useState(false);
+  const allowImproveCarouselPreview = useMemo(() => isImproveCarouselPreviewAvailable(), []);
   const webAppContentWidthStyle = useMemo(
     () => getWebOnlyStyle({ maxWidth: Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) }),
     [windowWidth]
@@ -114,12 +116,13 @@ export default function App() {
     hasSeenOnboarding()
       .then((seen) => {
         if (isMounted) {
-          setInitialRouteName(seen ? 'Home' : 'Onboarding');
+          const previewRoute = resolveImproveCarouselPreviewInitialRoute();
+          setInitialRouteName(previewRoute ?? (seen ? 'Home' : 'Onboarding'));
         }
       })
       .catch(() => {
         if (isMounted) {
-          setInitialRouteName('Onboarding');
+          setInitialRouteName(resolveImproveCarouselPreviewInitialRoute() ?? 'Onboarding');
         }
       });
 
@@ -153,7 +156,11 @@ export default function App() {
                   theme={navigationTheme}
                 >
                   <StatusBar style="dark" />
-                  <RootNavigator key={initialRouteName} initialRouteName={initialRouteName} />
+                  <RootNavigator
+                    key={initialRouteName}
+                    initialRouteName={initialRouteName}
+                    allowImproveCarouselPreview={allowImproveCarouselPreview}
+                  />
                 </NavigationContainer>
               </View>
             )}

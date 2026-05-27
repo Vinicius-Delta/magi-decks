@@ -56,6 +56,11 @@ import {
 } from './homeScreenMotion';
 import { useLocale } from '../i18n/LocaleContext';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import {
+  GLOBAL_NAV_FLOATING_OFFSET,
+  GLOBAL_NAV_SCROLL_CLEARANCE,
+  GlobalNavigation,
+} from '../components/GlobalNavigation';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
@@ -401,6 +406,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
+  const [isImproveUnlockToastVisible, setIsImproveUnlockToastVisible] = useState(false);
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -442,6 +448,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
   const showFirstRunHelper =
     route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
+  const isImprovementUnlocked = deckProgress.answeredTotal > 0;
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -455,6 +462,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const hasConsumedFirstRunEntry = useRef(false);
   const menuOverlayFrameRef = useRef<View | null>(null);
   const menuPanelRef = useRef<View | null>(null);
+  const improveUnlockToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
   const isNavigatingRef = useRef(false);
   const deckSummaryByIdRef = useRef(deckSummaryById);
@@ -491,6 +499,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
+
+  useEffect(() => {
+    return () => {
+      if (improveUnlockToastTimeoutRef.current) {
+        clearTimeout(improveUnlockToastTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -699,7 +715,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, handleDeckPress, isReducedMotion, navigation, resetNavigatingState]
   );
 
-  const scrollContentStyle = React.useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
+  const scrollContentStyle = React.useMemo(
+    () => getScreenFrameStyle(insets, { bottom: SPACING.section + GLOBAL_NAV_SCROLL_CLEARANCE }),
+    [insets.bottom, insets.top]
+  );
+  const globalNavigationOverlayStyle = React.useMemo(
+    () => [styles.globalNavigationOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET }],
+    [insets.bottom]
+  );
   const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
   const menuOverlayFrameStyle = React.useMemo(
     () => [styles.menuOverlayFrame, menuOverlayTopStyle],
@@ -1214,6 +1237,31 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     await setLocale(nextLocale);
   }, [closeMenu, locale, setLocale]);
 
+  const handleOpenImprovementCollection = useCallback(() => {
+    if (!isImprovementUnlocked) {
+      setIsImproveUnlockToastVisible(true);
+
+      if (improveUnlockToastTimeoutRef.current) {
+        clearTimeout(improveUnlockToastTimeoutRef.current);
+      }
+
+      improveUnlockToastTimeoutRef.current = setTimeout(() => {
+        improveUnlockToastTimeoutRef.current = null;
+        setIsImproveUnlockToastVisible(false);
+      }, 2600);
+
+      return;
+    }
+
+    if (improveUnlockToastTimeoutRef.current) {
+      clearTimeout(improveUnlockToastTimeoutRef.current);
+      improveUnlockToastTimeoutRef.current = null;
+    }
+
+    setIsImproveUnlockToastVisible(false);
+    navigation.navigate('ImprovementCollection');
+  }, [isImprovementUnlocked, navigation]);
+
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1564,6 +1612,31 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           })}
         </Animated.View>
       </ScrollView>
+      {!showCardAnimationDebug ? (
+        <View
+          pointerEvents="none"
+          style={[styles.improveToastOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET + 76 }]}
+        >
+          {isImproveUnlockToastVisible ? (
+            <View style={styles.improveToast} testID="home-improvement-blocked-toast">
+              <Text style={styles.improveToastText}>{t('improvement.unlockToast')}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      {!showCardAnimationDebug ? (
+        <View
+          pointerEvents="box-none"
+          style={globalNavigationOverlayStyle}
+          testID="global-navigation-overlay"
+        >
+          <GlobalNavigation
+            activeRoute="Home"
+            onPressDeckCatalog={undefined}
+            onPressImprove={handleOpenImprovementCollection}
+          />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -1638,6 +1711,41 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   content: {
+  },
+  globalNavigationOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 40,
+  },
+  improveToastOverlay: {
+    position: 'absolute',
+    left: SPACING.lg,
+    right: SPACING.lg,
+    alignItems: 'center',
+    zIndex: 45,
+  },
+  improveToast: {
+    maxWidth: 420,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderRadius: RADII.lg,
+    backgroundColor: withAlpha(COLORS.ink, 0.94),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.surface, 0.12),
+    shadowColor: COLORS.shadow,
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+  },
+  improveToastText: {
+    color: COLORS.surface,
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.medium,
+    fontWeight: FONT_WEIGHT.medium,
+    textAlign: 'center',
   },
   header: {
     position: 'relative',

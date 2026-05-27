@@ -98,6 +98,8 @@ jest.mock('react-native-gesture-handler', () => {
       _onEnd: undefined as undefined | ((mockEvent: { translationX?: number; translationY?: number }) => void),
       _onFinalize: undefined as undefined | ((mockEvent?: unknown) => void),
       activeOffsetX: () => gesture,
+      activeOffsetY: () => gesture,
+      failOffsetX: () => gesture,
       failOffsetY: () => gesture,
       onBegin: (callback: (mockEvent?: unknown) => void) => {
         gesture._onBegin = callback;

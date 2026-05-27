@@ -1,1 +1,0 @@
-Never edit css inline, insted edit on Design.md and Deseign.json

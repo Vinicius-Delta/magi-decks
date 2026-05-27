@@ -9,6 +9,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.tryAgain': 'Tentar novamente',
     'common.cancel': 'Cancelar',
 
+    // Global navigation
+    'globalNav.deckCatalog': 'Diagnóstico',
+    'globalNav.improve': 'Melhorar',
+
     // Splash
     'splash.title': 'MAGI',
     'splash.subtitle': 'Decks de diagnóstico',
@@ -129,6 +133,21 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.surface.linkedin': 'LinkedIn',
     'review.surface.default': 'material',
     'review.back.a11y': 'Voltar ao início',
+
+    // Improvement collection
+    'improvement.title': 'Melhorar',
+    'improvement.subtitle': 'Revise em um só lugar os pontos que ainda pedem ajuste.',
+    'improvement.unstarted.title': 'Nenhum diagnóstico salvo ainda.',
+    'improvement.unstarted.body': 'Abra um deck de diagnóstico para começar a reunir os cards que precisam de atenção.',
+    'improvement.clear.title': 'Tudo limpo por enquanto.',
+    'improvement.clear.body': 'Seu progresso salvo não tem nenhum card marcado como preciso melhorar nesta rodada.',
+    'improvement.unlockToast': 'Responda pelo menos um card em um deck de diagnóstico para desbloquear Melhorar.',
+    'improvement.sourceLabel': 'DECK DE ORIGEM',
+    'improvement.affirmationLabel': 'AFIRMAÇÃO',
+    'improvement.tipLabel': 'DICA',
+    'improvement.stepsLabel': 'PASSOS',
+    'improvement.carousel.hint': 'Role para cima ou para baixo, ou use as setas verticais do teclado para navegar.',
+    'improvement.carousel.position': '{current}/{total}',
   },
 
   en: {
@@ -136,6 +155,10 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.back': 'Back to home',
     'common.tryAgain': 'Try again',
     'common.cancel': 'Cancel',
+
+    // Global navigation
+    'globalNav.deckCatalog': 'Diagnostic',
+    'globalNav.improve': 'Improve',
 
     // Splash
     'splash.title': 'MAGI',
@@ -245,6 +268,21 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.retake.actionA11y': 'Retake deck',
     'review.retake.actionHint': 'Archives this result and restarts the deck after confirmation.',
     'review.retake.confirmTitle': 'Retake deck?',
+    
+    // Improvement collection
+    'improvement.title': 'Improve',
+    'improvement.subtitle': 'Review every point that still needs work in one place.',
+    'improvement.unstarted.title': 'No saved diagnostic progress yet.',
+    'improvement.unstarted.body': 'Open a diagnostic deck to start collecting the cards that still need attention.',
+    'improvement.clear.title': 'Everything is clear for now.',
+    'improvement.clear.body': 'Your saved progress does not currently include any cards marked as needs work.',
+    'improvement.unlockToast': 'Answer at least one card in a diagnostic deck to unlock Improve.',
+    'improvement.sourceLabel': 'SOURCE DECK',
+    'improvement.affirmationLabel': 'AFFIRMATION',
+    'improvement.tipLabel': 'TIP',
+    'improvement.stepsLabel': 'STEPS',
+    'improvement.carousel.hint': 'Scroll up or down, or use the vertical keyboard arrows to navigate.',
+    'improvement.carousel.position': '{current}/{total}',
     'review.retake.confirmText': 'This archives this result and restarts the deck.',
     'review.retake.confirm': 'Retake',
     'review.retake.confirming': 'Retaking...',

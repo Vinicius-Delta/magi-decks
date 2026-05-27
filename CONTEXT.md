@@ -33,20 +33,24 @@ An Improvement Collection ordering rule where flagged Cards are presented by sou
 _Avoid_: Random card feed, priority queue, grouped report
 
 **Source Deck Title**:
-The Assessment Deck name shown as the title on each Card inside the Improvement Collection.
-_Avoid_: Category tag, hidden deck metadata, carousel section header
+The Assessment Deck name shown in the expanded detail view for a Card inside the Improvement Collection.
+_Avoid_: Category tag, hidden deck metadata, masonry tile subtitle
 
-**Carousel Navigation**:
-The no-button interaction model for moving through the Improvement Collection using swipe or drag gestures and keyboard arrows, stopping at the first and last card.
-_Avoid_: Auto-rotation, infinite loop, next button, previous button
+**Masonry Overview**:
+The deck-ordered tiled overview used by the Improve Destination to show flagged Cards as compact title-only entries with deck-color highlights.
+_Avoid_: Random gallery feed, deckless tile wall, ornamental showcase
+
+**Improvement Sheet**:
+The bottom-sheet detail surface opened from a Card in the Masonry Overview to show the Source Deck Title and full Card content.
+_Avoid_: Separate full-screen route, editable task card, source-deck jump
 
 **Clear Improvement State**:
-The empty state shown when at least one Assessment Deck has saved progress and no latest saved progress contains Cards flagged for improvement.
+The only empty state shown inside Improve after at least one Assessment Deck has saved progress and no latest saved progress contains Cards flagged for improvement.
 _Avoid_: Empty deck, no-results page, completion celebration
 
-**Unstarted Improvement State**:
-The blank state shown when the Improvement Collection is opened before any Assessment Deck has saved progress.
-_Avoid_: Clear state, no-results page, failed load
+**Improve Access Gate**:
+The rule that blocks access to Improve until the current user/session has at least one saved answer in a visible First-Class Deck, then shows a toast instead of opening the screen.
+_Avoid_: Ungated empty gallery, unlocked-on-open, hidden nav item
 
 **Global Navigation**:
 The persistent app navigation surface on top-level screens that provides access to cross-product destinations.
@@ -116,11 +120,12 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - A **Review Summary** includes only **Cards** flagged for improvement
 - An **Improvement Collection** includes answered **Cards** flagged for improvement from the current user/session's latest local saved progress of each currently visible **First-Class Deck**
 - A **Deck-Ordered Collection** presents the **Improvement Collection** by source **Assessment Deck**
-- A **Source Deck Title** identifies each **Card** in the **Improvement Collection**
-- Cards in the **Improvement Collection** show their full Card content
-- **Carousel Navigation** moves through the **Improvement Collection** without visible buttons
+- A **Masonry Overview** presents the **Improvement Collection** as compact title-only entries
+- An **Improvement Sheet** opens from the **Masonry Overview**
+- A **Source Deck Title** identifies each **Card** inside the **Improvement Sheet**
+- Cards in the **Improvement Sheet** show their full Card content
 - A **Clear Improvement State** appears only when at least one **Assessment Deck** has saved progress and the **Improvement Collection** has no **Cards**
-- An **Unstarted Improvement State** appears when the **Improvement Collection** is opened before any **Assessment Deck** has saved progress
+- The **Improve Access Gate** blocks the **Improve Destination** until at least one saved answer exists
 - **Global Navigation** appears on top-level screens
 - **Global Navigation** includes the **Deck Catalog** and the **Improvement Collection**
 - The **Improvement Collection** is accessed from **Global Navigation**
@@ -226,8 +231,8 @@ _Avoid_: Generic coaching topic, behavior habit deck
 > **Dev:** "Can the **Clear Improvement State** appear before any deck is completed?"
 > **Domain expert:** "It applies after at least one **Assessment Deck** has saved progress, even if the deck is not completed."
 
-> **Dev:** "What should the **Improvement Collection** show before any deck is completed?"
-> **Domain expert:** "Show the **Unstarted Improvement State** before any deck has saved progress, not merely before completion."
+> **Dev:** "What should Improve do before any card answer is saved?"
+> **Domain expert:** "Use the **Improve Access Gate** and show a toast instead of opening the screen."
 
 > **Dev:** "Should the **Improvement Collection** be opened from a deck's **Review Summary**?"
 > **Domain expert:** "No, it is a cross-product destination accessed from **Global Navigation**."
@@ -244,17 +249,17 @@ _Avoid_: Generic coaching topic, behavior habit deck
 > **Dev:** "Should the **Improve Destination** show a flagged-card count?"
 > **Domain expert:** "No, the first version uses the label without a count."
 
-> **Dev:** "Should the **Improve Destination** be hidden before any deck is completed?"
-> **Domain expert:** "No, it is always visible in **Global Navigation** and shows the appropriate blank state when needed."
+> **Dev:** "Should the **Improve Destination** be hidden before any saved answer exists?"
+> **Domain expert:** "No, keep it visible in **Global Navigation**, but block entry with the **Improve Access Gate** until saved progress exists."
 
 > **Dev:** "Should cards in the **Improvement Collection** hide which deck they came from?"
-> **Domain expert:** "No, each card should show a **Source Deck Title** like the deck title shown on the Card screen."
+> **Domain expert:** "The compact tile can stay deck-light, but the expanded **Improvement Sheet** should show the **Source Deck Title** clearly."
 
 > **Dev:** "Should the **Improvement Collection** show only each card's **Diagnostic Prompt**?"
 > **Domain expert:** "No, show the full **Card** content so the user can review the flagged item clearly."
 
-> **Dev:** "Should the 3D carousel rotate automatically?"
-> **Domain expert:** "No, use **Carousel Navigation** with swipe or drag gestures and keyboard arrows."
+> **Dev:** "Should Improve behave like a free-form gallery feed?"
+> **Domain expert:** "No, keep a **Masonry Overview** that still preserves the **Deck-Ordered Collection** rule."
 
 > **Dev:** "Must the **Improvement Collection** remember the user's carousel position after they leave?"
 > **Domain expert:** "No, position persistence is only an optional enhancement if it is trivial to implement."
@@ -281,13 +286,13 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "read-only" could imply stale contents; resolved: the **Improvement Collection** mirrors latest saved progress and removes cards no longer flagged.
 - "original card order" could imply position-based identity; resolved: use **Card ID** to match saved answers to cards.
 - "collection" could imply task management; resolved: the first **Improvement Collection** is read-only and does not change card status directly.
-- "3D carousel" could sound like a domain concept; resolved: it is only a visual presentation of the **Improvement Collection**.
+- "3D carousel" could sound like a domain concept; resolved: it was only one visual presentation, not the product concept itself.
 - "all cards" could imply a mixed feed; resolved: the **Improvement Collection** should be a **Deck-Ordered Collection**.
 - "deck order" could mean completion order; resolved: **Deck-Ordered Collection** uses **Deck Catalog** order.
 - "empty collection" could mean no saved deck progress or no flagged cards; resolved: **Clear Improvement State** applies only after at least one **Assessment Deck** has saved progress.
-- "blank state" could blur no diagnostic history with no flagged cards; resolved: use **Unstarted Improvement State** before any **Assessment Deck** has saved progress.
+- "blank state" could blur blocked access with a genuine empty result; resolved: use the **Improve Access Gate** before any saved answer exists, and reserve **Clear Improvement State** for an unlocked but empty Improve screen.
 - "where to open the collection" could imply ownership by a single deck; resolved: the **Improvement Collection** is accessed from **Global Navigation**.
 - "Improvement Collection" could be too formal for navigation copy; resolved: use **Improve Destination** as the nav label.
-- "deck-ordered" could still leave individual cards ambiguous; resolved: each card shows a **Source Deck Title**.
-- "no buttons" could imply passive animation; resolved: use **Carousel Navigation** without auto-rotation.
+- "deck-ordered" could still leave individual cards ambiguous; resolved: each expanded **Improvement Sheet** shows a **Source Deck Title**.
+- "gallery" could imply a new product area; resolved: it is a **Masonry Overview** presentation of the existing **Improvement Collection**.
 - "persistence if possible" could imply a required state contract; resolved: carousel position persistence is optional only if trivial.
