@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-const IMPROVE_CAROUSEL_PREVIEW_PATH = '/dev/improve-carousel';
+const IMPROVE_CAROUSEL_PREVIEW_PATH = '/dev/masonry-tile';
 
 function normalizePathname(pathname: string): string {
   const trimmed = pathname.trim();

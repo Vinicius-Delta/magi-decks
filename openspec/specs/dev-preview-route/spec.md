@@ -1,0 +1,25 @@
+## Purpose
+
+Development-only access to legacy UI implementations through web-only URL suffixes, hidden from production navigation.
+
+## Requirements
+
+### Requirement: Legacy Improve masonry screen remains available on a web-only dev preview route
+The system SHALL keep the legacy Improve masonry implementation available on web development builds at the URL suffix `/dev/masonry-tile`. This preview route SHALL be for development comparison only and SHALL NOT replace the production Improve destination.
+
+#### Scenario: Developer opens the legacy masonry preview on web dev
+- **WHEN** the app is running in a web development build
+- **AND** the developer opens the `/dev/masonry-tile` URL suffix
+- **THEN** the system opens the legacy Improve masonry preview
+- **AND** the preview uses the legacy masonry presentation rather than the production Review-style Improve screen
+
+### Requirement: Legacy Improve masonry preview stays hidden from production navigation
+The system SHALL NOT expose the legacy Improve masonry preview through product navigation. The system SHALL NOT make the preview route available in production builds or native builds.
+
+#### Scenario: User navigates through the product UI
+- **WHEN** the user navigates through top-level product screens
+- **THEN** the system does not show a navigation item, menu action, or button for the legacy masonry preview
+
+#### Scenario: App runs outside web development mode
+- **WHEN** the app is running in a production build or on a native platform
+- **THEN** the `/dev/masonry-tile` preview route is not available

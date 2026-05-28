@@ -10,7 +10,7 @@ Mid-to-senior UX and product designers in an active job search, usually reviewin
 
 ## Product Purpose
 
-Gap Assessment is a mobile-first diagnostic tool for job search materials. It helps designers identify concrete gaps in their resume, portfolio, and LinkedIn profile in 10 to 15 minutes, with a finite deck-based flow that works offline and stores progress locally on device. Success means users leave with a clear list of what to improve before their next application, not with an ongoing coaching relationship.
+Gap Assessment is a mobile app diagnostic tool for job search materials. It helps designers identify concrete gaps in their resume, portfolio, and LinkedIn profile in 10 to 15 minutes, with a finite deck-based flow that works offline and stores progress locally on device. Success means users leave with a clear list of what to improve before their next application, not with an ongoing coaching relationship.
 
 ## Brand Personality
 
@@ -27,7 +27,6 @@ Not a course platform, template library, AI writing assistant, coaching app, job
 - Finite over infinite
 - Clarity over comfort
 - Speed over depth
-- Mobile-first, not mobile-also
 - Local over cloud
 
 ## Accessibility & Inclusion

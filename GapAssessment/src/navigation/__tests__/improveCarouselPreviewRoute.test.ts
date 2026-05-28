@@ -6,8 +6,8 @@ import {
 
 describe('improveCarouselPreviewRoute', () => {
   it('matches the dedicated web preview pathname', () => {
-    expect(isImproveCarouselPreviewPath('/dev/improve-carousel')).toBe(true);
-    expect(isImproveCarouselPreviewPath('/dev/improve-carousel/')).toBe(true);
+    expect(isImproveCarouselPreviewPath('/dev/masonry-tile')).toBe(true);
+    expect(isImproveCarouselPreviewPath('/dev/masonry-tile/')).toBe(true);
     expect(isImproveCarouselPreviewPath('/en')).toBe(false);
   });
 
@@ -23,7 +23,7 @@ describe('improveCarouselPreviewRoute', () => {
       resolveImproveCarouselPreviewInitialRoute({
         platformOS: 'web',
         isDev: true,
-        pathname: '/dev/improve-carousel',
+        pathname: '/dev/masonry-tile',
       })
     ).toBe('ImproveCarouselPreview');
 
@@ -39,7 +39,7 @@ describe('improveCarouselPreviewRoute', () => {
       resolveImproveCarouselPreviewInitialRoute({
         platformOS: 'web',
         isDev: false,
-        pathname: '/dev/improve-carousel',
+        pathname: '/dev/masonry-tile',
       })
     ).toBeNull();
 
@@ -47,7 +47,7 @@ describe('improveCarouselPreviewRoute', () => {
       resolveImproveCarouselPreviewInitialRoute({
         platformOS: 'ios',
         isDev: true,
-        pathname: '/dev/improve-carousel',
+        pathname: '/dev/masonry-tile',
       })
     ).toBeNull();
   });
