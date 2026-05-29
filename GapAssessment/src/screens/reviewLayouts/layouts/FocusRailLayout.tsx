@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   focusTitle: {
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     marginBottom: SPACING.sm,
@@ -118,12 +118,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   railChipIndexActive: {
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   railChipTitle: {
     fontSize: TYPE_SCALE.sm,
     lineHeight: 18,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.regular,
   },
   pressed: {

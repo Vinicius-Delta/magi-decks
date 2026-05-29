@@ -476,7 +476,7 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   stateTitle: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.semibold,
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
   },
   ritualFocusButtonCompleted: {
     backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   ritualFocusButtonText: {
     fontSize: 15,
@@ -614,7 +614,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.ember,
   },
   primaryActionText: {
     color: COLORS.ink,
@@ -652,7 +652,7 @@ const styles = StyleSheet.create({
     width: 124,
     height: 124,
     borderRadius: 62,
-    backgroundColor: withAlpha(COLORS.successFill, 0.4),
+    backgroundColor: withAlpha(COLORS.ember, 0.4),
   },
   celebrationParticle: {
     position: 'absolute',
@@ -678,7 +678,7 @@ const styles = StyleSheet.create({
     borderRadius: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.ember,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.ink, 0.08),
   },

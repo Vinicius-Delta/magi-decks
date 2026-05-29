@@ -47,8 +47,9 @@ export function ReviewExpandMotionPreviewHub() {
           );
         })}
       </ScrollView>
-      <Text style={styles.previewHint}>
-        Motion forced on · amplified timing for side-by-side comparison
+      <Text style={styles.previewHint}>{activeVariant.description}</Text>
+      <Text style={styles.previewHintSecondary}>
+        Collapse and re-expand a row after switching pills to see the full motion
       </Text>
     </View>
   );
@@ -65,7 +66,6 @@ export function ReviewExpandMotionPreviewHub() {
         cards={cards}
         tintStyles={tintStyles}
         isReducedMotion={false}
-        amplifyPreview
         variantId={activeVariantId}
       />
     </ReviewPreviewShell>
@@ -81,6 +81,13 @@ const styles = StyleSheet.create({
     paddingRight: SPACING.sm,
   },
   previewHint: {
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 20,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  previewHintSecondary: {
     fontSize: TYPE_SCALE.xs,
     lineHeight: 16,
     color: COLORS.textSecondary,
@@ -100,7 +107,7 @@ const styles = StyleSheet.create({
   },
   selectorSegmentIdle: {
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
   },
   selectorLabel: {
     fontSize: TYPE_SCALE.sm,

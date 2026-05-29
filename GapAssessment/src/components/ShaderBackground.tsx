@@ -41,7 +41,7 @@ export const ShaderBackground = React.memo(function ShaderBackground() {
       />
       <LinearGradient
         colors={[
-          withAlpha(COLORS.emberSoft, 0.12),
+          withAlpha(COLORS.successSurface, 0.12),
           'transparent',
           withAlpha(COLORS.ashCool, 0.08),
         ]}

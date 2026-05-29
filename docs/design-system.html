@@ -15,35 +15,26 @@
     :root {
       /* Base structure */
       --ink:            #2A231E;
-      --primary:        #2A231E;
-      --text:           #2A231E;
       --text-muted:     #7C6F63;
       --text-secondary: #695D52;
-      --text-tertiary:  #695D52;
       --body-slate:     #544A42;
       --inverse-text:   #F7F1E7;
 
       /* Surfaces */
       --canvas:         #FAF3EA;
       --surface:        #FFFDF8;
-      --muted-surface:  #F3EEE6;
       --paper-burn:     #F4EEE7;
       --paper-singed:   #EDE5DA;
-      --ritual-pause:   #FAF5EF;
       --dark-surface:   #302722;
-      --info-surface:   #F6F0EA;
 
       /* Borders */
       --hairline:       #E4DAD0;
-      --border-soft:    #E4DAD0;
       --heavy-rule:     #332A24;
 
       /* Ember / Success */
       --ember:          #93AD8F;
-      --ember-soft:     #DDE8D8;
       --ember-glow:     rgba(88, 112, 82, 1);
       --success-surface:#DDE8D8;
-      --success-fill:   #93AD8F;
 
       /* Warning */
       --warning-surface:#F1E5D6;
@@ -69,7 +60,6 @@
       --linkedin-accent:         #627487;
 
       /* Utility */
-      --shadow:           #2A231E;
       --swipe-glow-success: rgba(221, 232, 216, 0.44);
       --swipe-glow-warning: rgba(241, 229, 214, 0.44);
 
@@ -681,7 +671,7 @@
       margin-bottom: 10px;
     }
     .review-priority-pill {
-      background-color: var(--info-surface);
+      background-color: var(--paper-burn);
       color: var(--text-secondary);
       border: 1px solid var(--hairline);
       border-radius: 999px;
@@ -882,11 +872,8 @@
       <p class="subsection-label">Base structure</p>
       <div class="color-grid">
         <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">ink</div><div class="color-hex">#2A231E</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">primary</div><div class="color-hex">#2A231E</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">text</div><div class="color-hex">#2A231E</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#7C6F63;"></div><div class="color-info"><div class="color-name">textMuted</div><div class="color-hex">#7C6F63</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#695D52;"></div><div class="color-info"><div class="color-name">textSecondary</div><div class="color-hex">#695D52</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#695D52;"></div><div class="color-info"><div class="color-name">textTertiary</div><div class="color-hex">#695D52</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#544A42;"></div><div class="color-info"><div class="color-name">bodySlate</div><div class="color-hex">#544A42</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#F7F1E7;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">inverseText</div><div class="color-hex">#F7F1E7</div></div></div>
       </div>
@@ -895,28 +882,22 @@
       <div class="color-grid">
         <div class="color-tile"><div class="color-swatch" style="background:#FAF3EA;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">canvas</div><div class="color-hex">#FAF3EA</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#FFFDF8;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">surface</div><div class="color-hex">#FFFDF8</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#F3EEE6;"></div><div class="color-info"><div class="color-name">mutedSurface</div><div class="color-hex">#F3EEE6</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#F4EEE7;"></div><div class="color-info"><div class="color-name">paperBurn</div><div class="color-hex">#F4EEE7</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#EDE5DA;"></div><div class="color-info"><div class="color-name">paperSinged</div><div class="color-hex">#EDE5DA</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#FAF5EF;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">ritualPause</div><div class="color-hex">#FAF5EF</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#302722;"></div><div class="color-info"><div class="color-name">darkSurface</div><div class="color-hex">#302722</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#F6F0EA;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">infoSurface</div><div class="color-hex">#F6F0EA</div></div></div>
       </div>
 
       <p class="subsection-label">Borders</p>
       <div class="color-grid">
         <div class="color-tile"><div class="color-swatch" style="background:#E4DAD0;"></div><div class="color-info"><div class="color-name">hairline</div><div class="color-hex">#E4DAD0</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#E4DAD0;"></div><div class="color-info"><div class="color-name">borderSoft</div><div class="color-hex">#E4DAD0</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#332A24;"></div><div class="color-info"><div class="color-name">heavyRule</div><div class="color-hex">#332A24</div></div></div>
       </div>
 
       <p class="subsection-label">Ember / Success</p>
       <div class="color-grid">
         <div class="color-tile"><div class="color-swatch" style="background:#93AD8F;"></div><div class="color-info"><div class="color-name">ember</div><div class="color-hex">#93AD8F</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#DDE8D8;"></div><div class="color-info"><div class="color-name">emberSoft</div><div class="color-hex">#DDE8D8</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:rgba(88,112,82,1);"></div><div class="color-info"><div class="color-name">emberGlow</div><div class="color-hex">rgba(88,112,82)</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:#DDE8D8;"></div><div class="color-info"><div class="color-name">successSurface</div><div class="color-hex">#DDE8D8</div></div></div>
-        <div class="color-tile"><div class="color-swatch" style="background:#93AD8F;"></div><div class="color-info"><div class="color-name">successFill</div><div class="color-hex">#93AD8F</div></div></div>
       </div>
 
       <p class="subsection-label">Warning</p>
@@ -950,7 +931,6 @@
 
       <p class="subsection-label">Utility</p>
       <div class="color-grid">
-        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">shadow</div><div class="color-hex">#2A231E</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:rgba(221,232,216,0.44);border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">swipeGlowSuccess</div><div class="color-hex">rgba(221,232,216,0.44)</div></div></div>
         <div class="color-tile"><div class="color-swatch" style="background:rgba(241,229,214,0.44);border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">swipeGlowWarning</div><div class="color-hex">rgba(241,229,214,0.44)</div></div></div>
       </div>
@@ -1177,7 +1157,7 @@
           <div class="elevation-card-desc" style="color:#695D52;">surface · hairline border</div>
         </div>
       </div>
-      <p class="elevation-note"><strong>Flat system.</strong> All three profiles are identical: 1px solid <code>hairline</code>. Depth is created through tonal shifts between <code>canvas → surface → mutedSurface → darkSurface</code>, not shadows or blur.</p>
+      <p class="elevation-note"><strong>Flat system.</strong> All three profiles are identical: 1px solid <code>hairline</code>. Depth is created through tonal shifts between <code>canvas → surface → paperBurn → darkSurface</code>, not shadows or blur.</p>
     </section>
 
     <!-- ══════════════════════════════════════════════════════════ -->
@@ -1196,7 +1176,7 @@
         <div class="button-row">
           <div class="btn-with-label">
             <button class="btn btn-primary">Já fiz</button>
-            <span class="btn-token-label">successFill bg · ink text · radius-lg</span>
+            <span class="btn-token-label">ember bg · ink text · radius-lg</span>
           </div>
           <div class="btn-with-label">
             <button class="btn btn-secondary">Preciso melhorar</button>
@@ -1214,10 +1194,10 @@
             <div class="deck-card-title" style="color:#F7F1E7;">Estrutura e impacto</div>
             <div class="deck-card-meta" style="color:#F7F1E7;">darkSurface · inverseText</div>
           </div>
-          <div class="deck-card" style="background-color:#F3EEE6;border:1px solid #E4DAD0;">
+          <div class="deck-card" style="background-color:#E5EBDD;border:1px solid #B7C2AE;">
             <div class="deck-card-eyebrow" style="color:#695D52;">Portfólio</div>
             <div class="deck-card-title" style="color:#2A231E;">Casos e narrativa</div>
-            <div class="deck-card-meta" style="color:#695D52;">mutedSurface · ink</div>
+            <div class="deck-card-meta" style="color:#695D52;">portfolioSurface · ink</div>
           </div>
           <div class="deck-card" style="background-color:#DDE8D8;border:1px solid #B7C2AE;">
             <div class="deck-card-eyebrow" style="color:#544A42;">LinkedIn</div>
@@ -1330,7 +1310,7 @@
         <div class="badge-row">
           <div>
             <span class="result-badge">Concluído</span>
-            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">successFill bg · surface text · radius-sm</p>
+            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">ember bg · surface text · radius-sm</p>
           </div>
           <div>
             <span class="warning-badge">Atenção</span>
@@ -1338,7 +1318,7 @@
           </div>
           <div>
             <span class="review-priority-pill">ITEM 01 · COMECE POR AQUI</span>
-            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">infoSurface bg · hairline border · textSecondary · radius-pill</p>
+            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">paperBurn bg · hairline border · textSecondary · radius-pill</p>
           </div>
         </div>
       </div>
@@ -1371,32 +1351,23 @@
         <tbody id="token-tbody">
           <!-- Base structure -->
           <tr data-name="ink" data-group="base"><td class="token-row-name">ink</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
-          <tr data-name="primary" data-group="base"><td class="token-row-name">primary</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
-          <tr data-name="text" data-group="base"><td class="token-row-name">text</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
           <tr data-name="textMuted" data-group="base"><td class="token-row-name">textMuted</td><td class="token-row-group">Base</td><td class="token-row-value">#7C6F63</td><td><span class="token-row-swatch" style="background:#7C6F63;"></span></td></tr>
           <tr data-name="textSecondary" data-group="base"><td class="token-row-name">textSecondary</td><td class="token-row-group">Base</td><td class="token-row-value">#695D52</td><td><span class="token-row-swatch" style="background:#695D52;"></span></td></tr>
-          <tr data-name="textTertiary" data-group="base"><td class="token-row-name">textTertiary</td><td class="token-row-group">Base</td><td class="token-row-value">#695D52</td><td><span class="token-row-swatch" style="background:#695D52;"></span></td></tr>
           <tr data-name="bodySlate" data-group="base"><td class="token-row-name">bodySlate</td><td class="token-row-group">Base</td><td class="token-row-value">#544A42</td><td><span class="token-row-swatch" style="background:#544A42;"></span></td></tr>
           <tr data-name="inverseText" data-group="base"><td class="token-row-name">inverseText</td><td class="token-row-group">Base</td><td class="token-row-value">#F7F1E7</td><td><span class="token-row-swatch" style="background:#F7F1E7;border-color:#E4DAD0;"></span></td></tr>
           <!-- Surfaces -->
           <tr data-name="canvas" data-group="surface"><td class="token-row-name">canvas</td><td class="token-row-group">Surface</td><td class="token-row-value">#FAF3EA</td><td><span class="token-row-swatch" style="background:#FAF3EA;"></span></td></tr>
           <tr data-name="surface" data-group="surface"><td class="token-row-name">surface</td><td class="token-row-group">Surface</td><td class="token-row-value">#FFFDF8</td><td><span class="token-row-swatch" style="background:#FFFDF8;"></span></td></tr>
-          <tr data-name="mutedSurface" data-group="surface"><td class="token-row-name">mutedSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#F3EEE6</td><td><span class="token-row-swatch" style="background:#F3EEE6;"></span></td></tr>
           <tr data-name="paperBurn" data-group="surface"><td class="token-row-name">paperBurn</td><td class="token-row-group">Surface</td><td class="token-row-value">#F4EEE7</td><td><span class="token-row-swatch" style="background:#F4EEE7;"></span></td></tr>
           <tr data-name="paperSinged" data-group="surface"><td class="token-row-name">paperSinged</td><td class="token-row-group">Surface</td><td class="token-row-value">#EDE5DA</td><td><span class="token-row-swatch" style="background:#EDE5DA;"></span></td></tr>
-          <tr data-name="ritualPause" data-group="surface"><td class="token-row-name">ritualPause</td><td class="token-row-group">Surface</td><td class="token-row-value">#FAF5EF</td><td><span class="token-row-swatch" style="background:#FAF5EF;"></span></td></tr>
           <tr data-name="darkSurface" data-group="surface"><td class="token-row-name">darkSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#302722</td><td><span class="token-row-swatch" style="background:#302722;"></span></td></tr>
-          <tr data-name="infoSurface" data-group="surface"><td class="token-row-name">infoSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#F6F0EA</td><td><span class="token-row-swatch" style="background:#F6F0EA;"></span></td></tr>
           <!-- Borders -->
           <tr data-name="hairline" data-group="border"><td class="token-row-name">hairline</td><td class="token-row-group">Border</td><td class="token-row-value">#E4DAD0</td><td><span class="token-row-swatch" style="background:#E4DAD0;"></span></td></tr>
-          <tr data-name="borderSoft" data-group="border"><td class="token-row-name">borderSoft</td><td class="token-row-group">Border</td><td class="token-row-value">#E4DAD0</td><td><span class="token-row-swatch" style="background:#E4DAD0;"></span></td></tr>
           <tr data-name="heavyRule" data-group="border"><td class="token-row-name">heavyRule</td><td class="token-row-group">Border</td><td class="token-row-value">#332A24</td><td><span class="token-row-swatch" style="background:#332A24;"></span></td></tr>
           <!-- Ember / Success -->
           <tr data-name="ember" data-group="ember"><td class="token-row-name">ember</td><td class="token-row-group">Ember</td><td class="token-row-value">#93AD8F</td><td><span class="token-row-swatch" style="background:#93AD8F;"></span></td></tr>
-          <tr data-name="emberSoft" data-group="ember"><td class="token-row-name">emberSoft</td><td class="token-row-group">Ember</td><td class="token-row-value">#DDE8D8</td><td><span class="token-row-swatch" style="background:#DDE8D8;"></span></td></tr>
           <tr data-name="emberGlow" data-group="ember"><td class="token-row-name">emberGlow</td><td class="token-row-group">Ember</td><td class="token-row-value">rgba(88,112,82,1)</td><td><span class="token-row-swatch" style="background:rgba(88,112,82,1);"></span></td></tr>
           <tr data-name="successSurface" data-group="ember"><td class="token-row-name">successSurface</td><td class="token-row-group">Ember</td><td class="token-row-value">#DDE8D8</td><td><span class="token-row-swatch" style="background:#DDE8D8;"></span></td></tr>
-          <tr data-name="successFill" data-group="ember"><td class="token-row-name">successFill</td><td class="token-row-group">Ember</td><td class="token-row-value">#93AD8F</td><td><span class="token-row-swatch" style="background:#93AD8F;"></span></td></tr>
           <!-- Warning -->
           <tr data-name="warningSurface" data-group="warning"><td class="token-row-name">warningSurface</td><td class="token-row-group">Warning</td><td class="token-row-value">#F1E5D6</td><td><span class="token-row-swatch" style="background:#F1E5D6;"></span></td></tr>
           <tr data-name="warningFill" data-group="warning"><td class="token-row-name">warningFill</td><td class="token-row-group">Warning</td><td class="token-row-value">#B6926E</td><td><span class="token-row-swatch" style="background:#B6926E;"></span></td></tr>
@@ -1420,7 +1391,6 @@
           <tr data-name="linkedinBorder" data-group="deck"><td class="token-row-name">linkedinBorder</td><td class="token-row-group">Deck</td><td class="token-row-value">#B0BEC9</td><td><span class="token-row-swatch" style="background:#B0BEC9;"></span></td></tr>
           <tr data-name="linkedinAccent" data-group="deck"><td class="token-row-name">linkedinAccent</td><td class="token-row-group">Deck</td><td class="token-row-value">#627487</td><td><span class="token-row-swatch" style="background:#627487;"></span></td></tr>
           <!-- Utility -->
-          <tr data-name="shadow" data-group="utility"><td class="token-row-name">shadow</td><td class="token-row-group">Utility</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
           <tr data-name="swipeGlowSuccess" data-group="utility"><td class="token-row-name">swipeGlowSuccess</td><td class="token-row-group">Utility</td><td class="token-row-value">rgba(221,232,216,0.44)</td><td><span class="token-row-swatch" style="background:rgba(221,232,216,0.44);"></span></td></tr>
           <tr data-name="swipeGlowWarning" data-group="utility"><td class="token-row-name">swipeGlowWarning</td><td class="token-row-group">Utility</td><td class="token-row-value">rgba(241,229,214,0.44)</td><td><span class="token-row-swatch" style="background:rgba(241,229,214,0.44);"></span></td></tr>
         </tbody>

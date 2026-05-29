@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: withAlpha(COLORS.surface, 0.96),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.textSecondary, 0.14),
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.1,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.medium,
   },
   destinationLabelActive: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontWeight: FONT_WEIGHT.medium,
   },
 });

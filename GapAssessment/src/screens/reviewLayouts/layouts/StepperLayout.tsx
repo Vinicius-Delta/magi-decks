@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     marginBottom: SPACING.sm,
@@ -140,14 +140,14 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.md,
   },
   navButtonPrimary: {
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.ink,
   },
   navButtonDisabled: {
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   navButtonText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.bold,
     fontWeight: FONT_WEIGHT.bold,
   },

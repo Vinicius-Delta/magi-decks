@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   selectorSegmentIdle: {
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
   },
   selectorLabel: {
     fontSize: TYPE_SCALE.sm,

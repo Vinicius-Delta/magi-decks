@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
   },
   stripPillTextActive: {
-    color: COLORS.text,
+    color: COLORS.ink,
   },
   listScroll: {
     flex: 1,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
   },

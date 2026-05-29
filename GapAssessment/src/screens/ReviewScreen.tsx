@@ -574,7 +574,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 <Path
                   d="M10.5 3.5 6 8l4.5 4.5"
                   fill="none"
-                  stroke={COLORS.text}
+                  stroke={COLORS.ink}
                   strokeWidth={1.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -717,7 +717,7 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
+    color: COLORS.ink,
     marginBottom: SPACING.sm,
     textAlign: 'center',
     fontFamily: FONT_FAMILIES.bold,
@@ -736,14 +736,14 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xl,
   },
   primaryAction: {
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.ember,
     borderRadius: RADII.lg,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   primaryActionText: {
     color: COLORS.ink,
@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
   secondaryAction: {
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     backgroundColor: COLORS.surface,
@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
@@ -786,11 +786,11 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.045,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     letterSpacing: -0.2,
-    color: COLORS.text,
+    color: COLORS.ink,
     textAlign: 'center',
   },
   headerBody: {
@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
     ...TITLE_ROLES.screenHeaderTitle,
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     maxWidth: '100%',
     letterSpacing: -0.1,
     textAlign: 'center',
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     backgroundColor: COLORS.canvas,
     borderTopWidth: 1,
-    borderTopColor: withAlpha(COLORS.borderSoft, 0.65),
+    borderTopColor: withAlpha(COLORS.hairline, 0.65),
     justifyContent: 'center',
   },
   retakeFooterResting: {
@@ -896,23 +896,23 @@ const styles = StyleSheet.create({
   completedDeckLayerBack: {
     transform: [{ translateY: -14 }, { rotate: '-3deg' }],
     backgroundColor: withAlpha(COLORS.curriculoSurfaceMuted, 0.42),
-    borderColor: withAlpha(COLORS.borderSoft, 0.9),
+    borderColor: withAlpha(COLORS.hairline, 0.9),
   },
   completedDeckLayerMiddle: {
     transform: [{ translateY: -8 }, { rotate: '2deg' }],
     backgroundColor: withAlpha(COLORS.portfolioSurfaceMuted, 0.4),
-    borderColor: withAlpha(COLORS.borderSoft, 0.95),
+    borderColor: withAlpha(COLORS.hairline, 0.95),
   },
   completedDeckFace: {
     width: 130,
     height: 78,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    backgroundColor: COLORS.ritualPause,
+    borderColor: COLORS.hairline,
+    backgroundColor: COLORS.canvas,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.05,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
     borderWidth: 1,
     borderColor: COLORS.warningFill,
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.ember,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -936,7 +936,7 @@ const styles = StyleSheet.create({
   retakeZoneConfirming: {
     flex: 1,
     borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
+    borderTopColor: COLORS.hairline,
     paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.inset,
     paddingBottom: SPACING.inset + 20,
@@ -949,7 +949,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -961,14 +961,14 @@ const styles = StyleSheet.create({
     marginVertical: 0,
   },
   retakeActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },
   retakeConfirmTitle: {
     fontSize: TYPE_SCALE.label,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.4,
@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
   },
   retakeErrorText: {
     fontSize: TYPE_SCALE.base,
-    color: COLORS.text,
+    color: COLORS.ink,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
     marginTop: SPACING.sm,
@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1006,7 +1006,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   retakeCancelActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,

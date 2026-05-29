@@ -244,14 +244,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const decorativeCardBackStyle = useMemo(
     () => ({
       backgroundColor: COLORS.paperBurn,
-      borderColor: COLORS.borderSoft,
+      borderColor: COLORS.hairline,
     }),
     []
   );
   const decorativeCardFrontStyle = useMemo(
     () => ({
-      backgroundColor: COLORS.ritualPause,
-      borderColor: COLORS.borderSoft,
+      backgroundColor: COLORS.canvas,
+      borderColor: COLORS.hairline,
     }),
     []
   );
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
   stateTitle: {
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.text,
+    color: COLORS.ink,
     marginBottom: SPACING.sm,
     textAlign: 'center',
     fontFamily: FONT_FAMILIES.bold,
@@ -911,14 +911,14 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xl,
   },
   primaryAction: {
-    backgroundColor: COLORS.successFill,
+    backgroundColor: COLORS.ember,
     borderRadius: RADII.md,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     minHeight: 48,
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   primaryActionText: {
     color: COLORS.ink,
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
@@ -961,11 +961,11 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.045,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     letterSpacing: -0.2,
-    color: COLORS.text,
+    color: COLORS.ink,
     textAlign: 'center',
   },
   progressTrackWrap: {
@@ -1016,7 +1016,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.xl,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     opacity: 0.68,
     transform: [{ translateY: -2 }],
     pointerEvents: 'none',
@@ -1028,10 +1028,10 @@ const styles = StyleSheet.create({
     right: SPACING.xxs,
     left: SPACING.xxs,
     bottom: SPACING.xxs,
-    backgroundColor: COLORS.ritualPause,
+    backgroundColor: COLORS.canvas,
     borderRadius: RADII.xl,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     opacity: 0.84,
     transform: [{ translateY: -1 }],
     pointerEvents: 'none',
@@ -1053,9 +1053,9 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     zIndex: 3,
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.035,
     shadowRadius: 12,
     shadowOffset: {
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
   jaFizLabel: {
     left: SPACING.xl,
     backgroundColor: COLORS.surface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   precisoLabel: {
     right: SPACING.xl,
@@ -1141,7 +1141,7 @@ const styles = StyleSheet.create({
   },
   rule: {
     height: 1,
-    backgroundColor: COLORS.borderSoft,
+    backgroundColor: COLORS.hairline,
   },
   dicaText: {
     fontSize: 15,
@@ -1206,7 +1206,7 @@ const styles = StyleSheet.create({
   },
   jaFizButton: {
     backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
     borderWidth: 1,
   },
   buttonContent: {
@@ -1243,7 +1243,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xs,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.paperBurn,
     alignItems: 'center',
     justifyContent: 'center',

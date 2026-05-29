@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   indexTitle: {
     fontSize: TYPE_SCALE.base,
     lineHeight: 22,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   detailTitle: {
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     marginBottom: SPACING.sm,

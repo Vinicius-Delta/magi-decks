@@ -7,10 +7,13 @@ export function ReviewFlaggedItemMeta({
   itemNumber,
   priorityMetaTintStyle,
   itemIndexTintStyle,
+  showIndexLabel = true,
 }: {
   itemNumber: number;
   priorityMetaTintStyle: { backgroundColor: string; borderColor: string };
   itemIndexTintStyle: { color: string };
+  /** When false, only the priority badge renders (item 1) or nothing (other items). */
+  showIndexLabel?: boolean;
 }) {
   const { t } = useLocale();
   const cardNumberText = String(itemNumber).padStart(2, '0');
@@ -19,13 +22,21 @@ export function ReviewFlaggedItemMeta({
   if (isPriorityCard) {
     return (
       <View style={[styles.priorityMetaPill, priorityMetaTintStyle]}>
-        <Text style={styles.priorityMetaIndexText}>
-          {t('review.item.label')} {cardNumberText}
-        </Text>
-        <View style={styles.priorityMetaDivider} />
+        {showIndexLabel ? (
+          <>
+            <Text style={styles.priorityMetaIndexText}>
+              {t('review.item.label')} {cardNumberText}
+            </Text>
+            <View style={styles.priorityMetaDivider} />
+          </>
+        ) : null}
         <Text style={styles.priorityBadgeText}>{t('review.item.priorityBadge')}</Text>
       </View>
     );
+  }
+
+  if (!showIndexLabel) {
+    return null;
   }
 
   return (
@@ -56,7 +67,7 @@ const styles = StyleSheet.create({
   priorityMetaDivider: {
     width: 1,
     height: 12,
-    backgroundColor: COLORS.borderSoft,
+    backgroundColor: COLORS.hairline,
   },
   priorityBadgeText: {
     fontSize: TYPE_SCALE.xs,

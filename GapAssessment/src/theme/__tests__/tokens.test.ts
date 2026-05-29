@@ -19,7 +19,7 @@ describe('TITLE_ROLES', () => {
       letterSpacing: -0.5,
       fontWeight: FONT_WEIGHT.semibold,
       fontFamily: FONT_FAMILIES.semibold,
-      color: COLORS.text,
+      color: COLORS.ink,
     });
 
     expect(TITLE_ROLES.promptTitleCompact).toEqual({

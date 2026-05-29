@@ -82,7 +82,7 @@ export function ReviewPreviewShell({
               <Path
                 d="M10.5 3.5 6 8l4.5 4.5"
                 fill="none"
-                stroke={COLORS.text}
+                stroke={COLORS.ink}
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
     paddingBottom: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: withAlpha(COLORS.borderSoft, 0.65),
+    borderBottomColor: withAlpha(COLORS.hairline, 0.65),
   },
   previewChromeLabel: {
     fontSize: TYPE_SCALE.xs,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   previewChromeActive: {
     fontSize: TYPE_SCALE.label,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     ...TITLE_ROLES.screenHeaderTitle,
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     textAlign: 'center',
   },
   body: {
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     minHeight: RETAKE_FOOTER_RESERVED_SPACE,
     backgroundColor: COLORS.canvas,
     borderTopWidth: 1,
-    borderTopColor: withAlpha(COLORS.borderSoft, 0.65),
+    borderTopColor: withAlpha(COLORS.hairline, 0.65),
     justifyContent: 'center',
   },
   retakeFooterResting: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
   },
   retakeZoneConfirming: {
     borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
+    borderTopColor: COLORS.hairline,
     paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.inset,
     paddingBottom: SPACING.inset + 20,
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   retakeActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
@@ -296,14 +296,14 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.inset,
   },
   retakeCancelActionText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,

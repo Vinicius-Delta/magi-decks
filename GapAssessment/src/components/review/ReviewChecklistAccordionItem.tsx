@@ -1,24 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing,
   Extrapolation,
   interpolate,
-  runOnJS,
+  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
-  withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { Card } from '../../types';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../../theme/tokens';
 import { ReviewFlaggedItemExpandedContent } from './ReviewFlaggedItemExpandedContent';
-import { ReviewFlaggedItemMeta } from './ReviewFlaggedItemMeta';
-
-const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
-const REVIEW_ENTER_MS = 220;
-const REVIEW_EXIT_MS = 160;
+import {
+  expandStaggerProgress,
+  expandStaggerRevealStyle,
+  REVIEW_COLLAPSED_ROW_MIN_HEIGHT,
+  REVIEW_COLLAPSED_TITLE_LINE_HEIGHT,
+  REVIEW_EXPAND_CARD_SIZE_RANGE,
+  REVIEW_EXPAND_CHEVRON_RANGE,
+  REVIEW_EXPAND_COLLAPSED_CHEVRON_RANGE,
+  REVIEW_EXPAND_COLLAPSED_TITLE_RANGE,
+  REVIEW_EXPAND_DETAIL_RANGE,
+  REVIEW_EXPAND_REVEAL_PX,
+  REVIEW_EXPAND_SHELL_RANGE,
+  REVIEW_EXPAND_TITLE_RANGE,
+  REVIEW_SWIPE_EASE,
+  REVIEW_SWIPE_ENTER_MS,
+  REVIEW_SWIPE_EXIT_MS,
+} from './reviewAccordionSwipeMotion';
+import { useReviewAccordionExpandProgress } from './useReviewAccordionExpandProgress';
 
 export type ReviewChecklistAccordionTintStyles = {
   reviewItem: { backgroundColor: string; borderColor: string };
@@ -35,7 +46,7 @@ type ReviewChecklistAccordionItemProps = {
   isReducedMotion: boolean;
   tintStyles: ReviewChecklistAccordionTintStyles;
   onPress: (cardId: string) => void;
-  testIDPrefix?: 'review-item' | 'review-checklist-row';
+  testIDPrefix?: 'review-item' | 'review-checklist-row' | 'review-expand-motion-row';
 };
 
 export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistAccordionItem({
@@ -48,91 +59,115 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   testIDPrefix = 'review-item',
 }: ReviewChecklistAccordionItemProps) {
   const { t } = useLocale();
-  const expandProgress = useSharedValue(isExpanded ? 1 : 0);
-  const [isDetailMounted, setIsDetailMounted] = useState(isExpanded);
+  const { progress, isBodyMounted } = useReviewAccordionExpandProgress(isExpanded, isReducedMotion, {
+    enterMs: REVIEW_SWIPE_ENTER_MS,
+    exitMs: REVIEW_SWIPE_EXIT_MS,
+    easing: REVIEW_SWIPE_EASE,
+  });
+  const collapsedBackgroundColor = tintStyles.reviewItem.backgroundColor;
+  const collapsedBorderColor = tintStyles.reviewItem.borderColor;
+  const expandedBackgroundColor = tintStyles.chipActive.backgroundColor;
+  const expandedBorderColor = tintStyles.chipActive.borderColor;
+  const collapsedCardHeight = useSharedValue(
+    REVIEW_COLLAPSED_ROW_MIN_HEIGHT + SPACING.lg * 2
+  );
+  const expandedCardHeight = useSharedValue(
+    REVIEW_COLLAPSED_ROW_MIN_HEIGHT + SPACING.lg + SPACING.xl
+  );
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const rowTestID = `${testIDPrefix}-${card.id}`;
   const detailsTestID = `${testIDPrefix}-details-${card.id}`;
-  const showExpandedBody = isExpanded || isDetailMounted;
+  const isTransitioning = isBodyMounted || isExpanded;
+  const revealPx = REVIEW_EXPAND_REVEAL_PX;
 
-  useEffect(() => {
-    if (isReducedMotion) {
-      setIsDetailMounted(isExpanded);
-      expandProgress.value = isExpanded ? 1 : 0;
-      return;
-    }
-
-    if (isExpanded) {
-      setIsDetailMounted(true);
-    }
-
-    expandProgress.value = withTiming(
-      isExpanded ? 1 : 0,
-      { duration: isExpanded ? REVIEW_ENTER_MS : REVIEW_EXIT_MS, easing: REVIEW_EASE },
-      (finished) => {
-        if (finished && !isExpanded) {
-          runOnJS(setIsDetailMounted)(false);
-        }
+  const handleContentLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const isCollapsing = !isExpanded && isBodyMounted;
+      if (isCollapsing) {
+        return;
       }
-    );
-  }, [expandProgress, isExpanded, isReducedMotion]);
 
-  const shellStyle = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY: interpolate(expandProgress.value, [0, 1], [4, 0], Extrapolation.CLAMP),
-      },
-      {
-        scale: interpolate(expandProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP),
-      },
-    ],
-  }));
+      const contentHeight = event.nativeEvent.layout.height;
+      if (contentHeight <= 0) {
+        return;
+      }
 
-  const collapsedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 0.28], [1, 0], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(expandProgress.value, [0, 1], [0, -4], Extrapolation.CLAMP),
-      },
-    ],
-  }));
+      const paddingTop = SPACING.lg;
+      const paddingBottom = isExpanded ? SPACING.xl : SPACING.lg;
+      const totalHeight = contentHeight + paddingTop + paddingBottom;
 
-  const expandedSectionStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 0.18, 1], [0, 0.55, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(expandProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP),
-      },
-      {
-        scale: interpolate(expandProgress.value, [0, 1], [0.972, 1], Extrapolation.CLAMP),
-      },
-    ],
-  }));
+      if (isExpanded && isBodyMounted) {
+        expandedCardHeight.value = totalHeight;
+        return;
+      }
 
-  const detailStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0.22, 0.45, 1], [0, 0.5, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(expandProgress.value, [0.22, 1], [-6, 0], Extrapolation.CLAMP) },
-    ],
-  }));
+      if (!isBodyMounted) {
+        collapsedCardHeight.value = totalHeight;
+      }
+    },
+    [collapsedCardHeight, expandedCardHeight, isBodyMounted, isExpanded]
+  );
 
-  const chevronStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 0.2], [1, 0], Extrapolation.CLAMP),
-    transform: [
-      { rotate: `${interpolate(expandProgress.value, [0, 1], [0, 90], Extrapolation.CLAMP)}deg` },
-    ],
-  }));
+  const collapsedTitleStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_COLLAPSED_TITLE_RANGE);
+    return { opacity: interpolate(slice, [0, 1], [1, 0], Extrapolation.CLAMP) };
+  });
+
+  const titleStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_TITLE_RANGE);
+    return expandStaggerRevealStyle(slice, revealPx);
+  });
+
+  const detailStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_DETAIL_RANGE);
+    return expandStaggerRevealStyle(slice, revealPx + 2);
+  });
+
+  const collapsedChevronStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_COLLAPSED_CHEVRON_RANGE);
+    return { opacity: interpolate(slice, [0, 1], [1, 0], Extrapolation.CLAMP) };
+  });
+
+  const expandedChevronStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_CHEVRON_RANGE);
+    return {
+      opacity: slice,
+      transform: [{ rotate: `${interpolate(slice, [0, 1], [0, 90], Extrapolation.CLAMP)}deg` }],
+    };
+  });
+
+  const shellStyle = useAnimatedStyle(() => {
+    const slice = expandStaggerProgress(progress.value, REVIEW_EXPAND_SHELL_RANGE);
+    return {
+      backgroundColor: interpolateColor(
+        slice,
+        [0, 1],
+        [collapsedBackgroundColor, expandedBackgroundColor]
+      ),
+      borderColor: interpolateColor(slice, [0, 1], [collapsedBorderColor, expandedBorderColor]),
+    };
+  });
+
+  const cardSizeStyle = useAnimatedStyle(() => {
+    if (isReducedMotion) {
+      return {};
+    }
+
+    const sizeProgress = expandStaggerProgress(progress.value, REVIEW_EXPAND_CARD_SIZE_RANGE);
+    const fromHeight = collapsedCardHeight.value;
+    const toHeight = Math.max(expandedCardHeight.value, fromHeight);
+
+    return {
+      height: interpolate(sizeProgress, [0, 1], [fromHeight, toHeight], Extrapolation.CLAMP),
+      paddingBottom: interpolate(sizeProgress, [0, 1], [SPACING.lg, SPACING.xl], Extrapolation.CLAMP),
+      overflow: 'hidden' as const,
+    };
+  });
 
   return (
     <Pressable
       onPress={() => onPress(card.id)}
-      style={({ pressed }) => [
-        styles.row,
-        tintStyles.reviewItem,
-        isExpanded ? tintStyles.chipActive : null,
-        isExpanded ? styles.rowExpanded : styles.rowCollapsed,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
       hitSlop={12}
       accessibilityRole="button"
       accessibilityState={{ expanded: isExpanded }}
@@ -146,46 +181,44 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
       }
       testID={rowTestID}
     >
-      <Animated.View style={[styles.contentShell, shellStyle]}>
-        <Animated.View
-          style={[
-            styles.collapsedRow,
-            collapsedStyle,
-            isExpanded ? styles.collapsedRowOverlay : null,
-          ]}
-          pointerEvents={isExpanded ? 'none' : 'auto'}
-        >
-          <View style={styles.rowLeading}>
+      <Animated.View
+        style={[
+          styles.row,
+          shellStyle,
+          isReducedMotion
+            ? { paddingBottom: isExpanded ? SPACING.xl : SPACING.lg }
+            : cardSizeStyle,
+        ]}
+      >
+      <View style={styles.contentShell} onLayout={handleContentLayout}>
+        <View style={styles.headerRow}>
+          <View style={styles.rowIndexColumn}>
             <Text style={[styles.rowIndex, tintStyles.itemIndex]}>{cardNumberText}</Text>
-            <Text style={styles.rowTitle} numberOfLines={2}>
-              {card.affirmacao}
-            </Text>
           </View>
-          <Animated.View style={chevronStyle}>
-            <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
-              <Path
-                d="M6 3.5 10.5 8 6 12.5"
-                fill="none"
-                stroke={COLORS.textSecondary}
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </Animated.View>
-        </Animated.View>
 
-        {showExpandedBody ? (
-          <Animated.View style={[styles.expandedSection, expandedSectionStyle]}>
-            <View style={styles.itemMetaRow}>
-              <ReviewFlaggedItemMeta
-                itemNumber={itemNumber}
-                priorityMetaTintStyle={tintStyles.priorityMeta}
-                itemIndexTintStyle={tintStyles.itemIndex}
-              />
-            </View>
-            <Text style={styles.expandedTitle}>{card.affirmacao}</Text>
-            {isDetailMounted ? (
+          <View style={styles.headerMain}>
+            {!isExpanded || isBodyMounted ? (
+              <Animated.View
+                style={[
+                  styles.collapsedTitleShell,
+                  isTransitioning ? collapsedTitleStyle : null,
+                  isExpanded ? styles.titleOverlay : null,
+                ]}
+                pointerEvents={isExpanded ? 'none' : 'auto'}
+              >
+                <Text style={styles.rowTitle} numberOfLines={2}>
+                  {card.affirmacao}
+                </Text>
+              </Animated.View>
+            ) : null}
+
+            {isBodyMounted ? (
+              <Animated.View style={titleStyle}>
+                <Text style={styles.expandedTitle}>{card.affirmacao}</Text>
+              </Animated.View>
+            ) : null}
+
+            {isBodyMounted ? (
               <Animated.View style={detailStyle}>
                 <ReviewFlaggedItemExpandedContent
                   card={card}
@@ -194,79 +227,113 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                 />
               </Animated.View>
             ) : null}
-          </Animated.View>
-        ) : null}
+          </View>
+
+          <View style={styles.chevronSlot}>
+            {!isExpanded || isBodyMounted ? (
+              <Animated.View style={collapsedChevronStyle}>
+                <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
+                  <Path
+                    d="M6 3.5 10.5 8 6 12.5"
+                    fill="none"
+                    stroke={COLORS.textSecondary}
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              </Animated.View>
+            ) : null}
+            {isBodyMounted ? (
+              <Animated.View style={[styles.swipeExpandedChevron, expandedChevronStyle]}>
+                <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
+                  <Path
+                    d="M6 3.5 10.5 8 6 12.5"
+                    fill="none"
+                    stroke={COLORS.textSecondary}
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              </Animated.View>
+            ) : null}
+          </View>
+        </View>
+      </View>
       </Animated.View>
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
+  pressable: {
+    width: '100%',
+  },
   row: {
     borderRadius: RADII.lg,
     borderWidth: 1,
     paddingHorizontal: SPACING.lg,
-    overflow: 'hidden',
-  },
-  rowCollapsed: {
-    paddingVertical: SPACING.lg,
-    minHeight: 72,
-  },
-  rowExpanded: {
     paddingTop: SPACING.lg,
-    paddingBottom: SPACING.xl,
+    overflow: 'hidden',
   },
   contentShell: {
     width: '100%',
-    gap: SPACING.sm,
   },
-  collapsedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
-    width: '100%',
-  },
-  collapsedRowOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-  },
-  rowLeading: {
-    flex: 1,
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: SPACING.md,
+    width: '100%',
+  },
+  rowIndexColumn: {
+    minWidth: 22,
+    marginTop: 2,
   },
   rowIndex: {
     fontSize: TYPE_SCALE.xs,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     letterSpacing: 1.2,
-    marginTop: 2,
   },
-  rowTitle: {
+  headerMain: {
     flex: 1,
-    fontSize: TYPE_SCALE.base,
-    lineHeight: 22,
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  expandedSection: {
+    minWidth: 0,
     gap: SPACING.sm,
+  },
+  collapsedTitleShell: {
     width: '100%',
   },
-  itemMetaRow: {
-    marginBottom: SPACING.xs,
+  titleOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+  },
+  rowTitle: {
+    fontSize: TYPE_SCALE.body,
+    lineHeight: REVIEW_COLLAPSED_TITLE_LINE_HEIGHT,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
   },
   expandedTitle: {
     fontSize: 21,
     lineHeight: 30,
-    color: COLORS.text,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
+  },
+  chevronSlot: {
+    marginTop: 5,
+    position: 'relative',
+    minWidth: 16,
+    minHeight: 16,
+  },
+  swipeExpandedChevron: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
   },
   pressed: {
     opacity: 0.88,

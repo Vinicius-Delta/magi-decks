@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     gap: SPACING.compact,
     paddingTop: SPACING.lg,
     borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
+    borderTopColor: COLORS.hairline,
   },
   passoRow: {
     flexDirection: 'row',

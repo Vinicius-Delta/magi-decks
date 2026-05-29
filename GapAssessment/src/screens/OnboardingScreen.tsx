@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     gap: SPACING.xl,
   },
   kicker: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: 15,
     fontWeight: FONT_WEIGHT.semibold,
     fontFamily: FONT_FAMILIES.semibold,
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.paperBurn,
     borderRadius: RADII.xl,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     opacity: 0.68,
     transform: [{ translateY: -2 }],
     pointerEvents: 'none',
@@ -709,10 +709,10 @@ const styles = StyleSheet.create({
     right: SPACING.xxs,
     left: SPACING.xxs,
     bottom: SPACING.xxs,
-    backgroundColor: COLORS.ritualPause,
+    backgroundColor: COLORS.canvas,
     borderRadius: RADII.xl,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     opacity: 0.84,
     transform: [{ translateY: -1 }],
     pointerEvents: 'none',
@@ -724,9 +724,9 @@ const styles = StyleSheet.create({
     borderRadius: RADII.xl,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
+    borderColor: COLORS.hairline,
     zIndex: 3,
-    shadowColor: COLORS.shadow,
+    shadowColor: COLORS.ink,
     shadowOpacity: 0.035,
     shadowRadius: 12,
     shadowOffset: {
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
   },
   backLabel: {
     right: SPACING.xl,
-    borderColor: COLORS.emberSoft,
+    borderColor: COLORS.successSurface,
   },
   nextLabel: {
     left: SPACING.xl,
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   },
   rule: {
     height: 1,
-    backgroundColor: COLORS.borderSoft,
+    backgroundColor: COLORS.hairline,
   },
   body: {
     color: COLORS.textMuted,
@@ -827,7 +827,7 @@ const styles = StyleSheet.create({
   },
   pointPairCardConfirm: {
     backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   pointRow: {
     flexDirection: 'row',
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   pointText: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: TYPE_SCALE.body,
     lineHeight: 22,
     fontWeight: FONT_WEIGHT.regular,
@@ -873,8 +873,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   secondaryButton: {
-    backgroundColor: COLORS.ritualPause,
-    borderColor: COLORS.borderSoft,
+    backgroundColor: COLORS.canvas,
+    borderColor: COLORS.hairline,
   },
   secondaryButtonText: {
     color: COLORS.ink,
@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.successFill,
+    borderColor: COLORS.ember,
   },
   primaryButtonText: {
     color: COLORS.ink,
