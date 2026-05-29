@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gap Assessment — Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ─── Tokens as CSS custom properties ───────────────────────── */
+    :root {
+      /* Base structure */
+      --ink:            #2A231E;
+      --primary:        #2A231E;
+      --text:           #2A231E;
+      --text-muted:     #7C6F63;
+      --text-secondary: #695D52;
+      --text-tertiary:  #695D52;
+      --body-slate:     #544A42;
+      --inverse-text:   #F7F1E7;
+
+      /* Surfaces */
+      --canvas:         #FAF3EA;
+      --surface:        #FFFDF8;
+      --muted-surface:  #F3EEE6;
+      --paper-burn:     #F4EEE7;
+      --paper-singed:   #EDE5DA;
+      --ritual-pause:   #FAF5EF;
+      --dark-surface:   #302722;
+      --info-surface:   #F6F0EA;
+
+      /* Borders */
+      --hairline:       #E4DAD0;
+      --border-soft:    #E4DAD0;
+      --heavy-rule:     #332A24;
+
+      /* Ember / Success */
+      --ember:          #93AD8F;
+      --ember-soft:     #DDE8D8;
+      --ember-glow:     rgba(88, 112, 82, 1);
+      --success-surface:#DDE8D8;
+      --success-fill:   #93AD8F;
+
+      /* Warning */
+      --warning-surface:#F1E5D6;
+      --warning-fill:   #B6926E;
+
+      /* Ash neutrals */
+      --ash:            #9A8D82;
+      --ash-cool:       #A99D93;
+      --singed:         #DCD1C7;
+
+      /* Deck surfaces */
+      --curriculo-surface:       #F8E8DB;
+      --curriculo-surface-muted: #F1D8C2;
+      --curriculo-border:        #D8B594;
+      --curriculo-accent:        #986245;
+      --portfolio-surface:       #E5EBDD;
+      --portfolio-surface-muted: #D7E1CF;
+      --portfolio-border:        #B7C2AE;
+      --portfolio-accent:        #6E806A;
+      --linkedin-surface:        #E2E9F1;
+      --linkedin-surface-muted:  #D2DCE7;
+      --linkedin-border:         #B0BEC9;
+      --linkedin-accent:         #627487;
+
+      /* Utility */
+      --shadow:           #2A231E;
+      --swipe-glow-success: rgba(221, 232, 216, 0.44);
+      --swipe-glow-warning: rgba(241, 229, 214, 0.44);
+
+      /* Spacing */
+      --space-xs:      4px;
+      --space-xxs:     6px;
+      --space-sm:      8px;
+      --space-compact: 10px;
+      --space-md:      12px;
+      --space-dense:   14px;
+      --space-lg:      16px;
+      --space-inset:   18px;
+      --space-xl:      20px;
+      --space-xxl:     24px;
+      --space-block:   28px;
+      --space-xxxl:    32px;
+      --space-screen:  24px;
+      --space-section: 40px;
+
+      /* Radii */
+      --radius-sm:       4px;
+      --radius-md:       8px;
+      --radius-lg:       10px;
+      --radius-xl:       12px;
+      --radius-soft:     18px;
+      --radius-soft-card:24px;
+      --radius-pill:     999px;
+    }
+
+    /* ─── Base ───────────────────────────────────────────────────── */
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Work Sans', sans-serif;
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.57;
+      min-height: 100vh;
+    }
+
+    /* ─── Layout ─────────────────────────────────────────────────── */
+    .layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    .page-header {
+      grid-column: 1 / -1;
+      background-color: var(--dark-surface);
+      color: var(--inverse-text);
+      padding: 28px 40px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .page-header span {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--ash);
+    }
+
+    /* ─── Sidebar ────────────────────────────────────────────────── */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background-color: var(--surface);
+      border-right: 1px solid var(--hairline);
+      padding: 28px 0;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--ash);
+      padding: 0 20px 10px;
+    }
+
+    .sidebar nav { display: flex; flex-direction: column; gap: 1px; }
+
+    .sidebar a {
+      display: block;
+      padding: 7px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 0.12s, border-color 0.12s, background-color 0.12s;
+    }
+    .sidebar a:hover {
+      color: var(--ink);
+      background-color: var(--paper-burn);
+      border-left-color: var(--ember);
+    }
+    .sidebar a.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--ember);
+      background-color: var(--ember-soft);
+    }
+
+    /* ─── Main content ───────────────────────────────────────────── */
+    .content {
+      padding: 48px 56px;
+      max-width: 900px;
+    }
+
+    /* ─── Section ────────────────────────────────────────────────── */
+    .section {
+      margin-bottom: 72px;
+      scroll-margin-top: 32px;
+    }
+
+    .section-header {
+      margin-bottom: 32px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+    .section-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ─── Subsection label ───────────────────────────────────────── */
+    .subsection-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin: 28px 0 12px;
+    }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 1: COLORS                                             */
+    /* ───────────────────────────────────────────────────────────── */
+    .color-group { margin-bottom: 8px; }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .color-tile {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .color-swatch {
+      height: 56px;
+      width: 100%;
+    }
+    .color-info {
+      padding: 8px 10px;
+    }
+    .color-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .color-hex {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 2: TYPOGRAPHY                                         */
+    /* ───────────────────────────────────────────────────────────── */
+    .type-role-list { display: flex; flex-direction: column; gap: 1px; }
+
+    .type-role-row {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .type-meta { padding-top: 4px; }
+    .type-role-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin-bottom: 8px;
+    }
+    .type-specs {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .type-spec-item {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .type-spec-item strong {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .type-sample-display {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 700;
+      font-size: 48px;
+      line-height: 1.125;
+      letter-spacing: -1.8px;
+      color: var(--ink);
+    }
+    .type-sample-headline {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -1px;
+      color: var(--ink);
+    }
+    .type-sample-title {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 600;
+      font-size: 28px;
+      line-height: 1.214;
+      letter-spacing: -0.8px;
+      color: var(--ink);
+    }
+    .type-sample-prompt-title {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 600;
+      font-size: 28px;
+      line-height: 1.33;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+    .type-sample-body {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 1.57;
+      letter-spacing: normal;
+      color: var(--ink);
+    }
+    .type-sample-label {
+      font-family: 'Work Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.385;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    /* Type scale table */
+    .type-scale-grid {
+      display: grid;
+      grid-template-columns: 100px 60px 1fr;
+      gap: 0;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .type-scale-header, .type-scale-row > * {
+      padding: 8px 14px;
+    }
+    .type-scale-header {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--ash);
+      background-color: var(--paper-burn);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .type-scale-row {
+      display: contents;
+    }
+    .type-scale-row > * {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }
+    .type-scale-row:last-child > * { border-bottom: none; }
+    .type-scale-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .type-scale-size { font-size: 12px; color: var(--text-muted); }
+    .type-scale-preview { display: flex; align-items: center; }
+    .type-scale-preview span { color: var(--ink); font-family: 'Work Sans', sans-serif; }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 3: SPACING                                            */
+    /* ───────────────────────────────────────────────────────────── */
+    .spacing-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .spacing-row {
+      display: grid;
+      grid-template-columns: 100px 48px 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 0;
+    }
+    .spacing-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .spacing-value {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .spacing-track {
+      height: 16px;
+      background-color: var(--paper-singed);
+      border-radius: var(--radius-sm);
+      position: relative;
+    }
+    .spacing-fill {
+      height: 100%;
+      background-color: var(--ember);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 4: RADII                                              */
+    /* ───────────────────────────────────────────────────────────── */
+    .radii-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+    }
+    .radius-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .radius-box {
+      width: 72px;
+      height: 72px;
+      background-color: var(--ember-soft);
+      border: 1px solid var(--ember);
+    }
+    .radius-label {
+      text-align: center;
+    }
+    .radius-name {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .radius-value {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 5: ELEVATION / BORDERS                               */
+    /* ───────────────────────────────────────────────────────────── */
+    .elevation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .elevation-card {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      border-width: 1px;
+      border-style: solid;
+    }
+    .elevation-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .elevation-card-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .elevation-card-desc {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .elevation-note {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background-color: var(--paper-burn);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--body-slate);
+    }
+    .elevation-note strong { font-weight: 600; color: var(--ink); }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 6: COMPONENTS                                         */
+    /* ───────────────────────────────────────────────────────────── */
+    .component-block {
+      margin-bottom: 40px;
+    }
+    .component-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .button-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.57;
+      padding: 12px 18px;
+      border: none;
+      cursor: pointer;
+      border-radius: var(--radius-lg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+    }
+    .btn-primary {
+      background-color: var(--success-fill);
+      color: var(--ink);
+    }
+    .btn-secondary {
+      background-color: var(--paper-burn);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+    .btn-token-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .btn-with-label {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+
+    /* Deck cards */
+    .deck-card-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .deck-card {
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .deck-card-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.6;
+    }
+    .deck-card-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .deck-card-meta {
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.55;
+    }
+
+    /* Deck surface variants */
+    .deck-variant-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .deck-variant-card {
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      border-width: 1px;
+      border-style: solid;
+    }
+    .deck-variant-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .deck-variant-tokens {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .deck-variant-token {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .deck-variant-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Progress bar */
+    .progress-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .progress-row-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .progress-track {
+      display: flex;
+      gap: 3px;
+    }
+    .progress-seg {
+      height: 6px;
+      flex: 1;
+      border-radius: 999px;
+    }
+    .progress-seg-active   { background-color: var(--ember); }
+    .progress-seg-idle     { background-color: var(--paper-singed); }
+
+    /* Review item mock */
+    .review-item {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+    }
+    .review-item + .review-item { margin-top: 1px; border-radius: var(--radius-md); }
+
+    .review-item-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .review-priority-pill {
+      background-color: var(--info-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .review-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+    .review-item-divider {
+      height: 1px;
+      background-color: var(--hairline);
+      margin: 12px 0;
+    }
+    .review-item-summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .review-expanded-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--ash);
+      margin: 16px 0 6px;
+    }
+    .review-expanded-body {
+      font-size: 13px;
+      color: var(--body-slate);
+      line-height: 1.55;
+    }
+
+    /* Result badge */
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .result-badge {
+      background-color: var(--success-fill);
+      color: var(--surface);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+    }
+    .warning-badge {
+      background-color: var(--warning-fill);
+      color: var(--surface);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+    }
+
+    /* ───────────────────────────────────────────────────────────── */
+    /* SECTION 7: TOKEN TABLE                                        */
+    /* ───────────────────────────────────────────────────────────── */
+    .table-filter-row {
+      margin-bottom: 14px;
+    }
+    .table-filter {
+      width: 100%;
+      max-width: 320px;
+      padding: 8px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: 'Work Sans', sans-serif;
+      font-size: 13px;
+      outline: none;
+    }
+    .table-filter:focus { border-color: var(--ember); }
+    .table-filter::placeholder { color: var(--text-muted); }
+
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .token-table thead th {
+      text-align: left;
+      background-color: var(--paper-burn);
+      color: var(--ash);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .token-table tbody tr {
+      border-bottom: 1px solid var(--hairline);
+      background-color: var(--surface);
+    }
+    .token-table tbody tr:last-child { border-bottom: none; }
+    .token-table tbody tr:hover { background-color: var(--paper-burn); }
+    .token-table td { padding: 9px 14px; vertical-align: middle; }
+
+    .token-row-name {
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .token-row-group {
+      font-size: 11px;
+      color: var(--ash);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .token-row-value {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .token-row-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .no-results {
+      padding: 24px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+
+    /* ─── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--hairline);
+        padding: 16px 0;
+      }
+      .sidebar nav { flex-direction: row; flex-wrap: wrap; padding: 0 16px; }
+      .sidebar a { border-left: none; border-bottom: 2px solid transparent; padding: 6px 10px; font-size: 12px; }
+      .content { padding: 32px 20px; }
+      .type-role-row { grid-template-columns: 1fr; gap: 12px; }
+      .deck-variant-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- ─── Header ─────────────────────────────────────────────────── -->
+  <header class="page-header">
+    <h1>Gap Assessment</h1>
+    <span>Design System · Dev Reference</span>
+  </header>
+
+  <!-- ─── Sidebar ───────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <p class="sidebar-label">Sections</p>
+    <nav id="sidebar-nav">
+      <a href="#colors">Colors</a>
+      <a href="#typography">Typography</a>
+      <a href="#spacing">Spacing</a>
+      <a href="#radii">Radii</a>
+      <a href="#elevation">Elevation</a>
+      <a href="#components">Components</a>
+      <a href="#tokens">Token Reference</a>
+    </nav>
+  </aside>
+
+  <!-- ─── Main ──────────────────────────────────────────────────── -->
+  <main class="content">
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 1: COLORS                                          -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="colors" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 01</p>
+        <h2 class="section-title">Colors</h2>
+        <p class="section-desc">All <code>COLORS</code> tokens from <code>tokens.ts</code>, grouped by semantic role. Each swatch uses its own hex value as the background color.</p>
+      </div>
+
+      <p class="subsection-label">Base structure</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">ink</div><div class="color-hex">#2A231E</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">primary</div><div class="color-hex">#2A231E</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">text</div><div class="color-hex">#2A231E</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#7C6F63;"></div><div class="color-info"><div class="color-name">textMuted</div><div class="color-hex">#7C6F63</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#695D52;"></div><div class="color-info"><div class="color-name">textSecondary</div><div class="color-hex">#695D52</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#695D52;"></div><div class="color-info"><div class="color-name">textTertiary</div><div class="color-hex">#695D52</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#544A42;"></div><div class="color-info"><div class="color-name">bodySlate</div><div class="color-hex">#544A42</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#F7F1E7;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">inverseText</div><div class="color-hex">#F7F1E7</div></div></div>
+      </div>
+
+      <p class="subsection-label">Surfaces</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#FAF3EA;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">canvas</div><div class="color-hex">#FAF3EA</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#FFFDF8;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">surface</div><div class="color-hex">#FFFDF8</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#F3EEE6;"></div><div class="color-info"><div class="color-name">mutedSurface</div><div class="color-hex">#F3EEE6</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#F4EEE7;"></div><div class="color-info"><div class="color-name">paperBurn</div><div class="color-hex">#F4EEE7</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#EDE5DA;"></div><div class="color-info"><div class="color-name">paperSinged</div><div class="color-hex">#EDE5DA</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#FAF5EF;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">ritualPause</div><div class="color-hex">#FAF5EF</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#302722;"></div><div class="color-info"><div class="color-name">darkSurface</div><div class="color-hex">#302722</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#F6F0EA;border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">infoSurface</div><div class="color-hex">#F6F0EA</div></div></div>
+      </div>
+
+      <p class="subsection-label">Borders</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#E4DAD0;"></div><div class="color-info"><div class="color-name">hairline</div><div class="color-hex">#E4DAD0</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#E4DAD0;"></div><div class="color-info"><div class="color-name">borderSoft</div><div class="color-hex">#E4DAD0</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#332A24;"></div><div class="color-info"><div class="color-name">heavyRule</div><div class="color-hex">#332A24</div></div></div>
+      </div>
+
+      <p class="subsection-label">Ember / Success</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#93AD8F;"></div><div class="color-info"><div class="color-name">ember</div><div class="color-hex">#93AD8F</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#DDE8D8;"></div><div class="color-info"><div class="color-name">emberSoft</div><div class="color-hex">#DDE8D8</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:rgba(88,112,82,1);"></div><div class="color-info"><div class="color-name">emberGlow</div><div class="color-hex">rgba(88,112,82)</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#DDE8D8;"></div><div class="color-info"><div class="color-name">successSurface</div><div class="color-hex">#DDE8D8</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#93AD8F;"></div><div class="color-info"><div class="color-name">successFill</div><div class="color-hex">#93AD8F</div></div></div>
+      </div>
+
+      <p class="subsection-label">Warning</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#F1E5D6;"></div><div class="color-info"><div class="color-name">warningSurface</div><div class="color-hex">#F1E5D6</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#B6926E;"></div><div class="color-info"><div class="color-name">warningFill</div><div class="color-hex">#B6926E</div></div></div>
+      </div>
+
+      <p class="subsection-label">Ash neutrals</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#9A8D82;"></div><div class="color-info"><div class="color-name">ash</div><div class="color-hex">#9A8D82</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#A99D93;"></div><div class="color-info"><div class="color-name">ashCool</div><div class="color-hex">#A99D93</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#DCD1C7;"></div><div class="color-info"><div class="color-name">singed</div><div class="color-hex">#DCD1C7</div></div></div>
+      </div>
+
+      <p class="subsection-label">Deck surfaces</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#F8E8DB;"></div><div class="color-info"><div class="color-name">curriculoSurface</div><div class="color-hex">#F8E8DB</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#F1D8C2;"></div><div class="color-info"><div class="color-name">curriculoSurfaceMuted</div><div class="color-hex">#F1D8C2</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#D8B594;"></div><div class="color-info"><div class="color-name">curriculoBorder</div><div class="color-hex">#D8B594</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#986245;"></div><div class="color-info"><div class="color-name">curriculoAccent</div><div class="color-hex">#986245</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#E5EBDD;"></div><div class="color-info"><div class="color-name">portfolioSurface</div><div class="color-hex">#E5EBDD</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#D7E1CF;"></div><div class="color-info"><div class="color-name">portfolioSurfaceMuted</div><div class="color-hex">#D7E1CF</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#B7C2AE;"></div><div class="color-info"><div class="color-name">portfolioBorder</div><div class="color-hex">#B7C2AE</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#6E806A;"></div><div class="color-info"><div class="color-name">portfolioAccent</div><div class="color-hex">#6E806A</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#E2E9F1;"></div><div class="color-info"><div class="color-name">linkedinSurface</div><div class="color-hex">#E2E9F1</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#D2DCE7;"></div><div class="color-info"><div class="color-name">linkedinSurfaceMuted</div><div class="color-hex">#D2DCE7</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#B0BEC9;"></div><div class="color-info"><div class="color-name">linkedinBorder</div><div class="color-hex">#B0BEC9</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:#627487;"></div><div class="color-info"><div class="color-name">linkedinAccent</div><div class="color-hex">#627487</div></div></div>
+      </div>
+
+      <p class="subsection-label">Utility</p>
+      <div class="color-grid">
+        <div class="color-tile"><div class="color-swatch" style="background:#2A231E;"></div><div class="color-info"><div class="color-name">shadow</div><div class="color-hex">#2A231E</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:rgba(221,232,216,0.44);border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">swipeGlowSuccess</div><div class="color-hex">rgba(221,232,216,0.44)</div></div></div>
+        <div class="color-tile"><div class="color-swatch" style="background:rgba(241,229,214,0.44);border:1px solid #E4DAD0;"></div><div class="color-info"><div class="color-name">swipeGlowWarning</div><div class="color-hex">rgba(241,229,214,0.44)</div></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 2: TYPOGRAPHY                                      -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="typography" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 02</p>
+        <h2 class="section-title">Typography</h2>
+        <p class="section-desc">Named type roles (from <code>DESIGN.md</code>) rendered live with their actual font settings. Plus the numeric <code>TYPE_SCALE</code> from <code>tokens.ts</code>.</p>
+      </div>
+
+      <p class="subsection-label">Named Roles</p>
+      <div class="type-role-list">
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Display</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Family</strong> Work Sans</div>
+              <div class="type-spec-item"><strong>Weight</strong> 700</div>
+              <div class="type-spec-item"><strong>Size</strong> 48px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.125</div>
+              <div class="type-spec-item"><strong>Tracking</strong> −1.8px</div>
+              <div class="type-spec-item"><strong>Used for</strong> Home title, large result counts</div>
+            </div>
+          </div>
+          <div class="type-sample-display">Gap</div>
+        </div>
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Headline</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Weight</strong> 700</div>
+              <div class="type-spec-item"><strong>Size</strong> 30px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.2</div>
+              <div class="type-spec-item"><strong>Tracking</strong> −1px</div>
+              <div class="type-spec-item"><strong>Used for</strong> Error states, large screen messages</div>
+            </div>
+          </div>
+          <div class="type-sample-headline">Nenhum item encontrado</div>
+        </div>
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Title</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Weight</strong> 600</div>
+              <div class="type-spec-item"><strong>Size</strong> 28px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.214</div>
+              <div class="type-spec-item"><strong>Tracking</strong> −0.8px</div>
+              <div class="type-spec-item"><strong>Used for</strong> Deck titles, card prompts</div>
+            </div>
+          </div>
+          <div class="type-sample-title">Currículo e Portfólio</div>
+        </div>
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Prompt Title</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Weight</strong> 600</div>
+              <div class="type-spec-item"><strong>Size</strong> 28px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.33</div>
+              <div class="type-spec-item"><strong>Tracking</strong> −0.5px</div>
+              <div class="type-spec-item"><strong>Used for</strong> Onboarding titles, card affirmations</div>
+            </div>
+          </div>
+          <div class="type-sample-prompt-title">Seu resumo explica<br>o impacto gerado?</div>
+        </div>
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Body</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Weight</strong> 400</div>
+              <div class="type-spec-item"><strong>Size</strong> 14px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.57</div>
+              <div class="type-spec-item"><strong>Used for</strong> Advice, summaries, review details</div>
+            </div>
+          </div>
+          <div class="type-sample-body">Recrutadores leem currículos em 6 a 10 segundos. Cada linha precisa responder: "qual foi o resultado deste trabalho?" — não apenas descrever as tarefas.</div>
+        </div>
+
+        <div class="type-role-row">
+          <div class="type-meta">
+            <div class="type-role-name">Label</div>
+            <div class="type-specs">
+              <div class="type-spec-item"><strong>Weight</strong> 600</div>
+              <div class="type-spec-item"><strong>Size</strong> 13px</div>
+              <div class="type-spec-item"><strong>Line height</strong> 1.385</div>
+              <div class="type-spec-item"><strong>Tracking</strong> 0.6px</div>
+              <div class="type-spec-item"><strong>Used for</strong> Pills, metadata, stamps, utility text</div>
+            </div>
+          </div>
+          <div class="type-sample-label">Currículo · 12 itens</div>
+        </div>
+
+      </div>
+
+      <p class="subsection-label" style="margin-top:32px;">TYPE_SCALE tokens</p>
+      <div class="type-scale-grid">
+        <div class="type-scale-header">Token</div>
+        <div class="type-scale-header">Size</div>
+        <div class="type-scale-header">Preview</div>
+
+        <div class="type-scale-row">
+          <div class="type-scale-name">xs</div>
+          <div class="type-scale-size">11px</div>
+          <div class="type-scale-preview"><span style="font-size:11px;">CURRÍCULO · ITEM 01</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">sm / base / label</div>
+          <div class="type-scale-size">12–13px</div>
+          <div class="type-scale-preview"><span style="font-size:13px;">Comece por aqui</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">body</div>
+          <div class="type-scale-size">14px</div>
+          <div class="type-scale-preview"><span style="font-size:14px;">Texto de suporte e dicas</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">section</div>
+          <div class="type-scale-size">22px</div>
+          <div class="type-scale-preview"><span style="font-size:22px;">Resultados</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">title</div>
+          <div class="type-scale-size">28px</div>
+          <div class="type-scale-preview"><span style="font-size:28px;font-weight:600;letter-spacing:-0.8px;">Currículo</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">headline</div>
+          <div class="type-scale-size">30px</div>
+          <div class="type-scale-preview"><span style="font-size:30px;font-weight:700;letter-spacing:-1px;">Diagnóstico</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">hero / heroTitle</div>
+          <div class="type-scale-size">32px</div>
+          <div class="type-scale-preview"><span style="font-size:32px;font-weight:600;">Gap Assessment</span></div>
+        </div>
+        <div class="type-scale-row">
+          <div class="type-scale-name">display</div>
+          <div class="type-scale-size">48px</div>
+          <div class="type-scale-preview"><span style="font-size:48px;font-weight:700;letter-spacing:-1.8px;">12</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: SPACING                                         -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="spacing" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 03</p>
+        <h2 class="section-title">Spacing</h2>
+        <p class="section-desc">All <code>SPACING</code> tokens from <code>tokens.ts</code>. Each bar is filled to exactly the token's pixel value (relative to 40px max for readability at small values).</p>
+      </div>
+
+      <div class="spacing-list">
+        <div class="spacing-row"><div class="spacing-name">xs</div><div class="spacing-value">4px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(4/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">xxs</div><div class="spacing-value">6px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(6/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">sm</div><div class="spacing-value">8px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(8/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">compact</div><div class="spacing-value">10px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(10/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">md</div><div class="spacing-value">12px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(12/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">dense</div><div class="spacing-value">14px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(14/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">lg</div><div class="spacing-value">16px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(16/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">inset</div><div class="spacing-value">18px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(18/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">xl</div><div class="spacing-value">20px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(20/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">screen / xxl</div><div class="spacing-value">24px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(24/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">block</div><div class="spacing-value">28px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(28/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">xxxl</div><div class="spacing-value">32px</div><div class="spacing-track"><div class="spacing-fill" style="width:calc(32/40*100%);"></div></div></div>
+        <div class="spacing-row"><div class="spacing-name">section</div><div class="spacing-value">40px</div><div class="spacing-track"><div class="spacing-fill" style="width:100%;"></div></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 4: RADII                                           -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="radii" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 04</p>
+        <h2 class="section-title">Radii</h2>
+        <p class="section-desc">All <code>RADII</code> tokens from <code>tokens.ts</code>. Each box has exactly that <code>border-radius</code> applied.</p>
+      </div>
+      <div class="radii-grid">
+        <div class="radius-tile"><div class="radius-box" style="border-radius:4px;"></div><div class="radius-label"><span class="radius-name">sm</span><span class="radius-value">4px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:8px;"></div><div class="radius-label"><span class="radius-name">md</span><span class="radius-value">8px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:10px;"></div><div class="radius-label"><span class="radius-name">lg</span><span class="radius-value">10px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:12px;"></div><div class="radius-label"><span class="radius-name">xl</span><span class="radius-value">12px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:18px;"></div><div class="radius-label"><span class="radius-name">soft</span><span class="radius-value">18px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:24px;"></div><div class="radius-label"><span class="radius-name">softCard</span><span class="radius-value">24px</span></div></div>
+        <div class="radius-tile"><div class="radius-box" style="border-radius:999px;"></div><div class="radius-label"><span class="radius-name">pill</span><span class="radius-value">999px</span></div></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 5: ELEVATION                                       -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="elevation" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 05</p>
+        <h2 class="section-title">Elevation</h2>
+        <p class="section-desc">Three shadow profiles from <code>shadows.ts</code>. All use <code>border: 1px solid hairline (#E4DAD0)</code>. No drop shadows — depth comes from tonal layering.</p>
+      </div>
+      <div class="elevation-grid">
+        <div class="elevation-card" style="background-color:#FFFDF8;border-color:#E4DAD0;">
+          <div class="elevation-card-label" style="color:#9A8D82;">deck</div>
+          <div class="elevation-card-name" style="color:#2A231E;">Deck card</div>
+          <div class="elevation-card-desc" style="color:#695D52;">surface · hairline border</div>
+        </div>
+        <div class="elevation-card" style="background-color:#FFFDF8;border-color:#E4DAD0;">
+          <div class="elevation-card-label" style="color:#9A8D82;">card</div>
+          <div class="elevation-card-name" style="color:#2A231E;">Content card</div>
+          <div class="elevation-card-desc" style="color:#695D52;">surface · hairline border</div>
+        </div>
+        <div class="elevation-card" style="background-color:#FFFDF8;border-color:#E4DAD0;">
+          <div class="elevation-card-label" style="color:#9A8D82;">review</div>
+          <div class="elevation-card-name" style="color:#2A231E;">Review item</div>
+          <div class="elevation-card-desc" style="color:#695D52;">surface · hairline border</div>
+        </div>
+      </div>
+      <p class="elevation-note"><strong>Flat system.</strong> All three profiles are identical: 1px solid <code>hairline</code>. Depth is created through tonal shifts between <code>canvas → surface → mutedSurface → darkSurface</code>, not shadows or blur.</p>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 6: COMPONENTS                                      -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="components" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 06</p>
+        <h2 class="section-title">Components</h2>
+        <p class="section-desc">Key UI patterns wired to their token values. Background, text, border, and radius on every component trace back to <code>tokens.ts</code>.</p>
+      </div>
+
+      <!-- Buttons -->
+      <div class="component-block">
+        <p class="component-block-title">Buttons</p>
+        <div class="button-row">
+          <div class="btn-with-label">
+            <button class="btn btn-primary">Já fiz</button>
+            <span class="btn-token-label">successFill bg · ink text · radius-lg</span>
+          </div>
+          <div class="btn-with-label">
+            <button class="btn btn-secondary">Preciso melhorar</button>
+            <span class="btn-token-label">paperBurn bg · hairline border · radius-lg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deck cards -->
+      <div class="component-block">
+        <p class="component-block-title">Deck Cards</p>
+        <div class="deck-card-row">
+          <div class="deck-card" style="background-color:#302722;border:1px solid #332A24;">
+            <div class="deck-card-eyebrow" style="color:#F7F1E7;">Currículo</div>
+            <div class="deck-card-title" style="color:#F7F1E7;">Estrutura e impacto</div>
+            <div class="deck-card-meta" style="color:#F7F1E7;">darkSurface · inverseText</div>
+          </div>
+          <div class="deck-card" style="background-color:#F3EEE6;border:1px solid #E4DAD0;">
+            <div class="deck-card-eyebrow" style="color:#695D52;">Portfólio</div>
+            <div class="deck-card-title" style="color:#2A231E;">Casos e narrativa</div>
+            <div class="deck-card-meta" style="color:#695D52;">mutedSurface · ink</div>
+          </div>
+          <div class="deck-card" style="background-color:#DDE8D8;border:1px solid #B7C2AE;">
+            <div class="deck-card-eyebrow" style="color:#544A42;">LinkedIn</div>
+            <div class="deck-card-title" style="color:#2A231E;">Presença online</div>
+            <div class="deck-card-meta" style="color:#544A42;">successSurface · ink</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deck surface color variants -->
+      <div class="component-block">
+        <p class="component-block-title">Deck Surface Variants</p>
+        <div class="deck-variant-row">
+          <div class="deck-variant-card" style="background-color:#F8E8DB;border-color:#D8B594;">
+            <div class="deck-variant-name" style="color:#986245;">curriculo</div>
+            <div class="deck-variant-tokens">
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#F8E8DB;border:1px solid #D8B594;"></div><span style="color:#544A42;">Surface #F8E8DB</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#F1D8C2;border:1px solid #D8B594;"></div><span style="color:#544A42;">Muted #F1D8C2</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#D8B594;"></div><span style="color:#544A42;">Border #D8B594</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#986245;"></div><span style="color:#544A42;">Accent #986245</span></div>
+            </div>
+          </div>
+          <div class="deck-variant-card" style="background-color:#E5EBDD;border-color:#B7C2AE;">
+            <div class="deck-variant-name" style="color:#6E806A;">portfolio</div>
+            <div class="deck-variant-tokens">
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#E5EBDD;border:1px solid #B7C2AE;"></div><span style="color:#544A42;">Surface #E5EBDD</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#D7E1CF;border:1px solid #B7C2AE;"></div><span style="color:#544A42;">Muted #D7E1CF</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#B7C2AE;"></div><span style="color:#544A42;">Border #B7C2AE</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#6E806A;"></div><span style="color:#544A42;">Accent #6E806A</span></div>
+            </div>
+          </div>
+          <div class="deck-variant-card" style="background-color:#E2E9F1;border-color:#B0BEC9;">
+            <div class="deck-variant-name" style="color:#627487;">linkedin</div>
+            <div class="deck-variant-tokens">
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#E2E9F1;border:1px solid #B0BEC9;"></div><span style="color:#544A42;">Surface #E2E9F1</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#D2DCE7;border:1px solid #B0BEC9;"></div><span style="color:#544A42;">Muted #D2DCE7</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#B0BEC9;"></div><span style="color:#544A42;">Border #B0BEC9</span></div>
+              <div class="deck-variant-token"><div class="deck-variant-dot" style="background:#627487;"></div><span style="color:#544A42;">Accent #627487</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="component-block">
+        <p class="component-block-title">Progress Segments</p>
+        <div class="progress-demo">
+          <div>
+            <div class="progress-row-label">3 of 8 complete</div>
+            <div class="progress-track">
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-idle"></div>
+              <div class="progress-seg progress-seg-idle"></div>
+              <div class="progress-seg progress-seg-idle"></div>
+              <div class="progress-seg progress-seg-idle"></div>
+              <div class="progress-seg progress-seg-idle"></div>
+            </div>
+          </div>
+          <div>
+            <div class="progress-row-label">Complete</div>
+            <div class="progress-track">
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+              <div class="progress-seg progress-seg-active"></div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:10px;font-size:11px;color:#9A8D82;">Active: <code>ember #93AD8F</code> · Idle: <code>paperSinged #EDE5DA</code> · Height: 6px · Radius: pill</p>
+      </div>
+
+      <!-- Review item -->
+      <div class="component-block">
+        <p class="component-block-title">Review Item</p>
+        <div>
+          <!-- Collapsed with priority pill -->
+          <div class="review-item">
+            <div class="review-item-header">
+              <span class="review-priority-pill">ITEM 01 · COMECE POR AQUI</span>
+            </div>
+            <div class="review-item-title">O resumo profissional não comunica especialização em UX</div>
+            <div class="review-item-divider"></div>
+            <div class="review-item-summary">O texto atual lista responsabilidades mas não posiciona a especialidade nem o tipo de empresa em que você gera mais resultado.</div>
+          </div>
+          <!-- Expanded -->
+          <div class="review-item" style="margin-top:1px;border-radius:var(--radius-md);border-top-color:var(--ember);border-top-width:2px;">
+            <div class="review-item-title">A headline do LinkedIn não reflete sua senioridade atual</div>
+            <div class="review-item-divider"></div>
+            <div class="review-item-summary">Está genérica demais para o nível que você já atingiu.</div>
+            <div class="review-expanded-section-label">Por que isso importa</div>
+            <div class="review-expanded-body">Recrutadores leem a headline antes de qualquer coisa. Uma headline vaga sinaliza que o candidato não sabe comunicar seu próprio diferencial, o que gera desqualificação automática em triagens rápidas.</div>
+            <div class="review-expanded-section-label">Como fazer</div>
+            <div class="review-expanded-body">
+              <ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+                <li>Identifique seu nível: Senior, Lead, Principal?</li>
+                <li>Adicione a área de especialização: Product Design, Service Design, UX Research?</li>
+                <li>Inclua o tipo de produto ou impacto: "em SaaS B2B", "com foco em crescimento".</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges and pills -->
+      <div class="component-block">
+        <p class="component-block-title">Result Badges</p>
+        <div class="badge-row">
+          <div>
+            <span class="result-badge">Concluído</span>
+            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">successFill bg · surface text · radius-sm</p>
+          </div>
+          <div>
+            <span class="warning-badge">Atenção</span>
+            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">warningFill bg · surface text · radius-sm</p>
+          </div>
+          <div>
+            <span class="review-priority-pill">ITEM 01 · COMECE POR AQUI</span>
+            <p style="margin-top:5px;font-size:11px;color:#9A8D82;">infoSurface bg · hairline border · textSecondary · radius-pill</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 7: TOKEN REFERENCE TABLE                           -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section id="tokens" class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Section 07</p>
+        <h2 class="section-title">Token Reference</h2>
+        <p class="section-desc">All color tokens from <code>tokens.ts</code> in one searchable table. Swatches use each token's own value as the background.</p>
+      </div>
+
+      <div class="table-filter-row">
+        <input type="text" class="table-filter" id="token-filter" placeholder="Filter tokens…" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <table class="token-table" id="token-table">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Group</th>
+            <th>Value</th>
+            <th>Swatch</th>
+          </tr>
+        </thead>
+        <tbody id="token-tbody">
+          <!-- Base structure -->
+          <tr data-name="ink" data-group="base"><td class="token-row-name">ink</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
+          <tr data-name="primary" data-group="base"><td class="token-row-name">primary</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
+          <tr data-name="text" data-group="base"><td class="token-row-name">text</td><td class="token-row-group">Base</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
+          <tr data-name="textMuted" data-group="base"><td class="token-row-name">textMuted</td><td class="token-row-group">Base</td><td class="token-row-value">#7C6F63</td><td><span class="token-row-swatch" style="background:#7C6F63;"></span></td></tr>
+          <tr data-name="textSecondary" data-group="base"><td class="token-row-name">textSecondary</td><td class="token-row-group">Base</td><td class="token-row-value">#695D52</td><td><span class="token-row-swatch" style="background:#695D52;"></span></td></tr>
+          <tr data-name="textTertiary" data-group="base"><td class="token-row-name">textTertiary</td><td class="token-row-group">Base</td><td class="token-row-value">#695D52</td><td><span class="token-row-swatch" style="background:#695D52;"></span></td></tr>
+          <tr data-name="bodySlate" data-group="base"><td class="token-row-name">bodySlate</td><td class="token-row-group">Base</td><td class="token-row-value">#544A42</td><td><span class="token-row-swatch" style="background:#544A42;"></span></td></tr>
+          <tr data-name="inverseText" data-group="base"><td class="token-row-name">inverseText</td><td class="token-row-group">Base</td><td class="token-row-value">#F7F1E7</td><td><span class="token-row-swatch" style="background:#F7F1E7;border-color:#E4DAD0;"></span></td></tr>
+          <!-- Surfaces -->
+          <tr data-name="canvas" data-group="surface"><td class="token-row-name">canvas</td><td class="token-row-group">Surface</td><td class="token-row-value">#FAF3EA</td><td><span class="token-row-swatch" style="background:#FAF3EA;"></span></td></tr>
+          <tr data-name="surface" data-group="surface"><td class="token-row-name">surface</td><td class="token-row-group">Surface</td><td class="token-row-value">#FFFDF8</td><td><span class="token-row-swatch" style="background:#FFFDF8;"></span></td></tr>
+          <tr data-name="mutedSurface" data-group="surface"><td class="token-row-name">mutedSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#F3EEE6</td><td><span class="token-row-swatch" style="background:#F3EEE6;"></span></td></tr>
+          <tr data-name="paperBurn" data-group="surface"><td class="token-row-name">paperBurn</td><td class="token-row-group">Surface</td><td class="token-row-value">#F4EEE7</td><td><span class="token-row-swatch" style="background:#F4EEE7;"></span></td></tr>
+          <tr data-name="paperSinged" data-group="surface"><td class="token-row-name">paperSinged</td><td class="token-row-group">Surface</td><td class="token-row-value">#EDE5DA</td><td><span class="token-row-swatch" style="background:#EDE5DA;"></span></td></tr>
+          <tr data-name="ritualPause" data-group="surface"><td class="token-row-name">ritualPause</td><td class="token-row-group">Surface</td><td class="token-row-value">#FAF5EF</td><td><span class="token-row-swatch" style="background:#FAF5EF;"></span></td></tr>
+          <tr data-name="darkSurface" data-group="surface"><td class="token-row-name">darkSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#302722</td><td><span class="token-row-swatch" style="background:#302722;"></span></td></tr>
+          <tr data-name="infoSurface" data-group="surface"><td class="token-row-name">infoSurface</td><td class="token-row-group">Surface</td><td class="token-row-value">#F6F0EA</td><td><span class="token-row-swatch" style="background:#F6F0EA;"></span></td></tr>
+          <!-- Borders -->
+          <tr data-name="hairline" data-group="border"><td class="token-row-name">hairline</td><td class="token-row-group">Border</td><td class="token-row-value">#E4DAD0</td><td><span class="token-row-swatch" style="background:#E4DAD0;"></span></td></tr>
+          <tr data-name="borderSoft" data-group="border"><td class="token-row-name">borderSoft</td><td class="token-row-group">Border</td><td class="token-row-value">#E4DAD0</td><td><span class="token-row-swatch" style="background:#E4DAD0;"></span></td></tr>
+          <tr data-name="heavyRule" data-group="border"><td class="token-row-name">heavyRule</td><td class="token-row-group">Border</td><td class="token-row-value">#332A24</td><td><span class="token-row-swatch" style="background:#332A24;"></span></td></tr>
+          <!-- Ember / Success -->
+          <tr data-name="ember" data-group="ember"><td class="token-row-name">ember</td><td class="token-row-group">Ember</td><td class="token-row-value">#93AD8F</td><td><span class="token-row-swatch" style="background:#93AD8F;"></span></td></tr>
+          <tr data-name="emberSoft" data-group="ember"><td class="token-row-name">emberSoft</td><td class="token-row-group">Ember</td><td class="token-row-value">#DDE8D8</td><td><span class="token-row-swatch" style="background:#DDE8D8;"></span></td></tr>
+          <tr data-name="emberGlow" data-group="ember"><td class="token-row-name">emberGlow</td><td class="token-row-group">Ember</td><td class="token-row-value">rgba(88,112,82,1)</td><td><span class="token-row-swatch" style="background:rgba(88,112,82,1);"></span></td></tr>
+          <tr data-name="successSurface" data-group="ember"><td class="token-row-name">successSurface</td><td class="token-row-group">Ember</td><td class="token-row-value">#DDE8D8</td><td><span class="token-row-swatch" style="background:#DDE8D8;"></span></td></tr>
+          <tr data-name="successFill" data-group="ember"><td class="token-row-name">successFill</td><td class="token-row-group">Ember</td><td class="token-row-value">#93AD8F</td><td><span class="token-row-swatch" style="background:#93AD8F;"></span></td></tr>
+          <!-- Warning -->
+          <tr data-name="warningSurface" data-group="warning"><td class="token-row-name">warningSurface</td><td class="token-row-group">Warning</td><td class="token-row-value">#F1E5D6</td><td><span class="token-row-swatch" style="background:#F1E5D6;"></span></td></tr>
+          <tr data-name="warningFill" data-group="warning"><td class="token-row-name">warningFill</td><td class="token-row-group">Warning</td><td class="token-row-value">#B6926E</td><td><span class="token-row-swatch" style="background:#B6926E;"></span></td></tr>
+          <!-- Ash -->
+          <tr data-name="ash" data-group="ash"><td class="token-row-name">ash</td><td class="token-row-group">Ash</td><td class="token-row-value">#9A8D82</td><td><span class="token-row-swatch" style="background:#9A8D82;"></span></td></tr>
+          <tr data-name="ashCool" data-group="ash"><td class="token-row-name">ashCool</td><td class="token-row-group">Ash</td><td class="token-row-value">#A99D93</td><td><span class="token-row-swatch" style="background:#A99D93;"></span></td></tr>
+          <tr data-name="singed" data-group="ash"><td class="token-row-name">singed</td><td class="token-row-group">Ash</td><td class="token-row-value">#DCD1C7</td><td><span class="token-row-swatch" style="background:#DCD1C7;"></span></td></tr>
+          <!-- Deck: curriculo -->
+          <tr data-name="curriculoSurface" data-group="deck"><td class="token-row-name">curriculoSurface</td><td class="token-row-group">Deck</td><td class="token-row-value">#F8E8DB</td><td><span class="token-row-swatch" style="background:#F8E8DB;"></span></td></tr>
+          <tr data-name="curriculoSurfaceMuted" data-group="deck"><td class="token-row-name">curriculoSurfaceMuted</td><td class="token-row-group">Deck</td><td class="token-row-value">#F1D8C2</td><td><span class="token-row-swatch" style="background:#F1D8C2;"></span></td></tr>
+          <tr data-name="curriculoBorder" data-group="deck"><td class="token-row-name">curriculoBorder</td><td class="token-row-group">Deck</td><td class="token-row-value">#D8B594</td><td><span class="token-row-swatch" style="background:#D8B594;"></span></td></tr>
+          <tr data-name="curriculoAccent" data-group="deck"><td class="token-row-name">curriculoAccent</td><td class="token-row-group">Deck</td><td class="token-row-value">#986245</td><td><span class="token-row-swatch" style="background:#986245;"></span></td></tr>
+          <!-- Deck: portfolio -->
+          <tr data-name="portfolioSurface" data-group="deck"><td class="token-row-name">portfolioSurface</td><td class="token-row-group">Deck</td><td class="token-row-value">#E5EBDD</td><td><span class="token-row-swatch" style="background:#E5EBDD;"></span></td></tr>
+          <tr data-name="portfolioSurfaceMuted" data-group="deck"><td class="token-row-name">portfolioSurfaceMuted</td><td class="token-row-group">Deck</td><td class="token-row-value">#D7E1CF</td><td><span class="token-row-swatch" style="background:#D7E1CF;"></span></td></tr>
+          <tr data-name="portfolioBorder" data-group="deck"><td class="token-row-name">portfolioBorder</td><td class="token-row-group">Deck</td><td class="token-row-value">#B7C2AE</td><td><span class="token-row-swatch" style="background:#B7C2AE;"></span></td></tr>
+          <tr data-name="portfolioAccent" data-group="deck"><td class="token-row-name">portfolioAccent</td><td class="token-row-group">Deck</td><td class="token-row-value">#6E806A</td><td><span class="token-row-swatch" style="background:#6E806A;"></span></td></tr>
+          <!-- Deck: linkedin -->
+          <tr data-name="linkedinSurface" data-group="deck"><td class="token-row-name">linkedinSurface</td><td class="token-row-group">Deck</td><td class="token-row-value">#E2E9F1</td><td><span class="token-row-swatch" style="background:#E2E9F1;"></span></td></tr>
+          <tr data-name="linkedinSurfaceMuted" data-group="deck"><td class="token-row-name">linkedinSurfaceMuted</td><td class="token-row-group">Deck</td><td class="token-row-value">#D2DCE7</td><td><span class="token-row-swatch" style="background:#D2DCE7;"></span></td></tr>
+          <tr data-name="linkedinBorder" data-group="deck"><td class="token-row-name">linkedinBorder</td><td class="token-row-group">Deck</td><td class="token-row-value">#B0BEC9</td><td><span class="token-row-swatch" style="background:#B0BEC9;"></span></td></tr>
+          <tr data-name="linkedinAccent" data-group="deck"><td class="token-row-name">linkedinAccent</td><td class="token-row-group">Deck</td><td class="token-row-value">#627487</td><td><span class="token-row-swatch" style="background:#627487;"></span></td></tr>
+          <!-- Utility -->
+          <tr data-name="shadow" data-group="utility"><td class="token-row-name">shadow</td><td class="token-row-group">Utility</td><td class="token-row-value">#2A231E</td><td><span class="token-row-swatch" style="background:#2A231E;"></span></td></tr>
+          <tr data-name="swipeGlowSuccess" data-group="utility"><td class="token-row-name">swipeGlowSuccess</td><td class="token-row-group">Utility</td><td class="token-row-value">rgba(221,232,216,0.44)</td><td><span class="token-row-swatch" style="background:rgba(221,232,216,0.44);"></span></td></tr>
+          <tr data-name="swipeGlowWarning" data-group="utility"><td class="token-row-name">swipeGlowWarning</td><td class="token-row-group">Utility</td><td class="token-row-value">rgba(241,229,214,0.44)</td><td><span class="token-row-swatch" style="background:rgba(241,229,214,0.44);"></span></td></tr>
+        </tbody>
+      </table>
+      <p class="no-results" id="no-results">No tokens match your filter.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  /* ─── Filter ─────────────────────────────────────────────────── */
+  const filterInput = document.getElementById('token-filter');
+  const tbody = document.getElementById('token-tbody');
+  const noResults = document.getElementById('no-results');
+
+  filterInput.addEventListener('input', () => {
+    const q = filterInput.value.toLowerCase().trim();
+    let visible = 0;
+    Array.from(tbody.querySelectorAll('tr')).forEach(row => {
+      const name = row.dataset.name || '';
+      const group = row.dataset.group || '';
+      const value = row.querySelector('.token-row-value')?.textContent || '';
+      const match = !q || name.toLowerCase().includes(q) || group.toLowerCase().includes(q) || value.toLowerCase().includes(q);
+      row.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+  });
+
+  /* ─── Sidebar active state ───────────────────────────────────── */
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('#sidebar-nav a');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
