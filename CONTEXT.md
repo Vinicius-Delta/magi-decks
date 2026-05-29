@@ -20,41 +20,61 @@ _Avoid_: Card position, carousel index, prompt text
 The post-completion view that collects only the cards marked as needing improvement.
 _Avoid_: Results page, report, feedback feed
 
-**Improvement Collection**:
-A read-only cross-deck view that collects answered Cards flagged for improvement from the current user/session's latest local saved progress of each currently visible First-Class Deck.
-_Avoid_: Global review summary, need-work deck, failure pile
-
-**Improve Destination**:
-The Global Navigation destination label for the Improvement Collection, shown without a flagged-card count.
-_Avoid_: Needs Work, Failure List, Improvement Collection label, badge count
-
-**Deck-Ordered Collection**:
-An Improvement Collection ordering rule where flagged Cards are presented by source Assessment Deck in Deck Catalog order, preserving original Card order within each deck.
-_Avoid_: Random card feed, priority queue, grouped report
-
-**Source Deck Title**:
-The Assessment Deck name shown in the expanded detail view for a Card inside the Improvement Collection.
-_Avoid_: Category tag, hidden deck metadata, masonry tile subtitle
-
-**Masonry Overview**:
-The deck-ordered tiled overview used by the Improve Destination to show flagged Cards as compact title-only entries with deck-color highlights.
-_Avoid_: Random gallery feed, deckless tile wall, ornamental showcase
-
-**Improvement Sheet**:
-The bottom-sheet detail surface opened from a Card in the Masonry Overview to show the Source Deck Title and full Card content.
-_Avoid_: Separate full-screen route, editable task card, source-deck jump
-
-**Clear Improvement State**:
-The only empty state shown inside Improve after at least one Assessment Deck has saved progress and no latest saved progress contains Cards flagged for improvement.
-_Avoid_: Empty deck, no-results page, completion celebration
-
-**Improve Access Gate**:
-The rule that blocks access to Improve until the current user/session has at least one saved answer in a visible First-Class Deck, then shows a toast instead of opening the screen.
-_Avoid_: Ungated empty gallery, unlocked-on-open, hidden nav item
-
 **Global Navigation**:
 The persistent app navigation surface on top-level screens that provides access to cross-product destinations.
 _Avoid_: Deck controls, card actions, review summary links
+
+**Entry Ritual**:
+A standalone top-level experience in Global Navigation that presents a visually immersive next-step recommendation to motivate the user's next action on their materials.
+_Avoid_: Magic trick, Improve tab, decorative mini-game
+
+**Ritual Evidence Gate**:
+The one-time unlock rule that keeps the Entry Ritual unavailable until at least 3 flagged-for-improvement Cards exist in the latest saved progress to support a credible next-step recommendation.
+_Avoid_: Always-on ritual, random unlock, decorative tab
+
+**Ritual Locked State**:
+The visible but unavailable Entry Ritual state that explains the evidence needed before the ritual can open.
+_Avoid_: Hidden tab, blank screen, unexplained disable state
+
+**Ritual Recovery Action**:
+The single action in the Ritual Locked State that returns the user to the Deck Catalog to gather enough flagged Cards.
+_Avoid_: Multi-action hub, dead-end lock screen, hidden route out
+
+**Cross-Deck Reading**:
+A cross-deck synthesis in the Entry Ritual that interprets flagged-for-improvement Cards together to identify one concrete next action on the user's materials.
+_Avoid_: Single-deck reading, per-deck ritual mode, isolated deck result
+
+**Next Focus**:
+The one specific flagged-for-improvement Card that the Entry Ritual tells the user to work on next in their materials.
+_Avoid_: Personality truth, abstract diagnosis, vague priority, grouped results
+
+**Next Focus Confirmation**:
+The lightweight confirmation step that lets the user start the recommended Next Focus now or leave it for later before opening that Card.
+_Avoid_: Forced auto-open, multi-step wizard, alternate recommendation chooser, reshuffle action
+
+**Focus Repetition Guard**:
+The rule that avoids recommending the same Next Focus again when other flagged-for-improvement Cards are available.
+_Avoid_: Same-card loop, random reshuffle, permanent exclusion
+
+**Daily Focus Lock**:
+The same-day rule that keeps the user's started Next Focus on the same flagged-for-improvement Card for the rest of the day.
+_Avoid_: Permanent recommendation, later-mode memory, deck-level lock
+
+**Focus Completion Screen**:
+A dedicated congratulation screen shown when the locked Next Focus is no longer flagged-for-improvement after saved progress updates.
+_Avoid_: Silent unlock, generic success toast, automatic next recommendation
+
+**No-Focus State**:
+A simple Entry Ritual state shown after the ritual has already been unlocked when no flagged-for-improvement Cards currently remain and no Daily Focus Lock is active.
+_Avoid_: Celebration replay, locked ritual, hidden destination
+
+**Ritual Primary Action**:
+The main post-recommendation action that sends the user from the Entry Ritual into the recommended Next Focus.
+_Avoid_: Dead-end reveal, multi-action menu, decorative share action
+
+**Focus Work Surface**:
+A focused one-card workspace that opens the recommended Next Focus without dropping the user into the full deck flow.
+_Avoid_: Full deck flow, grouped results screen, generic evidence page
 
 **LinkedIn Deck**:
 An assessment deck that evaluates the completeness and hiring-signal quality of a user's LinkedIn profile.
@@ -118,19 +138,44 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - A **Card ID** identifies a **Card** independently of its display position
 - A completed **Assessment Deck** leads to one **Review Summary**
 - A **Review Summary** includes only **Cards** flagged for improvement
-- An **Improvement Collection** includes answered **Cards** flagged for improvement from the current user/session's latest local saved progress of each currently visible **First-Class Deck**
-- A **Deck-Ordered Collection** presents the **Improvement Collection** by source **Assessment Deck**
-- A **Masonry Overview** presents the **Improvement Collection** as compact title-only entries
-- An **Improvement Sheet** opens from the **Masonry Overview**
-- A **Source Deck Title** identifies each **Card** inside the **Improvement Sheet**
-- Cards in the **Improvement Sheet** show their full Card content
-- A **Clear Improvement State** appears only when at least one **Assessment Deck** has saved progress and the **Improvement Collection** has no **Cards**
-- The **Improve Access Gate** blocks the **Improve Destination** until at least one saved answer exists
 - **Global Navigation** appears on top-level screens
-- **Global Navigation** includes the **Deck Catalog** and the **Improvement Collection**
-- The **Improvement Collection** is accessed from **Global Navigation**
-- The **Improve Destination** opens the **Improvement Collection**
-- The **Improve Destination** is always visible in **Global Navigation**
+- **Global Navigation** includes the **Deck Catalog** and the **Entry Ritual**
+- The **Entry Ritual** is the second permanent top-level destination in **Global Navigation**
+- A separate cross-deck flagged-card browser is not part of v1
+- The **Entry Ritual** is accessed from **Global Navigation**
+- The **Ritual Evidence Gate** controls when the **Entry Ritual** can open
+- The **Ritual Evidence Gate** opens once after at least 3 flagged-for-improvement **Cards** exist in latest saved progress
+- The **Ritual Locked State** appears only before the **Ritual Evidence Gate** has ever been met
+- The **Ritual Recovery Action** returns the user from the **Ritual Locked State** to the **Deck Catalog**
+- The **Entry Ritual** uses a **Cross-Deck Reading**
+- The **Cross-Deck Reading** considers only flagged-for-improvement **Cards** from the latest saved progress of currently visible **Assessment Decks** that are still openable **Cards**
+- The **Cross-Deck Reading** reveals one **Next Focus**
+- A **Next Focus** is exactly one flagged-for-improvement **Card**
+- The **Entry Ritual** presents the **Next Focus** directly
+- The **Entry Ritual** includes one **Next Focus Confirmation** before opening the **Next Focus**
+- The **Next Focus Confirmation** offers `start now` or `later`, not a different **Next Focus**
+- Leaving the **Next Focus Confirmation** without choosing either action is equivalent to choosing `later`
+- The **Cross-Deck Reading** uses a **Focus Repetition Guard**
+- The **Focus Repetition Guard** picks the first flagged-for-improvement **Card** in **Deck Catalog** order that is not the last started **Next Focus**, and repeats only when no other flagged **Cards** remain
+- Only choosing `start now` updates which **Next Focus** counts as the last started **Next Focus**
+- The remembered last started **Next Focus** resets only at the next local day boundary
+- Choosing `later` does not preserve the same **Next Focus** and the next **Entry Ritual** visit recomputes from latest saved progress
+- Choosing `later` returns the user to the **Deck Catalog**
+- Choosing `start now` creates a **Daily Focus Lock**
+- Reopening the **Entry Ritual** during an active **Daily Focus Lock** resumes the same **Focus Work Surface** immediately
+- A **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress
+- If the source **Assessment Deck** of a locked **Next Focus** stops being currently visible during the same day, the **Daily Focus Lock** still keeps that same **Next Focus** for the rest of the day
+- If a locked **Next Focus** is no longer an openable **Card**, the **Daily Focus Lock** ends and the **Entry Ritual** returns to its normal unlocked starting state so the user can pick another **Next Focus**
+- When saved progress updates make the locked **Next Focus** no longer flagged-for-improvement, the **Focus Completion Screen** appears immediately
+- When a locked **Next Focus** is no longer flagged-for-improvement, the **Daily Focus Lock** ends and the **Focus Completion Screen** appears
+- The **Focus Completion Screen** stops at celebration, offers no new **Next Focus**, and returns the user to the **Deck Catalog**
+- After the **Entry Ritual** has been unlocked, if no eligible flagged-for-improvement **Cards** remain and no **Daily Focus Lock** is active, the **No-Focus State** appears
+- The **No-Focus State** includes one continue action that returns the user to the **Deck Catalog**
+- Returning to the **Deck Catalog** from the **Entry Ritual** does not highlight a deck or card
+- The **Cross-Deck Reading** chooses the **Next Focus** directly without **Diagnostic Pattern** categories
+- Choosing `start now` opens the **Focus Work Surface** for the **Next Focus**
+- The **Focus Work Surface** stays on the same **Next Focus** for the rest of the day
+- The **Ritual Primary Action** opens the **Focus Work Surface**
 - The **LinkedIn Deck** is one type of **Assessment Deck**
 - The **Deck Catalog** contains many **Assessment Decks**
 - A **First-Class Deck** appears inside the **Deck Catalog**
@@ -280,19 +325,47 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "accessibility preference" could conflate audio with motion sensitivity; resolved: use a separate **Sonic Feedback Toggle**.
 - "success/failure sounds" could punish diagnostic honesty; resolved: use **Confirm Cue** and **Flag Cue** as neutral sibling choices.
 - "future deck" could mean any career topic; resolved: new top-level decks must satisfy the **Deck Admission Rule**.
-- "all need-work cards" could blur a per-deck **Review Summary** with a cross-deck view; resolved: use **Improvement Collection** for flagged cards gathered across the latest saved progress of visible **Assessment Decks**.
-- "all completed deck results" could imply historical accumulation; resolved: the **Improvement Collection** uses only the latest saved progress of each visible **Assessment Deck**.
-- "latest saved progress" could imply unanswered future cards; resolved: the **Improvement Collection** includes only answered cards flagged for improvement.
-- "read-only" could imply stale contents; resolved: the **Improvement Collection** mirrors latest saved progress and removes cards no longer flagged.
 - "original card order" could imply position-based identity; resolved: use **Card ID** to match saved answers to cards.
-- "collection" could imply task management; resolved: the first **Improvement Collection** is read-only and does not change card status directly.
 - "3D carousel" could sound like a domain concept; resolved: it was only one visual presentation, not the product concept itself.
-- "all cards" could imply a mixed feed; resolved: the **Improvement Collection** should be a **Deck-Ordered Collection**.
-- "deck order" could mean completion order; resolved: **Deck-Ordered Collection** uses **Deck Catalog** order.
-- "empty collection" could mean no saved deck progress or no flagged cards; resolved: **Clear Improvement State** applies only after at least one **Assessment Deck** has saved progress.
-- "blank state" could blur blocked access with a genuine empty result; resolved: use the **Improve Access Gate** before any saved answer exists, and reserve **Clear Improvement State** for an unlocked but empty Improve screen.
-- "where to open the collection" could imply ownership by a single deck; resolved: the **Improvement Collection** is accessed from **Global Navigation**.
-- "Improvement Collection" could be too formal for navigation copy; resolved: use **Improve Destination** as the nav label.
-- "deck-ordered" could still leave individual cards ambiguous; resolved: each expanded **Improvement Sheet** shows a **Source Deck Title**.
-- "gallery" could imply a new product area; resolved: it is a **Masonry Overview** presentation of the existing **Improvement Collection**.
+- "whether v1 should keep a separate cross-deck flagged-card browser" could split the product around two competing next-step surfaces; resolved: remove the **Improvement Collection** from v1 and let the **Entry Ritual** be the only cross-deck flagged-card experience.
+- "whether **Improve** and **Entry Ritual** should coexist in top-level navigation" could split the product purpose; resolved: replace **Improve** in **Global Navigation** and make **Entry Ritual** the second permanent top-level destination next to the **Deck Catalog**.
 - "persistence if possible" could imply a required state contract; resolved: carousel position persistence is optional only if trivial.
+- "magic trick" could imply game-like or deceptive behavior; resolved: use **Entry Ritual** as the product term for a standalone immersive card-selection experience that motivates the user's next action on their materials.
+- "what is this feature for?" could blur diagnosis with action; resolved: the **Entry Ritual** should answer "what should I work on next?" rather than "what pattern is strongest?"
+- "only after enough flagged cards" could stay subjective; resolved: the **Ritual Evidence Gate** determines whether the **Entry Ritual** has enough flagged-card evidence to open.
+- "enough flagged cards" could still be interpreted inconsistently; resolved: the **Ritual Evidence Gate** requires at least 3 flagged-for-improvement **Cards** in latest saved progress.
+- "what happens if flagged-card evidence drops later?" could make the gate feel like a brittle ongoing threshold; resolved: the **Ritual Evidence Gate** is a one-time unlock and does not relock the **Entry Ritual** after it has been met once.
+- "before unlock" could imply hiding or removing the feature; resolved: keep a visible **Ritual Locked State** that explains the evidence needed.
+- "what to do while locked" could stay passive; resolved: include one **Ritual Recovery Action** back to the **Deck Catalog**.
+- "standalone ritual" could drift into deck-specific behavior; resolved: the **Entry Ritual** uses a **Cross-Deck Reading**.
+- "which flagged cards are even eligible for the ritual?" could drift beyond the user's current reachable scope; resolved: the **Cross-Deck Reading** considers only flagged-for-improvement **Cards** from the latest saved progress of currently visible **Assessment Decks** that are still openable **Cards**.
+- "what if saved progress still flags a card that can no longer be opened?" could let stale data block a valid recommendation; resolved: the **Cross-Deck Reading** skips unavailable cards and picks only from openable flagged **Cards**.
+- "what does the ritual actually give the user?" could stay abstract; resolved: the **Cross-Deck Reading** should reveal one **Next Focus**.
+- "one concrete thing" could still imply a grouped set; resolved: a **Next Focus** is exactly one flagged-for-improvement **Card**.
+- "different outcomes" could drift into a heavier diagnosis product; resolved: the **Cross-Deck Reading** chooses the **Next Focus** directly instead of revealing **Diagnostic Pattern** categories.
+- "choose one of three cards" could add fake choice before action; resolved: the **Entry Ritual** presents the **Next Focus** directly instead of making the user pick among outcome cards.
+- "present it directly" could imply an immediate jump into the Card; resolved: the **Entry Ritual** includes one **Next Focus Confirmation** before opening the **Next Focus**.
+- "pick a focus now vs later" could imply choosing a different recommendation; resolved: the **Next Focus Confirmation** is only a timing choice between `start now` and `later`.
+- "what if the user leaves confirmation without choosing?" could create a hidden third state; resolved: leaving the **Next Focus Confirmation** without choosing either action is equivalent to choosing `later`.
+- "simple stable rule" could still repeat the same card forever; resolved: the **Cross-Deck Reading** uses a **Focus Repetition Guard** when other flagged-for-improvement **Cards** are available.
+- "avoid repeating the same focus" could grow into a heavy ranking system; resolved: use a simple rotation rule based on **Deck Catalog** order and the last started **Next Focus**.
+- "what counts as the last started **Next Focus**?" could drift into tracking every shown recommendation; resolved: only choosing `start now` updates which **Next Focus** counts as the last started **Next Focus**.
+- "when should the remembered last started **Next Focus** stop mattering?" could drift into stale forever-memory or immediate same-day reset; resolved: the remembered last started **Next Focus** resets only at the next local day boundary.
+- "`later`" could imply a saved reminder or sticky recommendation; resolved: choosing `later` does not preserve the same **Next Focus**, and the next visit recomputes from latest saved progress.
+- "`later`" could also become a forced redirect; resolved: choosing `later` returns the user to the **Deck Catalog**.
+- "stay on the same card for the day" could conflict with fresh recomputation; resolved: only `start now` creates a **Daily Focus Lock**, while `later` still recomputes on the next visit.
+- "what if the user reopens the **Entry Ritual** later that same day after already starting?" could make the lock feel soft or optional; resolved: while the **Daily Focus Lock** is active, reopening the **Entry Ritual** resumes the same **Focus Work Surface** immediately.
+- "what ends 'daily' if the card still needs work tomorrow?" could leave the lock effectively multi-day; resolved: the **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress.
+- "should a started focus break if its deck stops being currently visible later that day?" could make the lock feel unstable; resolved: once started, the **Daily Focus Lock** keeps the same **Next Focus** for the rest of the day even if its source **Assessment Deck** stops being currently visible.
+- "what if the started focus becomes impossible to open later that same day?" could tempt a hidden error state or silent substitution; resolved: end the **Daily Focus Lock** and return to the normal unlocked **Entry Ritual** starting state so the user can pick another **Next Focus**, with no dedicated unavailability message.
+- "when should completion be shown after the focused card is fixed?" could leave the unlock invisible or delayed; resolved: if saved progress updates make the locked **Next Focus** no longer flagged-for-improvement, show the **Focus Completion Screen** immediately.
+- "what if the focused card is fixed later that same day?" could leave the lock stale; resolved: end the **Daily Focus Lock** and show a dedicated **Focus Completion Screen**.
+- "a congratulation screen" could become another recommendation funnel; resolved: the **Focus Completion Screen** stops at celebration, offers no new **Next Focus**, and returns the user to the **Deck Catalog**.
+- "what should the ritual do after unlock when there is nothing left to recommend?" could wrongly reuse celebration or re-lock the feature; resolved: show a simple **No-Focus State** and return the user to the **Deck Catalog**.
+- "what if flagged cards still exist in saved progress but none are currently eligible to open?" could create a second empty-state concept; resolved: use the same **No-Focus State** whenever no eligible flagged-for-improvement **Cards** remain.
+- "should the no-focus outcome bounce the user away automatically?" could make the ritual feel abrupt or invisible; resolved: the **No-Focus State** includes one continue action that returns the user to the **Deck Catalog**.
+- "returning to the Deck Catalog" could become another guided funnel; resolved: it returns to the normal unmodified **Deck Catalog** without highlighting a deck or card.
+- "how the recommendation is picked" could still become overengineered; resolved: the first **Entry Ritual** should choose the **Next Focus** directly without pattern scoring categories.
+- "why this card was chosen" could imply a required explanation layer; resolved: the first **Entry Ritual** presents the **Next Focus** without a reason.
+- "`start now`" could throw the user into the full deck flow; resolved: it opens a **Focus Work Surface** for the **Next Focus**.
+- "what happens after the recommendation" could stay open-ended; resolved: the **Ritual Primary Action** opens the **Focus Work Surface**.

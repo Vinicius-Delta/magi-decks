@@ -1,0 +1,104 @@
+## MODIFIED Requirements
+
+### Requirement: Entry Ritual chooses one Next Focus from eligible cards
+The system SHALL choose exactly one Next Focus from latest saved progress of currently visible Assessment Decks using only flagged-for-improvement Cards that are still openable. The system SHALL compute that Next Focus only when the user reveals the ritual card, SHALL NOT use Diagnostic Pattern categories, and SHALL NOT require an explanation of why the card was chosen. The system SHALL use the Focus Repetition Guard by choosing the first eligible flagged-for-improvement Card in current Deck Catalog order that is not the remembered last started Next Focus, and SHALL repeat the remembered card only when no other eligible flagged Cards remain. The remembered last started Next Focus SHALL update when the user reveals the ritual card and SHALL reset only at the next local day boundary.
+
+#### Scenario: Eligible cards exist and no alternative is needed
+- **WHEN** the Entry Ritual is available
+- **AND** one or more eligible flagged-for-improvement Cards exist at reveal time
+- **AND** the first eligible Card in current Deck Catalog order is not the remembered last started Next Focus
+- **THEN** the system reveals that Card as the Next Focus
+- **AND** the system does not show Diagnostic Pattern categories
+- **AND** the system does not require an explanation before reveal
+
+#### Scenario: Another eligible card exists after the remembered last started focus
+- **WHEN** the Entry Ritual is available
+- **AND** the user reveals the ritual card
+- **AND** the first eligible Card in current Deck Catalog order matches the remembered last started Next Focus
+- **AND** another eligible flagged-for-improvement Card exists
+- **THEN** the system skips the remembered card
+- **AND** the system reveals the next eligible Card in current Deck Catalog order as the Next Focus
+
+#### Scenario: Saved progress still flags an unavailable card
+- **WHEN** the user reveals the ritual card
+- **AND** a Card remains flagged-for-improvement in latest saved progress
+- **AND** that Card is not currently openable
+- **AND** another flagged-for-improvement Card is currently openable
+- **THEN** the system skips the unavailable Card
+- **AND** the system reveals the openable flagged-for-improvement Card using the normal ordering rule
+
+### Requirement: Reveal step controls focus timing
+The system SHALL place one pre-reveal ritual state between Entry Ritual availability and any revealed Next Focus. That pre-reveal state SHALL show one facedown ritual card and SHALL NOT compute or preserve a Next Focus before the user reveals it. Leaving the ritual before reveal SHALL behave as recompute-on-next-visit behavior. After reveal, the ritual SHALL offer only `later` and `completed`.
+
+#### Scenario: User leaves before revealing
+- **WHEN** the Entry Ritual is available
+- **AND** the facedown ritual card is visible
+- **AND** the user exits without revealing it
+- **THEN** the system does not compute a Next Focus
+- **AND** the system does not preserve a same-day ritual focus
+- **AND** the next Entry Ritual visit recomputes from latest saved progress
+
+#### Scenario: User reveals the ritual card
+- **WHEN** the Entry Ritual is available
+- **AND** the facedown ritual card is visible
+- **AND** the user reveals it
+- **THEN** the system computes exactly one Next Focus at that moment
+- **AND** the system shows the revealed focus card
+- **AND** the system does not drop the user into the full deck flow
+
+#### Scenario: No eligible candidate remains at reveal time
+- **WHEN** the facedown ritual card is visible
+- **AND** the user reveals it
+- **AND** no eligible flagged-for-improvement Card remains at reveal time
+- **THEN** the system shows the No-Focus State
+
+### Requirement: Daily Focus Lock preserves same-day focus commitment
+Revealing the ritual card SHALL create a Daily Focus Lock for the revealed Next Focus for the rest of the user’s current local day. While the lock is active, reopening the Entry Ritual SHALL resume the same revealed focus card immediately instead of returning to the facedown ritual state or recomputing. If the source Assessment Deck later stops being currently visible during that same day, the active lock SHALL still keep the same Next Focus. If the locked card is no longer an openable Card, the system SHALL end the lock and return to the normal unlocked Entry Ritual starting state so the user can reveal another Next Focus. The Daily Focus Lock SHALL expire at the next local day boundary. Choosing `later` after reveal SHALL leave the ritual while keeping the same active lock for the rest of the day.
+
+#### Scenario: User chooses later after reveal
+- **WHEN** the user revealed a Next Focus earlier in the same local day
+- **AND** the Daily Focus Lock is still active
+- **AND** the user chooses `later`
+- **THEN** the system returns the user to the normal Deck Catalog
+- **AND** reopening the Entry Ritual later the same day resumes the same revealed focus card immediately
+
+#### Scenario: Source deck visibility changes during the same day
+- **WHEN** a Daily Focus Lock is active
+- **AND** the source Assessment Deck of the locked Next Focus stops being currently visible
+- **THEN** the system keeps the active lock on that same Next Focus for the rest of the day
+
+#### Scenario: Locked card is no longer openable
+- **WHEN** a Daily Focus Lock is active
+- **AND** the locked Next Focus is no longer an openable Card
+- **THEN** the system ends the Daily Focus Lock
+- **AND** the system returns to the normal unlocked Entry Ritual starting state
+- **AND** the system does not show a dedicated unavailability message
+
+#### Scenario: User returns after the local day boundary
+- **WHEN** a user previously revealed a Next Focus on an earlier local day
+- **AND** no current same-day Daily Focus Lock remains
+- **THEN** the system returns to the pre-reveal ritual state using current eligible evidence
+- **AND** the remembered last started Next Focus has reset for repetition-guard purposes
+
+### Requirement: Completion ends active focus when progress clears the card
+Choosing `completed` on a revealed ritual focus SHALL write `ja-fiz` directly to saved progress for that Card, SHALL end the active Daily Focus Lock, and SHALL show a dedicated congratulation animation. If saved progress updates outside the ritual make the locked Next Focus no longer flagged-for-improvement, the system SHALL end the Daily Focus Lock immediately and show the same completion outcome. The completion outcome SHALL stop at celebration, SHALL offer no new Next Focus, and SHALL return the user to the normal Deck Catalog.
+
+#### Scenario: User completes the revealed ritual focus
+- **WHEN** a Daily Focus Lock is active
+- **AND** the revealed ritual focus card is visible
+- **AND** the user chooses `completed`
+- **THEN** the system writes `ja-fiz` to saved progress for that Card
+- **AND** the system immediately ends the lock
+- **AND** the system immediately shows a congratulation animation
+
+#### Scenario: Saved progress clears the locked card outside the ritual
+- **WHEN** a Daily Focus Lock is active
+- **AND** saved progress updates make the locked Next Focus no longer flagged-for-improvement
+- **THEN** the system immediately ends the lock
+- **AND** the system immediately shows the completion outcome
+
+#### Scenario: User leaves the completion outcome
+- **WHEN** the completion outcome is visible
+- **AND** the user continues past the celebration
+- **THEN** the system returns the user to the normal Deck Catalog
+- **AND** the system does not offer a new Next Focus from that screen
