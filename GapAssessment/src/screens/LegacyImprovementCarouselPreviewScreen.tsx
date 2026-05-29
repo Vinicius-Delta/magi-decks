@@ -76,6 +76,9 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
+  const handleOpenEntryRitual = useCallback(() => {
+    navigation.replace('EntryRitual');
+  }, [navigation]);
 
   const reloadCollection = useCallback(async () => {
     setIsLoading(true);
@@ -250,9 +253,9 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
         testID="global-navigation-overlay"
       >
         <GlobalNavigation
-          activeRoute="ImprovementCollection"
+          activeRoute="Home"
           onPressDeckCatalog={handleOpenDeckCatalog}
-          onPressImprove={undefined}
+          onPressEntryRitual={handleOpenEntryRitual}
         />
       </View>
     </View>

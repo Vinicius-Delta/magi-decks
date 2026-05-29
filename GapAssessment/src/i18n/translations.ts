@@ -11,7 +11,29 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Global navigation
     'globalNav.deckCatalog': 'Diagnóstico',
-    'globalNav.improve': 'Melhorar',
+    'globalNav.entryRitual': 'Ritual de entrada',
+
+    // Entry Ritual
+    'entryRitual.title': 'Ritual de entrada',
+    'entryRitual.subtitle': 'Escolha um próximo foco por vez a partir do que ainda pede ajuste.',
+    'entryRitual.locked.title': 'Ritual ainda bloqueado.',
+    'entryRitual.locked.body': 'Marque pelo menos 3 cards abertos como preciso melhorar para liberar este espaço.',
+    'entryRitual.recommendation.kicker': 'PRÓXIMO FOCO',
+    'entryRitual.recommendation.body': 'Se quiser, comece este ponto agora. Se não, volte ao diagnóstico e recalcule depois.',
+    'entryRitual.startNow': 'Começar agora',
+    'entryRitual.later': 'Depois',
+    'entryRitual.sourceLabel': 'DECK DE ORIGEM',
+    'entryRitual.tipLabel': 'DICA',
+    'entryRitual.stepsLabel': 'PASSOS',
+    'entryRitual.focus.title': 'FOCO DE HOJE',
+    'entryRitual.focus.body': 'Retome este ponto antes de abrir outro foco.',
+    'entryRitual.noFocus.title': 'Nenhum próximo foco por enquanto.',
+    'entryRitual.noFocus.body': 'Você já liberou o Ritual de entrada, mas não há nenhum card elegível para abrir agora.',
+    'entryRitual.completion.title': 'Foco concluído.',
+    'entryRitual.completion.body': 'Esse ponto saiu da sua lista desta rodada. Volte ao diagnóstico quando quiser abrir outro foco.',
+    'entryRitual.error.title': 'Não foi possível abrir o Ritual de entrada',
+    'entryRitual.error.body': 'Não foi possível carregar o seu próximo foco agora.',
+    'entryRitual.continue': 'Continuar',
 
     // Splash
     'splash.title': 'MAGI',
@@ -54,8 +76,9 @@ export const translations: Record<Locale, Record<string, string>> = {
       'Em alguns minutos, revisaremos com você currículo, portfólio e LinkedIn para encontrar o que ajustar antes da sua próxima candidatura.\n\nSeu progresso ficará salvo neste aparelho e somente nele.',
     'onboarding.step2.title': 'Pense e responda como se estivesse avaliando sua própria candidatura.',
     'onboarding.step2.body': '',
-    'onboarding.step2.point1': 'PRECISO MELHORAR: Marque quando o ponto ainda estiver vago, ‘fraco’ ou difícil de provar.',
-    'onboarding.step2.point2': 'CONFIRMAR: A evidência já está clara, específica e convincente.',
+    'onboarding.step2.point1':
+      'PRECISO MELHORAR\nMarque quando o ponto ainda estiver vago, ‘fraco’ ou difícil de provar.',
+    'onboarding.step2.point2': 'CONFIRMAR\nA evidência já está clara, específica e convincente.',
     'onboarding.step3.title': 'Você sai com uma lista clara do que corrigir',
     'onboarding.step3.body':
       'Tudo o que você marcou como ‘PRECISO MELHORAR’ aparece como uma revisão objetiva para guiar essa rodada de ajustes.',
@@ -107,8 +130,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.error.loadFailed': 'Não foi possível carregar o resumo desta avaliação.',
     'review.error.loadItems': 'Não foi possível carregar seus itens para revisar agora.',
     'review.error.retakeA11y': 'Tentar carregar a revisão novamente',
+    'review.screenTitle': 'Revisão',
     'review.header.empty': 'Tudo aprovado nesta rodada.',
-    'review.header.withItems': 'Revise estes {count} pontos no seu {surface}:',
+    'review.header.withItems': 'Melhore estes {count} pontos no seu {surface}:',
     'review.empty.subtitle': '{count} itens verificados sem pontos críticos.',
     'review.item.label': 'ITEM',
     'review.item.priorityBadge': 'COMECE POR AQUI',
@@ -162,7 +186,29 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Global navigation
     'globalNav.deckCatalog': 'Diagnostic',
-    'globalNav.improve': 'Improve',
+    'globalNav.entryRitual': 'Entry Ritual',
+
+    // Entry Ritual
+    'entryRitual.title': 'Entry Ritual',
+    'entryRitual.subtitle': 'Choose one next focus at a time from what still needs work.',
+    'entryRitual.locked.title': 'Entry Ritual is still locked.',
+    'entryRitual.locked.body': 'Mark at least 3 open cards as needs work to unlock this space.',
+    'entryRitual.recommendation.kicker': 'NEXT FOCUS',
+    'entryRitual.recommendation.body': 'Start this point now, or head back to Diagnostic and recompute later.',
+    'entryRitual.startNow': 'Start now',
+    'entryRitual.later': 'Later',
+    'entryRitual.sourceLabel': 'SOURCE DECK',
+    'entryRitual.tipLabel': 'TIP',
+    'entryRitual.stepsLabel': 'STEPS',
+    'entryRitual.focus.title': 'TODAY\'S FOCUS',
+    'entryRitual.focus.body': 'Stay with this point before opening another focus.',
+    'entryRitual.noFocus.title': 'No next focus right now.',
+    'entryRitual.noFocus.body': 'You already unlocked Entry Ritual, but there is no eligible card to open right now.',
+    'entryRitual.completion.title': 'Focus completed.',
+    'entryRitual.completion.body': 'This point dropped out of your list for this round. Go back to Diagnostic when you want to open another focus.',
+    'entryRitual.error.title': 'Could not open Entry Ritual',
+    'entryRitual.error.body': 'Could not load your next focus right now.',
+    'entryRitual.continue': 'Continue',
 
     // Splash
     'splash.title': 'MAGI',
@@ -205,8 +251,9 @@ export const translations: Record<Locale, Record<string, string>> = {
       'In just a few minutes, we’ll review your resume, portfolio, and LinkedIn with you to find what to improve before your next application.\n\nYour progress stays saved on this device — and nowhere else.',
     'onboarding.step2.title': 'Think and answer as if you were reviewing your own application.',
     'onboarding.step2.body': '',
-    'onboarding.step2.point1': 'NEEDS WORK: Mark this when the point still feels vague, ‘weak’, or hard to prove.',
-    'onboarding.step2.point2': 'CONFIRM: The evidence is already clear, specific, and convincing.',
+    'onboarding.step2.point1':
+      'NEEDS WORK\nMark this when the point still feels vague, ‘weak’, or hard to prove.',
+    'onboarding.step2.point2': 'CONFIRM\nThe evidence is already clear, specific, and convincing.',
     'onboarding.step3.title': 'You’ll leave with a clear list of what to fix',
     'onboarding.step3.body':
       'Everything you marked as ‘NEEDS WORK’ shows up as a focused review to guide this round of edits.',
@@ -258,8 +305,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.error.loadFailed': 'Could not load this evaluation summary.',
     'review.error.loadItems': 'Could not load your items to review right now.',
     'review.error.retakeA11y': 'Try loading the review again',
+    'review.screenTitle': 'Review',
     'review.header.empty': 'All clear this round.',
-    'review.header.withItems': 'Review these {count} points in your {surface}:',
+    'review.header.withItems': 'Improve these {count} points in your {surface}:',
     'review.empty.subtitle': '{count} items checked with no critical points.',
     'review.item.label': 'ITEM',
     'review.item.priorityBadge': 'START HERE',

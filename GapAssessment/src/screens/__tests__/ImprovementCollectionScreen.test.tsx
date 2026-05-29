@@ -1,15 +1,15 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
 
 import { ImprovementCollectionScreen } from '../ImprovementCollectionScreen';
 import { getDeckById } from '../../data/decks';
 import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
-import * as ImprovementCollectionDataModule from '../improvementCollectionData';
+import * as EntryRitualDataModule from '../entryRitualData';
 import { initDeckState, saveResponse } from '../../storage/deckStorage';
+import { getLocalDayKey, saveEntryRitualStoredState } from '../../storage/entryRitualStorage';
 
 function makeTranslator(locale: Locale) {
   return (key: string, params?: Record<string, string | number>) => {
@@ -42,148 +42,145 @@ describe('ImprovementCollectionScreen', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
     mockLocale('pt-BR');
+    navigation.navigate.mockReset();
+    navigation.replace.mockReset();
     await AsyncStorage.clear();
   });
 
-  it('does not render an empty state before Improve is unlocked', async () => {
-    const { getByTestId, queryByTestId } = render(
+  it('renders the locked ritual state before the first unlock threshold is met', async () => {
+    const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('improvement-collection-screen')).toBeTruthy());
-    expect(queryByTestId('improvement-state-clear')).toBeNull();
-    expect(queryByTestId('improvement-state-unstarted')).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+    expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
   });
 
-  it('renders the Clear Improvement State when saved answers exist with no flagged cards', async () => {
-    await initDeckState('portfolio');
-    await saveResponse('portfolio', 'portfolio-1', 'ja-fiz');
+  it('recommends one next focus after unlock and enters the focus surface on start now', async () => {
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
 
-    const { getByTestId, queryByTestId } = render(
-      <ImprovementCollectionScreen
-        navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('improvement-state-clear')).toBeTruthy());
-    expect(queryByTestId('improvement-state-unstarted')).toBeNull();
-  });
-
-  it('keeps the clear empty state hidden when a deck was only started without answers', async () => {
-    await initDeckState('portfolio');
-
-    const { getByTestId, queryByTestId } = render(
-      <ImprovementCollectionScreen
-        navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('improvement-collection-screen')).toBeTruthy());
-    expect(queryByTestId('improvement-state-clear')).toBeNull();
-  });
-
-  it('renders a review-style card with source deck context and inline expansion', async () => {
-    const deck = getDeckById('curriculo', 'pt-BR');
-
-    if (!deck) {
-      throw new Error('Expected curriculo deck to exist for Improvement Collection screen test.');
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for Entry Ritual test setup.');
     }
 
     await initDeckState('curriculo');
-    await saveResponse('curriculo', deck.cards[0].id, 'preciso-melhorar');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
+    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
 
-    const { getByTestId, getByText, queryByTestId, queryByText } = render(
+    const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('improvement-review-list')).toBeTruthy());
-    expect(getByTestId(`improvement-card-affirmation-${deck.cards[0].id}`).props.children).toBe(deck.cards[0].affirmacao);
-    expect(getByTestId(`improvement-card-source-title-${deck.cards[0].id}`).props.children).toBe(deck.title);
-    expect(getByTestId(`improvement-card-${deck.cards[0].id}`).props.accessibilityLabel).toBe(
-      translations['pt-BR']['review.item.expandA11y'].replace('{title}', deck.cards[0].affirmacao)
-    );
-    expect(getByTestId(`improvement-card-${deck.cards[0].id}`).props.accessibilityHint).toBe(
-      translations['pt-BR']['review.item.expandHint']
-    );
-    expect(queryByText(translations['pt-BR']['improvement.sourceLabel'])).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
+    expect(getByTestId(`entry-ritual-item-${curriculo.cards[0].id}`)).toBeTruthy();
 
-    fireEvent.press(getByTestId(`improvement-card-${deck.cards[0].id}`));
+    fireEvent.press(getByTestId('entry-ritual-start-now'));
 
-    await waitFor(() => expect(getByTestId(`improvement-card-details-${deck.cards[0].id}`)).toBeTruthy());
-    expect(getByText(deck.cards[0].dica)).toBeTruthy();
-    for (const step of deck.cards[0].passos) {
-      expect(getByText(step)).toBeTruthy();
-    }
-    expect(queryByTestId('improvement-masonry-gallery')).toBeNull();
-    expect(queryByTestId('improvement-detail-sheet')).toBeNull();
-    expect(queryByTestId('improvement-detail-close')).toBeNull();
-    expect(queryByTestId('improvement-sheet-overlay')).toBeNull();
-    expect(queryByTestId('review-retake-action')).toBeNull();
-    expect(queryByTestId('review-completed-panel')).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
   });
 
-  it('replaces production masonry with the review-style stacked list', async () => {
-    const deck = getDeckById('portfolio', 'pt-BR');
+  it('returns to the deck catalog when later is chosen', async () => {
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for later-action test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
+    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-later'));
+
+    expect(navigation.replace).toHaveBeenCalledWith('Home');
+  });
+
+  it('shows the no-focus state after unlock when no eligible recommendation remains', async () => {
+    await saveEntryRitualStoredState({
+      unlockedAt: 1,
+      rememberedLastStarted: null,
+      dailyFocusLock: null,
+    });
+
+    const { getByTestId, getByText } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-state-no-focus')).toBeTruthy());
+    expect(getByText(translations['pt-BR']['entryRitual.noFocus.body'])).toBeTruthy();
+  });
+
+  it('shows the completion state when saved progress clears the locked focus', async () => {
+    const deck = getDeckById('curriculo', 'pt-BR');
 
     if (!deck) {
-      throw new Error('Expected portfolio deck to exist for Improve stack test.');
+      throw new Error('Expected curriculo deck to exist for completion test.');
     }
 
-    await initDeckState('portfolio');
-    await saveResponse('portfolio', deck.cards[0].id, 'preciso-melhorar');
-    await saveResponse('portfolio', deck.cards[1].id, 'preciso-melhorar');
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', deck.cards[0].id, 'ja-fiz');
 
-    const { getByTestId, queryByTestId, queryByText } = render(
+    const dayKey = getLocalDayKey(Date.now());
+    await saveEntryRitualStoredState({
+      unlockedAt: 1,
+      rememberedLastStarted: {
+        deckId: 'curriculo',
+        cardId: deck.cards[0].id,
+        dayKey,
+      },
+      dailyFocusLock: {
+        dayKey,
+        item: {
+          deckId: 'curriculo',
+          deckTitle: deck.title,
+          cardId: deck.cards[0].id,
+          affirmacao: deck.cards[0].affirmacao,
+          dica: deck.cards[0].dica,
+          passos: deck.cards[0].passos,
+        },
+      },
+    });
+
+    const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('improvement-review-list')).toBeTruthy());
-    expect(getByTestId(`improvement-card-${deck.cards[0].id}`)).toBeTruthy();
-    expect(getByTestId(`improvement-card-${deck.cards[1].id}`)).toBeTruthy();
-    expect(getByTestId(`improvement-card-source-title-${deck.cards[0].id}`).props.children).toBe(deck.title);
-    expect(getByTestId(`improvement-card-source-title-${deck.cards[1].id}`).props.children).toBe(deck.title);
-    expect(queryByTestId('improvement-carousel-position')).toBeNull();
-    expect(queryByTestId('improvement-carousel-scroll')).toBeNull();
-    expect(queryByTestId('improvement-masonry-gallery')).toBeNull();
-
-    fireEvent.press(getByTestId(`improvement-card-${deck.cards[1].id}`));
-
-    await waitFor(() =>
-      expect(getByTestId(`improvement-card-details-${deck.cards[1].id}`)).toBeTruthy()
-    );
-    expect(queryByTestId('improvement-detail-sheet')).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(getByTestId(`entry-ritual-completed-${deck.cards[0].id}`)).toBeTruthy();
   });
 
-  it('renders a recoverable error state when loading the collection fails', async () => {
-    jest
-      .spyOn(ImprovementCollectionDataModule, 'loadImprovementCollection')
-      .mockRejectedValueOnce(new Error('load failed'));
-
-    const { getByTestId, getByText, queryByTestId } = render(
-      <ImprovementCollectionScreen
-        navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('improvement-state-error')).toBeTruthy());
-    expect(getByText(translations['pt-BR']['improvement.error.title'])).toBeTruthy();
-    expect(getByText(translations['pt-BR']['improvement.error.body'])).toBeTruthy();
-    expect(queryByTestId('improvement-review-list')).toBeNull();
-  });
-
-  it('retries after a load failure and clears the error state on success', async () => {
+  it('renders a recoverable error state and retries successfully', async () => {
     const deck = getDeckById('curriculo', 'pt-BR');
 
     if (!deck) {
@@ -191,104 +188,33 @@ describe('ImprovementCollectionScreen', () => {
     }
 
     jest
-      .spyOn(ImprovementCollectionDataModule, 'loadImprovementCollection')
+      .spyOn(EntryRitualDataModule, 'loadEntryRitualSnapshot')
       .mockRejectedValueOnce(new Error('load failed'))
       .mockResolvedValueOnce({
-        hasSavedAnswers: true,
-        items: [
-          {
-            deckId: 'curriculo',
-            deckTitle: deck.title,
-            cardId: deck.cards[0].id,
-            affirmacao: deck.cards[0].affirmacao,
-            dica: deck.cards[0].dica,
-            passos: deck.cards[0].passos,
-          },
-        ],
-      });
-
-    const { getByTestId, getByText, queryByTestId } = render(
-      <ImprovementCollectionScreen
-        navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('improvement-state-error')).toBeTruthy());
-
-    fireEvent.press(getByText(translations['pt-BR']['common.tryAgain']));
-
-    await waitFor(() => expect(getByTestId('improvement-review-list')).toBeTruthy());
-    expect(queryByTestId('improvement-state-error')).toBeNull();
-  });
-
-  it('collapses an expanded card when the user presses it again', async () => {
-    const deck = getDeckById('curriculo', 'pt-BR');
-
-    if (!deck) {
-      throw new Error('Expected curriculo deck to exist for collapse test.');
-    }
-
-    await initDeckState('curriculo');
-    await saveResponse('curriculo', deck.cards[0].id, 'preciso-melhorar');
-
-    const { getByTestId, queryByTestId } = render(
-      <ImprovementCollectionScreen
-        navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('improvement-review-list')).toBeTruthy());
-
-    fireEvent.press(getByTestId(`improvement-card-${deck.cards[0].id}`));
-    await waitFor(() => expect(getByTestId(`improvement-card-details-${deck.cards[0].id}`)).toBeTruthy());
-
-    fireEvent.press(getByTestId(`improvement-card-${deck.cards[0].id}`));
-
-    await waitFor(() => expect(queryByTestId(`improvement-card-details-${deck.cards[0].id}`)).toBeNull());
-  });
-
-  it('keeps long affirmations and steps readable in the inline review stack', async () => {
-    const longAffirmation =
-      'Tenho uma explicacao longa o suficiente para ocupar varias linhas sem depender de cortes agressivos nesta tela de melhorar.';
-    const longStep =
-      'Detalhe a acao com contexto, evidencias e proximos passos em uma frase longa que continua legivel quando o texto quebra em varias linhas no aplicativo.';
-
-    jest.spyOn(ImprovementCollectionDataModule, 'loadImprovementCollection').mockResolvedValueOnce({
-      hasSavedAnswers: true,
-      items: [
-        {
-          deckId: 'portfolio',
-          deckTitle: 'Portfolio',
-          cardId: 'portfolio-long',
-          affirmacao: longAffirmation,
-          dica: 'Use orientacoes claras.',
-          passos: [longStep, `${longStep} Segunda parte.`],
+        status: 'recommendation',
+        hasUnlocked: true,
+        eligibleCount: 1,
+        selectedItem: {
+          deckId: 'curriculo',
+          deckTitle: deck.title,
+          cardId: deck.cards[0].id,
+          affirmacao: deck.cards[0].affirmacao,
+          dica: deck.cards[0].dica,
+          passos: deck.cards[0].passos,
         },
-      ],
-    });
+      });
 
     const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('improvement-review-list')).toBeTruthy());
-    fireEvent.press(getByTestId('improvement-card-portfolio-long'));
+    await waitFor(() => expect(getByTestId('entry-ritual-state-error')).toBeTruthy());
 
-    await waitFor(() => expect(getByTestId('improvement-card-details-portfolio-long')).toBeTruthy());
-    expect(getByTestId('improvement-card-affirmation-portfolio-long').props.children).toBe(longAffirmation);
-    expect(StyleSheet.flatten(getByTestId('improvement-card-source-title-portfolio-long').props.style)).toMatchObject({
-      flexShrink: 1,
-    });
-    expect(StyleSheet.flatten(getByTestId('improvement-card-affirmation-portfolio-long').props.style)).toMatchObject({
-      flexShrink: 1,
-    });
-    expect(StyleSheet.flatten(getByText(longStep).props.style)).toMatchObject({
-      flexShrink: 1,
-    });
+    fireEvent.press(getByText(translations['pt-BR']['common.tryAgain']));
+
+    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
   });
 });

@@ -744,7 +744,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               </Svg>
             </Pressable>
             <View style={styles.headerTitleBlock}>
-              <Text style={styles.deckTitleText}>{deck?.title}</Text>
+              <Text style={styles.deckTitleText}>{t('review.screenTitle')}</Text>
             </View>
           </View>
 

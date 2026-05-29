@@ -47,7 +47,7 @@ export function RootNavigator({ initialRouteName = 'Home', allowImproveCarouselP
         })}
       />
       <Stack.Screen
-        name="ImprovementCollection"
+        name="EntryRitual"
         component={ImprovementCollectionScreen}
         options={{
           animation: 'fade',

@@ -19,7 +19,7 @@ describe('RootNavigator', () => {
   it('keeps the legacy masonry preview hidden from normal navigation by default', () => {
     const { getByTestId, queryByTestId } = render(<RootNavigator />);
 
-    expect(getByTestId('stack-screen-ImprovementCollection')).toBeTruthy();
+    expect(getByTestId('stack-screen-EntryRitual')).toBeTruthy();
     expect(queryByTestId('stack-screen-ImproveCarouselPreview')).toBeNull();
   });
 

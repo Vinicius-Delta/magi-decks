@@ -1124,7 +1124,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     alignItems: 'center',
     gap: 4,
-    paddingTop: 20,
+    paddingTop: 30,
     paddingBottom: SPACING.xs,
     paddingHorizontal: 4,
   },

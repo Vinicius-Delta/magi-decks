@@ -3,7 +3,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 export type RootStackParamList = {
   Onboarding: { mode?: 'first-run' | 'review' } | undefined;
   Home: { entry?: 'onboarding-first-run' } | undefined;
-  ImprovementCollection: undefined;
+  EntryRitual: undefined;
   ImproveCarouselPreview: undefined;
   Card: { deckId: string };
   Review: { deckId: string };
@@ -11,10 +11,7 @@ export type RootStackParamList = {
 
 export type OnboardingScreenProps = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 export type HomeScreenProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
-export type ImprovementCollectionScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'ImprovementCollection'
->;
+export type EntryRitualScreenProps = NativeStackScreenProps<RootStackParamList, 'EntryRitual'>;
 export type ImproveCarouselPreviewScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'ImproveCarouselPreview'

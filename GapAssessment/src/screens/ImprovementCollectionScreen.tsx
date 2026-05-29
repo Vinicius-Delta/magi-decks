@@ -2,40 +2,91 @@ import React, { useCallback, useContext, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { ImprovementReviewStack } from '../components/ImprovementReviewStack';
-import type { ImprovementCollectionScreenProps } from '../navigation/types';
+import type { EntryRitualScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   GLOBAL_NAV_FLOATING_OFFSET,
   GLOBAL_NAV_SCROLL_CLEARANCE,
   GlobalNavigation,
 } from '../components/GlobalNavigation';
-import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { loadImprovementCollection, type ImprovementCollectionSnapshot } from './improvementCollectionData';
+import { loadEntryRitualSnapshot, startEntryRitualFocus, type EntryRitualSnapshot } from './entryRitualData';
+import type { EntryRitualFocusItem } from '../storage/entryRitualStorage';
 
 function EmptyStateCard({
   title,
   body,
   testID,
+  children,
 }: {
   title: string;
   body: string;
   testID: string;
+  children?: React.ReactNode;
 }) {
   return (
     <View style={styles.stateCard} testID={testID}>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateBody}>{body}</Text>
+      {children}
     </View>
   );
 }
 
-export function ImprovementCollectionScreen({ navigation }: ImprovementCollectionScreenProps) {
+function RitualFocusCard({
+  item,
+  eyebrow,
+  body,
+  sourceLabel,
+  tipLabel,
+  stepsLabel,
+  testID,
+}: {
+  item: EntryRitualFocusItem;
+  eyebrow: string;
+  body: string;
+  sourceLabel: string;
+  tipLabel: string;
+  stepsLabel: string;
+  testID: string;
+}) {
+  return (
+    <View style={styles.focusCard} testID={testID}>
+      <Text style={styles.focusEyebrow}>{eyebrow}</Text>
+      <Text style={styles.focusTitle}>{item.affirmacao}</Text>
+      <Text style={styles.focusBody}>{body}</Text>
+
+      <View style={styles.focusSection}>
+        <Text style={styles.focusSectionLabel}>{sourceLabel}</Text>
+        <Text style={styles.focusSectionValue}>{item.deckTitle}</Text>
+      </View>
+
+      <View style={styles.focusSection}>
+        <Text style={styles.focusSectionLabel}>{tipLabel}</Text>
+        <Text style={styles.focusSectionValue}>{item.dica}</Text>
+      </View>
+
+      <View style={styles.focusSection}>
+        <Text style={styles.focusSectionLabel}>{stepsLabel}</Text>
+        <View style={styles.stepList}>
+          {item.passos.map((step, stepIndex) => (
+            <View key={`${item.cardId}-step-${stepIndex + 1}`} style={styles.stepRow}>
+              <View style={styles.stepBadge}>
+                <Text style={styles.stepBadgeText}>{stepIndex + 1}</Text>
+              </View>
+              <Text style={styles.stepText}>{step}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenProps) {
   const { t, locale } = useLocale();
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
-  const prefersReducedMotion = useReducedMotionPreference(null) ?? false;
   const screenFrameStyle = useMemo(
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets]
@@ -44,7 +95,7 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
     () => [styles.globalNavigationOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET }],
     [insets.bottom]
   );
-  const [snapshot, setSnapshot] = useState<ImprovementCollectionSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
 
@@ -56,7 +107,7 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
     setIsLoading(true);
 
     try {
-      setSnapshot(await loadImprovementCollection(locale));
+      setSnapshot(await loadEntryRitualSnapshot(locale));
       setHasLoadError(false);
     } catch {
       setSnapshot(null);
@@ -72,7 +123,16 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
     }, [reloadCollection])
   );
 
-  const items = snapshot?.items ?? [];
+  const selectedItem = snapshot?.selectedItem ?? null;
+
+  const handleStartNow = useCallback(async () => {
+    if (!selectedItem) {
+      return;
+    }
+
+    await startEntryRitualFocus(selectedItem);
+    await reloadCollection();
+  }, [reloadCollection, selectedItem]);
 
   return (
     <View style={styles.screen}>
@@ -81,17 +141,17 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
         contentContainerStyle={[styles.content, WEB_APP_FOREGROUND_FRAME, screenFrameStyle]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.headerBlock} testID="improvement-collection-screen">
-          <Text style={styles.title}>{t('improvement.title')}</Text>
-          <Text style={styles.subtitle}>{t('improvement.subtitle')}</Text>
+        <View style={styles.headerBlock} testID="entry-ritual-screen">
+          <Text style={styles.title}>{t('entryRitual.title')}</Text>
+          <Text style={styles.subtitle}>{t('entryRitual.subtitle')}</Text>
         </View>
 
-        {isLoading ? <View style={styles.loadingCard} testID="improvement-collection-loading" /> : null}
+        {isLoading ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
 
         {!isLoading && hasLoadError ? (
-          <View style={styles.stateCard} testID="improvement-state-error">
-            <Text style={styles.stateTitle}>{t('improvement.error.title')}</Text>
-            <Text style={styles.stateBody}>{t('improvement.error.body')}</Text>
+          <View style={styles.stateCard} testID="entry-ritual-state-error">
+            <Text style={styles.stateTitle}>{t('entryRitual.error.title')}</Text>
+            <Text style={styles.stateBody}>{t('entryRitual.error.body')}</Text>
             <View style={styles.stateActions}>
               <Pressable
                 onPress={() => {
@@ -115,18 +175,124 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
           </View>
         ) : null}
 
-        {!isLoading && snapshot?.hasSavedAnswers && items.length === 0 ? (
+        {!isLoading && snapshot?.status === 'locked' ? (
           <EmptyStateCard
-            title={t('improvement.clear.title')}
-            body={t('improvement.clear.body')}
-            testID="improvement-state-clear"
-          />
+            title={t('entryRitual.locked.title')}
+            body={t('entryRitual.locked.body')}
+            testID="entry-ritual-state-locked"
+          >
+            <View style={styles.stateActions}>
+              <Pressable
+                onPress={handleOpenDeckCatalog}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+              >
+                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+              </Pressable>
+            </View>
+          </EmptyStateCard>
         ) : null}
 
-        {!isLoading && items.length > 0 ? (
-          <View style={styles.gallerySection}>
-            <ImprovementReviewStack items={items} isReducedMotion={prefersReducedMotion} />
+        {!isLoading && snapshot?.status === 'no-focus' ? (
+          <EmptyStateCard
+            title={t('entryRitual.noFocus.title')}
+            body={t('entryRitual.noFocus.body')}
+            testID="entry-ritual-state-no-focus"
+          >
+            <View style={styles.stateActions}>
+              <Pressable
+                onPress={handleOpenDeckCatalog}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+              >
+                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+              </Pressable>
+            </View>
+          </EmptyStateCard>
+        ) : null}
+
+        {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
+          <EmptyStateCard
+            title={t('entryRitual.completion.title')}
+            body={t('entryRitual.completion.body')}
+            testID="entry-ritual-state-completion"
+          >
+            <View style={styles.stateActions}>
+              <Pressable
+                onPress={handleOpenDeckCatalog}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.back')}
+              >
+                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+              </Pressable>
+            </View>
+          </EmptyStateCard>
+        ) : null}
+
+        {!isLoading && snapshot?.status === 'recommendation' && selectedItem ? (
+          <View style={styles.ritualSection} testID="entry-ritual-recommendation">
+            <RitualFocusCard
+              item={selectedItem}
+              eyebrow={t('entryRitual.recommendation.kicker')}
+              body={t('entryRitual.recommendation.body')}
+              sourceLabel={t('entryRitual.sourceLabel')}
+              tipLabel={t('entryRitual.tipLabel')}
+              stepsLabel={t('entryRitual.stepsLabel')}
+              testID={`entry-ritual-item-${selectedItem.cardId}`}
+            />
+
+            <View style={styles.stateActions}>
+              <Pressable
+                onPress={() => {
+                  void handleStartNow();
+                }}
+                style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('entryRitual.startNow')}
+                testID="entry-ritual-start-now"
+              >
+                <Text style={styles.primaryActionText}>{t('entryRitual.startNow')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleOpenDeckCatalog}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('entryRitual.later')}
+                testID="entry-ritual-later"
+              >
+                <Text style={styles.secondaryActionText}>{t('entryRitual.later')}</Text>
+              </Pressable>
+            </View>
           </View>
+        ) : null}
+
+        {!isLoading && snapshot?.status === 'focus' && selectedItem ? (
+          <View style={styles.ritualSection} testID="entry-ritual-focus-surface">
+            <RitualFocusCard
+              item={selectedItem}
+              eyebrow={t('entryRitual.focus.title')}
+              body={t('entryRitual.focus.body')}
+              sourceLabel={t('entryRitual.sourceLabel')}
+              tipLabel={t('entryRitual.tipLabel')}
+              stepsLabel={t('entryRitual.stepsLabel')}
+              testID={`entry-ritual-focus-${selectedItem.cardId}`}
+            />
+          </View>
+        ) : null}
+
+        {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
+          <RitualFocusCard
+            item={selectedItem}
+            eyebrow={t('entryRitual.focus.title')}
+            body={t('entryRitual.completion.body')}
+            sourceLabel={t('entryRitual.sourceLabel')}
+            tipLabel={t('entryRitual.tipLabel')}
+            stepsLabel={t('entryRitual.stepsLabel')}
+            testID={`entry-ritual-completed-${selectedItem.cardId}`}
+          />
         ) : null}
       </ScrollView>
       <View
@@ -135,9 +301,9 @@ export function ImprovementCollectionScreen({ navigation }: ImprovementCollectio
         testID="global-navigation-overlay"
       >
         <GlobalNavigation
-          activeRoute="ImprovementCollection"
+          activeRoute="EntryRitual"
           onPressDeckCatalog={handleOpenDeckCatalog}
-          onPressImprove={undefined}
+          onPressEntryRitual={undefined}
         />
       </View>
     </View>
@@ -213,6 +379,85 @@ const styles = StyleSheet.create({
     fontSize: TYPE_SCALE.body,
     lineHeight: 24,
   },
+  ritualSection: {
+    gap: SPACING.lg,
+  },
+  focusCard: {
+    padding: SPACING.xl,
+    borderRadius: RADII.softCard,
+    backgroundColor: withAlpha(COLORS.surface, 0.96),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.textSecondary, 0.14),
+    gap: SPACING.md,
+  },
+  focusEyebrow: {
+    color: COLORS.textMuted,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    letterSpacing: 0.8,
+  },
+  focusTitle: {
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  focusBody: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+  },
+  focusSection: {
+    gap: SPACING.xs,
+  },
+  focusSectionLabel: {
+    color: COLORS.textMuted,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    letterSpacing: 0.8,
+  },
+  focusSectionValue: {
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+    flexShrink: 1,
+  },
+  stepList: {
+    gap: SPACING.sm,
+  },
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+  },
+  stepBadge: {
+    minWidth: 28,
+    minHeight: 28,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.92),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.textSecondary, 0.12),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepBadgeText: {
+    color: COLORS.text,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  stepText: {
+    flex: 1,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+    flexShrink: 1,
+  },
   stateActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -253,8 +498,5 @@ const styles = StyleSheet.create({
   },
   tilePressed: {
     opacity: 0.88,
-  },
-  gallerySection: {
-    gap: SPACING.lg,
   },
 });

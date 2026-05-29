@@ -7,9 +7,9 @@ export const GLOBAL_NAV_FLOATING_OFFSET = SPACING.lg;
 export const GLOBAL_NAV_SCROLL_CLEARANCE = 72;
 
 type GlobalNavigationProps = {
-  activeRoute: 'Home' | 'ImprovementCollection';
+  activeRoute: 'Home' | 'EntryRitual';
   onPressDeckCatalog?: () => void;
-  onPressImprove?: () => void;
+  onPressEntryRitual?: () => void;
 };
 
 type DestinationButtonProps = {
@@ -38,7 +38,7 @@ function DestinationButton({ active, label, onPress, testID }: DestinationButton
   );
 }
 
-export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressImprove }: GlobalNavigationProps) {
+export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntryRitual }: GlobalNavigationProps) {
   const { t } = useLocale();
 
   return (
@@ -50,10 +50,10 @@ export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressImpro
         testID="global-navigation-home"
       />
       <DestinationButton
-        active={activeRoute === 'ImprovementCollection'}
-        label={t('globalNav.improve')}
-        onPress={onPressImprove}
-        testID="global-navigation-improve"
+        active={activeRoute === 'EntryRitual'}
+        label={t('globalNav.entryRitual')}
+        onPress={onPressEntryRitual}
+        testID="global-navigation-entry-ritual"
       />
     </View>
   );

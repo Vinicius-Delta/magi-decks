@@ -21,7 +21,7 @@ jest.mock('../../hooks/useReducedMotionPreference', () => ({
 
 type TestRoute =
   | { name: 'Home'; params?: { entry?: 'onboarding-first-run' } }
-  | { name: 'ImprovementCollection' }
+  | { name: 'EntryRitual' }
   | { name: 'Card'; params: { deckId: string } }
   | { name: 'Review'; params: { deckId: string } };
 
@@ -56,8 +56,8 @@ function FlowHarness() {
     name: TestRoute['name'],
     params?: { entry?: 'onboarding-first-run' } | { deckId: string }
   ) => {
-    if (name === 'ImprovementCollection') {
-      setRoute({ name: 'ImprovementCollection' });
+    if (name === 'EntryRitual') {
+      setRoute({ name: 'EntryRitual' });
       return;
     }
 
@@ -83,11 +83,11 @@ function FlowHarness() {
     canGoBack: () => route.name !== 'Home',
   };
 
-  if (route.name === 'ImprovementCollection') {
+  if (route.name === 'EntryRitual') {
     return (
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'ImprovementCollection', name: 'ImprovementCollection' } as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
   }
@@ -126,7 +126,7 @@ describe('global navigation', () => {
     await AsyncStorage.clear();
   });
 
-  it('shows localized Portuguese labels on Home and keeps Improve visible without a badge', async () => {
+  it('shows localized Portuguese labels on Home and keeps Entry Ritual visible without a badge', async () => {
     const { getByTestId, getByText, queryByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
@@ -139,8 +139,8 @@ describe('global navigation', () => {
       bottom: SPACING.lg,
     });
     expect(getByText(translations['pt-BR']['globalNav.deckCatalog'])).toBeTruthy();
-    expect(getByText(translations['pt-BR']['globalNav.improve'])).toBeTruthy();
-    expect(queryByTestId('global-navigation-improve-badge')).toBeNull();
+    expect(getByText(translations['pt-BR']['globalNav.entryRitual'])).toBeTruthy();
+    expect(queryByTestId('global-navigation-entry-ritual-badge')).toBeNull();
   });
 
   it('shows localized English labels on Home', async () => {
@@ -150,19 +150,23 @@ describe('global navigation', () => {
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     expect(getByText('Diagnostic')).toBeTruthy();
-    expect(getByText('Improve')).toBeTruthy();
+    expect(getByText('Entry Ritual')).toBeTruthy();
   });
 
-  it('opens the Improvement Collection from Home and keeps global navigation visible', async () => {
+  it('opens Entry Ritual from Home and keeps global navigation visible', async () => {
     await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
     await saveResponse('curriculo', 'curriculo-1', 'preciso-melhorar');
+    await saveResponse('portfolio', 'portfolio-1', 'preciso-melhorar');
+    await saveResponse('linkedin', 'linkedin-1', 'preciso-melhorar');
 
     const { getByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-improve'));
+    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
 
-    await waitFor(() => expect(getByTestId('improvement-collection-screen')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
     expect(getByTestId('global-navigation')).toBeTruthy();
     expect(getOverlayStyle(getByTestId)).toMatchObject({
       position: 'absolute',
@@ -172,34 +176,36 @@ describe('global navigation', () => {
       bottom: SPACING.lg,
     });
     expect(getByTestId('global-navigation-home')).toBeTruthy();
-    expect(getByTestId('global-navigation-improve')).toBeTruthy();
+    expect(getByTestId('global-navigation-entry-ritual')).toBeTruthy();
   });
 
-  it('returns to Home from the Improvement Collection through the floating navigation', async () => {
+  it('returns to Home from Entry Ritual through the floating navigation', async () => {
     await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
     await saveResponse('curriculo', 'curriculo-1', 'preciso-melhorar');
+    await saveResponse('portfolio', 'portfolio-1', 'preciso-melhorar');
+    await saveResponse('linkedin', 'linkedin-1', 'preciso-melhorar');
 
     const { getByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-improve'));
+    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
 
-    await waitFor(() => expect(getByTestId('improvement-collection-screen')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
     fireEvent.press(getByTestId('global-navigation-home'));
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
   });
 
-  it('keeps Home active and shows a localized unlock toast when Improve is tapped before any answer is saved', async () => {
-    const { getByTestId, getByText, queryByTestId } = render(<FlowHarness />);
+  it('opens the locked Entry Ritual state instead of showing a toast before first unlock', async () => {
+    const { getByTestId, queryByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-improve'));
+    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
 
-    await waitFor(() => expect(getByTestId('home-improvement-blocked-toast')).toBeTruthy());
-    expect(getByText(translations['pt-BR']['improvement.unlockToast'])).toBeTruthy();
-    expect(getByTestId('home-card-curriculo')).toBeTruthy();
-    expect(queryByTestId('improvement-collection-screen')).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+    expect(queryByTestId('home-improvement-blocked-toast')).toBeNull();
   });
 
   it('does not render global navigation on the Card screen', async () => {

@@ -406,7 +406,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [isNavigating, setIsNavigating] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
-  const [isImproveUnlockToastVisible, setIsImproveUnlockToastVisible] = useState(false);
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -448,7 +447,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
   const showFirstRunHelper =
     route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
-  const isImprovementUnlocked = deckProgress.answeredTotal > 0;
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -462,7 +460,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const hasConsumedFirstRunEntry = useRef(false);
   const menuOverlayFrameRef = useRef<View | null>(null);
   const menuPanelRef = useRef<View | null>(null);
-  const improveUnlockToastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
   const isNavigatingRef = useRef(false);
   const deckSummaryByIdRef = useRef(deckSummaryById);
@@ -499,14 +496,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
-
-  useEffect(() => {
-    return () => {
-      if (improveUnlockToastTimeoutRef.current) {
-        clearTimeout(improveUnlockToastTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -1237,30 +1226,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     await setLocale(nextLocale);
   }, [closeMenu, locale, setLocale]);
 
-  const handleOpenImprovementCollection = useCallback(() => {
-    if (!isImprovementUnlocked) {
-      setIsImproveUnlockToastVisible(true);
-
-      if (improveUnlockToastTimeoutRef.current) {
-        clearTimeout(improveUnlockToastTimeoutRef.current);
-      }
-
-      improveUnlockToastTimeoutRef.current = setTimeout(() => {
-        improveUnlockToastTimeoutRef.current = null;
-        setIsImproveUnlockToastVisible(false);
-      }, 2600);
-
-      return;
-    }
-
-    if (improveUnlockToastTimeoutRef.current) {
-      clearTimeout(improveUnlockToastTimeoutRef.current);
-      improveUnlockToastTimeoutRef.current = null;
-    }
-
-    setIsImproveUnlockToastVisible(false);
-    navigation.navigate('ImprovementCollection');
-  }, [isImprovementUnlocked, navigation]);
+  const handleOpenEntryRitual = useCallback(() => {
+    navigation.navigate('EntryRitual');
+  }, [navigation]);
 
   if (isLoading) {
     return <View style={styles.screen} />;
@@ -1614,18 +1582,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       </ScrollView>
       {!showCardAnimationDebug ? (
         <View
-          pointerEvents="none"
-          style={[styles.improveToastOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET + 76 }]}
-        >
-          {isImproveUnlockToastVisible ? (
-            <View style={styles.improveToast} testID="home-improvement-blocked-toast">
-              <Text style={styles.improveToastText}>{t('improvement.unlockToast')}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-      {!showCardAnimationDebug ? (
-        <View
           pointerEvents="box-none"
           style={globalNavigationOverlayStyle}
           testID="global-navigation-overlay"
@@ -1633,7 +1589,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           <GlobalNavigation
             activeRoute="Home"
             onPressDeckCatalog={undefined}
-            onPressImprove={handleOpenImprovementCollection}
+            onPressEntryRitual={handleOpenEntryRitual}
           />
         </View>
       ) : null}

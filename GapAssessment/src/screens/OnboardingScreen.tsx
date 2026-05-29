@@ -561,11 +561,22 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                       <View style={styles.points}>
                         {stepIndex === 1 ? (
                           <View style={styles.pointPairRow}>
-                            {step.points.slice(0, 2).map((point) => (
-                              <View key={point} style={styles.pointPairCard}>
+                            {step.points.slice(0, 2).map((point, index) => (
+                              <View
+                                key={point}
+                                style={[
+                                  styles.pointPairCard,
+                                  index === 0 ? styles.pointPairCardNeedsWork : styles.pointPairCardConfirm,
+                                ]}
+                              >
                                 <Text style={styles.pointText}>
-                                  <Text style={styles.pointTextLabel}>{point.split(':')[0]}</Text>
-                                  {`: ${point.split(':').slice(1).join(':').trim()}`}
+                                  <Text style={styles.pointTextLabel}>{point.split('\n')[0]}</Text>
+                                  {point.includes('\n') ? (
+                                    <>
+                                      {'\n'}
+                                      {point.split('\n').slice(1).join('\n').trim()}
+                                    </>
+                                  ) : null}
                                 </Text>
                               </View>
                             ))}
@@ -809,8 +820,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.lg,
     borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    backgroundColor: COLORS.paperBurn,
+  },
+  pointPairCardNeedsWork: {
+    backgroundColor: COLORS.warningSurface,
+    borderColor: COLORS.warningFill,
+  },
+  pointPairCardConfirm: {
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
   },
   pointRow: {
     flexDirection: 'row',
