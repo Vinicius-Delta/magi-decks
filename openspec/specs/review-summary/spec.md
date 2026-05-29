@@ -48,6 +48,24 @@ The system SHALL render each expanded flagged review card with a single `dica` p
 - **THEN** the `Como fazer` section remains visible with its ordered steps
 - **AND** existing flagged-item ordering and expansion behavior remain unchanged
 
+### Requirement: Flagged review items use a flat checklist accordion
+The system SHALL render flagged review items as a flat checklist where each row collapses to a compact index and title summary. The system SHALL expand at most one flagged item at a time inline within the same row container. Tapping the active row SHALL collapse it. Tapping another row SHALL collapse the previous row and expand the selected row.
+
+#### Scenario: User scans flagged items on review
+- **WHEN** the user opens `ReviewScreen` with one or more flagged items
+- **THEN** flagged items render as a flat vertical checklist without paper-stack depth
+- **AND** collapsed rows show a compact index and title preview
+
+#### Scenario: User expands a different flagged item
+- **WHEN** the user expands one flagged item and then taps another flagged item
+- **THEN** only the newly selected item remains expanded
+- **AND** the previously expanded item returns to its collapsed checklist row
+
+#### Scenario: User collapses the active flagged item
+- **WHEN** the user taps the currently expanded flagged item
+- **THEN** the item collapses back to its compact checklist row
+- **AND** no other flagged item expands automatically
+
 ### Requirement: All-approved review state uses a completed deck visual
 The system SHALL render a visually distinct all-approved state when a completed deck has zero flagged review items. The state SHALL use a closed completed-deck visual metaphor that communicates the diagnostic round is finished while preserving the review screen frame, navigation, retake behavior, locale support, and reduced-motion behavior.
 
