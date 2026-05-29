@@ -4,9 +4,10 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  ScrollView,
+  FlatList,
   Platform,
   useWindowDimensions,
+  type ListRenderItemInfo,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
@@ -184,6 +185,11 @@ const HOME_CARD_THEMES = {
   },
 } as const;
 
+function HomeOverflowDeckSeparator() {
+  return <View style={styles.overflowDeckSeparator} />;
+}
+ 
+ 
 const HOME_CARD_GRADIENT_RECIPES = {
   curriculo: {
     baseColors: [
@@ -430,6 +436,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     () => Object.fromEntries(deckProgress.deckSummaries.map((summary) => [summary.deck.id, summary])),
     [deckProgress.deckSummaries]
   );
+  const heroDeckSummaries = useMemo(
+    () => deckProgress.deckSummaries.slice(0, 3),
+    [deckProgress.deckSummaries]
+  );
+  const overflowDeckSummaries = useMemo(
+    () => deckProgress.deckSummaries.slice(3).map((summary, offset) => ({
+      summary,
+      absoluteIndex: offset + 3,
+    })),
+    [deckProgress.deckSummaries]
+  );
   const showFirstRunHelper =
     route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
   const screenOpacity = useSharedValue(1);
@@ -625,6 +642,22 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     setIsNavigating(false);
   }, []);
 
+  const getHeroPressState = (index: number) => {
+    if (index === 0) {
+      return { scale: card1PressScale, opacity: card1PressOpacity };
+    }
+
+    if (index === 1) {
+      return { scale: card2PressScale, opacity: card2PressOpacity };
+    }
+
+    if (index === 2) {
+      return { scale: card3PressScale, opacity: card3PressOpacity };
+    }
+
+    return null;
+  };
+
   const handleDeckPress = useCallback(
     async (deckId: string, index: number) => {
       try {
@@ -639,10 +672,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       } catch (error) {
         console.error('Failed to handle deck press:', error);
         setLoadError(t('home.error.openDeck'));
-        const scale = index === 0 ? card1PressScale : index === 1 ? card2PressScale : card3PressScale;
-        const opacity = index === 0 ? card1PressOpacity : index === 1 ? card2PressOpacity : card3PressOpacity;
-        scale.value = withSpring(1, { stiffness: 300, damping: 28 });
-        opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
+        const pressState = getHeroPressState(index);
+
+        if (pressState) {
+          pressState.scale.value = withSpring(1, { stiffness: 300, damping: 28 });
+          pressState.opacity.value = withTiming(1, { duration: 220, easing: BREATH_EASE });
+        }
+
         resetNavigatingState();
       }
     },
@@ -669,16 +705,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         return;
       }
 
-      const scale = index === 0 ? card1PressScale : index === 1 ? card2PressScale : card3PressScale;
-      const opacity = index === 0 ? card1PressOpacity : index === 1 ? card2PressOpacity : card3PressOpacity;
+      const pressState = getHeroPressState(index);
 
-      if (isReducedMotion) {
+      if (isReducedMotion || !pressState) {
         handleDeckPress(deckId, index);
         return;
       }
 
-      scale.value = withTiming(0.972, { duration: 180, easing: BREATH_EASE });
-      opacity.value = withTiming(
+      pressState.scale.value = withTiming(0.972, { duration: 180, easing: BREATH_EASE });
+      pressState.opacity.value = withTiming(
         0.88,
         { duration: 180, easing: BREATH_EASE },
         () => {
@@ -710,6 +745,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     () => [styles.menuPanel, menuPanelShiftX !== 0 ? { transform: [{ translateX: menuPanelShiftX }] } : null],
     [menuPanelShiftX]
   );
+  const handleOverflowDeckPress = useCallback((deckId: string, absoluteIndex: number) => {
+    startDeckPress(deckId, absoluteIndex);
+  }, [startDeckPress]);
   const homeCardSwipeThreshold = getHomeCardSwipeThreshold(windowWidth);
   const card1SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card1DragX,
@@ -1215,6 +1253,335 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     navigation.navigate('EntryRitual');
   }, [navigation]);
 
+  const menuTrigger = (
+    <Pressable
+      onPress={toggleMenu}
+      style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
+      accessibilityRole="button"
+      accessibilityLabel={isMenuOpen ? t('home.menu.close') : t('home.menu.open')}
+      accessibilityState={{ expanded: isMenuOpen }}
+      hitSlop={10}
+      testID="home-menu-trigger"
+    >
+      <View style={styles.menuDotsRow} accessible={false}>
+        <View style={styles.menuDot} />
+        <View style={styles.menuDot} />
+        <View style={styles.menuDot} />
+      </View>
+    </Pressable>
+  );
+
+  const renderOverflowDeckItem = useCallback(
+    ({ item, index }: ListRenderItemInfo<(typeof overflowDeckSummaries)[number]>) => {
+      const { summary, absoluteIndex } = item;
+      const { deck, answered, total, completed } = summary;
+      const cardTheme =
+        HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+      const actionLabel = completed
+        ? t('home.card.review')
+        : answered === 0
+          ? t('home.card.start')
+          : t('home.card.continue');
+      const cardSubtitle = t('home.card.subtitle.' + deck.id);
+
+      return (
+        <Animated.View style={deckListTransitionStyle}>
+          <Pressable
+            testID={`home-card-${deck.id}`}
+            style={({ pressed }) => [
+              styles.overflowDeckCard,
+              index === 0 && styles.overflowDeckCardFirst,
+              {
+                backgroundColor: completed ? cardTheme.surfaceMuted : cardTheme.surface,
+                borderColor: cardTheme.border,
+              },
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={() => handleOverflowDeckPress(deck.id, absoluteIndex)}
+            disabled={isNavigating}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={`${actionLabel} deck ${deck.title}`}
+            accessibilityHint={completed
+              ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
+              : `${answered} de ${total} itens checados neste deck.`}
+          >
+            <View style={styles.overflowDeckMetaRow}>
+              <View
+                style={[
+                  styles.deckCountPill,
+                  styles.overflowDeckCountPill,
+                  {
+                    backgroundColor: withAlpha(cardTheme.surface, 0.12),
+                    borderColor: withAlpha(cardTheme.accent, 0.18),
+                  },
+                ]}
+              >
+                <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
+                  {`${answered}/${total}`}
+                </Text>
+              </View>
+              <Text style={[styles.overflowDeckAction, { color: cardTheme.accent }]}>{actionLabel}</Text>
+            </View>
+            <Text style={styles.overflowDeckTitle}>{deck.title}</Text>
+            <Text style={styles.overflowDeckSubtitle}>{cardSubtitle}</Text>
+          </Pressable>
+        </Animated.View>
+      );
+    },
+    [deckListTransitionStyle, handleOverflowDeckPress, isNavigating, t]
+  );
+
+  const homeListHeader = (
+    <>
+      {!showCardAnimationDebug ? (
+        <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
+          <View style={styles.headerTopRow}>
+            <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
+            <Animated.View style={[styles.menuWrap, isMenuOpen && styles.menuWrapOpen, menuTransitionStyle]}>
+              {isMenuOpen ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
+            </Animated.View>
+          </View>
+          <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
+          <View style={styles.headerProgressRail} accessible={false}>
+            {deckProgress.deckSummaries.map((item, index) => {
+              const deckTheme =
+                HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+              const isCompleted = item.completed;
+              const isInProgress = index === deckProgress.inProgressIndex;
+              const segmentToneStyle = isCompleted
+                ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
+                : isInProgress
+                  ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
+                  : styles.headerProgressSegmentIdle;
+
+              return (
+              <View
+                key={item.deck.id}
+                style={[
+                  styles.headerProgressSegment,
+                  segmentToneStyle,
+                  index === 0 && styles.headerProgressSegmentFirst,
+                  index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
+                ]}
+              />
+              );
+            })}
+          </View>
+        </Animated.View>
+      ) : null}
+
+      <Animated.View style={[styles.deckList, WEB_APP_FOREGROUND_FRAME, deckListTransitionStyle]}>
+        {showFirstRunHelper ? (
+          <View style={styles.firstRunHelper} testID="home-first-run-helper">
+            <Text style={styles.firstRunHelperEyebrow}>{t('home.firstRun.eyebrow')}</Text>
+            <Text style={styles.firstRunHelperTitle}>{t('home.firstRun.title')}</Text>
+            <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
+          </View>
+        ) : null}
+        {heroDeckSummaries.map((summary, index) => {
+          const { deck, answered, total, completed } = summary;
+          const cardTheme =
+            HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+          const cardGradientRecipe =
+            HOME_CARD_GRADIENT_RECIPES[deck.id as keyof typeof HOME_CARD_GRADIENT_RECIPES] ?? HOME_CARD_GRADIENT_RECIPES.curriculo;
+          const cardSubtitle = t('home.card.subtitle.' + deck.id);
+          const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
+          const actionLabel = completed
+            ? t('home.card.review')
+            : answered === 0
+              ? t('home.card.start')
+              : t('home.card.continue');
+          const isDebugCard = showCardAnimationDebug;
+          const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
+          const cardGradientStyle =
+            index === 0 ? card1GradientStyle : index === 1 ? card2GradientStyle : card3GradientStyle;
+          const cardGlowStyle =
+            index === 0 ? card1GlowStyle : index === 1 ? card2GlowStyle : card3GlowStyle;
+          const cardSwipeFeedbackStyles =
+            index === 0
+              ? card1SwipeFeedbackStyles
+              : index === 1
+                ? card2SwipeFeedbackStyles
+                : card3SwipeFeedbackStyles;
+          const cardSwipeStage =
+            index === 0 ? card1SwipeStage : index === 1 ? card2SwipeStage : card3SwipeStage;
+          const debugCardGradientColors: [string, string, string] = isDebugCard
+            ? ([
+                withAlpha(cardTheme.accent, 0.64),
+                cardTheme.surface,
+                cardTheme.surface,
+              ] as const)
+            : completed
+              ? ([
+                  withAlpha(cardTheme.accent, 0.16),
+                  withAlpha(cardTheme.surfaceMuted, 0.08),
+                  withAlpha(cardTheme.surfaceMuted, 0.9),
+                ] as const)
+              : [...cardGradientRecipe.baseColors];
+          const cardSurfaceStyle = isDebugCard
+            ? {
+                backgroundColor: 'transparent',
+                borderColor: 'transparent',
+              }
+            : completed
+              ? {
+                  backgroundColor: cardTheme.surfaceMuted,
+                  borderColor: cardTheme.border,
+                }
+              : {
+                  backgroundColor: cardTheme.surface,
+                  borderColor: cardTheme.border,
+                };
+          const cardGesture = index === 0 ? card1Gesture : index === 1 ? card2Gesture : card3Gesture;
+
+          return (
+            <GestureDetector key={deck.id} gesture={cardGesture}>
+              <Animated.View
+                {...getSharedTransitionProps(`deckCard-${deck.id}`)}
+                testID={`home-card-wrap-${deck.id}`}
+                style={[styles.deckCardWrap, cardAnimStyle]}
+              >
+                <Pressable
+                  testID={`home-card-${deck.id}`}
+                  style={({ pressed }) => [
+                    styles.deckCard,
+                    WEB_STRETCH_CARD,
+                    cardSurfaceStyle,
+                    cardVariant.shell,
+                    showCardAnimationDebug && styles.deckCardDebug,
+                    pressed && styles.deckMainPressed,
+                  ]}
+                  onPress={() => startDeckPress(deck.id, index)}
+                  disabled={isNavigating}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${actionLabel} deck ${deck.title}`}
+                  accessibilityHint={completed
+                    ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
+                    : `${answered} de ${total} itens checados neste deck.`}
+                >
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      styles.deckCardGradient,
+                      cardGradientStyle,
+                      isDebugCard && styles.deckCardGradientDebug,
+                    ]}
+                  >
+                    <LinearGradient
+                      colors={debugCardGradientColors}
+                      start={cardGradientRecipe.baseStart}
+                      end={cardGradientRecipe.baseEnd}
+                      style={styles.deckGradientFill}
+                    />
+                  </Animated.View>
+                  {!isDebugCard ? (
+                    <Animated.View
+                      pointerEvents="none"
+                      style={[
+                        styles.deckCardGlow,
+                        cardGlowStyle,
+                      ]}
+                    >
+                      <LinearGradient
+                        colors={
+                          completed
+                            ? [
+                                withAlpha(cardTheme.accent, 0.12),
+                                withAlpha(cardTheme.accent, 0.04),
+                                'transparent',
+                              ]
+                            : [...cardGradientRecipe.glowColors]
+                        }
+                        start={cardGradientRecipe.glowStart}
+                        end={cardGradientRecipe.glowEnd}
+                        style={styles.deckGradientFill}
+                      />
+                    </Animated.View>
+                  ) : null}
+                  {!isDebugCard ? (
+                    <View style={[styles.deckMain, cardVariant.main]}>
+                      <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
+                        {String(index + 1).padStart(2, '0')}
+                      </Text>
+                      {index === 0 && showFirstRunHelper ? (
+                        <View
+                          style={[
+                            styles.deckFirstRunBadge,
+                            {
+                              borderColor: withAlpha(cardTheme.accent, 0.16),
+                              backgroundColor: withAlpha(cardTheme.accent, 0.08),
+                            },
+                          ]}
+                        >
+                          <Text style={[styles.deckFirstRunBadgeText, { color: cardTheme.accent }]}>
+                            {t('home.card.badge.startHere')}
+                          </Text>
+                        </View>
+                      ) : null}
+                      <View style={styles.deckTopRow}>
+                        <View
+                          style={[
+                            styles.deckCountPill,
+                            {
+                              backgroundColor: withAlpha(cardTheme.surface, 0.12),
+                            },
+                            { borderColor: withAlpha(cardTheme.accent, 0.18) },
+                          ]}
+                        >
+                          <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
+                            {`${answered}/${total}`}
+                          </Text>
+                        </View>
+                        <View style={styles.deckTopRight}>
+                          <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
+                            <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                          </Animated.View>
+                        </View>
+                      </View>
+
+                      <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
+                        <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
+                        <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
+                      </View>
+                    </View>
+                  ) : null}
+                </Pressable>
+                <Animated.View
+                  testID={`home-swipe-hint-${deck.id}`}
+                  pointerEvents="none"
+                  style={styles.deckSwipeHintWrap}
+                >
+                  <Animated.View style={[styles.deckSwipeHintPill, cardSwipeFeedbackStyles.hintStyle]}>
+                    <Animated.View style={styles.deckSwipeHintStack}>
+                      <Animated.View
+                        testID={`home-swipe-hint-label-idle-${deck.id}`}
+                        style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.idleLabelStyle]}
+                      >
+                        <Text numberOfLines={1} style={styles.deckSwipeHintText}>
+                          {t('home.card.swipe.idle')}
+                        </Text>
+                      </Animated.View>
+                      <Animated.View
+                        testID={`home-swipe-hint-label-armed-${deck.id}`}
+                        style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.armedLabelStyle]}
+                      >
+                        <Text numberOfLines={1} style={styles.deckSwipeHintText}>
+                          {t('home.card.swipe.armed')}
+                        </Text>
+                      </Animated.View>
+                    </Animated.View>
+                  </Animated.View>
+                </Animated.View>
+              </Animated.View>
+            </GestureDetector>
+          );
+        })}
+      </Animated.View>
+    </>
+  );
+
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1236,24 +1603,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       </View>
     );
   }
-
-  const menuTrigger = (
-    <Pressable
-      onPress={toggleMenu}
-      style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
-      accessibilityRole="button"
-      accessibilityLabel={isMenuOpen ? t('home.menu.close') : t('home.menu.open')}
-      accessibilityState={{ expanded: isMenuOpen }}
-      hitSlop={10}
-      testID="home-menu-trigger"
-    >
-      <View style={styles.menuDotsRow} accessible={false}>
-        <View style={styles.menuDot} />
-        <View style={styles.menuDot} />
-        <View style={styles.menuDot} />
-      </View>
-    </Pressable>
-  );
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
@@ -1295,260 +1644,19 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           </View>
         </View>
       ) : null}
-      <ScrollView
+      <FlatList
+        data={overflowDeckSummaries}
+        renderItem={renderOverflowDeckItem}
+        keyExtractor={(item) => item.summary.deck.id}
+        ListHeaderComponent={homeListHeader}
+        ItemSeparatorComponent={overflowDeckSummaries.length > 1 ? HomeOverflowDeckSeparator : undefined}
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
         onScroll={handleGlobalNavigationScroll}
         scrollEventThrottle={16}
         testID="home-scroll-view"
-      >
-        {!showCardAnimationDebug ? (
-          <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
-            <View style={styles.headerTopRow}>
-              <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
-              <Animated.View style={[styles.menuWrap, isMenuOpen && styles.menuWrapOpen, menuTransitionStyle]}>
-                {isMenuOpen ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
-              </Animated.View>
-            </View>
-            <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
-            <View style={styles.headerProgressRail} accessible={false}>
-              {deckProgress.deckSummaries.map((item, index) => {
-                const deckTheme =
-                  HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-                const isCompleted = item.completed;
-                const isInProgress = index === deckProgress.inProgressIndex;
-                const segmentToneStyle = isCompleted
-                  ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-                  : isInProgress
-                    ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
-                    : styles.headerProgressSegmentIdle;
-
-                return (
-                <View
-                  key={item.deck.id}
-                  style={[
-                    styles.headerProgressSegment,
-                    segmentToneStyle,
-                    index === 0 && styles.headerProgressSegmentFirst,
-                    index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
-                  ]}
-                />
-                );
-              })}
-            </View>
-          </Animated.View>
-        ) : null}
-
-        <Animated.View style={[styles.deckList, WEB_APP_FOREGROUND_FRAME, deckListTransitionStyle]}>
-          {showFirstRunHelper ? (
-            <View style={styles.firstRunHelper} testID="home-first-run-helper">
-              <Text style={styles.firstRunHelperEyebrow}>{t('home.firstRun.eyebrow')}</Text>
-              <Text style={styles.firstRunHelperTitle}>{t('home.firstRun.title')}</Text>
-              <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
-            </View>
-          ) : null}
-          {deckProgress.deckSummaries.map((summary, index) => {
-            const { deck, answered, total, completed } = summary;
-            const cardTheme =
-              HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-            const cardGradientRecipe =
-              HOME_CARD_GRADIENT_RECIPES[deck.id as keyof typeof HOME_CARD_GRADIENT_RECIPES] ?? HOME_CARD_GRADIENT_RECIPES.curriculo;
-            const cardSubtitle = t('home.card.subtitle.' + deck.id);
-            const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
-            const actionLabel = completed
-              ? t('home.card.review')
-              : answered === 0
-                ? t('home.card.start')
-                : t('home.card.continue');
-            const isDebugCard = showCardAnimationDebug;
-            const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
-            const cardGradientStyle =
-              index === 0 ? card1GradientStyle : index === 1 ? card2GradientStyle : card3GradientStyle;
-            const cardGlowStyle =
-              index === 0 ? card1GlowStyle : index === 1 ? card2GlowStyle : card3GlowStyle;
-            const cardSwipeFeedbackStyles =
-              index === 0
-                ? card1SwipeFeedbackStyles
-                : index === 1
-                  ? card2SwipeFeedbackStyles
-                  : card3SwipeFeedbackStyles;
-            const cardSwipeStage =
-              index === 0 ? card1SwipeStage : index === 1 ? card2SwipeStage : card3SwipeStage;
-            const debugCardGradientColors: [string, string, string] = isDebugCard
-              ? ([
-                  withAlpha(cardTheme.accent, 0.64),
-                  cardTheme.surface,
-                  cardTheme.surface,
-                ] as const)
-              : completed
-                ? ([
-                    withAlpha(cardTheme.accent, 0.16),
-                    withAlpha(cardTheme.surfaceMuted, 0.08),
-                    withAlpha(cardTheme.surfaceMuted, 0.9),
-                  ] as const)
-                : [...cardGradientRecipe.baseColors];
-            const cardSurfaceStyle = isDebugCard
-              ? {
-                  backgroundColor: 'transparent',
-                  borderColor: 'transparent',
-                }
-              : completed
-                ? {
-                    backgroundColor: cardTheme.surfaceMuted,
-                    borderColor: cardTheme.border,
-                  }
-                : {
-                    backgroundColor: cardTheme.surface,
-                    borderColor: cardTheme.border,
-                  };
-            const cardGesture = index === 0 ? card1Gesture : index === 1 ? card2Gesture : card3Gesture;
-
-            return (
-              <GestureDetector key={deck.id} gesture={cardGesture}>
-                <Animated.View
-                  {...getSharedTransitionProps(`deckCard-${deck.id}`)}
-                  testID={`home-card-wrap-${deck.id}`}
-                  style={[styles.deckCardWrap, cardAnimStyle]}
-                >
-                  <Pressable
-                    testID={`home-card-${deck.id}`}
-                    style={({ pressed }) => [
-                      styles.deckCard,
-                      WEB_STRETCH_CARD,
-                      cardSurfaceStyle,
-                      cardVariant.shell,
-                      showCardAnimationDebug && styles.deckCardDebug,
-                      pressed && styles.deckMainPressed,
-                    ]}
-                    onPress={() => startDeckPress(deck.id, index)}
-                    disabled={isNavigating}
-                    hitSlop={12}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${actionLabel} deck ${deck.title}`}
-                    accessibilityHint={completed
-                      ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
-                      : `${answered} de ${total} itens checados neste deck.`}
-                  >
-                    <Animated.View
-                      pointerEvents="none"
-                      style={[
-                        styles.deckCardGradient,
-                        cardGradientStyle,
-                        isDebugCard && styles.deckCardGradientDebug,
-                      ]}
-                    >
-                      <LinearGradient
-                        colors={debugCardGradientColors}
-                        start={cardGradientRecipe.baseStart}
-                        end={cardGradientRecipe.baseEnd}
-                        style={styles.deckGradientFill}
-                      />
-                    </Animated.View>
-                    {!isDebugCard ? (
-                      <Animated.View
-                        pointerEvents="none"
-                        style={[
-                          styles.deckCardGlow,
-                          cardGlowStyle,
-                        ]}
-                      >
-                        <LinearGradient
-                          colors={
-                            completed
-                              ? [
-                                  withAlpha(cardTheme.accent, 0.12),
-                                  withAlpha(cardTheme.accent, 0.04),
-                                  'transparent',
-                                ]
-                              : [...cardGradientRecipe.glowColors]
-                          }
-                          start={cardGradientRecipe.glowStart}
-                          end={cardGradientRecipe.glowEnd}
-                          style={styles.deckGradientFill}
-                        />
-                      </Animated.View>
-                    ) : null}
-                    {!isDebugCard ? (
-                      <View style={[styles.deckMain, cardVariant.main]}>
-                        <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
-                          {String(index + 1).padStart(2, '0')}
-                        </Text>
-                        {index === 0 && showFirstRunHelper ? (
-                          <View
-                            style={[
-                              styles.deckFirstRunBadge,
-                              {
-                                borderColor: withAlpha(cardTheme.accent, 0.16),
-                                backgroundColor: withAlpha(cardTheme.accent, 0.08),
-                              },
-                            ]}
-                          >
-                            <Text style={[styles.deckFirstRunBadgeText, { color: cardTheme.accent }]}>
-                              {t('home.card.badge.startHere')}
-                            </Text>
-                          </View>
-                        ) : null}
-                        <View style={styles.deckTopRow}>
-                          <View
-                            style={[
-                              styles.deckCountPill,
-                              {
-                                backgroundColor: withAlpha(cardTheme.surface, 0.12),
-                              },
-                              { borderColor: withAlpha(cardTheme.accent, 0.18) },
-                            ]}
-                          >
-                            <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
-                              {`${answered}/${total}`}
-                            </Text>
-                          </View>
-                          <View style={styles.deckTopRight}>
-                            <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
-                              <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
-                            </Animated.View>
-                          </View>
-                        </View>
-
-                        <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
-                          <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
-                          <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
-                        </View>
-                    </View>
-                  ) : null}
-                  </Pressable>
-                  <Animated.View
-                    testID={`home-swipe-hint-${deck.id}`}
-                    pointerEvents="none"
-                    style={styles.deckSwipeHintWrap}
-                  >
-                    <Animated.View style={[styles.deckSwipeHintPill, cardSwipeFeedbackStyles.hintStyle]}>
-                      <Animated.View style={styles.deckSwipeHintStack}>
-                        <Animated.View
-                          testID={`home-swipe-hint-label-idle-${deck.id}`}
-                          style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.idleLabelStyle]}
-                        >
-                          <Text numberOfLines={1} style={styles.deckSwipeHintText}>
-                            {t('home.card.swipe.idle')}
-                          </Text>
-                        </Animated.View>
-                        <Animated.View
-                          testID={`home-swipe-hint-label-armed-${deck.id}`}
-                          style={[styles.deckSwipeHintLabelLayer, cardSwipeFeedbackStyles.armedLabelStyle]}
-                        >
-                          <Text numberOfLines={1} style={styles.deckSwipeHintText}>
-                            {t('home.card.swipe.armed')}
-                          </Text>
-                        </Animated.View>
-                      </Animated.View>
-                    </Animated.View>
-                  </Animated.View>
-                </Animated.View>
-              </GestureDetector>
-            );
-          })}
-        </Animated.View>
-      </ScrollView>
+      />
       {!showCardAnimationDebug ? (
         <GlobalNavigationOverlay
           activeRoute="Home"
@@ -1808,6 +1916,57 @@ const styles = StyleSheet.create({
   },
   deckList: {
     gap: SPACING.lg,
+  },
+  overflowDeckCard: {
+    borderRadius: RADII.softCard,
+    borderWidth: 1,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.lg,
+    gap: SPACING.sm,
+    shadowColor: COLORS.ink,
+    shadowOpacity: 0.03,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 1,
+  },
+  overflowDeckCardFirst: {
+    marginTop: SPACING.lg,
+  },
+  overflowDeckMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+  },
+  overflowDeckCountPill: {
+    minHeight: 28,
+  },
+  overflowDeckAction: {
+    fontSize: TYPE_SCALE.label,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  overflowDeckTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.4,
+    color: COLORS.ink,
+  },
+  overflowDeckSubtitle: {
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 22,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    color: COLORS.textSecondary,
+  },
+  overflowDeckSeparator: {
+    height: SPACING.md,
   },
   firstRunHelper: {
     borderRadius: RADII.softCard,

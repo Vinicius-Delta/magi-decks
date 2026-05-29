@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -67,22 +67,37 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
   const handlePress = useCallback(() => onPress(item.cardId), [item.cardId, onPress]);
-  const deckTheme = CARD_DECK_THEMES[item.deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
-  const deckTintStyle = {
-    backgroundColor: withAlpha(COLORS.surface, 0.96),
-    borderColor: withAlpha(deckTheme.border, 0.34),
-  };
-  const priorityMetaTintStyle = {
-    backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.22),
-    borderColor: withAlpha(deckTheme.border, 0.34),
-  };
-  const stepBadgeTintStyle = {
-    backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.3),
-    borderColor: withAlpha(deckTheme.border, 0.34),
-  };
-  const itemIndexTintStyle = {
-    color: withAlpha(deckTheme.border, 0.86),
-  };
+  const deckTheme = useMemo(
+    () => CARD_DECK_THEMES[item.deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo,
+    [item.deckId]
+  );
+  const deckTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(COLORS.surface, 0.96),
+      borderColor: withAlpha(deckTheme.border, 0.34),
+    }),
+    [deckTheme.border]
+  );
+  const priorityMetaTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.22),
+      borderColor: withAlpha(deckTheme.border, 0.34),
+    }),
+    [deckTheme.border, deckTheme.surfaceMuted]
+  );
+  const stepBadgeTintStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.3),
+      borderColor: withAlpha(deckTheme.border, 0.34),
+    }),
+    [deckTheme.border, deckTheme.surfaceMuted]
+  );
+  const itemIndexTintStyle = useMemo(
+    () => ({
+      color: withAlpha(deckTheme.border, 0.86),
+    }),
+    [deckTheme.border]
+  );
 
   useEffect(() => {
     if (isReducedMotion) {
@@ -136,19 +151,22 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
     opacity: interpolate(expandProgress.value, [0, 0.15, 1], [0, 0.6, 1], Extrapolation.CLAMP),
   }));
 
+  const reviewItemShellStyle = useMemo(
+    () => [
+      styles.reviewItemShell,
+      isFeatured ? styles.reviewItemShellFeatured : null,
+      isFeatured && isFeaturedBelowPrevious ? styles.reviewItemFeaturedStacked : null,
+      !isFeatured && stackDepth === 1 ? styles.reviewItemShellSecond : null,
+      !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
+      !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
+      !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
+      shellStyle,
+    ],
+    [hasExpandedCardAbove, isFeatured, isFeaturedBelowPrevious, shellStyle, stackDepth]
+  );
+
   return (
-    <Animated.View
-      style={[
-        styles.reviewItemShell,
-        isFeatured ? styles.reviewItemShellFeatured : null,
-        isFeatured && isFeaturedBelowPrevious ? styles.reviewItemFeaturedStacked : null,
-        !isFeatured && stackDepth === 1 ? styles.reviewItemShellSecond : null,
-        !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
-        !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
-        !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
-        shellStyle,
-      ]}
-    >
+    <Animated.View style={reviewItemShellStyle}>
       <Pressable
         style={({ pressed }) => [
           styles.reviewItem,

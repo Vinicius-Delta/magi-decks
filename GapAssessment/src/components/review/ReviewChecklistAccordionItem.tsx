@@ -79,6 +79,9 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   const detailsTestID = `${testIDPrefix}-details-${card.id}`;
   const isTransitioning = isBodyMounted || isExpanded;
   const revealPx = REVIEW_EXPAND_REVEAL_PX;
+  const handlePress = useCallback(() => {
+    onPress(card.id);
+  }, [card.id, onPress]);
 
   const handleContentLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -168,7 +171,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
 
   return (
     <Pressable
-      onPress={() => onPress(card.id)}
+      onPress={handlePress}
       style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
       hitSlop={12}
       accessibilityRole="button"

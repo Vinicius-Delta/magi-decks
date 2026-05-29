@@ -31,7 +31,7 @@ type DestinationButtonProps = {
   testID: string;
 };
 
-function DestinationButton({ active, label, onPress, testID }: DestinationButtonProps) {
+const DestinationButton = React.memo(function DestinationButton({ active, label, onPress, testID }: DestinationButtonProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -48,7 +48,7 @@ function DestinationButton({ active, label, onPress, testID }: DestinationButton
       <Text style={[styles.destinationLabel, active && styles.destinationLabelActive]}>{label}</Text>
     </Pressable>
   );
-}
+});
 
 export function useGlobalNavigationVisibility() {
   const [isVisible, setIsVisible] = useState(true);

@@ -221,12 +221,20 @@ describe('global navigation', () => {
     expectOverlayVisible(getByTestId);
 
     fireEvent.scroll(getByTestId('home-scroll-view'), {
-      nativeEvent: { contentOffset: { y: 64 } },
+      nativeEvent: {
+        contentOffset: { y: 64 },
+        contentSize: { height: 1200, width: 360 },
+        layoutMeasurement: { height: 640, width: 360 },
+      },
     });
     await waitFor(() => expectOverlayHidden(getByTestId));
 
     fireEvent.scroll(getByTestId('home-scroll-view'), {
-      nativeEvent: { contentOffset: { y: 8 } },
+      nativeEvent: {
+        contentOffset: { y: 8 },
+        contentSize: { height: 1200, width: 360 },
+        layoutMeasurement: { height: 640, width: 360 },
+      },
     });
     await waitFor(() => expectOverlayVisible(getByTestId));
   });

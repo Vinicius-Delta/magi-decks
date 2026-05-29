@@ -5,8 +5,10 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
+  FlatList,
   BackHandler,
   Platform,
+  type ListRenderItemInfo,
 } from 'react-native';
 import { useRef } from 'react';
 import Animated, {
@@ -134,6 +136,10 @@ function CompletedDeckPanel() {
       </View>
     </View>
   );
+}
+
+function ReviewListSeparator() {
+  return <View style={styles.listSeparator} />;
 }
 
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
@@ -507,6 +513,75 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
+  const keyExtractor = useCallback((card: FlaggedCard) => card.id, []);
+
+  const renderFlaggedItem = useCallback(
+    ({ item, index }: ListRenderItemInfo<FlaggedCard>) => (
+      <StaggerItem
+        index={index}
+        isReducedMotion={prefersReducedMotion}
+      >
+        <ReviewChecklistAccordionItem
+          card={item}
+          itemNumber={index + 1}
+          isExpanded={expandedId === item.id}
+          isReducedMotion={prefersReducedMotion}
+          tintStyles={reviewAccordionTintStyles}
+          onPress={handleExpandCard}
+        />
+      </StaggerItem>
+    ),
+    [expandedId, handleExpandCard, prefersReducedMotion, reviewAccordionTintStyles]
+  );
+
+  const reviewHeader = (
+    <View style={styles.headerContainer}>
+      <View style={styles.headerTopRow}>
+        <Pressable
+          onPress={handleBackToHome}
+          style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={t('review.back.a11y')}
+          testID="review-back-action"
+        >
+          <Svg
+            accessible={false}
+            width={16}
+            height={16}
+            viewBox="0 0 16 16"
+            style={styles.headerMenuChevron}
+          >
+            <Path
+              d="M10.5 3.5 6 8l4.5 4.5"
+              fill="none"
+              stroke={COLORS.ink}
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </Pressable>
+        <View style={styles.headerTitleBlock}>
+          <Text style={styles.deckTitleText}>{t('review.screenTitle')}</Text>
+        </View>
+      </View>
+
+      <Animated.View style={[styles.headerBody, titleStyle]}>
+        <Text style={styles.headerTitle} testID="review-summary-title">
+          {flaggedCards.length === 0
+            ? t('review.header.empty')
+            : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })}
+        </Text>
+        {flaggedCards.length === 0 ? (
+          <Text style={styles.headerSupportText}>
+            {t('review.empty.subtitle', { count: totalCards })}
+          </Text>
+        ) : null}
+      </Animated.View>
+    </View>
+  );
+
   if (isLoading) {
     return <View style={styles.container} />;
   }
@@ -549,83 +624,27 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         screenFrameStyle,
       ]}
     >
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[styles.content, scrollContentBottomPadding]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.headerContainer}>
-          <View style={styles.headerTopRow}>
-            <Pressable
-              onPress={handleBackToHome}
-              style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel={t('review.back.a11y')}
-              testID="review-back-action"
-            >
-              <Svg
-                accessible={false}
-                width={16}
-                height={16}
-                viewBox="0 0 16 16"
-                style={styles.headerMenuChevron}
-              >
-                <Path
-                  d="M10.5 3.5 6 8l4.5 4.5"
-                  fill="none"
-                  stroke={COLORS.ink}
-                  strokeWidth={1.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </Pressable>
-            <View style={styles.headerTitleBlock}>
-              <Text style={styles.deckTitleText}>{t('review.screenTitle')}</Text>
-            </View>
-          </View>
-
-          <Animated.View style={[styles.headerBody, titleStyle]}>
-            <Text style={styles.headerTitle} testID="review-summary-title">
-              {flaggedCards.length === 0
-                ? t('review.header.empty')
-                : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })}
-            </Text>
-            {flaggedCards.length === 0 ? (
-              <Text style={styles.headerSupportText}>
-                {t('review.empty.subtitle', { count: totalCards })}
-              </Text>
-            ) : null}
-          </Animated.View>
-        </View>
-
-        {flaggedCards.length === 0 ? (
+      {flaggedCards.length === 0 ? (
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[styles.content, scrollContentBottomPadding]}
+          showsVerticalScrollIndicator={false}
+        >
+          {reviewHeader}
           <CompletedDeckPanel />
-        ) : null}
-
-        {flaggedCards.length > 0 && isFlaggedListVisible ? (
-          <View style={styles.list}>
-            {flaggedCards.map((card, index) => (
-              <StaggerItem
-                key={card.id}
-                index={index}
-                isReducedMotion={prefersReducedMotion}
-              >
-                <ReviewChecklistAccordionItem
-                  card={card}
-                  itemNumber={index + 1}
-                  isExpanded={expandedId === card.id}
-                  isReducedMotion={prefersReducedMotion}
-                  tintStyles={reviewAccordionTintStyles}
-                  onPress={handleExpandCard}
-                />
-              </StaggerItem>
-            ))}
-          </View>
-        ) : null}
-
-      </ScrollView>
+        </ScrollView>
+      ) : (
+        <FlatList
+          data={isFlaggedListVisible ? flaggedCards : []}
+          keyExtractor={keyExtractor}
+          renderItem={renderFlaggedItem}
+          ListHeaderComponent={reviewHeader}
+          ItemSeparatorComponent={ReviewListSeparator}
+          style={styles.scrollView}
+          contentContainerStyle={[styles.content, scrollContentBottomPadding]}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
       {isRetakeVisible ? (
         <View style={[
           styles.retakeFooter,
@@ -1029,8 +1048,8 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },
-  list: {
-    gap: SPACING.sm,
+  listSeparator: {
+    height: SPACING.sm,
   },
   staggerItem: {
     position: 'relative',

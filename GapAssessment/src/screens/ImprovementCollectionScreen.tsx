@@ -197,6 +197,10 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     }
   }, [locale]);
 
+  const handleRetryLoad = useCallback(() => {
+    void reloadCollection();
+  }, [reloadCollection]);
+
   useFocusEffect(
     useCallback(() => {
       void reloadCollection();
@@ -219,6 +223,10 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     }
   }, [locale]);
 
+  const handleRevealPress = useCallback(() => {
+    void handleReveal();
+  }, [handleReveal]);
+
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
       return;
@@ -236,6 +244,10 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       setIsLoading(false);
     }
   }, [locale, selectedItem]);
+
+  const handleCompletePress = useCallback(() => {
+    void handleComplete();
+  }, [handleComplete]);
 
   return (
     <View style={styles.screen}>
@@ -260,9 +272,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
             <Text style={styles.stateBody}>{t('entryRitual.error.body')}</Text>
             <View style={styles.stateActions}>
               <Pressable
-                onPress={() => {
-                  void reloadCollection();
-                }}
+                onPress={handleRetryLoad}
                 style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
                 accessibilityRole="button"
                 accessibilityLabel={t('common.tryAgain')}
@@ -344,9 +354,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
               kicker={t('entryRitual.preReveal.kicker')}
               body={t('entryRitual.preReveal.body')}
               tapHint={t('entryRitual.preReveal.tapHint')}
-              onPress={() => {
-                void handleReveal();
-              }}
+              onPress={handleRevealPress}
             />
           </View>
         ) : null}
@@ -375,9 +383,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
                 <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
               </Pressable>
               <Pressable
-                onPress={() => {
-                  void handleComplete();
-                }}
+                onPress={handleCompletePress}
                 style={({ pressed }) => [
                   styles.ritualFocusButton,
                   styles.ritualFocusButtonCompleted,
