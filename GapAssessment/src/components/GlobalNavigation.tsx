@@ -1,15 +1,27 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useLocale } from '../i18n/LocaleContext';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlpha } from '../theme/tokens';
 
 export const GLOBAL_NAV_FLOATING_OFFSET = SPACING.lg;
 export const GLOBAL_NAV_SCROLL_CLEARANCE = 72;
+const GLOBAL_NAV_HIDE_DISTANCE = 88;
+const GLOBAL_NAV_SCROLL_DIRECTION_THRESHOLD = 12;
+const GLOBAL_NAV_SHOW_TOP_OFFSET = 24;
+const GLOBAL_NAV_SHOW_ANIMATION_DURATION_MS = 220;
+const GLOBAL_NAV_HIDE_ANIMATION_DURATION_MS = 280;
 
 type GlobalNavigationProps = {
   activeRoute: 'Home' | 'EntryRitual';
   onPressDeckCatalog?: () => void;
   onPressEntryRitual?: () => void;
+};
+
+type GlobalNavigationOverlayProps = GlobalNavigationProps & {
+  bottomInset: number;
+  visible: boolean;
 };
 
 type DestinationButtonProps = {
@@ -38,6 +50,44 @@ function DestinationButton({ active, label, onPress, testID }: DestinationButton
   );
 }
 
+export function useGlobalNavigationVisibility() {
+  const [isVisible, setIsVisible] = useState(true);
+  const isVisibleRef = useRef(true);
+  const lastOffsetYRef = useRef(0);
+
+  const setVisibleIfNeeded = useCallback((nextVisible: boolean) => {
+    if (isVisibleRef.current === nextVisible) {
+      return;
+    }
+
+    isVisibleRef.current = nextVisible;
+    setIsVisible(nextVisible);
+  }, []);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const nextOffsetY = Math.max(0, event.nativeEvent.contentOffset.y);
+    const deltaY = nextOffsetY - lastOffsetYRef.current;
+
+    if (nextOffsetY <= GLOBAL_NAV_SHOW_TOP_OFFSET) {
+      lastOffsetYRef.current = nextOffsetY;
+      setVisibleIfNeeded(true);
+      return;
+    }
+
+    if (Math.abs(deltaY) < GLOBAL_NAV_SCROLL_DIRECTION_THRESHOLD) {
+      return;
+    }
+
+    setVisibleIfNeeded(deltaY < 0);
+    lastOffsetYRef.current = nextOffsetY;
+  }, [setVisibleIfNeeded]);
+
+  return {
+    isVisible,
+    handleScroll,
+  };
+}
+
 export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntryRitual }: GlobalNavigationProps) {
   const { t } = useLocale();
 
@@ -59,7 +109,63 @@ export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntry
   );
 }
 
+export function GlobalNavigationOverlay({
+  activeRoute,
+  onPressDeckCatalog,
+  onPressEntryRitual,
+  bottomInset,
+  visible,
+}: GlobalNavigationOverlayProps) {
+  const isReducedMotion = useReducedMotionPreference() === true;
+  const visibilityProgress = useSharedValue(visible ? 1 : 0);
+
+  useEffect(() => {
+    visibilityProgress.value = withTiming(visible ? 1 : 0, {
+      duration: isReducedMotion
+        ? 0
+        : visible
+          ? GLOBAL_NAV_SHOW_ANIMATION_DURATION_MS
+          : GLOBAL_NAV_HIDE_ANIMATION_DURATION_MS,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [isReducedMotion, visibilityProgress, visible]);
+
+  const overlayAnimatedStyle = useAnimatedStyle(() => {
+    const visibilityValue = isReducedMotion ? (visible ? 1 : 0) : visibilityProgress.value;
+
+    return {
+      opacity: visibilityValue,
+      transform: [{ translateY: (1 - visibilityValue) * GLOBAL_NAV_HIDE_DISTANCE }],
+    };
+  });
+
+  return (
+    <Animated.View
+      pointerEvents={visible ? 'box-none' : 'none'}
+      style={[
+        styles.overlay,
+        { bottom: bottomInset + GLOBAL_NAV_FLOATING_OFFSET },
+        overlayAnimatedStyle,
+      ]}
+      testID="global-navigation-overlay"
+    >
+      <GlobalNavigation
+        activeRoute={activeRoute}
+        onPressDeckCatalog={onPressDeckCatalog}
+        onPressEntryRitual={onPressEntryRitual}
+      />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  overlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 20,
+  },
   container: {
     flexDirection: 'row',
     alignSelf: 'center',

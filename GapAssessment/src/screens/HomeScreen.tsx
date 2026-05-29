@@ -57,9 +57,9 @@ import {
 import { useLocale } from '../i18n/LocaleContext';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 import {
-  GLOBAL_NAV_FLOATING_OFFSET,
   GLOBAL_NAV_SCROLL_CLEARANCE,
-  GlobalNavigation,
+  GlobalNavigationOverlay,
+  useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
@@ -273,9 +273,6 @@ const HOME_CARD_VARIANTS = [
     countPill: {
       borderRadius: RADII.sm,
     },
-    statusPill: {
-      alignSelf: 'flex-start',
-    },
     title: {
       fontSize: 29,
       lineHeight: 35,
@@ -299,9 +296,6 @@ const HOME_CARD_VARIANTS = [
     countPill: {
       borderRadius: RADII.pill,
     },
-    statusPill: {
-      alignSelf: 'flex-start',
-    },
     title: {
       fontSize: 26,
       lineHeight: 32,
@@ -323,9 +317,6 @@ const HOME_CARD_VARIANTS = [
     },
     countPill: {
       borderRadius: RADII.md,
-    },
-    statusPill: {
-      alignSelf: 'flex-start',
     },
     title: {
       fontSize: 27,
@@ -350,9 +341,6 @@ const HOME_CARD_VARIANTS = [
     countPill: {
       borderRadius: RADII.pill,
     },
-    statusPill: {
-      alignSelf: 'flex-start',
-    },
     title: {
       fontSize: 29,
       lineHeight: 35,
@@ -375,9 +363,6 @@ const HOME_CARD_VARIANTS = [
     },
     countPill: {
       borderRadius: RADII.sm,
-    },
-    statusPill: {
-      alignSelf: 'flex-end',
     },
     title: {
       fontSize: 26,
@@ -708,10 +693,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     () => getScreenFrameStyle(insets, { bottom: SPACING.section + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets.bottom, insets.top]
   );
-  const globalNavigationOverlayStyle = React.useMemo(
-    () => [styles.globalNavigationOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET }],
-    [insets.bottom]
-  );
+  const {
+    isVisible: isGlobalNavigationVisible,
+    handleScroll: handleGlobalNavigationScroll,
+  } = useGlobalNavigationVisibility();
   const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
   const menuOverlayFrameStyle = React.useMemo(
     () => [styles.menuOverlayFrame, menuOverlayTopStyle],
@@ -1314,6 +1299,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
         showsVerticalScrollIndicator={false}
+        onScroll={handleGlobalNavigationScroll}
+        scrollEventThrottle={16}
+        testID="home-scroll-view"
       >
         {!showCardAnimationDebug ? (
           <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
@@ -1373,12 +1361,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               : answered === 0
                 ? t('home.card.start')
                 : t('home.card.continue');
-            const statusLabel =
-              completed
-                ? t('home.card.statusReview')
-                : answered === 0
-                  ? t('home.card.statusNew')
-                  : null;
             const isDebugCard = showCardAnimationDebug;
             const cardAnimStyle = index === 0 ? card1Style : index === 1 ? card2Style : card3Style;
             const cardGradientStyle =
@@ -1531,19 +1513,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
                           <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
                           <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
-                          {statusLabel ? (
-                            <Text
-                              style={[
-                                styles.deckStatusInfo,
-                                cardVariant.statusPill,
-                                {
-                                  color: cardTheme.accent,
-                                },
-                              ]}
-                            >
-                              {statusLabel}
-                            </Text>
-                          ) : null}
                         </View>
                     </View>
                   ) : null}
@@ -1581,17 +1550,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         </Animated.View>
       </ScrollView>
       {!showCardAnimationDebug ? (
-        <View
-          pointerEvents="box-none"
-          style={globalNavigationOverlayStyle}
-          testID="global-navigation-overlay"
-        >
-          <GlobalNavigation
-            activeRoute="Home"
-            onPressDeckCatalog={undefined}
-            onPressEntryRitual={handleOpenEntryRitual}
-          />
-        </View>
+        <GlobalNavigationOverlay
+          activeRoute="Home"
+          onPressDeckCatalog={undefined}
+          onPressEntryRitual={handleOpenEntryRitual}
+          bottomInset={insets.bottom}
+          visible={isGlobalNavigationVisible}
+        />
       ) : null}
     </Animated.View>
   );
@@ -1668,13 +1633,6 @@ const styles = StyleSheet.create({
   },
   content: {
   },
-  globalNavigationOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 40,
-  },
   improveToastOverlay: {
     position: 'absolute',
     left: SPACING.lg,
@@ -1708,14 +1666,14 @@ const styles = StyleSheet.create({
     zIndex: 30,
     overflow: 'visible',
     marginBottom: SPACING.block,
-    gap: SPACING.sm,
+    gap: SPACING.xs,
   },
   headerTopRow: {
     position: 'relative',
     zIndex: 20,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
     gap: SPACING.md,
   },
   headerProgressRail: {
@@ -1840,7 +1798,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 29,
+    fontSize: 28,
+    lineHeight: 28,
+    width: '100%',
     flex: 1,
   },
   headerPreface: {
@@ -2009,14 +1969,6 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
-  },
-  deckStatusInfo: {
-    fontSize: TYPE_SCALE.sm,
-    lineHeight: 18,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 0,
-    alignSelf: 'flex-start',
   },
   deckDivider: {
     display: 'none',

@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import { HomeScreen } from '../HomeScreen';
 import { ImprovementCollectionScreen } from '../ImprovementCollectionScreen';
+import { LegacyImprovementCarouselPreviewScreen } from '../LegacyImprovementCarouselPreviewScreen';
 import { CardScreen } from '../CardScreen';
 import { ReviewScreen } from '../ReviewScreen';
 import { getDeckById } from '../../data/decks';
@@ -47,6 +48,20 @@ function mockLocale(locale: Locale) {
 
 function getOverlayStyle(getByTestId: (testID: string) => any) {
   return StyleSheet.flatten(getByTestId('global-navigation-overlay').props.style);
+}
+
+function expectOverlayVisible(getByTestId: (testID: string) => any) {
+  expect(getOverlayStyle(getByTestId)).toMatchObject({
+    opacity: 1,
+    transform: [{ translateY: 0 }],
+  });
+}
+
+function expectOverlayHidden(getByTestId: (testID: string) => any) {
+  expect(getOverlayStyle(getByTestId)).toMatchObject({
+    opacity: 0,
+    transform: [{ translateY: 88 }],
+  });
 }
 
 function FlowHarness() {
@@ -138,6 +153,7 @@ describe('global navigation', () => {
       alignItems: 'center',
       bottom: SPACING.lg,
     });
+    expectOverlayVisible(getByTestId);
     expect(getByText(translations['pt-BR']['globalNav.deckCatalog'])).toBeTruthy();
     expect(getByText(translations['pt-BR']['globalNav.entryRitual'])).toBeTruthy();
     expect(queryByTestId('global-navigation-entry-ritual-badge')).toBeNull();
@@ -196,6 +212,82 @@ describe('global navigation', () => {
     fireEvent.press(getByTestId('global-navigation-home'));
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+  });
+
+  it('hides the floating navigation on Home when scrolling down and shows it when scrolling up', async () => {
+    const { getByTestId } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expectOverlayVisible(getByTestId);
+
+    fireEvent.scroll(getByTestId('home-scroll-view'), {
+      nativeEvent: { contentOffset: { y: 64 } },
+    });
+    await waitFor(() => expectOverlayHidden(getByTestId));
+
+    fireEvent.scroll(getByTestId('home-scroll-view'), {
+      nativeEvent: { contentOffset: { y: 8 } },
+    });
+    await waitFor(() => expectOverlayVisible(getByTestId));
+  });
+
+  it('hides the floating navigation on Entry Ritual when scrolling down and shows it when scrolling up', async () => {
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', 'curriculo-1', 'preciso-melhorar');
+    await saveResponse('portfolio', 'portfolio-1', 'preciso-melhorar');
+    await saveResponse('linkedin', 'linkedin-1', 'preciso-melhorar');
+
+    const { getByTestId } = render(<FlowHarness />);
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
+
+    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
+    expectOverlayVisible(getByTestId);
+
+    fireEvent.scroll(getByTestId('entry-ritual-scroll-view'), {
+      nativeEvent: { contentOffset: { y: 80 } },
+    });
+    await waitFor(() => expectOverlayHidden(getByTestId));
+
+    fireEvent.scroll(getByTestId('entry-ritual-scroll-view'), {
+      nativeEvent: { contentOffset: { y: 12 } },
+    });
+    await waitFor(() => expectOverlayVisible(getByTestId));
+  });
+
+  it('hides the floating navigation on the legacy improvement carousel when scrolling down and shows it when scrolling up', async () => {
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', 'curriculo-1', 'preciso-melhorar');
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => true,
+    };
+
+    const { getByTestId } = render(
+      <LegacyImprovementCarouselPreviewScreen
+        navigation={navigation as never}
+        route={{ key: 'LegacyImprovementCarouselPreview', name: 'LegacyImprovementCarouselPreview' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('improvement-carousel-scroll')).toBeTruthy());
+    expectOverlayVisible(getByTestId);
+
+    fireEvent.scroll(getByTestId('improvement-carousel-scroll'), {
+      nativeEvent: { contentOffset: { y: 96 } },
+    });
+    await waitFor(() => expectOverlayHidden(getByTestId));
+
+    fireEvent.scroll(getByTestId('improvement-carousel-scroll'), {
+      nativeEvent: { contentOffset: { y: 0 } },
+    });
+    await waitFor(() => expectOverlayVisible(getByTestId));
   });
 
   it('opens the locked Entry Ritual state instead of showing a toast before first unlock', async () => {

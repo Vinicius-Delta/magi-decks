@@ -13,9 +13,9 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { EntryRitualScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
 import {
-  GLOBAL_NAV_FLOATING_OFFSET,
   GLOBAL_NAV_SCROLL_CLEARANCE,
-  GlobalNavigation,
+  GlobalNavigationOverlay,
+  useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
@@ -171,10 +171,10 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets]
   );
-  const globalNavigationOverlayStyle = useMemo(
-    () => [styles.globalNavigationOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET }],
-    [insets.bottom]
-  );
+  const {
+    isVisible: isGlobalNavigationVisible,
+    handleScroll: handleGlobalNavigationScroll,
+  } = useGlobalNavigationVisibility();
   const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -243,6 +243,9 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         style={styles.scrollView}
         contentContainerStyle={[styles.content, WEB_APP_FOREGROUND_FRAME, screenFrameStyle]}
         showsVerticalScrollIndicator={false}
+        onScroll={handleGlobalNavigationScroll}
+        scrollEventThrottle={16}
+        testID="entry-ritual-scroll-view"
       >
         <View style={styles.headerBlock} testID="entry-ritual-screen">
           <Text style={styles.title}>{t('entryRitual.title')}</Text>
@@ -403,17 +406,13 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           </View>
         ) : null}
       </ScrollView>
-      <View
-        pointerEvents="box-none"
-        style={globalNavigationOverlayStyle}
-        testID="global-navigation-overlay"
-      >
-        <GlobalNavigation
-          activeRoute="EntryRitual"
-          onPressDeckCatalog={handleOpenDeckCatalog}
-          onPressEntryRitual={undefined}
-        />
-      </View>
+      <GlobalNavigationOverlay
+        activeRoute="EntryRitual"
+        onPressDeckCatalog={handleOpenDeckCatalog}
+        onPressEntryRitual={undefined}
+        bottomInset={insets.bottom}
+        visible={isGlobalNavigationVisible}
+      />
     </View>
   );
 }
@@ -421,23 +420,17 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: COLORS.canvas,
+    backgroundColor: 'transparent',
   },
   scrollView: {
     flex: 1,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.xl,
     gap: SPACING.lg,
-  },
-  globalNavigationOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 20,
   },
   headerBlock: {
     gap: SPACING.sm,

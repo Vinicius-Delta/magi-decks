@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   },
   retakeFooterResting: {
     height: RETAKE_FOOTER_RESERVED_SPACE,
-    paddingBottom: SPACING.lg,
+    paddingBottom: SPACING.sm,
   },
   retakeFooterConfirming: {
     paddingBottom: 0,

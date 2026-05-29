@@ -5,9 +5,9 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { ImproveCarouselPreviewScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
 import {
-  GLOBAL_NAV_FLOATING_OFFSET,
   GLOBAL_NAV_SCROLL_CLEARANCE,
-  GlobalNavigation,
+  GlobalNavigationOverlay,
+  useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
@@ -64,10 +64,10 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets]
   );
-  const globalNavigationOverlayStyle = useMemo(
-    () => [styles.globalNavigationOverlay, { bottom: insets.bottom + GLOBAL_NAV_FLOATING_OFFSET }],
-    [insets.bottom]
-  );
+  const {
+    isVisible: isGlobalNavigationVisible,
+    handleScroll: handleGlobalNavigationScroll,
+  } = useGlobalNavigationVisibility();
   const cardScrollRef = useRef<ScrollView | null>(null);
   const [snapshot, setSnapshot] = useState<ImprovementCollectionSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -188,8 +188,10 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
                 decelerationRate="fast"
                 disableIntervalMomentum
                 showsVerticalScrollIndicator={false}
+                onScroll={handleGlobalNavigationScroll}
                 onMomentumScrollEnd={handleCardScrollEnd}
                 onScrollEndDrag={handleCardScrollEnd}
+                scrollEventThrottle={16}
                 contentContainerStyle={styles.carouselScrollContent}
                 testID="improvement-carousel-scroll"
               >
@@ -247,17 +249,13 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
           </View>
         ) : null}
       </View>
-      <View
-        pointerEvents="box-none"
-        style={globalNavigationOverlayStyle}
-        testID="global-navigation-overlay"
-      >
-        <GlobalNavigation
-          activeRoute="Home"
-          onPressDeckCatalog={handleOpenDeckCatalog}
-          onPressEntryRitual={handleOpenEntryRitual}
-        />
-      </View>
+      <GlobalNavigationOverlay
+        activeRoute="Home"
+        onPressDeckCatalog={handleOpenDeckCatalog}
+        onPressEntryRitual={handleOpenEntryRitual}
+        bottomInset={insets.bottom}
+        visible={isGlobalNavigationVisible}
+      />
     </View>
   );
 }
@@ -272,13 +270,6 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.xl,
     gap: SPACING.lg,
-  },
-  globalNavigationOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    zIndex: 20,
   },
   headerBlock: {
     gap: SPACING.sm,
