@@ -4,6 +4,8 @@ import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ImprovementCollectionScreen } from '../screens/ImprovementCollectionScreen';
 import { LegacyImprovementCarouselPreviewScreen } from '../screens/LegacyImprovementCarouselPreviewScreen';
+import { ReviewExpandMotionPreviewHub } from '../screens/reviewExpandMotion/ReviewExpandMotionPreviewHub';
+import { ReviewLayoutPreviewHub } from '../screens/reviewLayouts/ReviewLayoutPreviewHub';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
 import type { RootStackParamList } from './types';
@@ -23,9 +25,16 @@ const defaultScreenOptions = {
 type RootNavigatorProps = {
   initialRouteName?: keyof RootStackParamList;
   allowImproveCarouselPreview?: boolean;
+  allowReviewLayoutPreview?: boolean;
+  allowReviewExpandMotionPreview?: boolean;
 };
 
-export function RootNavigator({ initialRouteName = 'Home', allowImproveCarouselPreview = false }: RootNavigatorProps) {
+export function RootNavigator({
+  initialRouteName = 'Home',
+  allowImproveCarouselPreview = false,
+  allowReviewLayoutPreview = false,
+  allowReviewExpandMotionPreview = false,
+}: RootNavigatorProps) {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
@@ -57,6 +66,24 @@ export function RootNavigator({ initialRouteName = 'Home', allowImproveCarouselP
         <Stack.Screen
           name="ImproveCarouselPreview"
           component={LegacyImprovementCarouselPreviewScreen}
+          options={{
+            animation: 'fade',
+          }}
+        />
+      ) : null}
+      {allowReviewExpandMotionPreview ? (
+        <Stack.Screen
+          name="ReviewExpandMotionPreview"
+          component={ReviewExpandMotionPreviewHub}
+          options={{
+            animation: 'fade',
+          }}
+        />
+      ) : null}
+      {allowReviewLayoutPreview ? (
+        <Stack.Screen
+          name="ReviewLayoutPreview"
+          component={ReviewLayoutPreviewHub}
           options={{
             animation: 'fade',
           }}

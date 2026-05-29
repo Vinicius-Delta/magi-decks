@@ -7,6 +7,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { isImproveCarouselPreviewAvailable, resolveImproveCarouselPreviewInitialRoute } from './src/navigation/improveCarouselPreviewRoute';
+import {
+  isReviewExpandMotionPreviewAvailable,
+  resolveReviewExpandMotionPreviewInitialRoute,
+} from './src/navigation/reviewExpandMotionPreviewRoute';
+import {
+  isReviewLayoutPreviewAvailable,
+  resolveReviewLayoutPreviewInitialRoute,
+} from './src/navigation/reviewLayoutPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
@@ -59,9 +67,18 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
-  const [initialRouteName, setInitialRouteName] = useState<'Onboarding' | 'Home' | 'ImproveCarouselPreview' | null>(null);
+  const [initialRouteName, setInitialRouteName] = useState<
+    | 'Onboarding'
+    | 'Home'
+    | 'ImproveCarouselPreview'
+    | 'ReviewLayoutPreview'
+    | 'ReviewExpandMotionPreview'
+    | null
+  >(null);
   const [splashDone, setSplashDone] = useState(false);
   const allowImproveCarouselPreview = useMemo(() => isImproveCarouselPreviewAvailable(), []);
+  const allowReviewLayoutPreview = useMemo(() => isReviewLayoutPreviewAvailable(), []);
+  const allowReviewExpandMotionPreview = useMemo(() => isReviewExpandMotionPreviewAvailable(), []);
   const webAppContentWidthStyle = useMemo(
     () => getWebOnlyStyle({ maxWidth: Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) }),
     [windowWidth]
@@ -116,13 +133,21 @@ export default function App() {
     hasSeenOnboarding()
       .then((seen) => {
         if (isMounted) {
-          const previewRoute = resolveImproveCarouselPreviewInitialRoute();
+          const previewRoute =
+            resolveReviewExpandMotionPreviewInitialRoute() ??
+            resolveReviewLayoutPreviewInitialRoute() ??
+            resolveImproveCarouselPreviewInitialRoute();
           setInitialRouteName(previewRoute ?? (seen ? 'Home' : 'Onboarding'));
         }
       })
       .catch(() => {
         if (isMounted) {
-          setInitialRouteName(resolveImproveCarouselPreviewInitialRoute() ?? 'Onboarding');
+          setInitialRouteName(
+            resolveReviewExpandMotionPreviewInitialRoute() ??
+            resolveReviewLayoutPreviewInitialRoute() ??
+            resolveImproveCarouselPreviewInitialRoute() ??
+            'Onboarding'
+          );
         }
       });
 
@@ -160,6 +185,8 @@ export default function App() {
                     key={initialRouteName}
                     initialRouteName={initialRouteName}
                     allowImproveCarouselPreview={allowImproveCarouselPreview}
+                    allowReviewLayoutPreview={allowReviewLayoutPreview}
+                    allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
                   />
                 </NavigationContainer>
               </View>

@@ -5,6 +5,8 @@ export type RootStackParamList = {
   Home: { entry?: 'onboarding-first-run' } | undefined;
   EntryRitual: undefined;
   ImproveCarouselPreview: undefined;
+  ReviewLayoutPreview: undefined;
+  ReviewExpandMotionPreview: undefined;
   Card: { deckId: string };
   Review: { deckId: string };
 };
@@ -15,6 +17,14 @@ export type EntryRitualScreenProps = NativeStackScreenProps<RootStackParamList, 
 export type ImproveCarouselPreviewScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'ImproveCarouselPreview'
+>;
+export type ReviewLayoutPreviewScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'ReviewLayoutPreview'
+>;
+export type ReviewExpandMotionPreviewScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'ReviewExpandMotionPreview'
 >;
 export type CardScreenProps = NativeStackScreenProps<RootStackParamList, 'Card'>;
 export type ReviewScreenProps = NativeStackScreenProps<RootStackParamList, 'Review'>;

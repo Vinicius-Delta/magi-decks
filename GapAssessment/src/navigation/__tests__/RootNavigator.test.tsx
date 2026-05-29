@@ -28,4 +28,28 @@ describe('RootNavigator', () => {
 
     expect(getByTestId('stack-screen-ImproveCarouselPreview')).toBeTruthy();
   });
+
+  it('keeps the review layout preview hidden from normal navigation by default', () => {
+    const { queryByTestId } = render(<RootNavigator />);
+
+    expect(queryByTestId('stack-screen-ReviewLayoutPreview')).toBeNull();
+  });
+
+  it('registers the review layout preview only when the dev-only flag is enabled', () => {
+    const { getByTestId } = render(<RootNavigator allowReviewLayoutPreview />);
+
+    expect(getByTestId('stack-screen-ReviewLayoutPreview')).toBeTruthy();
+  });
+
+  it('keeps the review expand motion preview hidden from normal navigation by default', () => {
+    const { queryByTestId } = render(<RootNavigator />);
+
+    expect(queryByTestId('stack-screen-ReviewExpandMotionPreview')).toBeNull();
+  });
+
+  it('registers the review expand motion preview only when the dev-only flag is enabled', () => {
+    const { getByTestId } = render(<RootNavigator allowReviewExpandMotionPreview />);
+
+    expect(getByTestId('stack-screen-ReviewExpandMotionPreview')).toBeTruthy();
+  });
 });

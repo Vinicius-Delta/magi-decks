@@ -68,6 +68,8 @@ type SelectedResponseFeedback = {
 };
 
 const RESPONSE_WAVE_SIZE = 520;
+const CARD_ENTER_MS = 220;
+const CARD_ENTER_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
@@ -93,6 +95,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const screenTranslateX = useSharedValue(0);
   const hintOpacity = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
+  const cardEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const waveProgress = useSharedValue(0);
   const pendingCardTransitionRef = useRef<PendingCardTransition | null>(null);
 
@@ -159,6 +162,23 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   useEffect(() => {
     loadState();
   }, [loadState]);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    if (isReducedMotion) {
+      cardEnterProgress.value = 1;
+      return;
+    }
+
+    cardEnterProgress.value = 0;
+    cardEnterProgress.value = withTiming(1, {
+      duration: CARD_ENTER_MS,
+      easing: CARD_ENTER_EASE,
+    });
+  }, [cardEnterProgress, currentIndex, isLoading, isReducedMotion]);
 
   useEffect(() => {
     const pendingTransition = pendingCardTransitionRef.current;
@@ -490,30 +510,48 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       });
   }, [animateSwipe, swipeThreshold, translateX]);
 
-  const cardAnimatedStyle = useAnimatedStyle(() => ({
-    backgroundColor: activeSelectedResponse
-      ? activeSelectedResponse === 'ja-fiz'
-        ? COLORS.successSurface
-        : COLORS.warningSurface
-      : interpolateColor(
-          translateX.value,
-          [-swipeThreshold, 0, swipeThreshold],
-          [COLORS.warningSurface, COLORS.surface, COLORS.successSurface]
-        ),
-    opacity: cardOpacity.value,
-    transform: [
-      { translateX: translateX.value },
-      {
-        rotate: `${interpolate(
-          isWeb ? 0 : translateX.value,
-          [-foregroundWidth * 0.5, 0, foregroundWidth * 0.5],
-          [-1.2, 0, 1.2],
-          Extrapolation.CLAMP
-        )}deg`,
-      },
-      { scale: isWeb ? 1 : 1 + isHovered.value * 0.004 },
-    ],
-  }));
+  const cardAnimatedStyle = useAnimatedStyle(() => {
+    const enterScale = interpolate(
+      cardEnterProgress.value,
+      [0, 1],
+      [0.972, 1],
+      Extrapolation.CLAMP
+    );
+    const hoverScale = isWeb ? 1 + isHovered.value * 0.004 : 1;
+
+    return {
+      backgroundColor: activeSelectedResponse
+        ? activeSelectedResponse === 'ja-fiz'
+          ? COLORS.successSurface
+          : COLORS.warningSurface
+        : interpolateColor(
+            translateX.value,
+            [-swipeThreshold, 0, swipeThreshold],
+            [COLORS.warningSurface, COLORS.surface, COLORS.successSurface]
+          ),
+      opacity: cardOpacity.value,
+      transform: [
+        { translateX: translateX.value },
+        {
+          translateY: interpolate(
+            cardEnterProgress.value,
+            [0, 1],
+            [10, 0],
+            Extrapolation.CLAMP
+          ),
+        },
+        {
+          rotate: `${interpolate(
+            isWeb ? 0 : translateX.value,
+            [-foregroundWidth * 0.5, 0, foregroundWidth * 0.5],
+            [-1.2, 0, 1.2],
+            Extrapolation.CLAMP
+          )}deg`,
+        },
+        { scale: enterScale * hoverScale },
+      ],
+    };
+  });
 
   const jaFizStyle = useAnimatedStyle(() => ({
     opacity: activeSelectedResponse

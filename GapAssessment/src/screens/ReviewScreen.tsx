@@ -16,7 +16,6 @@ import Animated, {
   withDelay,
   interpolate,
   Extrapolation,
-  runOnJS,
   Easing,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
@@ -29,6 +28,7 @@ import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
@@ -66,196 +66,14 @@ const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
 const REVIEW_FOCUS_DELAY_MS = 40;
 const RETAKE_FOOTER_RESERVED_SPACE = 90;
 
-interface ReviewItemProps {
-  card: FlaggedCard;
-  itemNumber: number;
-  isFeatured: boolean;
-  isFeaturedBelowPrevious: boolean;
-  isLastCollapsed: boolean;
-  stackDepth: number;
-  hasExpandedCardAbove: boolean;
-  isReducedMotion: boolean;
-  deckTintStyle: { backgroundColor: string; borderColor: string };
-  priorityMetaTintStyle: { backgroundColor: string; borderColor: string };
-  stepBadgeTintStyle: { backgroundColor: string; borderColor: string };
-  itemIndexTintStyle: { color: string };
-  onPress: (cardId: string) => void;
-}
-
-const ReviewItem = React.memo(function ReviewItem({
-  card,
-  itemNumber,
-  isFeatured,
-  isFeaturedBelowPrevious,
-  isLastCollapsed,
-  stackDepth,
-  hasExpandedCardAbove,
-  isReducedMotion,
-  deckTintStyle,
-  priorityMetaTintStyle,
-  stepBadgeTintStyle,
-  itemIndexTintStyle,
-  onPress,
-}: ReviewItemProps) {
-  const { t } = useLocale();
-  const expandProgress = useSharedValue(isFeatured ? 1 : 0);
-  const stackProgress = useSharedValue(stackDepth);
-  const [isDetailMounted, setIsDetailMounted] = useState(isFeatured);
-  const cardNumberText = String(itemNumber).padStart(2, '0');
-  const isPriorityCard = itemNumber === 1;
-  const handlePress = useCallback(() => onPress(card.id), [onPress, card.id]);
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      setIsDetailMounted(isFeatured);
-      expandProgress.value = isFeatured ? 1 : 0;
-      stackProgress.value = stackDepth;
-      return;
-    }
-
-    if (isFeatured) {
-      setIsDetailMounted(true);
-    }
-
-    expandProgress.value = withTiming(
-      isFeatured ? 1 : 0,
-      {
-        duration: isFeatured ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
-        easing: REVIEW_EASE,
-      },
-      (finished) => {
-        if (finished && !isFeatured) {
-          runOnJS(setIsDetailMounted)(false);
-        }
-      }
-    );
-    stackProgress.value = withTiming(stackDepth, {
-      duration: isFeatured ? REVIEW_ENTER_MS : REVIEW_EXIT_MS,
-      easing: REVIEW_EASE,
-    });
-  }, [expandProgress, isFeatured, isReducedMotion, stackDepth, stackProgress]);
-
-  const detailStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 0.22, 1], [0, 0.45, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(expandProgress.value, [0, 1], [-8, 0], Extrapolation.CLAMP) },
-    ],
-  }));
-
-  const shellStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 1], [0.97, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(stackProgress.value, [0, 1, 2, 3], [0, 2, 10, 16], Extrapolation.CLAMP),
-      },
-      {
-        scale: interpolate(expandProgress.value, [0, 1], [0.992, 1], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-
-  const accordionBodyStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(expandProgress.value, [0, 0.15, 1], [0, 0.6, 1], Extrapolation.CLAMP),
-  }));
-
-  return (
-    <Animated.View
-      style={[
-        styles.reviewItemShell,
-        isFeatured ? styles.reviewItemShellFeatured : null,
-        isFeatured && isFeaturedBelowPrevious ? styles.reviewItemFeaturedStacked : null,
-        !isFeatured && stackDepth === 1 ? styles.reviewItemShellSecond : null,
-        !isFeatured && stackDepth >= 2 ? styles.reviewItemShellTrailing : null,
-        !isFeatured && hasExpandedCardAbove && stackDepth === 1 ? styles.reviewItemBelowExpanded : null,
-        !isFeatured && (!hasExpandedCardAbove || stackDepth >= 2) && stackDepth > 0 ? styles.reviewItemStacked : null,
-        shellStyle,
-      ]}
-    >
-      <Pressable
-        style={({ pressed }) => [
-          styles.reviewItem,
-          deckTintStyle,
-          isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
-          isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
-          pressed && styles.pressed,
-        ]}
-        onPress={handlePress}
-        hitSlop={12}
-        accessibilityRole="button"
-        accessibilityLabel={
-          isFeatured
-            ? t('review.item.collapseA11y', { title: card.affirmacao })
-            : t('review.item.expandA11y', { title: card.affirmacao })
-        }
-        accessibilityHint={
-          isFeatured
-            ? t('review.item.collapseHint')
-            : t('review.item.expandHint')
-        }
-        accessibilityState={{ expanded: isFeatured }}
-        testID={`review-item-${card.id}`}
-      >
-        <View style={styles.itemMetaRow}>
-          {isPriorityCard ? (
-            <View style={[styles.priorityMetaPill, priorityMetaTintStyle]}>
-              <Text style={styles.priorityMetaIndexText}>{t('review.item.label')} {cardNumberText}</Text>
-              <View style={styles.priorityMetaDivider} />
-              <Text style={styles.priorityBadgeText}>{t('review.item.priorityBadge')}</Text>
-            </View>
-          ) : (
-            <Text style={[styles.itemIndexEyebrow, itemIndexTintStyle]}>{t('review.item.label')} {cardNumberText}</Text>
-          )}
-        </View>
-        <View style={styles.itemHeader}>
-          <Text
-            style={styles.itemTitle}
-            numberOfLines={isFeatured ? undefined : 2}
-            ellipsizeMode="tail"
-          >
-            {card.affirmacao}
-          </Text>
-        </View>
-
-        {isDetailMounted ? (
-          <Animated.View
-            style={[styles.accordionWrap, accordionBodyStyle]}
-            testID={`review-item-details-${card.id}`}
-          >
-            <Animated.View
-              style={[styles.expandedContent, styles.expandedContentInner, detailStyle]}
-            >
-              <View style={styles.dicaBox}>
-                <Text style={styles.dicaText}>{card.dica}</Text>
-              </View>
-              <View style={styles.passosBox}>
-                <Text style={styles.sectionStamp}>{t('review.item.howTitle')}</Text>
-                {card.passos.map((passo, idx) => (
-                  <View key={idx} style={styles.passoRow}>
-                    <View style={[styles.stepBadge, stepBadgeTintStyle]}>
-                      <Text style={styles.stepBadgeText}>{idx + 1}</Text>
-                    </View>
-                    <Text style={styles.passoText}>{passo}</Text>
-                  </View>
-                ))}
-              </View>
-            </Animated.View>
-          </Animated.View>
-        ) : null}
-      </Pressable>
-    </Animated.View>
-  );
-});
-
 function StaggerItem({
   index,
   children,
   isReducedMotion,
-  isFeatured,
 }: {
   index: number;
   children: React.ReactNode;
   isReducedMotion: boolean;
-  isFeatured: boolean;
 }) {
   const itemProgress = useSharedValue(isReducedMotion ? 1 : 0);
 
@@ -287,7 +105,7 @@ function StaggerItem({
     ],
   }));
   return (
-    <Animated.View style={[styles.staggerItem, isFeatured ? styles.staggerItemFeatured : null, style]}>
+    <Animated.View style={[styles.staggerItem, style]}>
       {children}
     </Animated.View>
   );
@@ -365,6 +183,26 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const itemIndexDeckTintStyle = useMemo(
     () => ({ color: withAlpha(reviewDeckTheme.accent, 0.72) }),
     [reviewDeckTheme]
+  );
+  const reviewAccordionTintStyles = useMemo(
+    () => ({
+      reviewItem: reviewItemDeckTintStyle,
+      priorityMeta: priorityMetaDeckTintStyle,
+      stepBadge: stepBadgeDeckTintStyle,
+      itemIndex: itemIndexDeckTintStyle,
+      chipActive: {
+        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.55),
+        borderColor: withAlpha(reviewDeckTheme.border, 0.5),
+      },
+    }),
+    [
+      itemIndexDeckTintStyle,
+      priorityMetaDeckTintStyle,
+      reviewDeckTheme.border,
+      reviewDeckTheme.surfaceMuted,
+      reviewItemDeckTintStyle,
+      stepBadgeDeckTintStyle,
+    ]
   );
   const prefersReducedMotion = isReducedMotion !== false;
   const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
@@ -768,43 +606,22 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
         {flaggedCards.length > 0 && isFlaggedListVisible ? (
           <View style={styles.list}>
-            {flaggedCards.map((card, index) => {
-              const expandedIndex = flaggedCards.findIndex((flaggedCard) => flaggedCard.id === expandedId);
-              const hasExpandedCardAbove = expandedIndex >= 0 && index > expandedIndex;
-              const previewDepth =
-                expandedIndex === -1
-                  ? index
-                  : index < expandedIndex
-                    ? index
-                    : expandedIndex >= 0 && index > expandedIndex
-                      ? index - expandedIndex
-                      : 0;
-
-              return (
-                <StaggerItem
-                  key={card.id}
-                  index={index}
+            {flaggedCards.map((card, index) => (
+              <StaggerItem
+                key={card.id}
+                index={index}
+                isReducedMotion={prefersReducedMotion}
+              >
+                <ReviewChecklistAccordionItem
+                  card={card}
+                  itemNumber={index + 1}
+                  isExpanded={expandedId === card.id}
                   isReducedMotion={prefersReducedMotion}
-                  isFeatured={expandedId === card.id}
-                >
-                  <ReviewItem
-                    card={card}
-                    itemNumber={index + 1}
-                    isFeatured={expandedId === card.id}
-                    isFeaturedBelowPrevious={expandedId === card.id && index > 0}
-                    isLastCollapsed={expandedId !== card.id && index === flaggedCards.length - 1}
-                    stackDepth={previewDepth}
-                    hasExpandedCardAbove={hasExpandedCardAbove}
-                    isReducedMotion={prefersReducedMotion}
-                    deckTintStyle={reviewItemDeckTintStyle}
-                    priorityMetaTintStyle={priorityMetaDeckTintStyle}
-                    stepBadgeTintStyle={stepBadgeDeckTintStyle}
-                    itemIndexTintStyle={itemIndexDeckTintStyle}
-                    onPress={handleExpandCard}
-                  />
-                </StaggerItem>
-              );
-            })}
+                  tintStyles={reviewAccordionTintStyles}
+                  onPress={handleExpandCard}
+                />
+              </StaggerItem>
+            ))}
           </View>
         ) : null}
 
@@ -1213,196 +1030,16 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
   },
   list: {
-    gap: SPACING.xs,
+    gap: SPACING.sm,
   },
   staggerItem: {
     position: 'relative',
-    zIndex: 1,
-  },
-  staggerItemFeatured: {
-    zIndex: 100,
-  },
-  reviewItemShell: {
-    position: 'relative',
-  },
-  reviewItemShellFeatured: {
-    zIndex: 30,
-    elevation: 2,
-  },
-  reviewItemFeaturedStacked: {
-    marginTop: -72,
-  },
-  reviewItemShellSecond: {
-    zIndex: 20,
-    elevation: 1,
-  },
-  reviewItemShellTrailing: {
-    zIndex: 10,
-    elevation: 0,
   },
   pressed: {
     opacity: 0.88,
   },
   disabledAction: {
     opacity: 0.6,
-  },
-  reviewItem: {
-    position: 'relative',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
-    paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.xl,
-    paddingBottom: SPACING.inset,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    overflow: 'hidden',
-    minHeight: 198,
-  },
-  reviewItemFeatured: {
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    elevation: 1,
-  },
-  reviewItemCollapsed: {
-    justifyContent: 'flex-start',
-    paddingBottom: 72,
-  },
-  reviewItemCollapsedTrailing: {
-    minHeight: 172,
-    paddingTop: SPACING.inset,
-    paddingBottom: SPACING.block,
-  },
-  reviewItemBelowExpanded: {
-    marginTop: SPACING.sm,
-    marginHorizontal: 0,
-  },
-  reviewItemStacked: {
-    marginTop: -72,
-    marginHorizontal: 0,
-  },
-  itemMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-    marginBottom: SPACING.md,
-  },
-  itemHeader: {
-    paddingTop: SPACING.xs,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
-  },
-  itemIndexEyebrow: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 1.4,
-  },
-  priorityMetaPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.xxs,
-    paddingVertical: SPACING.xs,
-    backgroundColor: COLORS.infoSurface,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    gap: SPACING.xs,
-  },
-  priorityMetaIndexText: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 1.4,
-  },
-  priorityMetaDivider: {
-    width: 1,
-    height: 12,
-    backgroundColor: COLORS.borderSoft,
-  },
-  priorityBadgeText: {
-    fontSize: TYPE_SCALE.xs,
-    color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.6,
-  },
-  itemTitle: {
-    width: '100%',
-    fontSize: 21,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.text,
-    lineHeight: 30,
-    fontFamily: FONT_FAMILIES.semibold,
-  },
-  accordionWrap: {
-    overflow: 'hidden',
-  },
-  expandedContent: {
-    gap: SPACING.lg,
-  },
-  expandedContentInner: {
-    paddingTop: 0,
-  },
-  dicaBox: {
-    paddingTop: SPACING.lg,
-    gap: SPACING.sm,
-  },
-  sectionStamp: {
-    alignSelf: 'flex-start',
-    fontSize: 14,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.textSecondary,
-    marginBottom: SPACING.xs,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.4,
-  },
-  dicaText: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.bodySlate,
-    lineHeight: 22,
-    fontFamily: FONT_FAMILIES.regular,
-  },
-  passosBox: {
-    gap: SPACING.compact,
-    paddingTop: SPACING.lg,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.borderSoft,
-  },
-  passoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: SPACING.md,
-  },
-  stepBadge: {
-    minWidth: 26,
-    height: 26,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: COLORS.borderSoft,
-    backgroundColor: COLORS.paperBurn,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 1,
-  },
-  stepBadgeText: {
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.bold,
-  },
-  passoText: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.textSecondary,
-    lineHeight: 20,
-    flex: 1,
-    fontFamily: FONT_FAMILIES.regular,
   },
 });
 
