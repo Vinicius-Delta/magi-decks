@@ -17,6 +17,7 @@ import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
   GlobalNavigation,
 } from '../components/GlobalNavigation';
+import { ReviewFocusCard } from '../components/ReviewFocusCard';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
@@ -44,56 +45,6 @@ function EmptyStateCard({
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateBody}>{body}</Text>
       {children}
-    </View>
-  );
-}
-
-function RitualFocusCard({
-  item,
-  eyebrow,
-  body,
-  sourceLabel,
-  tipLabel,
-  stepsLabel,
-  testID,
-}: {
-  item: EntryRitualFocusItem;
-  eyebrow: string;
-  body: string;
-  sourceLabel: string;
-  tipLabel: string;
-  stepsLabel: string;
-  testID: string;
-}) {
-  return (
-    <View style={styles.focusCard} testID={testID}>
-      <Text style={styles.focusEyebrow}>{eyebrow}</Text>
-      <Text style={styles.focusTitle}>{item.affirmacao}</Text>
-      <Text style={styles.focusBody}>{body}</Text>
-
-      <View style={styles.focusSection}>
-        <Text style={styles.focusSectionLabel}>{sourceLabel}</Text>
-        <Text style={styles.focusSectionValue}>{item.deckTitle}</Text>
-      </View>
-
-      <View style={styles.focusSection}>
-        <Text style={styles.focusSectionLabel}>{tipLabel}</Text>
-        <Text style={styles.focusSectionValue}>{item.dica}</Text>
-      </View>
-
-      <View style={styles.focusSection}>
-        <Text style={styles.focusSectionLabel}>{stepsLabel}</Text>
-        <View style={styles.stepList}>
-          {item.passos.map((step, stepIndex) => (
-            <View key={`${item.cardId}-step-${stepIndex + 1}`} style={styles.stepRow}>
-              <View style={styles.stepBadge}>
-                <Text style={styles.stepBadgeText}>{stepIndex + 1}</Text>
-              </View>
-              <Text style={styles.stepText}>{step}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
     </View>
   );
 }
@@ -399,35 +350,41 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
 
         {!isLoading && snapshot?.status === 'focus' && selectedItem ? (
           <View style={styles.ritualSection} testID="entry-ritual-focus-surface">
-            <RitualFocusCard
-              item={selectedItem}
-              eyebrow={t('entryRitual.focus.title')}
-              body={t('entryRitual.focus.body')}
-              sourceLabel={t('entryRitual.sourceLabel')}
-              tipLabel={t('entryRitual.tipLabel')}
-              stepsLabel={t('entryRitual.stepsLabel')}
+            <ReviewFocusCard
+              deckId={selectedItem.deckId}
+              affirmacao={selectedItem.affirmacao}
+              dica={selectedItem.dica}
+              passos={selectedItem.passos}
               testID={`entry-ritual-focus-${selectedItem.cardId}`}
             />
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={() => {
-                  void handleComplete();
-                }}
-                style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('entryRitual.completed')}
-                testID="entry-ritual-completed"
-              >
-                <Text style={styles.primaryActionText}>{t('entryRitual.completed')}</Text>
-              </Pressable>
+            <View style={styles.ritualFocusActions}>
               <Pressable
                 onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                style={({ pressed }) => [
+                  styles.ritualFocusButton,
+                  styles.ritualFocusButtonLater,
+                  pressed && styles.pressed,
+                ]}
                 accessibilityRole="button"
                 accessibilityLabel={t('entryRitual.later')}
                 testID="entry-ritual-later"
               >
-                <Text style={styles.secondaryActionText}>{t('entryRitual.later')}</Text>
+                <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  void handleComplete();
+                }}
+                style={({ pressed }) => [
+                  styles.ritualFocusButton,
+                  styles.ritualFocusButtonCompleted,
+                  pressed && styles.pressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('entryRitual.completed')}
+                testID="entry-ritual-completed"
+              >
+                <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
               </Pressable>
             </View>
           </View>
@@ -436,13 +393,11 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
           <View style={styles.ritualSection}>
             <CelebrationBurst />
-            <RitualFocusCard
-              item={selectedItem}
-              eyebrow={t('entryRitual.focus.title')}
-              body={t('entryRitual.completion.body')}
-              sourceLabel={t('entryRitual.sourceLabel')}
-              tipLabel={t('entryRitual.tipLabel')}
-              stepsLabel={t('entryRitual.stepsLabel')}
+            <ReviewFocusCard
+              deckId={selectedItem.deckId}
+              affirmacao={selectedItem.affirmacao}
+              dica={selectedItem.dica}
+              passos={selectedItem.passos}
               testID={`entry-ritual-completed-${selectedItem.cardId}`}
             />
           </View>
@@ -598,14 +553,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
-  focusCard: {
-    padding: SPACING.xl,
-    borderRadius: RADII.softCard,
-    backgroundColor: withAlpha(COLORS.surface, 0.96),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.14),
-    gap: SPACING.md,
-  },
   focusEyebrow: {
     color: COLORS.textMuted,
     fontFamily: FONT_FAMILIES.medium,
@@ -613,72 +560,52 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.medium,
     letterSpacing: 0.8,
   },
-  focusTitle: {
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  focusBody: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-  },
-  focusSection: {
-    gap: SPACING.xs,
-  },
-  focusSectionLabel: {
-    color: COLORS.textMuted,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 0.8,
-  },
-  focusSectionValue: {
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-    flexShrink: 1,
-  },
-  stepList: {
-    gap: SPACING.sm,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: SPACING.sm,
-  },
-  stepBadge: {
-    minWidth: 28,
-    minHeight: 28,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.92),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.12),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepBadgeText: {
-    color: COLORS.text,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.semibold,
-  },
-  stepText: {
-    flex: 1,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-    flexShrink: 1,
-  },
   stateActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SPACING.md,
     paddingTop: SPACING.sm,
+  },
+  ritualFocusActions: {
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.sm,
+    gap: SPACING.md,
+  },
+  ritualFocusButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 64,
+    paddingVertical: SPACING.lg,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  ritualFocusButtonLater: {
+    backgroundColor: COLORS.warningSurface,
+    borderColor: COLORS.warningFill,
+  },
+  ritualFocusButtonCompleted: {
+    backgroundColor: COLORS.successSurface,
+    borderColor: COLORS.successFill,
+  },
+  ritualFocusButtonText: {
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+  pressed: {
+    opacity: 0.88,
   },
   primaryAction: {
     minHeight: 44,

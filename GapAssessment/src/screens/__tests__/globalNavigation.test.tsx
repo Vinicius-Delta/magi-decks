@@ -149,8 +149,8 @@ describe('global navigation', () => {
     const { getByTestId, getByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    expect(getByText('Diagnostic')).toBeTruthy();
-    expect(getByText('Entry Ritual')).toBeTruthy();
+    expect(getByText('Assess')).toBeTruthy();
+    expect(getByText('Act')).toBeTruthy();
   });
 
   it('opens Entry Ritual from Home and keeps global navigation visible', async () => {

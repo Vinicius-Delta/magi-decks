@@ -10,11 +10,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.cancel': 'Cancelar',
 
     // Global navigation
-    'globalNav.deckCatalog': 'Diagnóstico',
-    'globalNav.entryRitual': 'Ritual de entrada',
+    'globalNav.deckCatalog': 'Avaliar',
+    'globalNav.entryRitual': 'Agir',
 
     // Entry Ritual
-    'entryRitual.title': 'Ritual de entrada',
+    'entryRitual.title': 'Tarefa diária',
     'entryRitual.subtitle': 'Revele um foco por vez a partir do que ainda pede ajuste.',
     'entryRitual.locked.title': 'Ritual ainda bloqueado.',
     'entryRitual.locked.body': 'Marque pelo menos 3 cards abertos como preciso melhorar para liberar este espaço.',
@@ -23,11 +23,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'entryRitual.preReveal.tapHint': 'Toque para revelar',
     'entryRitual.later': 'Depois',
     'entryRitual.completed': 'Concluído',
-    'entryRitual.sourceLabel': 'DECK DE ORIGEM',
-    'entryRitual.tipLabel': 'DICA',
-    'entryRitual.stepsLabel': 'PASSOS',
-    'entryRitual.focus.title': 'FOCO DE HOJE',
-    'entryRitual.focus.body': 'Se precisar pausar, volte depois. Quando concluir este ponto, marque como feito aqui.',
     'entryRitual.noFocus.title': 'Nenhum próximo foco por enquanto.',
     'entryRitual.noFocus.body': 'Você já liberou o Ritual de entrada, mas não há nenhum card elegível para abrir agora.',
     'entryRitual.completion.title': 'Foco concluído.',
@@ -186,11 +181,11 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.cancel': 'Cancel',
 
     // Global navigation
-    'globalNav.deckCatalog': 'Diagnostic',
-    'globalNav.entryRitual': 'Entry Ritual',
+    'globalNav.deckCatalog': 'Assess',
+    'globalNav.entryRitual': 'Act',
 
     // Entry Ritual
-    'entryRitual.title': 'Entry Ritual',
+    'entryRitual.title': 'Daily task',
     'entryRitual.subtitle': 'Reveal one focus at a time from what still needs work.',
     'entryRitual.locked.title': 'Entry Ritual is still locked.',
     'entryRitual.locked.body': 'Mark at least 3 open cards as needs work to unlock this space.',
@@ -199,11 +194,6 @@ export const translations: Record<Locale, Record<string, string>> = {
     'entryRitual.preReveal.tapHint': 'Tap to reveal',
     'entryRitual.later': 'Later',
     'entryRitual.completed': 'Completed',
-    'entryRitual.sourceLabel': 'SOURCE DECK',
-    'entryRitual.tipLabel': 'TIP',
-    'entryRitual.stepsLabel': 'STEPS',
-    'entryRitual.focus.title': 'TODAY\'S FOCUS',
-    'entryRitual.focus.body': 'Pause if you need to, then come back later. When you finish this point, mark it done here.',
     'entryRitual.noFocus.title': 'No next focus right now.',
     'entryRitual.noFocus.body': 'You already unlocked Entry Ritual, but there is no eligible card to open right now.',
     'entryRitual.completion.title': 'Focus completed.',
