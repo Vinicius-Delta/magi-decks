@@ -101,7 +101,9 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
         return;
       }
 
-      if (!isBodyMounted) {
+      // Only measure collapsed height when fully collapsed — never while expanding
+      // (isExpanded=true + isBodyMounted=false still has expanded-sized layout on web).
+      if (!isBodyMounted && !isExpanded) {
         collapsedCardHeight.value = totalHeight;
       }
     },
