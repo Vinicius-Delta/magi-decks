@@ -72,6 +72,105 @@ jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
 }));
 
+jest.mock('react-native/Libraries/Lists/FlatList', () => {
+  const React = require('react');
+  const { ScrollView } = jest.requireActual('react-native');
+
+  const renderListSlot = (slot: unknown) => {
+    if (!slot) {
+      return null;
+    }
+
+    if (React.isValidElement(slot)) {
+      return slot;
+    }
+
+    if (typeof slot === 'function') {
+      return React.createElement(slot);
+    }
+
+    return slot;
+  };
+
+  const renderSeparator = (SeparatorComponent: unknown, key: string) => {
+    if (!SeparatorComponent) {
+      return null;
+    }
+
+    if (React.isValidElement(SeparatorComponent)) {
+      return React.cloneElement(SeparatorComponent, { key });
+    }
+
+    if (typeof SeparatorComponent === 'function') {
+      return React.createElement(SeparatorComponent, { key });
+    }
+
+    return null;
+  };
+
+  const FlatList = React.forwardRef((props: any, ref: any) => {
+    const {
+      data,
+      renderItem,
+      ListHeaderComponent,
+      ListFooterComponent,
+      ListEmptyComponent,
+      ItemSeparatorComponent,
+      keyExtractor,
+      ...rest
+    } = props;
+    const items = Array.isArray(data) ? data : [];
+    const children: React.ReactNode[] = [];
+    const pushChild = (key: string, child: React.ReactNode) => {
+      if (child === null || child === undefined || child === false) {
+        return;
+      }
+
+      children.push(React.createElement(React.Fragment, { key }, child));
+    };
+
+    const header = renderListSlot(ListHeaderComponent);
+    pushChild('header', header);
+
+    if (items.length === 0) {
+      const empty = renderListSlot(ListEmptyComponent);
+      pushChild('empty', empty);
+    } else if (renderItem) {
+      items.forEach((item, index) => {
+        const key = keyExtractor?.(item, index) ?? item?.id ?? String(index);
+        const renderedItem = renderItem({
+          item,
+          index,
+          separators: {
+            highlight: jest.fn(),
+            unhighlight: jest.fn(),
+            updateProps: jest.fn(),
+          },
+        });
+
+        pushChild(String(key), renderedItem);
+
+        if (index < items.length - 1) {
+          const separator = renderSeparator(ItemSeparatorComponent, `${key}-separator`);
+          pushChild(`${key}-separator`, separator);
+        }
+      });
+    }
+
+    const footer = renderListSlot(ListFooterComponent);
+    pushChild('footer', footer);
+
+    return React.createElement(ScrollView, { ...rest, ref }, children);
+  });
+
+  FlatList.displayName = 'MockFlatList';
+
+  return {
+    __esModule: true,
+    default: FlatList,
+  };
+});
+
 jest.mock('@react-navigation/native', () => {
   const actual = jest.requireActual('@react-navigation/native');
   const React = jest.requireActual('react');
