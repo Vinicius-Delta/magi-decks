@@ -55,8 +55,8 @@ export const ReviewExpandMotionZoomItem = React.memo(function ReviewExpandMotion
       accessibilityState={{ expanded: isExpanded }}
       accessibilityLabel={
         isExpanded
-          ? t('review.item.collapseA11y', { title: card.affirmacao })
-          : t('review.item.expandA11y', { title: card.affirmacao })
+          ? t('review.item.collapseA11y', { title: card.tituloAcao })
+          : t('review.item.expandA11y', { title: card.tituloAcao })
       }
       accessibilityHint={isExpanded ? t('review.item.collapseHint') : t('review.item.expandHint')}
       testID={`${testIDPrefix}-${card.id}`}
@@ -67,7 +67,7 @@ export const ReviewExpandMotionZoomItem = React.memo(function ReviewExpandMotion
             <View style={styles.rowLeading}>
               <Text style={[styles.rowIndex, tintStyles.itemIndex]}>{cardNumberText}</Text>
               <Text style={styles.rowTitle} numberOfLines={2}>
-                {card.affirmacao}
+                {card.tituloAcao}
               </Text>
             </View>
             <ReviewExpandMotionChevron style={chevronStyle} />
@@ -78,7 +78,7 @@ export const ReviewExpandMotionZoomItem = React.memo(function ReviewExpandMotion
           <Animated.View style={[styles.expandedSection, expandedStyle]}>
             <View style={styles.expandedTitleRow}>
               <Text style={[styles.rowIndex, tintStyles.itemIndex]}>{cardNumberText}</Text>
-              <Text style={styles.expandedTitle}>{card.affirmacao}</Text>
+              <Text style={styles.expandedTitle}>{card.tituloAcao}</Text>
             </View>
             <ReviewFlaggedItemExpandedContent
               card={card}

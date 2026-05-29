@@ -45,7 +45,7 @@ export function StepperLayout({ cards, tintStyles }: ReviewLayoutProps) {
             itemIndexTintStyle={tintStyles.itemIndex}
           />
         </View>
-        <Text style={styles.cardTitle}>{activeCard.affirmacao}</Text>
+        <Text style={styles.cardTitle}>{activeCard.tituloAcao}</Text>
         <ReviewPreviewItemContent card={activeCard} stepBadgeTintStyle={tintStyles.stepBadge} />
       </View>
 

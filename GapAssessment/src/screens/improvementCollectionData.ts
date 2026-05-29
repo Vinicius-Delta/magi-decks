@@ -7,7 +7,7 @@ export type ImprovementCollectionItem = {
   deckId: string;
   deckTitle: string;
   cardId: string;
-  affirmacao: string;
+  tituloAcao: string;
   dica: string;
   passos: string[];
 };
@@ -54,7 +54,7 @@ export function buildImprovementCollectionSnapshot(
         deckId: deck.id,
         deckTitle: deck.title,
         cardId: card.id,
-        affirmacao: card.affirmacao,
+        tituloAcao: card.tituloAcao,
         dica: card.dica,
         passos: card.passos,
       });

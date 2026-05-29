@@ -143,7 +143,7 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
           }
         },
       } as const)
-    : {};
+    : undefined;
 
   const carouselWidth = Math.min(windowWidth - SPACING.xxxl, 420);
   const carouselHeight = Math.min(windowWidth > 480 ? 620 : 580, IMPROVEMENT_CARD_HEIGHT + 40);
@@ -218,7 +218,7 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
 
                       <View style={styles.cardBody}>
                         <View style={styles.itemHeader}>
-                          <Text style={styles.itemTitle}>{item.affirmacao}</Text>
+                          <Text style={styles.itemTitle}>{item.tituloAcao}</Text>
                         </View>
 
                         <View style={styles.expandedContent}>

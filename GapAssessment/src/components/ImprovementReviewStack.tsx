@@ -162,8 +162,8 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
         accessibilityRole="button"
         accessibilityLabel={
           isFeatured
-            ? t('review.item.collapseA11y', { title: item.affirmacao })
-            : t('review.item.expandA11y', { title: item.affirmacao })
+            ? t('review.item.collapseA11y', { title: item.tituloAcao })
+            : t('review.item.expandA11y', { title: item.tituloAcao })
         }
         accessibilityHint={isFeatured ? t('review.item.collapseHint') : t('review.item.expandHint')}
         accessibilityState={{ expanded: isFeatured }}
@@ -198,7 +198,7 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
             ellipsizeMode="tail"
             testID={`improvement-card-affirmation-${item.cardId}`}
           >
-            {item.affirmacao}
+            {item.tituloAcao}
           </Text>
         </View>
 

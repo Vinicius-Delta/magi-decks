@@ -23,7 +23,7 @@ export function FocusRailLayout({ cards, tintStyles }: ReviewLayoutProps) {
             itemIndexTintStyle={tintStyles.itemIndex}
           />
         </View>
-        <Text style={styles.focusTitle}>{activeCard.affirmacao}</Text>
+        <Text style={styles.focusTitle}>{activeCard.tituloAcao}</Text>
         <ScrollView style={styles.focusScroll} showsVerticalScrollIndicator={false}>
           <ReviewPreviewItemContent card={activeCard} stepBadgeTintStyle={tintStyles.stepBadge} />
         </ScrollView>
@@ -54,7 +54,7 @@ export function FocusRailLayout({ cards, tintStyles }: ReviewLayoutProps) {
                 {String(index + 1).padStart(2, '0')}
               </Text>
               <Text style={styles.railChipTitle} numberOfLines={2}>
-                {card.affirmacao}
+                {card.tituloAcao}
               </Text>
             </Pressable>
           );

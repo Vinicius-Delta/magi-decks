@@ -30,6 +30,17 @@ describe('bilingual deck content parity', () => {
     }
   });
 
+  it('each localized card carries both title variants', () => {
+    for (const deck of [...generatedDecks, ...generatedDecksEn]) {
+      for (const card of deck.cards) {
+        expect(card.affirmacao).toEqual(expect.any(String));
+        expect(card.affirmacao.length).toBeGreaterThan(0);
+        expect(card.tituloAcao).toEqual(expect.any(String));
+        expect(card.tituloAcao.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('getDecks returns pt-BR content by default', () => {
     const ptDecks = getDecks('pt-BR');
     expect(ptDecks[0].title).toBe(generatedDecks.find((d) => d.id === ptDecks[0].id)!.title);
@@ -48,6 +59,8 @@ describe('bilingual deck content parity', () => {
     expect(enDeck).toBeDefined();
     expect(ptDeck!.id).toBe(enDeck!.id);
     expect(ptDeck!.title).not.toBe(enDeck!.title);
+    expect(ptDeck!.cards[0].tituloAcao).toEqual(expect.any(String));
+    expect(enDeck!.cards[0].tituloAcao).toEqual(expect.any(String));
   });
 
   it('getDeckById returns undefined for unknown id in both locales', () => {

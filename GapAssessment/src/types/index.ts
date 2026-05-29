@@ -3,6 +3,7 @@ export type CardResponse = 'ja-fiz' | 'preciso-melhorar';
 export interface Card {
   id: string;
   affirmacao: string;
+  tituloAcao: string;
   dica: string;
   passos: string[];
 }

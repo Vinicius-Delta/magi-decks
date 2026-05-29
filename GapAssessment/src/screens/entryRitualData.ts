@@ -40,7 +40,7 @@ function toFocusItem(deck: Deck, cardIndex: number): EntryRitualFocusItem {
     deckId: deck.id,
     deckTitle: deck.title,
     cardId: card.id,
-    affirmacao: card.affirmacao,
+    tituloAcao: card.tituloAcao,
     dica: card.dica,
     passos: card.passos,
   };

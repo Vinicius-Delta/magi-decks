@@ -20,13 +20,13 @@ const CARD_DECK_THEMES = {
 
 export type ReviewFocusCardProps = {
   deckId: string;
-  affirmacao: string;
+  tituloAcao: string;
   dica: string;
   passos: string[];
   testID: string;
 };
 
-export function ReviewFocusCard({ deckId, affirmacao, dica, passos, testID }: ReviewFocusCardProps) {
+export function ReviewFocusCard({ deckId, tituloAcao, dica, passos, testID }: ReviewFocusCardProps) {
   const { t } = useLocale();
   const deckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
 
@@ -48,7 +48,7 @@ export function ReviewFocusCard({ deckId, affirmacao, dica, passos, testID }: Re
   return (
     <View style={[styles.reviewItem, deckTintStyle, styles.reviewItemFeatured]} testID={testID}>
       <View style={styles.itemHeader}>
-        <Text style={styles.itemTitle}>{affirmacao}</Text>
+        <Text style={styles.itemTitle}>{tituloAcao}</Text>
       </View>
 
       <View style={styles.expandedContent}>

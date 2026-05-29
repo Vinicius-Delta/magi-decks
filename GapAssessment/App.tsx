@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   errorTitle: {
-    color: COLORS.text,
+    color: COLORS.ink,
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 12,

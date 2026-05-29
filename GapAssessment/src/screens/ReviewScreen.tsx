@@ -191,7 +191,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       stepBadge: stepBadgeDeckTintStyle,
       itemIndex: itemIndexDeckTintStyle,
       chipActive: {
-        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.55),
+        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.45),
         borderColor: withAlpha(reviewDeckTheme.border, 0.5),
       },
     }),

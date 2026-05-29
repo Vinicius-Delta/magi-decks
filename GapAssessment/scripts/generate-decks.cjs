@@ -22,7 +22,7 @@ function validateCard(card, deckId, index) {
     throw new Error(`Deck '${deckId}' card ${index + 1} must be an object.`);
   }
 
-  const requiredCardFields = ['id', 'affirmacao', 'dica', 'passos'];
+  const requiredCardFields = ['id', 'affirmacao', 'tituloAcao', 'dica', 'passos'];
   for (const fieldName of requiredCardFields) {
     if (!(fieldName in card)) {
       throw new Error(`Deck '${deckId}' card ${index + 1} is missing required field '${fieldName}'.`);
@@ -35,6 +35,10 @@ function validateCard(card, deckId, index) {
 
   if (!isNonEmptyString(card.affirmacao)) {
     throw new Error(`Deck '${deckId}' card '${card.id}' must have a non-empty string 'affirmacao'.`);
+  }
+
+  if (!isNonEmptyString(card.tituloAcao)) {
+    throw new Error(`Deck '${deckId}' card '${card.id}' must have a non-empty string 'tituloAcao'.`);
   }
 
   if (!isNonEmptyString(card.dica)) {

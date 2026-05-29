@@ -25,7 +25,7 @@ export function useReviewPreviewDeckTintStyles() {
         color: withAlpha(reviewDeckTheme.accent, 0.72),
       },
       chipActive: {
-        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.55),
+        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.45),
         borderColor: withAlpha(reviewDeckTheme.border, 0.5),
       },
       chipIdle: {

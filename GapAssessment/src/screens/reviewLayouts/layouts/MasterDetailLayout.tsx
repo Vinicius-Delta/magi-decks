@@ -61,7 +61,7 @@ export function MasterDetailLayout({ cards, tintStyles }: ReviewLayoutProps) {
                 </Text>
               )}
               <Text style={styles.indexTitle} numberOfLines={isWide ? 3 : 2}>
-                {card.affirmacao}
+                {card.tituloAcao}
               </Text>
             </Pressable>
           );
@@ -95,7 +95,7 @@ export function MasterDetailLayout({ cards, tintStyles }: ReviewLayoutProps) {
           </Text>
         )}
       </View>
-      <Text style={styles.detailTitle}>{activeCard.affirmacao}</Text>
+      <Text style={styles.detailTitle}>{activeCard.tituloAcao}</Text>
       <ScrollView showsVerticalScrollIndicator={false}>
         <ReviewPreviewItemContent card={activeCard} stepBadgeTintStyle={tintStyles.stepBadge} />
       </ScrollView>

@@ -5,6 +5,7 @@
     {
       "id": "linkedin-1",
       "affirmacao": "Minha foto e capa parecem atuais e profissionais?",
+      "tituloAcao": "Atualize sua foto e capa para parecerem atuais e profissionais",
       "dica": "A primeira impressão é a foto. Se ela não passa profissionalismo, dependendo da vaga, pode te custar a candidatura logo de cara.",
       "passos": [
         "Use uma foto recente com seu rosto bem visível",
@@ -17,6 +18,7 @@
     {
       "id": "linkedin-2",
       "affirmacao": "O meu título do perfil está alinhado com a vaga que eu quero?",
+      "tituloAcao": "Alinhe o título do perfil com a vaga que você quer",
       "dica": "Ela precisa dizer o que você faz e como você faz em menos de uma linha.",
       "passos": [
         "Pesquise os títulos mais usados nas vagas que você quer",
@@ -29,6 +31,7 @@
     {
       "id": "linkedin-3",
       "affirmacao": "Meu Sobre destaca minhas hard skills?",
+      "tituloAcao": "Destaque suas hard skills no Sobre",
       "dica": "Hard skills são suas habilidades técnicas (ferramentas, métodos e linguagens que você domina. Destaque no Sobre as mais relevantes, sem tentar colocar tudo.",
       "passos": [
         "Liste as hard skills mais relevantes para a vaga",
@@ -41,6 +44,7 @@
     {
       "id": "linkedin-4",
       "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade?",
+      "tituloAcao": "Faça Skills e Serviços reforçarem sua especialidade",
       "dica": "Skills espalhadas passam a impressão de generalista. Concentre no que você domina de verdade.",
       "passos": [
         "Selecione as skills mais fortes e mais alinhadas ao objetivo",
@@ -53,6 +57,7 @@
     {
       "id": "linkedin-5",
       "affirmacao": "Open to Work está ativado e configurado?",
+      "tituloAcao": "Ative e configure o Open to Work",
       "dica": "Ative essa opção, mas você não precisa mostrar para todos.",
       "passos": [
         "Ative o Open to Work para recrutadores",
@@ -65,6 +70,7 @@
     {
       "id": "linkedin-6",
       "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto?",
+      "tituloAcao": "Traga contexto, ferramentas e impacto nas experiências",
       "dica": "Mostre o que você fez com verbos fortes, ferramentas relevantes e resultados mensuráveis.",
       "passos": [
         "Remova descrições genéricas",
@@ -75,6 +81,7 @@
     {
       "id": "linkedin-7",
       "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links?",
+      "tituloAcao": "Mostre objetivo, desafio, ferramentas e links nos projetos",
       "dica": "Garanta que todos os projetos estejam completos e claros.",
       "passos": [
         "Descreva objetivo, desafio e ferramentas em cada projeto",
@@ -86,6 +93,7 @@
     {
       "id": "linkedin-8",
       "affirmacao": "Meus Destaques contém meu melhor trabalho?",
+      "tituloAcao": "Mantenha nos Destaques o seu melhor trabalho",
       "dica": "Destaques devem mostrar só o que você considera mais relevante.",
       "passos": [
         "Priorize cases fortes, portfólio principal e certificações relevantes",
@@ -97,6 +105,7 @@
     {
       "id": "linkedin-9",
       "affirmacao": "Minha formação e certificações reforçam meu foco?",
+      "tituloAcao": "Faça sua formação e certificações reforçarem seu foco",
       "dica": "Certificação que não tem nada a ver com a vaga não soma. Mantenha só o que reforça seu foco.",
       "passos": [
         "Adicione formação acadêmica com nomes corretos e completos",
@@ -107,6 +116,7 @@
     {
       "id": "linkedin-10",
       "affirmacao": "Tenho perfil criado em outros idiomas que domine?",
+      "tituloAcao": "Crie perfis em outros idiomas que você domina",
       "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
       "passos": [
         "Preencha os idiomas relevantes com nível honesto",
@@ -118,6 +128,7 @@
     {
       "id": "linkedin-11",
       "affirmacao": "Possuo recomendações que reforçam minha credibilidade?",
+      "tituloAcao": "Reúna recomendações que reforcem sua credibilidade",
       "dica": "Peça recomendações a colegas, líderes ou clientes próximos.",
       "passos": [
         "Priorize pessoas que falem de resultado e colaboração",

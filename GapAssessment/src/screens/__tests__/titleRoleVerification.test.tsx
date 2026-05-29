@@ -7,7 +7,8 @@ import { OnboardingScreen } from '../OnboardingScreen';
 import { CardScreen } from '../CardScreen';
 import { HomeScreen } from '../HomeScreen';
 import { ReviewScreen } from '../ReviewScreen';
-import { initDeckState } from '../../storage/deckStorage';
+import { getDeckById } from '../../data/decks';
+import { initDeckState, saveResponse } from '../../storage/deckStorage';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { COLORS } from '../../theme/tokens';
 
@@ -254,6 +255,60 @@ describe('shared title role verification', () => {
       fontSize: 28,
       lineHeight: 37,
     });
+  });
+
+  it('keeps CardScreen bound to the interrogative assessment title', async () => {
+    await initDeckState('portfolio');
+    const deck = getDeckById('portfolio', 'pt-BR');
+
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for CardScreen title test.');
+    }
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByText, queryByText } = render(
+      <CardScreen
+        navigation={navigation as never}
+        route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByText(deck.cards[0].affirmacao)).toBeTruthy());
+    expect(queryByText(deck.cards[0].tituloAcao)).toBeNull();
+  });
+
+  it('renders the imperative follow-up title on ReviewScreen flagged items', async () => {
+    const deck = getDeckById('portfolio', 'pt-BR');
+
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for ReviewScreen title test.');
+    }
+
+    await initDeckState('portfolio');
+    await saveResponse('portfolio', deck.cards[0].id, 'preciso-melhorar');
+
+    const navigation = {
+      navigate: jest.fn(),
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getAllByText, queryByText } = render(
+      <ReviewScreen
+        navigation={navigation as never}
+        route={{ key: 'Review', name: 'Review', params: { deckId: 'portfolio' } } as never}
+      />
+    );
+
+    await waitFor(() => expect(getAllByText(deck.cards[0].tituloAcao).length).toBeGreaterThan(0));
+    expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
   });
 
   it('keeps CardScreen back stack layers neutral across decks', async () => {

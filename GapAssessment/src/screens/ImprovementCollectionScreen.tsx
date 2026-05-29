@@ -352,7 +352,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           <View style={styles.ritualSection} testID="entry-ritual-focus-surface">
             <ReviewFocusCard
               deckId={selectedItem.deckId}
-              affirmacao={selectedItem.affirmacao}
+              tituloAcao={selectedItem.tituloAcao}
               dica={selectedItem.dica}
               passos={selectedItem.passos}
               testID={`entry-ritual-focus-${selectedItem.cardId}`}
@@ -395,7 +395,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
             <CelebrationBurst />
             <ReviewFocusCard
               deckId={selectedItem.deckId}
-              affirmacao={selectedItem.affirmacao}
+              tituloAcao={selectedItem.tituloAcao}
               dica={selectedItem.dica}
               passos={selectedItem.passos}
               testID={`entry-ritual-completed-${selectedItem.cardId}`}

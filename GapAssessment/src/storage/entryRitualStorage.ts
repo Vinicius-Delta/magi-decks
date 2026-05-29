@@ -6,7 +6,7 @@ export type EntryRitualFocusItem = {
   deckId: string;
   deckTitle: string;
   cardId: string;
-  affirmacao: string;
+  tituloAcao: string;
   dica: string;
   passos: string[];
 };
@@ -65,9 +65,10 @@ function sanitizeFocusItem(value: unknown): EntryRitualFocusItem | null {
   const deckTitle = readString(value.deckTitle);
   const cardId = readString(value.cardId);
   const affirmacao = readString(value.affirmacao);
+  const tituloAcao = readString(value.tituloAcao) ?? affirmacao;
   const dica = readString(value.dica);
 
-  if (!deckId || !deckTitle || !cardId || !affirmacao || !dica) {
+  if (!deckId || !deckTitle || !cardId || !tituloAcao || !dica) {
     return null;
   }
 
@@ -75,7 +76,7 @@ function sanitizeFocusItem(value: unknown): EntryRitualFocusItem | null {
     deckId,
     deckTitle,
     cardId,
-    affirmacao,
+    tituloAcao,
     dica,
     passos: readStringArray(value.passos),
   };

@@ -19,12 +19,14 @@ describe('improvementCollectionData', () => {
           {
             id: 'card-2',
             affirmacao: 'Localized prompt moved to the top',
+              tituloAcao: 'Localized action moved to the top',
             dica: 'Updated hint',
             passos: ['step 2'],
           },
           {
             id: 'card-1',
             affirmacao: 'Localized prompt moved down',
+              tituloAcao: 'Localized action moved down',
             dica: 'Updated hint 1',
             passos: ['step 1'],
           },
@@ -54,7 +56,7 @@ describe('improvementCollectionData', () => {
           deckId: 'curriculo',
           deckTitle: 'Resume',
           cardId: 'card-1',
-          affirmacao: 'Localized prompt moved down',
+          tituloAcao: 'Localized action moved down',
           dica: 'Updated hint 1',
           passos: ['step 1'],
         },
@@ -110,6 +112,7 @@ describe('improvementCollectionData', () => {
           {
             id: 'card-1',
             affirmacao: 'Prompt',
+            tituloAcao: 'Action title',
             dica: 'Hint',
             passos: ['step 1'],
           },
@@ -141,12 +144,14 @@ describe('improvementCollectionData', () => {
           {
             id: 'b-1',
             affirmacao: 'B1',
+            tituloAcao: 'Do B1',
             dica: 'hint b1',
             passos: ['b1'],
           },
           {
             id: 'b-2',
             affirmacao: 'B2',
+            tituloAcao: 'Do B2',
             dica: 'hint b2',
             passos: ['b2'],
           },
@@ -159,12 +164,14 @@ describe('improvementCollectionData', () => {
           {
             id: 'a-1',
             affirmacao: 'A1',
+            tituloAcao: 'Do A1',
             dica: 'hint a1',
             passos: ['a1'],
           },
           {
             id: 'a-2',
             affirmacao: 'A2',
+            tituloAcao: 'Do A2',
             dica: 'hint a2',
             passos: ['a2'],
           },

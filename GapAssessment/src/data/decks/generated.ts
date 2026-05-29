@@ -9,6 +9,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-1",
         "affirmacao": "Meu currículo foi criado no Word ou Google Docs?",
+        "tituloAcao": "Crie seu currículo no Word ou no Google Docs",
         "dica": "O que fica bonito no Canva, Figma, PowerPoint ou Photoshop vira uma bagunça quando os programas de RH (ATS, Applicant Tracking System) tentam ler.",
         "passos": [
           "Exporte o conteúdo como texto simples",
@@ -20,6 +21,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-2",
         "affirmacao": "Meu currículo é simples e direto visualmente?",
+        "tituloAcao": "Mantenha seu currículo simples e direto visualmente",
         "dica": "Muita informação dificulta o ATS (e até o recrutador) de ler suas informações.",
         "passos": [
           "Remova gráficos, barras de progresso e infográficos",
@@ -31,6 +33,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-3",
         "affirmacao": "Meu currículo tem seções claras e organizadas?",
+        "tituloAcao": "Organize seu currículo em seções claras",
         "dica": "Na triagem inicial, os recrutadores passam apenas alguns segundos em cada currículo. Ter uma estrutura clara te ajuda a avançar para a próxima etapa.",
         "passos": [
           "Organize as seções: Contato, Resumo, Experiência, Educação e Habilidades",
@@ -42,6 +45,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-4",
         "affirmacao": "As seções do meu currículo têm nomes claros, de fácil entendimento e padronizados?",
+        "tituloAcao": "Use nomes claros e padronizados nas seções do currículo",
         "dica": "O recrutador escaneia suas habilidades pelos nomes de seção. Ser criativo aqui só causa confusão.",
         "passos": [
           "Use nomes padrão, como Experiência Profissional e Formação Acadêmica",
@@ -52,6 +56,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-5",
         "affirmacao": "Retirei do meu currículo todas as imagens, ícones e objetos gráficos?",
+        "tituloAcao": "Retire do currículo imagens, ícones e elementos gráficos",
         "dica": "Conteúdo em imagem ou objetos ficam invisíveis para a ATS.",
         "passos": [
           "Remova fotos, gráficos e imagens decorativas",
@@ -63,6 +68,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-6",
         "affirmacao": "Eu adapto meu currículo para cada vaga?",
+        "tituloAcao": "Adapte seu currículo para cada vaga",
         "dica": "O ATS pontua aderência aos termos da vaga, e o recrutador percebe em segundos quando o currículo é genérico. Sem adaptação, você compete em desvantagem mesmo sendo qualificado.",
         "passos": [
           "Leia a descrição da vaga e destaque palavras-chave",
@@ -74,6 +80,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-7",
         "affirmacao": "Minhas experiências mostram métricas e resultados claros?",
+        "tituloAcao": "Mostre métricas e resultados claros nas suas experiências",
         "dica": "Números tornam suas entregas verificáveis.",
         "passos": [
           "Troque descrições vagas por ações específicas",
@@ -85,6 +92,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-8",
         "affirmacao": "Meu currículo inclui palavras-chave da vaga?",
+        "tituloAcao": "Inclua palavras-chave da vaga no currículo",
         "dica": "O ATS e o recrutador buscam por termos exatos da vaga. Variações genéricas (como \"ferramenta de design\" no lugar de \"Figma\") reduzem suas chances mesmo quando você é qualificado.",
         "passos": [
           "Reúna 3 a 5 vagas parecidas e marque os termos que mais se repetem",
@@ -97,6 +105,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-9",
         "affirmacao": "Meus contatos ficam claros no topo?",
+        "tituloAcao": "Mantenha seus contatos claros no topo",
         "dica": "Dados difíceis de acessar logo de cara dificultam o interesse.",
         "passos": [
           "Inclua nome, telefone, email e localização (cidade/estado)",
@@ -107,6 +116,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-10",
         "affirmacao": "Meu arquivo tem nome profissional e claro?",
+        "tituloAcao": "Dê ao arquivo um nome profissional e claro",
         "dica": "Nomes genéricos dificultam organização e busca.",
         "passos": [
           "Use o formato Nome_Sobrenome_CV_CargoDaVaga.pdf",
@@ -117,6 +127,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-11",
         "affirmacao": "Meu LinkedIn bate com meu currículo?",
+        "tituloAcao": "Alinhe seu LinkedIn ao currículo",
         "dica": "Quando os dados não batem, a credibilidade cai antes mesmo da entrevista.",
         "passos": [
           "Confira se datas de emprego batem exatamente",
@@ -128,6 +139,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "curriculo-12",
         "affirmacao": "Tenho versões de currículo por tipo de vaga?",
+        "tituloAcao": "Mantenha versões de currículo por tipo de vaga",
         "dica": "Um arquivo base adaptado para cada tipo de vaga chega muito mais longe do que o mesmo currículo enviado para todo mundo.",
         "passos": [
           "Separe seus 2 ou 3 tipos de vaga principais",
@@ -145,6 +157,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-1",
         "affirmacao": "Minha foto e capa parecem atuais e profissionais?",
+        "tituloAcao": "Atualize sua foto e capa para parecerem atuais e profissionais",
         "dica": "A primeira impressão é a foto. Se ela não passa profissionalismo, dependendo da vaga, pode te custar a candidatura logo de cara.",
         "passos": [
           "Use uma foto recente com seu rosto bem visível",
@@ -157,6 +170,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-2",
         "affirmacao": "O meu título do perfil está alinhado com a vaga que eu quero?",
+        "tituloAcao": "Alinhe o título do perfil com a vaga que você quer",
         "dica": "Ela precisa dizer o que você faz e como você faz em menos de uma linha.",
         "passos": [
           "Pesquise os títulos mais usados nas vagas que você quer",
@@ -169,6 +183,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-3",
         "affirmacao": "Meu Sobre destaca minhas hard skills?",
+        "tituloAcao": "Destaque suas hard skills no Sobre",
         "dica": "Hard skills são suas habilidades técnicas (ferramentas, métodos e linguagens que você domina. Destaque no Sobre as mais relevantes, sem tentar colocar tudo.",
         "passos": [
           "Liste as hard skills mais relevantes para a vaga",
@@ -181,6 +196,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-4",
         "affirmacao": "Minhas Skills e Serviços reforçam minha especialidade?",
+        "tituloAcao": "Faça Skills e Serviços reforçarem sua especialidade",
         "dica": "Skills espalhadas passam a impressão de generalista. Concentre no que você domina de verdade.",
         "passos": [
           "Selecione as skills mais fortes e mais alinhadas ao objetivo",
@@ -193,6 +209,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-5",
         "affirmacao": "Open to Work está ativado e configurado?",
+        "tituloAcao": "Ative e configure o Open to Work",
         "dica": "Ative essa opção, mas você não precisa mostrar para todos.",
         "passos": [
           "Ative o Open to Work para recrutadores",
@@ -205,6 +222,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-6",
         "affirmacao": "Minhas experiências trazem contexto, ferramentas e impacto?",
+        "tituloAcao": "Traga contexto, ferramentas e impacto nas experiências",
         "dica": "Mostre o que você fez com verbos fortes, ferramentas relevantes e resultados mensuráveis.",
         "passos": [
           "Remova descrições genéricas",
@@ -215,6 +233,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-7",
         "affirmacao": "Meus projetos mostram objetivo, desafio, ferramentas e links?",
+        "tituloAcao": "Mostre objetivo, desafio, ferramentas e links nos projetos",
         "dica": "Garanta que todos os projetos estejam completos e claros.",
         "passos": [
           "Descreva objetivo, desafio e ferramentas em cada projeto",
@@ -226,6 +245,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-8",
         "affirmacao": "Meus Destaques contém meu melhor trabalho?",
+        "tituloAcao": "Mantenha nos Destaques o seu melhor trabalho",
         "dica": "Destaques devem mostrar só o que você considera mais relevante.",
         "passos": [
           "Priorize cases fortes, portfólio principal e certificações relevantes",
@@ -237,6 +257,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-9",
         "affirmacao": "Minha formação e certificações reforçam meu foco?",
+        "tituloAcao": "Faça sua formação e certificações reforçarem seu foco",
         "dica": "Certificação que não tem nada a ver com a vaga não soma. Mantenha só o que reforça seu foco.",
         "passos": [
           "Adicione formação acadêmica com nomes corretos e completos",
@@ -248,6 +269,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-10",
         "affirmacao": "Tenho perfil criado em outros idiomas que domine?",
+        "tituloAcao": "Crie perfis em outros idiomas que você domina",
         "dica": "Idiomas e perfil secundário precisam soar naturais no mercado-alvo.",
         "passos": [
           "Preencha os idiomas relevantes com nível honesto",
@@ -259,6 +281,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "linkedin-11",
         "affirmacao": "Possuo recomendações que reforçam minha credibilidade?",
+        "tituloAcao": "Reúna recomendações que reforcem sua credibilidade",
         "dica": "Peça recomendações a colegas, líderes ou clientes próximos.",
         "passos": [
           "Priorize pessoas que falem de resultado e colaboração",
@@ -275,6 +298,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-1",
         "affirmacao": "Meus cases têm narrativa clara e objetiva?",
+        "tituloAcao": "Dê aos seus cases uma narrativa clara e objetiva",
         "dica": "Pense como uma história: problema no começo, seu raciocínio no meio e impacto no fim.",
         "passos": [
           "Abra cada case com uma frase de contexto",
@@ -287,6 +311,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-2",
         "affirmacao": "Cada case começa com o problema definido?",
+        "tituloAcao": "Comece cada case com o problema definido",
         "dica": "Sem um problema definido, o case parece relatório de atividades.",
         "passos": [
           "Formule o problema em uma ou duas frases",
@@ -299,6 +324,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-3",
         "affirmacao": "Meu case mostra processo e resultado?",
+        "tituloAcao": "Mostre processo e resultado em cada case",
         "dica": "Quem avalia precisa ver como você pensou.",
         "passos": [
           "Descreva o contexto ou a pesquisa",
@@ -309,6 +335,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-4",
         "affirmacao": "Meu papel em cada projeto está claro?",
+        "tituloAcao": "Deixe claro o seu papel em cada projeto",
         "dica": "O case precisa deixar claro o que você fez individualmente.",
         "passos": [
           "Descreva seu cargo ou função principal",
@@ -321,6 +348,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-5",
         "affirmacao": "Cada case mostra impacto mensurável?",
+        "tituloAcao": "Mostre impacto mensurável em cada case",
         "dica": "Números transformam uma boa história em prova real.",
         "passos": [
           "Inclua métricas quando disponíveis: conversão, taxa de conclusão, NPS",
@@ -333,6 +361,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-6",
         "affirmacao": "Meus cases mostram desafios e aprendizados reais?",
+        "tituloAcao": "Mostre desafios e aprendizados reais nos seus cases",
         "dica": "Um case que mostra o que não funcionou convence mais do que um case perfeito.",
         "passos": [
           "Inclua uma seção de Desafios ou Aprendizados",
@@ -345,6 +374,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-7",
         "affirmacao": "Meu portfólio mantém consistência visual?",
+        "tituloAcao": "Mantenha consistência visual no portfólio",
         "dica": "Consistência visual facilita navegação e leitura.",
         "passos": [
           "Escolha uma paleta de 2 ou 3 cores",
@@ -357,6 +387,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-8",
         "affirmacao": "Meus cases são curtos e escaneáveis?",
+        "tituloAcao": "Mantenha seus cases curtos e escaneáveis",
         "dica": "Cases curtos recebem mais leitura.",
         "passos": [
           "Mantenha cada case entre 800 e 1500 palavras",
@@ -369,6 +400,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-9",
         "affirmacao": "Meu portfólio funciona bem no mobile?",
+        "tituloAcao": "Faça seu portfólio funcionar bem no mobile",
         "dica": "Um portfólio que não funciona no celular pode custar uma oportunidade.",
         "passos": [
           "Teste seu portfólio em um smartphone real",
@@ -380,6 +412,7 @@ export const generatedDecks: Deck[] = [
       {
         "id": "portfolio-10",
         "affirmacao": "Meu portfólio deixa contato?",
+        "tituloAcao": "Deixe formas de contato claras no portfólio",
         "dica": "Se o recrutador tiver que procurar como te contatar, provavelmente não vai procurar.",
         "passos": [
           "Adicione um CTA claro, como 'Fale comigo' ou 'Vamos conversar'",

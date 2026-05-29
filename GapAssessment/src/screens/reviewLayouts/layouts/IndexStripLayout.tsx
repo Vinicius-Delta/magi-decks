@@ -214,7 +214,7 @@ function IndexStripItem({
           />
         </View>
         <Text style={styles.itemTitle} numberOfLines={isFeatured ? undefined : 2}>
-          {card.affirmacao}
+          {card.tituloAcao}
         </Text>
         {isDetailMounted ? (
           <ReviewPreviewItemContent card={card} stepBadgeTintStyle={tintStyles.stepBadge} />
