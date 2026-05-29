@@ -8,8 +8,13 @@ import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
 import * as EntryRitualDataModule from '../entryRitualData';
-import { initDeckState, saveResponse } from '../../storage/deckStorage';
+import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
+import { initDeckState, loadDeckState, saveResponse } from '../../storage/deckStorage';
 import { getLocalDayKey, saveEntryRitualStoredState } from '../../storage/entryRitualStorage';
+
+jest.mock('../../hooks/useReducedMotionPreference', () => ({
+  useReducedMotionPreference: jest.fn(),
+}));
 
 function makeTranslator(locale: Locale) {
   return (key: string, params?: Record<string, string | number>) => {
@@ -41,6 +46,7 @@ describe('ImprovementCollectionScreen', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     mockLocale('pt-BR');
     navigation.navigate.mockReset();
     navigation.replace.mockReset();
@@ -59,7 +65,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
   });
 
-  it('recommends one next focus after unlock and enters the focus surface on start now', async () => {
+  it('shows a facedown ritual card after unlock and reveals one next focus on tap', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -82,16 +88,15 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
-    expect(getByTestId(`entry-ritual-item-${curriculo.cards[0].id}`)).toBeTruthy();
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
 
-    fireEvent.press(getByTestId('entry-ritual-start-now'));
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
 
     await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
     expect(getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
   });
 
-  it('returns to the deck catalog when later is chosen', async () => {
+  it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -107,17 +112,32 @@ describe('ImprovementCollectionScreen', () => {
     await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
     await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
 
-    const { getByTestId } = render(
+    const { getByTestId, unmount } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
     fireEvent.press(getByTestId('entry-ritual-later'));
 
     expect(navigation.replace).toHaveBeenCalledWith('Home');
+
+    unmount();
+    navigation.replace.mockReset();
+
+    const resumed = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(resumed.getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(resumed.getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
   });
 
   it('shows the no-focus state after unlock when no eligible recommendation remains', async () => {
@@ -177,7 +197,44 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(getByTestId('entry-ritual-celebration')).toBeTruthy();
     expect(getByTestId(`entry-ritual-completed-${deck.cards[0].id}`)).toBeTruthy();
+  });
+
+  it('writes ja-fiz and shows the celebration outcome when completed is chosen from the revealed focus', async () => {
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for completed-action test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
+    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+
+    fireEvent.press(getByTestId('entry-ritual-completed'));
+
+    await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(getByTestId('entry-ritual-celebration')).toBeTruthy();
+
+    const deckState = await loadDeckState('curriculo');
+    expect(deckState?.answers[curriculo.cards[0].id]?.response).toBe('ja-fiz');
   });
 
   it('renders a recoverable error state and retries successfully', async () => {
@@ -191,17 +248,10 @@ describe('ImprovementCollectionScreen', () => {
       .spyOn(EntryRitualDataModule, 'loadEntryRitualSnapshot')
       .mockRejectedValueOnce(new Error('load failed'))
       .mockResolvedValueOnce({
-        status: 'recommendation',
+        status: 'pre-reveal',
         hasUnlocked: true,
         eligibleCount: 1,
-        selectedItem: {
-          deckId: 'curriculo',
-          deckTitle: deck.title,
-          cardId: deck.cards[0].id,
-          affirmacao: deck.cards[0].affirmacao,
-          dica: deck.cards[0].dica,
-          passos: deck.cards[0].passos,
-        },
+        selectedItem: null,
       });
 
     const { getByTestId, getByText } = render(
@@ -215,6 +265,6 @@ describe('ImprovementCollectionScreen', () => {
 
     fireEvent.press(getByText(translations['pt-BR']['common.tryAgain']));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-recommendation')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
   });
 });

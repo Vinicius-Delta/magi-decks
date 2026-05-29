@@ -1,6 +1,14 @@
-import React, { useCallback, useContext, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { EntryRitualScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
@@ -9,9 +17,15 @@ import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
   GlobalNavigation,
 } from '../components/GlobalNavigation';
+import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { loadEntryRitualSnapshot, startEntryRitualFocus, type EntryRitualSnapshot } from './entryRitualData';
+import {
+  completeEntryRitualFocus,
+  loadEntryRitualSnapshot,
+  revealEntryRitualFocus,
+  type EntryRitualSnapshot,
+} from './entryRitualData';
 import type { EntryRitualFocusItem } from '../storage/entryRitualStorage';
 
 function EmptyStateCard({
@@ -84,6 +98,121 @@ function RitualFocusCard({
   );
 }
 
+function FacedownRitualCard({
+  kicker,
+  body,
+  tapHint,
+  onPress,
+}: {
+  kicker: string;
+  body: string;
+  tapHint: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
+      accessibilityRole="button"
+      accessibilityLabel={tapHint}
+      testID="entry-ritual-pre-reveal"
+    >
+      <View style={styles.facedownCardBackdrop}>
+        <View style={styles.facedownCardBack}>
+          <Text style={styles.focusEyebrow}>{kicker}</Text>
+          <View style={styles.facedownPattern}>
+            <View style={styles.facedownPatternRing} />
+            <View style={styles.facedownPatternStripe} />
+            <View style={styles.facedownPatternStripeShort} />
+          </View>
+          <Text style={styles.facedownBody}>{body}</Text>
+          <Text style={styles.facedownTapHint}>{tapHint}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+function CelebrationBurst() {
+  const isReducedMotion = useReducedMotionPreference() === true;
+  const pulse = useSharedValue(isReducedMotion ? 1 : 0);
+  const driftA = useSharedValue(isReducedMotion ? 1 : 0);
+  const driftB = useSharedValue(isReducedMotion ? 1 : 0);
+  const driftC = useSharedValue(isReducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      pulse.value = 1;
+      driftA.value = 1;
+      driftB.value = 1;
+      driftC.value = 1;
+      return;
+    }
+
+    pulse.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }),
+        withTiming(0, { duration: 900, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+    driftA.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }),
+        withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+    driftB.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) }),
+        withTiming(0, { duration: 1000, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+    driftC.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) }),
+        withTiming(0, { duration: 1200, easing: Easing.inOut(Easing.quad) })
+      ),
+      -1,
+      false
+    );
+  }, [driftA, driftB, driftC, isReducedMotion, pulse]);
+
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity: 0.18 + pulse.value * 0.16,
+    transform: [{ scale: 0.92 + pulse.value * 0.14 }],
+  }));
+  const particleAStyle = useAnimatedStyle(() => ({
+    opacity: 0.42 + driftA.value * 0.22,
+    transform: [{ translateY: -6 - driftA.value * 14 }, { translateX: -12 - driftA.value * 10 }],
+  }));
+  const particleBStyle = useAnimatedStyle(() => ({
+    opacity: 0.4 + driftB.value * 0.24,
+    transform: [{ translateY: -4 - driftB.value * 16 }, { translateX: driftB.value * 14 }],
+  }));
+  const particleCStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 + driftC.value * 0.2,
+    transform: [{ translateY: 2 - driftC.value * 12 }, { translateX: -4 + driftC.value * 12 }],
+  }));
+
+  return (
+    <View style={styles.celebrationShell} testID="entry-ritual-celebration">
+      <Animated.View style={[styles.celebrationHalo, haloStyle]} />
+      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleLeft, particleAStyle]} />
+      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleRight, particleBStyle]} />
+      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleCenter, particleCStyle]} />
+      <View style={styles.celebrationCore}>
+        <Text style={styles.celebrationCoreText}>OK</Text>
+      </View>
+    </View>
+  );
+}
+
 export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenProps) {
   const { t, locale } = useLocale();
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -125,14 +254,37 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
 
   const selectedItem = snapshot?.selectedItem ?? null;
 
-  const handleStartNow = useCallback(async () => {
+  const handleReveal = useCallback(async () => {
+    setIsLoading(true);
+
+    try {
+      setSnapshot(await revealEntryRitualFocus(locale));
+      setHasLoadError(false);
+    } catch {
+      setSnapshot(null);
+      setHasLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [locale]);
+
+  const handleComplete = useCallback(async () => {
     if (!selectedItem) {
       return;
     }
 
-    await startEntryRitualFocus(selectedItem);
-    await reloadCollection();
-  }, [reloadCollection, selectedItem]);
+    setIsLoading(true);
+
+    try {
+      setSnapshot(await completeEntryRitualFocus(selectedItem, locale));
+      setHasLoadError(false);
+    } catch {
+      setSnapshot(null);
+      setHasLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [locale, selectedItem]);
 
   return (
     <View style={styles.screen}>
@@ -232,40 +384,16 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           </EmptyStateCard>
         ) : null}
 
-        {!isLoading && snapshot?.status === 'recommendation' && selectedItem ? (
-          <View style={styles.ritualSection} testID="entry-ritual-recommendation">
-            <RitualFocusCard
-              item={selectedItem}
-              eyebrow={t('entryRitual.recommendation.kicker')}
-              body={t('entryRitual.recommendation.body')}
-              sourceLabel={t('entryRitual.sourceLabel')}
-              tipLabel={t('entryRitual.tipLabel')}
-              stepsLabel={t('entryRitual.stepsLabel')}
-              testID={`entry-ritual-item-${selectedItem.cardId}`}
+        {!isLoading && snapshot?.status === 'pre-reveal' ? (
+          <View style={styles.ritualSection}>
+            <FacedownRitualCard
+              kicker={t('entryRitual.preReveal.kicker')}
+              body={t('entryRitual.preReveal.body')}
+              tapHint={t('entryRitual.preReveal.tapHint')}
+              onPress={() => {
+                void handleReveal();
+              }}
             />
-
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={() => {
-                  void handleStartNow();
-                }}
-                style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('entryRitual.startNow')}
-                testID="entry-ritual-start-now"
-              >
-                <Text style={styles.primaryActionText}>{t('entryRitual.startNow')}</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('entryRitual.later')}
-                testID="entry-ritual-later"
-              >
-                <Text style={styles.secondaryActionText}>{t('entryRitual.later')}</Text>
-              </Pressable>
-            </View>
           </View>
         ) : null}
 
@@ -280,19 +408,44 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
               stepsLabel={t('entryRitual.stepsLabel')}
               testID={`entry-ritual-focus-${selectedItem.cardId}`}
             />
+            <View style={styles.stateActions}>
+              <Pressable
+                onPress={() => {
+                  void handleComplete();
+                }}
+                style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('entryRitual.completed')}
+                testID="entry-ritual-completed"
+              >
+                <Text style={styles.primaryActionText}>{t('entryRitual.completed')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleOpenDeckCatalog}
+                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={t('entryRitual.later')}
+                testID="entry-ritual-later"
+              >
+                <Text style={styles.secondaryActionText}>{t('entryRitual.later')}</Text>
+              </Pressable>
+            </View>
           </View>
         ) : null}
 
         {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
-          <RitualFocusCard
-            item={selectedItem}
-            eyebrow={t('entryRitual.focus.title')}
-            body={t('entryRitual.completion.body')}
-            sourceLabel={t('entryRitual.sourceLabel')}
-            tipLabel={t('entryRitual.tipLabel')}
-            stepsLabel={t('entryRitual.stepsLabel')}
-            testID={`entry-ritual-completed-${selectedItem.cardId}`}
-          />
+          <View style={styles.ritualSection}>
+            <CelebrationBurst />
+            <RitualFocusCard
+              item={selectedItem}
+              eyebrow={t('entryRitual.focus.title')}
+              body={t('entryRitual.completion.body')}
+              sourceLabel={t('entryRitual.sourceLabel')}
+              tipLabel={t('entryRitual.tipLabel')}
+              stepsLabel={t('entryRitual.stepsLabel')}
+              testID={`entry-ritual-completed-${selectedItem.cardId}`}
+            />
+          </View>
         ) : null}
       </ScrollView>
       <View
@@ -381,6 +534,69 @@ const styles = StyleSheet.create({
   },
   ritualSection: {
     gap: SPACING.lg,
+  },
+  facedownCardPressable: {
+    borderRadius: RADII.softCard,
+  },
+  facedownCardBackdrop: {
+    borderRadius: RADII.softCard,
+    padding: 1,
+    backgroundColor: withAlpha(COLORS.textSecondary, 0.16),
+  },
+  facedownCardBack: {
+    minHeight: 264,
+    padding: SPACING.xl,
+    borderRadius: RADII.softCard,
+    backgroundColor: withAlpha(COLORS.ink, 0.96),
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.lg,
+  },
+  facedownPattern: {
+    width: 156,
+    height: 156,
+    borderRadius: RADII.softCard,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.paperBurn, 0.28),
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.08),
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+  },
+  facedownPatternRing: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.paperBurn, 0.48),
+  },
+  facedownPatternStripe: {
+    width: 84,
+    height: 8,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.42),
+  },
+  facedownPatternStripeShort: {
+    width: 56,
+    height: 8,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.24),
+  },
+  facedownBody: {
+    color: withAlpha(COLORS.surface, 0.88),
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+    textAlign: 'center',
+    maxWidth: 360,
+  },
+  facedownTapHint: {
+    color: COLORS.paperBurn,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   focusCard: {
     padding: SPACING.xl,
@@ -498,5 +714,52 @@ const styles = StyleSheet.create({
   },
   tilePressed: {
     opacity: 0.88,
+  },
+  celebrationShell: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACING.md,
+  },
+  celebrationHalo: {
+    position: 'absolute',
+    width: 124,
+    height: 124,
+    borderRadius: 62,
+    backgroundColor: withAlpha(COLORS.successFill, 0.4),
+  },
+  celebrationParticle: {
+    position: 'absolute',
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: COLORS.paperBurn,
+  },
+  celebrationParticleLeft: {
+    left: '34%',
+    top: 28,
+  },
+  celebrationParticleRight: {
+    right: '34%',
+    top: 34,
+  },
+  celebrationParticleCenter: {
+    top: 16,
+  },
+  celebrationCore: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.successFill,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.ink, 0.08),
+  },
+  celebrationCoreText: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+    letterSpacing: 1.2,
   },
 });

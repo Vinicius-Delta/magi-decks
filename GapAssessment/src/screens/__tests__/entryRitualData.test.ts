@@ -2,6 +2,7 @@ import type { Deck, DeckState } from '../../types';
 import {
   ENTRY_RITUAL_UNLOCK_THRESHOLD,
   buildEntryRitualEligibleItems,
+  resolveEntryRitualReveal,
   resolveEntryRitualSnapshot,
   selectNextFocus,
 } from '../entryRitualData';
@@ -113,7 +114,7 @@ describe('entryRitualData', () => {
     expect(result.snapshot.hasUnlocked).toBe(false);
   });
 
-  it('unlocks and recommends the first eligible card when the threshold is met', () => {
+  it('unlocks into the pre-reveal ritual state when the threshold is met', () => {
     const result = resolveEntryRitualSnapshot({
       decks: baseDecks,
       deckStates: {
@@ -141,9 +142,48 @@ describe('entryRitualData', () => {
       now: 100,
     });
 
-    expect(result.snapshot.status).toBe('recommendation');
-    expect(result.snapshot.selectedItem?.cardId).toBe('b-1');
+    expect(result.snapshot.status).toBe('pre-reveal');
+    expect(result.snapshot.selectedItem).toBeNull();
+    expect(result.storedState.dailyFocusLock).toBeNull();
     expect(result.storedState.unlockedAt).toBe(100);
+  });
+
+  it('computes and locks the next focus only when the ritual is revealed', () => {
+    const result = resolveEntryRitualReveal({
+      decks: baseDecks,
+      deckStates: {
+        'deck-b': {
+          deckId: 'deck-b',
+          answers: {
+            'b-1': { cardId: 'b-1', response: 'preciso-melhorar', timestamp: 1 },
+            'b-2': { cardId: 'b-2', response: 'preciso-melhorar', timestamp: 2 },
+          },
+          startedAt: 1,
+          completedAt: null,
+          archivedAt: null,
+        },
+        'deck-a': {
+          deckId: 'deck-a',
+          answers: {
+            'a-1': { cardId: 'a-1', response: 'preciso-melhorar', timestamp: 3 },
+          },
+          startedAt: 1,
+          completedAt: null,
+          archivedAt: null,
+        },
+      },
+      storedState: createEntryRitualStoredState(),
+      now: 100,
+    });
+
+    expect(result.snapshot.status).toBe('focus');
+    expect(result.snapshot.selectedItem?.cardId).toBe('b-1');
+    expect(result.storedState.dailyFocusLock?.item.cardId).toBe('b-1');
+    expect(result.storedState.rememberedLastStarted).toEqual({
+      deckId: 'deck-b',
+      cardId: 'b-1',
+      dayKey: getLocalDayKey(100),
+    });
   });
 
   it('resets the remembered last-started focus after the next local day boundary', () => {
@@ -184,7 +224,8 @@ describe('entryRitualData', () => {
       now,
     });
 
-    expect(result.snapshot.selectedItem?.cardId).toBe('b-1');
+    expect(result.snapshot.status).toBe('pre-reveal');
+    expect(result.snapshot.selectedItem).toBeNull();
     expect(result.storedState.rememberedLastStarted).toBeNull();
   });
 

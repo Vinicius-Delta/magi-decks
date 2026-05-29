@@ -8,12 +8,13 @@ import {
   type EntryRitualFocusItem,
   type EntryRitualStoredState,
 } from '../storage/entryRitualStorage';
+import { saveResponse } from '../storage/deckStorage';
 import type { Deck, DeckState } from '../types';
 
 export const ENTRY_RITUAL_UNLOCK_THRESHOLD = 3;
 
 export type EntryRitualSnapshot = {
-  status: 'locked' | 'recommendation' | 'focus' | 'completion' | 'no-focus';
+  status: 'locked' | 'pre-reveal' | 'focus' | 'completion' | 'no-focus';
   hasUnlocked: boolean;
   eligibleCount: number;
   selectedItem: EntryRitualFocusItem | null;
@@ -222,12 +223,72 @@ export function resolveEntryRitualSnapshot({
 
   return {
     snapshot: {
-      status: 'recommendation',
+      status: 'pre-reveal',
+      hasUnlocked: true,
+      eligibleCount: items.length,
+      selectedItem: null,
+    },
+    storedState: nextStoredState,
+  };
+}
+
+export function resolveEntryRitualReveal({
+  decks,
+  deckStates,
+  storedState,
+  now,
+}: {
+  decks: Deck[];
+  deckStates: Record<string, DeckState>;
+  storedState: EntryRitualStoredState;
+  now: number;
+}): EntryRitualResolution {
+  const baseResolution = resolveEntryRitualSnapshot({
+    decks,
+    deckStates,
+    storedState,
+    now,
+  });
+
+  if (baseResolution.snapshot.status !== 'pre-reveal') {
+    return baseResolution;
+  }
+
+  const currentDayKey = getLocalDayKey(now);
+  const { items } = buildEntryRitualEligibleItems(decks, deckStates);
+  const nextFocus = selectNextFocus(items, baseResolution.storedState.rememberedLastStarted);
+
+  if (!nextFocus) {
+    return {
+      snapshot: {
+        status: 'no-focus',
+        hasUnlocked: true,
+        eligibleCount: 0,
+        selectedItem: null,
+      },
+      storedState: baseResolution.storedState,
+    };
+  }
+
+  return {
+    snapshot: {
+      status: 'focus',
       hasUnlocked: true,
       eligibleCount: items.length,
       selectedItem: nextFocus,
     },
-    storedState: nextStoredState,
+    storedState: {
+      ...baseResolution.storedState,
+      rememberedLastStarted: {
+        deckId: nextFocus.deckId,
+        cardId: nextFocus.cardId,
+        dayKey: currentDayKey,
+      },
+      dailyFocusLock: {
+        dayKey: currentDayKey,
+        item: nextFocus,
+      },
+    },
   };
 }
 
@@ -250,20 +311,24 @@ export async function loadEntryRitualSnapshot(locale: Locale, now: number = Date
   return resolution.snapshot;
 }
 
-export async function startEntryRitualFocus(item: EntryRitualFocusItem, now: number = Date.now()): Promise<void> {
+export async function revealEntryRitualFocus(locale: Locale, now: number = Date.now()): Promise<EntryRitualSnapshot> {
   const storedState = await loadEntryRitualStoredState();
-  const nextDayKey = getLocalDayKey(now);
+  const decks = getDecks(locale);
+  const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
+  const resolution = resolveEntryRitualReveal({ decks, deckStates, storedState, now });
 
-  await saveEntryRitualStoredState({
-    unlockedAt: storedState.unlockedAt ?? now,
-    rememberedLastStarted: {
-      deckId: item.deckId,
-      cardId: item.cardId,
-      dayKey: nextDayKey,
-    },
-    dailyFocusLock: {
-      dayKey: nextDayKey,
-      item,
-    },
-  });
+  if (JSON.stringify(resolution.storedState) !== JSON.stringify(storedState)) {
+    await saveEntryRitualStoredState(resolution.storedState);
+  }
+
+  return resolution.snapshot;
+}
+
+export async function completeEntryRitualFocus(
+  item: EntryRitualFocusItem,
+  locale: Locale,
+  now: number = Date.now()
+): Promise<EntryRitualSnapshot> {
+  await saveResponse(item.deckId, item.cardId, 'ja-fiz');
+  return loadEntryRitualSnapshot(locale, now);
 }
