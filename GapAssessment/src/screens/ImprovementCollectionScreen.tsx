@@ -49,6 +49,7 @@ const ENTRY_RITUAL_MOTION = {
   },
   reveal: {
     flip: 800,
+    flipExit: 150,
     handoffDelay: 260,
   },
   focusSettle: 460,
@@ -141,6 +142,7 @@ function FacedownRitualCard({
   flipFrontStyle,
   flipBackStyle,
   flipRevealedItem,
+  flipStageExitStyle,
 }: {
   kicker: string;
   tapHint: string;
@@ -150,6 +152,7 @@ function FacedownRitualCard({
   flipFrontStyle: object;
   flipBackStyle: object;
   flipRevealedItem: EntryRitualSnapshot['selectedItem'] | null;
+  flipStageExitStyle: object;
 }) {
   const idleLift = useSharedValue(isReducedMotion ? 1 : 0);
 
@@ -188,7 +191,7 @@ function FacedownRitualCard({
   }));
 
   return (
-    <View style={styles.facedownStage}>
+    <Animated.View style={[styles.facedownStage, flipStageExitStyle]}>
       <View style={styles.ritualStamp}>
         <View style={styles.ritualStampRule} />
         <Text style={styles.ritualStampText}>{kicker}</Text>
@@ -242,7 +245,7 @@ function FacedownRitualCard({
           <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
         </Pressable>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -264,11 +267,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
   const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wasCinematicRevealRef = useRef(false);
   const screenEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const contentEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const stateSwapProgress = useSharedValue(1);
   const revealFlipProgress = useSharedValue(0);
   const focusSettleProgress = useSharedValue(0);
+  const stageExitProgress = useSharedValue(0);
+  const wasFlipRevealSharedValue = useSharedValue(0);
 
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
@@ -354,6 +360,10 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const shouldRenderPreReveal = snapshot?.status === 'pre-reveal' && (!isLoading || isCinematicRevealActive);
 
   useEffect(() => {
+    if (wasCinematicRevealRef.current) {
+      stateSwapProgress.value = 1;
+      return;
+    }
     stateSwapProgress.value = 0;
     stateSwapProgress.value = withTiming(1, {
       duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.stateSwap.in,
@@ -367,15 +377,30 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       return;
     }
 
+    if (renderableStatus !== 'focus') {
+      focusSettleProgress.value = 0;
+      wasFlipRevealSharedValue.value = 0;
+      return;
+    }
     focusSettleProgress.value = 0;
+    if (wasCinematicRevealRef.current) {
+      wasCinematicRevealRef.current = false;
+      wasFlipRevealSharedValue.value = 1;
+      focusSettleProgress.value = withTiming(1, {
+        duration: ENTRY_RITUAL_MOTION.reveal.flipExit,
+        easing: ENTRY_RITUAL_FLIP_EASE,
+      });
+      return;
+    }
+    wasFlipRevealSharedValue.value = 0;
     focusSettleProgress.value = withDelay(
-      isCinematicRevealActive || isReducedMotion ? 0 : 36,
+      isReducedMotion ? 0 : 36,
       withTiming(1, {
         duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.focusSettle,
         easing: ENTRY_RITUAL_EASE,
       })
     );
-  }, [focusSettleProgress, isCinematicRevealActive, isReducedMotion, renderableStatus]);
+  }, [focusSettleProgress, isReducedMotion, renderableStatus, wasFlipRevealSharedValue]);
 
   const handleReveal = useCallback(async () => {
     setIsLoading(true);
@@ -425,18 +450,28 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           }),
           minDelay,
         ]);
+        // Flip done — fade the pre-reveal stage out before swapping
+        stageExitProgress.value = withTiming(1, {
+          duration: ENTRY_RITUAL_MOTION.reveal.flipExit,
+          easing: Easing.in(Easing.quad),
+        });
+        await new Promise<void>((resolve) => setTimeout(resolve, ENTRY_RITUAL_MOTION.reveal.flipExit));
+        // Stage fully transparent — now mount the focus surface
+        wasCinematicRevealRef.current = true;
         setSnapshot(nextSnapshot);
         setHasLoadError(false);
       } catch {
+        stageExitProgress.value = 0;
         setSnapshot(null);
         setHasLoadError(true);
       } finally {
         setIsLoading(false);
         setIsCinematicRevealActive(false);
         setFlipRevealedItem(null);
+        stageExitProgress.value = 0;
       }
     })();
-  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress]);
+  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress, stageExitProgress]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
@@ -487,11 +522,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [180, 0], Extrapolation.CLAMP)}deg` },
     ],
   }));
+  const flipStageExitStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+  }));
   const focusSurfaceStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(focusSettleProgress.value, [0, 1], [0.72, 1], Extrapolation.CLAMP),
+    opacity: focusSettleProgress.value,
     transform: [
-      { translateY: interpolate(focusSettleProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) },
-      { scale: interpolate(focusSettleProgress.value, [0, 1], [0.982, 1], Extrapolation.CLAMP) },
+      { translateY: interpolate(focusSettleProgress.value, [0, 1], [16 * (1 - wasFlipRevealSharedValue.value), 0], Extrapolation.CLAMP) },
+      { scale: interpolate(focusSettleProgress.value, [0, 1], [1 - 0.018 * (1 - wasFlipRevealSharedValue.value), 1], Extrapolation.CLAMP) },
     ],
   }));
   return (
@@ -600,6 +638,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
                 flipFrontStyle={flipFrontStyle}
                 flipBackStyle={flipBackStyle}
                 flipRevealedItem={flipRevealedItem}
+                flipStageExitStyle={flipStageExitStyle}
               />
             </View>
           ) : null}
