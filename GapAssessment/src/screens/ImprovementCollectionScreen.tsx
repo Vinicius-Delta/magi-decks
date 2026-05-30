@@ -1,10 +1,14 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Animated, {
+  cancelAnimation,
   Easing,
+  Extrapolation,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
   withRepeat,
   withSequence,
   withTiming,
@@ -27,7 +31,32 @@ import {
   revealEntryRitualFocus,
   type EntryRitualSnapshot,
 } from './entryRitualData';
-import type { EntryRitualFocusItem } from '../storage/entryRitualStorage';
+const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
+const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
+const FACEDOWN_CARD_WIDTH = 312;
+
+const ENTRY_RITUAL_MOTION = {
+  routeEnter: {
+    screen: 520,
+    header: 460,
+    content: 520,
+    headerDelay: 90,
+    contentDelay: 170,
+  },
+  stateSwap: {
+    in: 280,
+  },
+  reveal: {
+    flip: 800,
+    handoffDelay: 260,
+  },
+  focusSettle: 460,
+  reduced: 110,
+} as const;
+
+type EntryRitualRenderableStatus = EntryRitualSnapshot['status'] | 'loading' | 'error';
+type RitualCardStackVariant = 'full' | 'card';
 
 function EmptyStateCard({
   title,
@@ -49,123 +78,177 @@ function EmptyStateCard({
   );
 }
 
-function FacedownRitualCard({
-  kicker,
-  body,
-  tapHint,
-  onPress,
+const RITUAL_STACK_MIN_HEIGHT = 240;
+const FACEDOWN_STACK_MIN_HEIGHT = 420;
+
+function RitualCardStack({
+  children,
+  motionStyle,
+  variant = 'full',
 }: {
-  kicker: string;
-  body: string;
-  tapHint: string;
-  onPress: () => void;
+  children: React.ReactNode;
+  motionStyle?: object;
+  variant?: RitualCardStackVariant;
 }) {
+  const isCardVariant = variant === 'card';
+
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
-      accessibilityRole="button"
-      accessibilityLabel={tapHint}
-      testID="entry-ritual-pre-reveal"
-    >
-      <View style={styles.facedownCardBackdrop}>
-        <View style={styles.facedownCardBack}>
-          <Text style={styles.focusEyebrow}>{kicker}</Text>
-          <View style={styles.facedownPattern}>
-            <View style={styles.facedownPatternRing} />
-            <View style={styles.facedownPatternStripe} />
-            <View style={styles.facedownPatternStripeShort} />
-          </View>
-          <Text style={styles.facedownBody}>{body}</Text>
-          <Text style={styles.facedownTapHint}>{tapHint}</Text>
-        </View>
-      </View>
-    </Pressable>
+    <Animated.View style={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard, motionStyle]}>
+      <View
+        testID="entry-ritual-stack-back"
+        style={[styles.decorativeCardBack, isCardVariant && styles.decorativeCardBackCard]}
+      />
+      <View
+        testID="entry-ritual-stack-front"
+        style={[styles.decorativeCardFront, isCardVariant && styles.decorativeCardFrontCard]}
+      />
+      <View style={styles.cardStackForeground}>{children}</View>
+    </Animated.View>
   );
 }
 
-function CelebrationBurst() {
-  const isReducedMotion = useReducedMotionPreference() === true;
-  const pulse = useSharedValue(isReducedMotion ? 1 : 0);
-  const driftA = useSharedValue(isReducedMotion ? 1 : 0);
-  const driftB = useSharedValue(isReducedMotion ? 1 : 0);
-  const driftC = useSharedValue(isReducedMotion ? 1 : 0);
+function FacedownCardArtwork() {
+  return (
+    <View style={styles.facedownArtwork} pointerEvents="none">
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '0deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '22.5deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '45deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '67.5deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '90deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '112.5deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '135deg' }] }]} />
+      <View style={[styles.facedownSpoke, { transform: [{ rotate: '157.5deg' }] }]} />
+      <View style={styles.facedownSpokeRing} />
+      <View style={styles.facedownSeal}>
+        <View style={styles.facedownSealOuter}>
+          <View style={styles.facedownSealInner}>
+            <View style={styles.facedownSealGlyphLine1} />
+            <View style={styles.facedownSealGlyphLine2} />
+            <View style={styles.facedownSealGlyphLine3} />
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function FacedownRitualCard({
+  kicker,
+  tapHint,
+  onPress,
+  isReducedMotion,
+  isFlipping,
+  flipFrontStyle,
+  flipBackStyle,
+  flipRevealedItem,
+}: {
+  kicker: string;
+  tapHint: string;
+  onPress: () => void;
+  isReducedMotion: boolean;
+  isFlipping: boolean;
+  flipFrontStyle: object;
+  flipBackStyle: object;
+  flipRevealedItem: EntryRitualSnapshot['selectedItem'] | null;
+}) {
+  const idleLift = useSharedValue(isReducedMotion ? 1 : 0);
 
   useEffect(() => {
     if (isReducedMotion) {
-      pulse.value = 1;
-      driftA.value = 1;
-      driftB.value = 1;
-      driftC.value = 1;
+      idleLift.value = 1;
       return;
     }
 
-    pulse.value = withRepeat(
+    idleLift.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }),
-        withTiming(0, { duration: 900, easing: Easing.inOut(Easing.quad) })
+        withTiming(1, { duration: 1400, easing: ENTRY_RITUAL_EASE }),
+        withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })
       ),
       -1,
       false
     );
-    driftA.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }),
-        withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.quad) })
-      ),
-      -1,
-      false
-    );
-    driftB.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) }),
-        withTiming(0, { duration: 1000, easing: Easing.inOut(Easing.quad) })
-      ),
-      -1,
-      false
-    );
-    driftC.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1200, easing: Easing.out(Easing.cubic) }),
-        withTiming(0, { duration: 1200, easing: Easing.inOut(Easing.quad) })
-      ),
-      -1,
-      false
-    );
-  }, [driftA, driftB, driftC, isReducedMotion, pulse]);
+  }, [idleLift, isReducedMotion]);
 
-  const haloStyle = useAnimatedStyle(() => ({
-    opacity: 0.18 + pulse.value * 0.16,
-    transform: [{ scale: 0.92 + pulse.value * 0.14 }],
+  const buttonExitProgress = useSharedValue(0);
+
+  useEffect(() => {
+    if (isFlipping) {
+      cancelAnimation(idleLift);
+      idleLift.value = withTiming(0, { duration: 200, easing: ENTRY_RITUAL_EASE });
+      buttonExitProgress.value = withTiming(1, { duration: 220, easing: ENTRY_RITUAL_FLIP_EASE });
+    }
+  }, [isFlipping, idleLift, buttonExitProgress]);
+
+  const buttonExitStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(buttonExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
   }));
-  const particleAStyle = useAnimatedStyle(() => ({
-    opacity: 0.42 + driftA.value * 0.22,
-    transform: [{ translateY: -6 - driftA.value * 14 }, { translateX: -12 - driftA.value * 10 }],
-  }));
-  const particleBStyle = useAnimatedStyle(() => ({
-    opacity: 0.4 + driftB.value * 0.24,
-    transform: [{ translateY: -4 - driftB.value * 16 }, { translateX: driftB.value * 14 }],
-  }));
-  const particleCStyle = useAnimatedStyle(() => ({
-    opacity: 0.35 + driftC.value * 0.2,
-    transform: [{ translateY: 2 - driftC.value * 12 }, { translateX: -4 + driftC.value * 12 }],
+
+  const cardIdleStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -3 * idleLift.value }],
   }));
 
   return (
-    <View style={styles.celebrationShell} testID="entry-ritual-celebration">
-      <Animated.View style={[styles.celebrationHalo, haloStyle]} />
-      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleLeft, particleAStyle]} />
-      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleRight, particleBStyle]} />
-      <Animated.View style={[styles.celebrationParticle, styles.celebrationParticleCenter, particleCStyle]} />
-      <View style={styles.celebrationCore}>
-        <Text style={styles.celebrationCoreText}>OK</Text>
+    <View style={styles.facedownStage}>
+      <View style={styles.ritualStamp}>
+        <View style={styles.ritualStampRule} />
+        <Text style={styles.ritualStampText}>{kicker}</Text>
+        <View style={styles.ritualStampRule} />
       </View>
+      <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
+        <View style={styles.facedownAura} pointerEvents="none">
+          <View style={styles.facedownAuraPrimary} />
+          <View style={styles.facedownAuraSecondary} />
+        </View>
+        <View style={styles.flipContainer}>
+          <Animated.View style={[styles.flipFaceFront, flipFrontStyle]}>
+            <RitualCardStack>
+              <Pressable
+                onPress={onPress}
+                style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
+                accessibilityRole="button"
+                accessibilityLabel={tapHint}
+                testID="entry-ritual-pre-reveal"
+              >
+                <View style={styles.facedownCardFace}>
+                  <FacedownCardArtwork />
+                </View>
+              </Pressable>
+            </RitualCardStack>
+          </Animated.View>
+          {flipRevealedItem ? (
+            <Animated.View style={[styles.flipFaceBack, flipBackStyle]}>
+              <RitualCardStack>
+                <ReviewFocusCard
+                  deckId={flipRevealedItem.deckId}
+                  tituloAcao={flipRevealedItem.tituloAcao}
+                  dica={flipRevealedItem.dica}
+                  passos={flipRevealedItem.passos}
+                  testID="entry-ritual-flip-back"
+                  variant="ritual"
+                />
+              </RitualCardStack>
+            </Animated.View>
+          ) : null}
+        </View>
+      </Animated.View>
+      <Animated.View style={[styles.facedownCopyBlock, buttonExitStyle]}>
+        <Pressable
+          onPress={onPress}
+          style={({ pressed }) => [styles.facedownRevealAction, pressed && styles.tilePressed]}
+          accessibilityRole="button"
+          accessibilityLabel={tapHint}
+          testID="entry-ritual-pre-reveal-action"
+        >
+          <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
 
 export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenProps) {
   const { t, locale } = useLocale();
+  const isReducedMotion = useReducedMotionPreference() === true;
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const screenFrameStyle = useMemo(
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
@@ -178,6 +261,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
+  const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
+  const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
+  const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const screenEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const contentEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const stateSwapProgress = useSharedValue(1);
+  const revealFlipProgress = useSharedValue(0);
+  const focusSettleProgress = useSharedValue(0);
 
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
@@ -197,17 +288,94 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     }
   }, [locale]);
 
+  useEffect(() => {
+    return () => {
+      if (revealTimerRef.current) {
+        clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleRetryLoad = useCallback(() => {
     void reloadCollection();
   }, [reloadCollection]);
 
   useFocusEffect(
     useCallback(() => {
+      if (revealTimerRef.current) {
+        clearTimeout(revealTimerRef.current);
+        revealTimerRef.current = null;
+      }
+      setIsCinematicRevealActive(false);
+      setFlipRevealedItem(null);
+      cancelAnimation(revealFlipProgress);
+      revealFlipProgress.value = 0;
+      focusSettleProgress.value = 0;
+
+      screenEnterProgress.value = 0;
+      contentEnterProgress.value = 0;
+
+      if (isReducedMotion) {
+        screenEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+        contentEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      } else {
+        screenEnterProgress.value = withTiming(1, {
+          duration: ENTRY_RITUAL_MOTION.routeEnter.screen,
+          easing: ENTRY_RITUAL_EASE,
+        });
+        contentEnterProgress.value = withDelay(
+          ENTRY_RITUAL_MOTION.routeEnter.contentDelay,
+          withTiming(1, {
+            duration: ENTRY_RITUAL_MOTION.routeEnter.content,
+            easing: ENTRY_RITUAL_EASE,
+          })
+        );
+      }
+
       void reloadCollection();
-    }, [reloadCollection])
+    }, [
+      contentEnterProgress,
+      focusSettleProgress,
+      isReducedMotion,
+      reloadCollection,
+      revealFlipProgress,
+      screenEnterProgress,
+    ])
   );
 
   const selectedItem = snapshot?.selectedItem ?? null;
+  const renderableStatus: EntryRitualRenderableStatus = isLoading
+    ? 'loading'
+    : hasLoadError
+      ? 'error'
+      : (snapshot?.status ?? 'loading');
+  const shouldShowLoadingCard = isLoading && !isCinematicRevealActive;
+  const shouldRenderPreReveal = snapshot?.status === 'pre-reveal' && (!isLoading || isCinematicRevealActive);
+
+  useEffect(() => {
+    stateSwapProgress.value = 0;
+    stateSwapProgress.value = withTiming(1, {
+      duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.stateSwap.in,
+      easing: ENTRY_RITUAL_EASE_SOFT,
+    });
+  }, [isReducedMotion, renderableStatus, stateSwapProgress]);
+
+  useEffect(() => {
+    if (renderableStatus !== 'focus') {
+      focusSettleProgress.value = 0;
+      return;
+    }
+
+    focusSettleProgress.value = 0;
+    focusSettleProgress.value = withDelay(
+      isCinematicRevealActive || isReducedMotion ? 0 : 36,
+      withTiming(1, {
+        duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.focusSettle,
+        easing: ENTRY_RITUAL_EASE,
+      })
+    );
+  }, [focusSettleProgress, isCinematicRevealActive, isReducedMotion, renderableStatus]);
 
   const handleReveal = useCallback(async () => {
     setIsLoading(true);
@@ -220,12 +388,55 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       setHasLoadError(true);
     } finally {
       setIsLoading(false);
+      setIsCinematicRevealActive(false);
     }
   }, [locale]);
 
   const handleRevealPress = useCallback(() => {
-    void handleReveal();
-  }, [handleReveal]);
+    if (isReducedMotion) {
+      void handleReveal();
+      return;
+    }
+
+    if (isCinematicRevealActive) {
+      return;
+    }
+
+    setIsCinematicRevealActive(true);
+    revealFlipProgress.value = 0;
+    revealFlipProgress.value = withTiming(1, {
+      duration: ENTRY_RITUAL_MOTION.reveal.flip,
+      easing: ENTRY_RITUAL_FLIP_EASE,
+    });
+
+    const minDelay = new Promise<void>((resolve) => {
+      revealTimerRef.current = setTimeout(() => {
+        revealTimerRef.current = null;
+        resolve();
+      }, ENTRY_RITUAL_MOTION.reveal.flip);
+    });
+
+    void (async () => {
+      try {
+        const [nextSnapshot] = await Promise.all([
+          revealEntryRitualFocus(locale).then((snap) => {
+            setFlipRevealedItem(snap.selectedItem ?? null);
+            return snap;
+          }),
+          minDelay,
+        ]);
+        setSnapshot(nextSnapshot);
+        setHasLoadError(false);
+      } catch {
+        setSnapshot(null);
+        setHasLoadError(true);
+      } finally {
+        setIsLoading(false);
+        setIsCinematicRevealActive(false);
+        setFlipRevealedItem(null);
+      }
+    })();
+  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
@@ -249,8 +460,42 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     void handleComplete();
   }, [handleComplete]);
 
+  const screenEntryStyle = useAnimatedStyle(() => ({
+    opacity: screenEnterProgress.value,
+    transform: [{ translateY: interpolate(screenEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
+  }));
+  const contentEntryStyle = useAnimatedStyle(() => ({
+    opacity: contentEnterProgress.value,
+    transform: [{ translateY: interpolate(contentEnterProgress.value, [0, 1], [18, 0], Extrapolation.CLAMP) }],
+  }));
+  const stateSurfaceStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(stateSwapProgress.value, [0, 1], [0.16, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(stateSwapProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(stateSwapProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const flipFrontStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 1200 },
+      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [0, -180], Extrapolation.CLAMP)}deg` },
+    ],
+  }));
+  const flipBackStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 1200 },
+      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [180, 0], Extrapolation.CLAMP)}deg` },
+    ],
+  }));
+  const focusSurfaceStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(focusSettleProgress.value, [0, 1], [0.72, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(focusSettleProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(focusSettleProgress.value, [0, 1], [0.982, 1], Extrapolation.CLAMP) },
+    ],
+  }));
   return (
-    <View style={styles.screen}>
+    <Animated.View style={[styles.screen, screenEntryStyle]} testID="entry-ritual-screen">
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[styles.content, WEB_APP_FOREGROUND_FRAME, screenFrameStyle]}
@@ -259,158 +504,149 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         scrollEventThrottle={16}
         testID="entry-ritual-scroll-view"
       >
-        <View style={styles.headerBlock} testID="entry-ritual-screen">
-          <Text style={styles.title}>{t('entryRitual.title')}</Text>
-          <Text style={styles.subtitle}>{t('entryRitual.subtitle')}</Text>
-        </View>
+        <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
+          {shouldShowLoadingCard ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
 
-        {isLoading ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
-
-        {!isLoading && hasLoadError ? (
-          <View style={styles.stateCard} testID="entry-ritual-state-error">
-            <Text style={styles.stateTitle}>{t('entryRitual.error.title')}</Text>
-            <Text style={styles.stateBody}>{t('entryRitual.error.body')}</Text>
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={handleRetryLoad}
-                style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.tryAgain')}
-              >
-                <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.back')}
-              >
-                <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
-              </Pressable>
+          {!isLoading && hasLoadError ? (
+            <View style={styles.stateCard} testID="entry-ritual-state-error">
+              <Text style={styles.stateTitle}>{t('entryRitual.error.title')}</Text>
+              <Text style={styles.stateBody}>{t('entryRitual.error.body')}</Text>
+              <View style={styles.stateActions}>
+                <Pressable
+                  onPress={handleRetryLoad}
+                  style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.tryAgain')}
+                >
+                  <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleOpenDeckCatalog}
+                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back')}
+                >
+                  <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        ) : null}
+          ) : null}
 
-        {!isLoading && snapshot?.status === 'locked' ? (
-          <EmptyStateCard
-            title={t('entryRitual.locked.title')}
-            body={t('entryRitual.locked.body')}
-            testID="entry-ritual-state-locked"
-          >
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.back')}
-              >
-                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-              </Pressable>
+          {!isLoading && snapshot?.status === 'locked' ? (
+            <EmptyStateCard
+              title={t('entryRitual.locked.title')}
+              body={t('entryRitual.locked.body')}
+              testID="entry-ritual-state-locked"
+            >
+              <View style={styles.stateActions}>
+                <Pressable
+                  onPress={handleOpenDeckCatalog}
+                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back')}
+                >
+                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+                </Pressable>
+              </View>
+            </EmptyStateCard>
+          ) : null}
+
+          {!isLoading && snapshot?.status === 'no-focus' ? (
+            <EmptyStateCard
+              title={t('entryRitual.noFocus.title')}
+              body={t('entryRitual.noFocus.body')}
+              testID="entry-ritual-state-no-focus"
+            >
+              <View style={styles.stateActions}>
+                <Pressable
+                  onPress={handleOpenDeckCatalog}
+                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back')}
+                >
+                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+                </Pressable>
+              </View>
+            </EmptyStateCard>
+          ) : null}
+
+          {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
+            <EmptyStateCard
+              title={t('entryRitual.completion.title')}
+              body={t('entryRitual.completion.body')}
+              testID="entry-ritual-state-completion"
+            >
+              <View style={styles.stateActions}>
+                <Pressable
+                  onPress={handleOpenDeckCatalog}
+                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.back')}
+                >
+                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
+                </Pressable>
+              </View>
+            </EmptyStateCard>
+          ) : null}
+
+          {shouldRenderPreReveal ? (
+            <View style={styles.ritualSection}>
+              <FacedownRitualCard
+                kicker={t('entryRitual.preReveal.kicker')}
+                tapHint={t('entryRitual.preReveal.tapHint')}
+                onPress={handleRevealPress}
+                isReducedMotion={isReducedMotion}
+                isFlipping={isCinematicRevealActive}
+                flipFrontStyle={flipFrontStyle}
+                flipBackStyle={flipBackStyle}
+                flipRevealedItem={flipRevealedItem}
+              />
             </View>
-          </EmptyStateCard>
-        ) : null}
+          ) : null}
 
-        {!isLoading && snapshot?.status === 'no-focus' ? (
-          <EmptyStateCard
-            title={t('entryRitual.noFocus.title')}
-            body={t('entryRitual.noFocus.body')}
-            testID="entry-ritual-state-no-focus"
-          >
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.back')}
-              >
-                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-              </Pressable>
-            </View>
-          </EmptyStateCard>
-        ) : null}
-
-        {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
-          <EmptyStateCard
-            title={t('entryRitual.completion.title')}
-            body={t('entryRitual.completion.body')}
-            testID="entry-ritual-state-completion"
-          >
-            <View style={styles.stateActions}>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.back')}
-              >
-                <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-              </Pressable>
-            </View>
-          </EmptyStateCard>
-        ) : null}
-
-        {!isLoading && snapshot?.status === 'pre-reveal' ? (
-          <View style={styles.ritualSection}>
-            <FacedownRitualCard
-              kicker={t('entryRitual.preReveal.kicker')}
-              body={t('entryRitual.preReveal.body')}
-              tapHint={t('entryRitual.preReveal.tapHint')}
-              onPress={handleRevealPress}
-            />
-          </View>
-        ) : null}
-
-        {!isLoading && snapshot?.status === 'focus' && selectedItem ? (
-          <View style={styles.ritualSection} testID="entry-ritual-focus-surface">
-            <ReviewFocusCard
-              deckId={selectedItem.deckId}
-              tituloAcao={selectedItem.tituloAcao}
-              dica={selectedItem.dica}
-              passos={selectedItem.passos}
-              testID={`entry-ritual-focus-${selectedItem.cardId}`}
-            />
-            <View style={styles.ritualFocusActions}>
-              <Pressable
-                onPress={handleOpenDeckCatalog}
-                style={({ pressed }) => [
-                  styles.ritualFocusButton,
-                  styles.ritualFocusButtonLater,
-                  pressed && styles.pressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={t('entryRitual.later')}
-                testID="entry-ritual-later"
-              >
-                <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleCompletePress}
-                style={({ pressed }) => [
-                  styles.ritualFocusButton,
-                  styles.ritualFocusButtonCompleted,
-                  pressed && styles.pressed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={t('entryRitual.completed')}
-                testID="entry-ritual-completed"
-              >
-                <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-
-        {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
-          <View style={styles.ritualSection}>
-            <CelebrationBurst />
-            <ReviewFocusCard
-              deckId={selectedItem.deckId}
-              tituloAcao={selectedItem.tituloAcao}
-              dica={selectedItem.dica}
-              passos={selectedItem.passos}
-              testID={`entry-ritual-completed-${selectedItem.cardId}`}
-            />
-          </View>
-        ) : null}
+          {!isLoading && snapshot?.status === 'focus' && selectedItem ? (
+            <Animated.View style={[styles.ritualSection, focusSurfaceStyle]} testID="entry-ritual-focus-surface">
+              <RitualCardStack>
+                <ReviewFocusCard
+                  deckId={selectedItem.deckId}
+                  tituloAcao={selectedItem.tituloAcao}
+                  dica={selectedItem.dica}
+                  passos={selectedItem.passos}
+                  testID={`entry-ritual-focus-${selectedItem.cardId}`}
+                  variant="ritual"
+                />
+              </RitualCardStack>
+              <View style={styles.ritualFocusActions}>
+                <Pressable
+                  onPress={handleOpenDeckCatalog}
+                  style={({ pressed }) => [
+                    styles.ritualFocusButton,
+                    styles.ritualFocusButtonLater,
+                    pressed && styles.pressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('entryRitual.later')}
+                  testID="entry-ritual-later"
+                >
+                  <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleCompletePress}
+                  style={({ pressed }) => [
+                    styles.ritualFocusButton,
+                    styles.ritualFocusButtonCompleted,
+                    pressed && styles.pressed,
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('entryRitual.completed')}
+                  testID="entry-ritual-completed"
+                >
+                  <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
+                </Pressable>
+              </View>
+            </Animated.View>
+          ) : null}
+        </Animated.View>
       </ScrollView>
       <GlobalNavigationOverlay
         activeRoute="EntryRitual"
@@ -419,7 +655,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         bottomInset={insets.bottom}
         visible={isGlobalNavigationVisible}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -433,31 +669,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   content: {
+    flexGrow: 1,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.xl,
+    gap: SPACING.block,
+  },
+  stateMotionSurface: {
+    flex: 1,
+    justifyContent: 'center',
     gap: SPACING.lg,
-  },
-  headerBlock: {
-    gap: SPACING.sm,
-    alignItems: 'center',
-  },
-  title: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontSize: 15,
-    lineHeight: 15,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: TYPE_SCALE.body,
-    textAlign: 'center',
-    flexShrink: 1,
-    maxWidth: 440,
   },
   loadingCard: {
     minHeight: 240,
@@ -487,77 +708,250 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   ritualSection: {
-    gap: SPACING.lg,
+    gap: SPACING.md,
+    alignSelf: 'stretch',
+    width: '100%',
+  },
+  cardStackContainer: {
+    position: 'relative',
+    justifyContent: 'flex-start',
+    width: '100%',
+    minHeight: RITUAL_STACK_MIN_HEIGHT,
+  },
+  cardStackContainerCard: {
+    alignItems: 'center',
+    minHeight: FACEDOWN_STACK_MIN_HEIGHT,
+  },
+  decorativeCardBack: {
+    position: 'absolute',
+    top: 0,
+    right: SPACING.sm,
+    left: SPACING.sm,
+    bottom: SPACING.sm,
+    backgroundColor: COLORS.paperBurn,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    opacity: 0.68,
+    transform: [{ translateY: -2 }],
+    pointerEvents: 'none',
+    zIndex: 1,
+  },
+  decorativeCardBackCard: {
+    right: undefined,
+    left: undefined,
+    width: '78%',
+    maxWidth: FACEDOWN_CARD_WIDTH,
+    bottom: 16,
+    borderRadius: RADII.softCard,
+    transform: [{ translateY: -6 }, { rotate: '-4deg' }],
+    opacity: 0.7,
+  },
+  decorativeCardFront: {
+    position: 'absolute',
+    top: 0,
+    right: SPACING.xxs,
+    left: SPACING.xxs,
+    bottom: SPACING.xxs,
+    backgroundColor: COLORS.ritualPause,
+    borderRadius: RADII.xl,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    opacity: 0.84,
+    transform: [{ translateY: -1 }],
+    pointerEvents: 'none',
+    zIndex: 2,
+  },
+  decorativeCardFrontCard: {
+    right: undefined,
+    left: undefined,
+    width: '78%',
+    maxWidth: FACEDOWN_CARD_WIDTH,
+    bottom: 8,
+    borderRadius: RADII.softCard,
+    transform: [{ translateY: -2 }, { rotate: '2deg' }],
+    opacity: 0.9,
+  },
+  cardStackForeground: {
+    zIndex: 3,
+    width: '100%',
+  },
+  facedownStage: {
+    alignItems: 'center',
+    gap: SPACING.block,
+  },
+  facedownCardMotionShell: {
+    width: '100%',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  facedownAura: {
+    position: 'absolute',
+    top: 24,
+    width: '100%',
+    height: FACEDOWN_STACK_MIN_HEIGHT + 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  facedownAuraPrimary: {
+    position: 'absolute',
+    width: 340,
+    height: 340,
+    borderRadius: 999,
+    backgroundColor: withAlpha(COLORS.ashCool, 0.1),
+  },
+  facedownAuraSecondary: {
+    position: 'absolute',
+    width: 250,
+    height: 250,
+    borderRadius: 999,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.46),
+  },
+  ritualStamp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+  },
+  ritualStampRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: withAlpha(COLORS.textSecondary, 0.28),
+  },
+  ritualStampText: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
+  flipContainer: {
+    width: '100%',
+    position: 'relative',
+  },
+  flipFaceFront: {
+    backfaceVisibility: 'hidden',
+    width: '100%',
+  },
+  flipFaceBack: {
+    backfaceVisibility: 'hidden',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   facedownCardPressable: {
+    width: '100%',
     borderRadius: RADII.softCard,
+    alignSelf: 'center',
   },
-  facedownCardBackdrop: {
-    borderRadius: RADII.softCard,
-    padding: 1,
-    backgroundColor: withAlpha(COLORS.textSecondary, 0.16),
-  },
-  facedownCardBack: {
-    minHeight: 264,
-    padding: SPACING.xl,
-    borderRadius: RADII.softCard,
-    backgroundColor: withAlpha(COLORS.ink, 0.96),
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.lg,
-  },
-  facedownPattern: {
-    width: 156,
-    height: 156,
+  facedownCardFace: {
+    minHeight: 380,
+    backgroundColor: COLORS.surface,
     borderRadius: RADII.softCard,
     borderWidth: 1,
-    borderColor: withAlpha(COLORS.paperBurn, 0.28),
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.08),
+    borderColor: COLORS.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.sm,
+    overflow: 'hidden',
   },
-  facedownPatternRing: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+  facedownArtwork: {
+    position: 'absolute',
+    inset: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  facedownSpoke: {
+    position: 'absolute',
+    width: '175%',
+    height: 2,
+    borderRadius: 999,
+    backgroundColor: withAlpha(COLORS.bodySlate, 0.28),
+  },
+  facedownSpokeRing: {
+    position: 'absolute',
+    width: '75%',
+    aspectRatio: 1,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: withAlpha(COLORS.bodySlate, 0.18),
+    backgroundColor: 'transparent',
+  },
+  facedownSeal: {
+    width: 104,
+    height: 104,
+    borderRadius: 999,
+    backgroundColor: COLORS.darkSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: withAlpha(COLORS.paperBurn, 0.48),
+    borderColor: withAlpha(COLORS.inverseText, 0.10),
   },
-  facedownPatternStripe: {
-    width: 84,
-    height: 8,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.42),
+  facedownSealOuter: {
+    width: 76,
+    height: 76,
+    borderRadius: 999,
+    borderWidth: 2,
+    borderColor: withAlpha(COLORS.inverseText, 0.68),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  facedownPatternStripeShort: {
-    width: 56,
-    height: 8,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.24),
+  facedownSealInner: {
+    width: 44,
+    height: 44,
+    borderRadius: 999,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingLeft: 4,
+    gap: 7,
   },
-  facedownBody: {
-    color: withAlpha(COLORS.surface, 0.88),
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-    textAlign: 'center',
+  facedownSealGlyphLine1: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.inverseText,
+  },
+  facedownSealGlyphLine2: {
+    width: 28,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: withAlpha(COLORS.inverseText, 0.70),
+  },
+  facedownSealGlyphLine3: {
+    width: 20,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: withAlpha(COLORS.inverseText, 0.45),
+  },
+  facedownCopyBlock: {
+    width: '100%',
     maxWidth: 360,
+    alignItems: 'center',
+    gap: SPACING.lg,
+    paddingHorizontal: SPACING.md,
   },
-  facedownTapHint: {
-    color: COLORS.paperBurn,
+  facedownRevealAction: {
+    minHeight: 48,
+    minWidth: 176,
+    paddingHorizontal: SPACING.xl,
+    paddingVertical: SPACING.md,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.textSecondary, 0.08),
+  },
+  facedownRevealActionText: {
+    color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.medium,
     fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  focusEyebrow: {
-    color: COLORS.textMuted,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 0.8,
+    letterSpacing: 0.4,
+    textAlign: 'center',
   },
   stateActions: {
     flexDirection: 'row',
@@ -569,10 +963,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     justifyContent: 'flex-start',
-    alignItems: 'center',
-    alignSelf: 'center',
+    alignItems: 'stretch',
+    alignSelf: 'stretch',
     width: '100%',
-    paddingTop: SPACING.xl,
+    paddingTop: SPACING.md,
     paddingBottom: SPACING.sm,
     gap: SPACING.md,
   },
@@ -580,8 +974,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 64,
-    paddingVertical: SPACING.lg,
+    minHeight: 48,
+    paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.lg,
     borderWidth: 1,
@@ -640,52 +1034,5 @@ const styles = StyleSheet.create({
   },
   tilePressed: {
     opacity: 0.88,
-  },
-  celebrationShell: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SPACING.md,
-  },
-  celebrationHalo: {
-    position: 'absolute',
-    width: 124,
-    height: 124,
-    borderRadius: 62,
-    backgroundColor: withAlpha(COLORS.ember, 0.4),
-  },
-  celebrationParticle: {
-    position: 'absolute',
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: COLORS.paperBurn,
-  },
-  celebrationParticleLeft: {
-    left: '34%',
-    top: 28,
-  },
-  celebrationParticleRight: {
-    right: '34%',
-    top: 34,
-  },
-  celebrationParticleCenter: {
-    top: 16,
-  },
-  celebrationCore: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.ember,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ink, 0.08),
-  },
-  celebrationCoreText: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.semibold,
-    letterSpacing: 1.2,
   },
 });

@@ -20,6 +20,7 @@ export const COLORS = {
   singed: '#DCD1C7',
   paperBurn: '#F4EEE7',
   paperSinged: '#EDE5DA',
+  ritualPause: '#FAF4EB',
   inverseText: '#F7F1E7',
   darkSurface: '#302722',
   heavyRule: '#332A24',

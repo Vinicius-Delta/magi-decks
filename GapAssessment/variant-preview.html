@@ -1,0 +1,360 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entry Ritual · V4 Layout Explorations</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #1A1410; min-height: 100vh; padding: 48px 16px 96px; color: #F7F1E7; }
+    .page-header { margin-bottom: 52px; }
+    .page-header h1 { font-size: 11px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: #4A3E35; }
+    .page-header p { font-size: 11px; color: #332A24; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 200px); gap: 64px 48px; }
+    .v { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .stage { position: relative; width: 200px; height: 300px; }
+    .back2, .back1 { position: absolute; width: 126px; height: 220px; top: 40px; left: 37px; border-radius: 13px; border: 1px solid #E4DAD0; }
+    .back2 { background: #F4EEE7; opacity: 0.70; transform: translateY(-8px) rotate(-4deg); z-index: 1; }
+    .back1 { background: #FAF4EB; opacity: 0.88; transform: translateY(-4px) rotate(2deg);  z-index: 2; }
+    .face { position: absolute; width: 160px; height: 222px; top: 40px; left: 20px; border-radius: 13px; border: 1px solid #E4DAD0; background: #FFFDF8; overflow: hidden; display: flex; align-items: center; justify-content: center; z-index: 3; }
+    .art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .seal { position: relative; z-index: 5; width: 53px; height: 53px; border-radius: 50%; border: 1px solid rgba(247,241,231,0.10); background: #2A231E; display: flex; align-items: center; justify-content: center; }
+    .seal-ring { width: 39px; height: 39px; border-radius: 50%; border: 2px solid rgba(247,241,231,0.68); display: flex; align-items: center; justify-content: center; }
+    .gi { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+    .lbl { text-align: center; }
+    .lbl-tag { display: block; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+    .lbl-name { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.3px; color: #C8B8A8; }
+    .lbl-desc { font-size: 11px; color: #4A3E35; line-height: 1.5; margin-top: 3px; }
+    /* icon atoms */
+    .g-stem  { width: 2px; height: 11px; border-radius: 999px; background: #F7F1E7; }
+    .g-dot   { position: absolute; bottom: 2px; left: 3px; width: 5px; height: 5px; border-radius: 50%; background: #F7F1E7; }
+    .g-orbit { position: absolute; width: 17px; height: 9px; border-radius: 999px; border: 1px solid rgba(247,241,231,0.68); background: transparent; transform: rotate(-32deg) translateY(1px); }
+    .g-hline { position: absolute; width: 22px; height: 1.5px; background: #F7F1E7; border-radius: 1px; }
+    .g-vline { position: absolute; width: 1.5px; height: 22px; background: #F7F1E7; border-radius: 1px; }
+    .g-cdot  { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F7F1E7; }
+    .g-l1 { width: 18px; height: 2px; border-radius: 1px; background: #F7F1E7; margin-bottom: 4px; }
+    .g-l2 { width: 14px; height: 2px; border-radius: 1px; background: rgba(247,241,231,0.70); margin-bottom: 4px; }
+    .g-l3 { width: 10px; height: 2px; border-radius: 1px; background: rgba(247,241,231,0.45); }
+    .g-lines { display: flex; flex-direction: column; align-items: flex-start; padding-left: 1px; }
+    .g-dshape { width: 11px; height: 11px; border: 2px solid #F7F1E7; transform: rotate(45deg); border-radius: 1px; }
+    .g-ph { position: absolute; width: 18px; height: 3px; background: #F7F1E7; border-radius: 1.5px; }
+    .g-pv { position: absolute; width: 3px; height: 18px; background: #F7F1E7; border-radius: 1.5px; }
+    .g-tr { position: relative; width: 22px; height: 22px; }
+    .g-tr .td1 { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F7F1E7; top: 2px; left: 50%; transform: translateX(-50%); }
+    .g-tr .td2 { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F7F1E7; bottom: 2px; left: 3px; }
+    .g-tr .td3 { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #F7F1E7; bottom: 2px; right: 3px; }
+  </style>
+</head>
+<body>
+<header class="page-header">
+  <h1>Variant 4 &nbsp;&middot;&nbsp; Layout &amp; Icon</h1>
+  <p>White card &middot; heavy ink &middot; dark seal &mdash; 5 combinations</p>
+</header>
+<div class="grid">
+
+  <!-- REF: Current V4 concentric + original glyph -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:179px;height:173px;border:13px solid rgba(84,74,66,0.54);border-radius:50%;transform:rotate(-18deg);"></div>
+          <div style="position:absolute;width:131px;height:129px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;transform:rotate(12deg);"></div>
+          <div style="position:absolute;width:86px; height:84px; border:9px  solid rgba(84,74,66,0.54);border-radius:50%;transform:rotate(-8deg);"></div>
+          <div style="position:absolute;width:61px;height:29px;border-radius:999px;background:rgba(255,253,248,0.98);transform:rotate(-18deg);z-index:2;top:21px;right:14px;"></div>
+          <div style="position:absolute;width:61px;height:29px;border-radius:999px;background:rgba(255,253,248,0.98);transform:rotate(-18deg);z-index:2;bottom:19px;left:10px;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi"><div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#3A302A;">Reference</span>
+      <span class="lbl-name" style="color:#5A4E44;">Current V4</span>
+      <p class="lbl-desc">Rotated ellipses &middot; original glyph</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 1: Crossing Ovals + Crosshair -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:152px;height:66px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;"></div>
+          <div style="position:absolute;width:66px;height:212px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;"></div>
+          <div style="position:absolute;width:76px;height:76px;border:7px solid rgba(84,74,66,0.36);border-radius:50%;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi"><div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 1</span>
+      <span class="lbl-name">Crossing Ovals</span>
+      <p class="lbl-desc">Wide &times; tall ellipses &middot; crosshair</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 2: Off-center cluster + Three lines (seal bottom-right) -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;top:62px;left:38px;">
+            <div style="position:absolute;width:175px;height:169px;border:13px solid rgba(84,74,66,0.54);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);top:0;left:0;"></div>
+            <div style="position:absolute;width:128px;height:126px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;transform:translate(-50%,-50%) rotate(12deg);top:0;left:0;"></div>
+            <div style="position:absolute;width:82px; height:80px; border:9px  solid rgba(84,74,66,0.54);border-radius:50%;transform:translate(-50%,-50%) rotate(-8deg);top:0;left:0;"></div>
+          </div>
+        </div>
+        <div class="seal" style="position:absolute;bottom:20px;right:18px;z-index:5;">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 2</span>
+      <span class="lbl-name">Off-center Cluster</span>
+      <p class="lbl-desc">Arcs pull top-left &middot; document lines</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 3: Single bold ring + Diamond -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:148px;height:140px;border:21px solid rgba(84,74,66,0.56);border-radius:50%;"></div>
+          <div style="position:absolute;width:52px;height:52px;border:7px solid rgba(84,74,66,0.36);border-radius:50%;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi"><div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 3</span>
+      <span class="lbl-name">Single Ring</span>
+      <p class="lbl-desc">One bold arc &middot; diamond</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 4: Radial spokes + Plus -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(0deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(22.5deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(45deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(67.5deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(90deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(112.5deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(135deg);"></div>
+          <div style="position:absolute;width:230px;height:2px;background:rgba(84,74,66,0.30);border-radius:1px;transform:rotate(157.5deg);"></div>
+          <div style="position:absolute;width:122px;height:122px;border:2px solid rgba(84,74,66,0.20);border-radius:50%;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi"><div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 4</span>
+      <span class="lbl-name">Radial Compass</span>
+      <p class="lbl-desc">8 spokes from center &middot; plus</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 5: Horizontal bands + Three dots -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:155px;height:20px;border:5px solid rgba(84,74,66,0.38);border-radius:999px;top:18px;"></div>
+          <div style="position:absolute;width:155px;height:30px;border:7px solid rgba(84,74,66,0.46);border-radius:999px;top:52px;"></div>
+          <div style="position:absolute;width:155px;height:42px;border:10px solid rgba(84,74,66,0.56);border-radius:999px;top:90px;"></div>
+          <div style="position:absolute;width:155px;height:30px;border:7px solid rgba(84,74,66,0.46);border-radius:999px;top:150px;"></div>
+          <div style="position:absolute;width:155px;height:20px;border:5px solid rgba(84,74,66,0.38);border-radius:999px;top:194px;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi"><div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 5</span>
+      <span class="lbl-name">Horizontal Bands</span>
+      <p class="lbl-desc">Contour lines &middot; three-dot triangle</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 6: Opposing corner arcs + Brackets icon -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <!-- NE corner: two concentric arcs -->
+          <div style="position:absolute;width:204px;height:204px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;top:-78px;right:-78px;"></div>
+          <div style="position:absolute;width:136px;height:136px;border:8px solid rgba(84,74,66,0.36);border-radius:50%;top:-44px;right:-44px;"></div>
+          <!-- SW corner: two concentric arcs -->
+          <div style="position:absolute;width:204px;height:204px;border:11px solid rgba(84,74,66,0.54);border-radius:50%;bottom:-78px;left:-78px;"></div>
+          <div style="position:absolute;width:136px;height:136px;border:8px solid rgba(84,74,66,0.36);border-radius:50%;bottom:-44px;left:-44px;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 6</span>
+      <span class="lbl-name">Opposing Corners</span>
+      <p class="lbl-desc">NE &amp; SW arcs &middot; bracket seal</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 7: Diagonal hatching + Slash icon -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:290px;height:2px;background:rgba(84,74,66,0.24);border-radius:1px;top:calc(50% - 80px);left:50%;transform:translate(-50%,-50%) rotate(45deg);"></div>
+          <div style="position:absolute;width:290px;height:2px;background:rgba(84,74,66,0.34);border-radius:1px;top:calc(50% - 40px);left:50%;transform:translate(-50%,-50%) rotate(45deg);"></div>
+          <div style="position:absolute;width:290px;height:2px;background:rgba(84,74,66,0.44);border-radius:1px;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);"></div>
+          <div style="position:absolute;width:290px;height:2px;background:rgba(84,74,66,0.34);border-radius:1px;top:calc(50% + 40px);left:50%;transform:translate(-50%,-50%) rotate(45deg);"></div>
+          <div style="position:absolute;width:290px;height:2px;background:rgba(84,74,66,0.24);border-radius:1px;top:calc(50% + 80px);left:50%;transform:translate(-50%,-50%) rotate(45deg);"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 7</span>
+      <span class="lbl-name">Diagonal Hatching</span>
+      <p class="lbl-desc">5 parallel 45&deg; lines &middot; slash seal</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 8: Nested squares + Eye icon -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:140px;height:140px;border:10px solid rgba(84,74,66,0.54);border-radius:7px;transform:rotate(0deg);"></div>
+          <div style="position:absolute;width:96px; height:96px; border:8px  solid rgba(84,74,66,0.46);border-radius:5px;transform:rotate(12deg);"></div>
+          <div style="position:absolute;width:52px; height:52px; border:6px  solid rgba(84,74,66,0.38);border-radius:3px;transform:rotate(0deg);"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 8</span>
+      <span class="lbl-name">Nested Squares</span>
+      <p class="lbl-desc">3 concentric squares &middot; eye seal</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 9: Four corner bursts + Asterisk icon -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <div style="position:absolute;width:172px;height:172px;border:10px solid rgba(84,74,66,0.54);border-radius:50%;top:-66px;left:-66px;"></div>
+          <div style="position:absolute;width:128px;height:128px;border:8px  solid rgba(84,74,66,0.36);border-radius:50%;top:-46px;right:-46px;"></div>
+          <div style="position:absolute;width:172px;height:172px;border:10px solid rgba(84,74,66,0.54);border-radius:50%;bottom:-66px;right:-66px;"></div>
+          <div style="position:absolute;width:128px;height:128px;border:8px  solid rgba(84,74,66,0.36);border-radius:50%;bottom:-46px;left:-46px;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 9</span>
+      <span class="lbl-name">Four Corners</span>
+      <p class="lbl-desc">All 4 corners varied &middot; asterisk seal</p>
+    </div>
+  </div>
+
+  <!-- LAYOUT 10: Constellation dots + Single dot icon -->
+  <div class="v">
+    <div class="stage">
+      <div class="back2"></div><div class="back1"></div>
+      <div class="face">
+        <div class="art">
+          <!-- Scattered dots at various positions, varying sizes -->
+          <div style="position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(84,74,66,0.62);top:28px;left:22px;"></div>
+          <div style="position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(84,74,66,0.45);top:44px;left:112px;"></div>
+          <div style="position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(84,74,66,0.55);top:68px;left:48px;"></div>
+          <div style="position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(84,74,66,0.40);top:88px;left:134px;"></div>
+          <div style="position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(84,74,66,0.38);top:110px;left:16px;"></div>
+          <div style="position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(84,74,66,0.50);top:130px;left:96px;"></div>
+          <div style="position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(84,74,66,0.42);top:148px;left:30px;"></div>
+          <div style="position:absolute;width:5px;height:5px;border-radius:50%;background:rgba(84,74,66,0.58);top:162px;left:124px;"></div>
+          <div style="position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(84,74,66,0.36);top:182px;left:58px;"></div>
+          <div style="position:absolute;width:4px;height:4px;border-radius:50%;background:rgba(84,74,66,0.48);top:196px;left:102px;"></div>
+          <div style="position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(84,74,66,0.44);top:32px;left:78px;"></div>
+          <div style="position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(84,74,66,0.35);top:72px;left:148px;"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-ring">
+            <div class="gi">
+              <div class="g-lines"><div class="g-l1"></div><div class="g-l2"></div><div class="g-l3"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lbl">
+      <span class="lbl-tag" style="color:#C8B8A8;">Layout 10</span>
+      <span class="lbl-name">Constellation</span>
+      <p class="lbl-desc">Scattered signal dots &middot; filled dot</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

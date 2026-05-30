@@ -14,12 +14,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     'globalNav.entryRitual': 'Agir',
 
     // Entry Ritual
-    'entryRitual.title': 'Tarefa diária',
-    'entryRitual.subtitle': 'Revele um foco por vez a partir do que ainda pede ajuste.',
     'entryRitual.locked.title': 'Ritual ainda bloqueado.',
     'entryRitual.locked.body': 'Marque pelo menos 3 cards abertos como preciso melhorar para liberar este espaço.',
-    'entryRitual.preReveal.kicker': 'CARTA DO DIA',
-    'entryRitual.preReveal.body': 'Toque no card virado para revelar o foco desta rodada. Antes disso, nada fica travado para hoje.',
+    'entryRitual.preReveal.kicker': 'OBJETIVO DO DIA',
     'entryRitual.preReveal.tapHint': 'Toque para revelar',
     'entryRitual.later': 'Depois',
     'entryRitual.completed': 'Concluído',
@@ -185,12 +182,9 @@ export const translations: Record<Locale, Record<string, string>> = {
     'globalNav.entryRitual': 'Act',
 
     // Entry Ritual
-    'entryRitual.title': 'Daily task',
-    'entryRitual.subtitle': 'Reveal one focus at a time from what still needs work.',
     'entryRitual.locked.title': 'Entry Ritual is still locked.',
     'entryRitual.locked.body': 'Mark at least 3 open cards as needs work to unlock this space.',
-    'entryRitual.preReveal.kicker': 'CARD OF THE DAY',
-    'entryRitual.preReveal.body': 'Tap the facedown card to reveal this round\'s focus. Until then, nothing is committed for today.',
+    'entryRitual.preReveal.kicker': 'GOAL OF THE DAY',
     'entryRitual.preReveal.tapHint': 'Tap to reveal',
     'entryRitual.later': 'Later',
     'entryRitual.completed': 'Completed',

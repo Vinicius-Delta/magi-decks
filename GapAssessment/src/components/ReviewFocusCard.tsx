@@ -24,9 +24,17 @@ export type ReviewFocusCardProps = {
   dica: string;
   passos: string[];
   testID: string;
+  variant?: 'default' | 'ritual';
 };
 
-export function ReviewFocusCard({ deckId, tituloAcao, dica, passos, testID }: ReviewFocusCardProps) {
+export function ReviewFocusCard({
+  deckId,
+  tituloAcao,
+  dica,
+  passos,
+  testID,
+  variant = 'default',
+}: ReviewFocusCardProps) {
   const { t } = useLocale();
   const deckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
 
@@ -46,7 +54,14 @@ export function ReviewFocusCard({ deckId, tituloAcao, dica, passos, testID }: Re
   );
 
   return (
-    <View style={[styles.reviewItem, deckTintStyle, styles.reviewItemFeatured]} testID={testID}>
+    <View
+      style={[
+        styles.reviewItem,
+        deckTintStyle,
+        variant === 'default' ? styles.reviewItemFeatured : styles.reviewItemRitual,
+      ]}
+      testID={testID}
+    >
       <View style={styles.itemHeader}>
         <Text style={styles.itemTitle}>{tituloAcao}</Text>
       </View>
@@ -89,6 +104,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.035,
     shadowRadius: 12,
     elevation: 1,
+  },
+  reviewItemRitual: {
+    borderRadius: RADII.xl,
   },
   itemHeader: {
     flexDirection: 'row',

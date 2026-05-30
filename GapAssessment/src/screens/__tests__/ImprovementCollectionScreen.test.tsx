@@ -89,13 +89,48 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    expect(getByTestId('entry-ritual-stack-back')).toBeTruthy();
+    expect(getByTestId('entry-ritual-stack-front')).toBeTruthy();
 
     fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
 
     await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(getByTestId('entry-ritual-stack-back')).toBeTruthy();
     expect(getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
-  expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
-  expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+    expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
+    expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+  });
+
+  it('keeps flow intact with cinematic reveal when reduced motion is disabled', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for cinematic reveal test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
+    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+
+    const { getByTestId, queryByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    expect(queryByTestId('entry-ritual-loading')).toBeNull();
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
   });
 
   it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
@@ -203,13 +238,11 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
-    expect(getByTestId('entry-ritual-celebration')).toBeTruthy();
-    expect(getByTestId(`entry-ritual-completed-${deck.cards[0].id}`)).toBeTruthy();
-    expect(getByText(deck.cards[0].tituloAcao)).toBeTruthy();
+    expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
   });
 
-  it('writes ja-fiz and shows the celebration outcome when completed is chosen from the revealed focus', async () => {
+  it('writes ja-fiz and shows the completion outcome when completed is chosen from the revealed focus', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -241,8 +274,7 @@ describe('ImprovementCollectionScreen', () => {
     fireEvent.press(getByTestId('entry-ritual-completed'));
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
-    expect(getByTestId('entry-ritual-celebration')).toBeTruthy();
-    expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
+    expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 
     const deckState = await loadDeckState('curriculo');
