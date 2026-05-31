@@ -19,6 +19,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import {
   COLORS,
   FONT_FAMILIES,
@@ -76,6 +77,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const isReviewMode = mode === 'review';
   const { useCompactTitle, handleTextLayout } = useLockedCompactTitle(stepIndex);
   const completeFirstRunTransition = React.useCallback(() => {
+    triggerSonicFeedback('deck-start');
     navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
 
@@ -204,6 +206,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     setIsAnimatingStep(true);
     if (isReducedMotion) {
       setStepIndex(nextIndex);
+      triggerSonicFeedback(nextIndex > stepIndex ? 'answer-confirm' : 'undo-reverse');
       setIsAnimatingStep(false);
       return;
     }
@@ -224,6 +227,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         (finished) => {
           if (finished) {
             runOnJS(changeStepAndFadeIn)(nextIndex);
+            runOnJS(triggerSonicFeedback)('answer-confirm');
           }
         }
       );
@@ -234,6 +238,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       cardTranslateX.value = undoOffset;
       cardOpacity.value = 0;
       setStepIndex(nextIndex);
+      triggerSonicFeedback('undo-reverse');
 
       setTimeout(() => {
         cardTranslateX.value = withTiming(0, {
@@ -263,6 +268,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         navigation.goBack();
       } else {
         if (isReducedMotion) {
+          triggerSonicFeedback('deck-start');
           navigation.replace('Home', { entry: 'onboarding-first-run' });
           return;
         }

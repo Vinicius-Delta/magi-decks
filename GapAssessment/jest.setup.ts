@@ -72,6 +72,18 @@ jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(() => Promise.resolve()),
 }));
 
+jest.mock('expo-audio', () => ({
+  __esModule: true,
+  createAudioPlayer: jest.fn(() => ({
+    play: jest.fn(),
+    pause: jest.fn(),
+    seekTo: jest.fn(async (_seconds: number) => {}),
+    remove: jest.fn(),
+    playing: false,
+  })),
+  setAudioModeAsync: jest.fn(async () => {}),
+}));
+
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const React = require('react');
   const { ScrollView } = jest.requireActual('react-native');
@@ -377,3 +389,13 @@ jest.mock('./src/i18n/LocaleContext', () => {
     useLocale: () => ({ locale: 'pt-BR', setLocale: jest.fn(), t }),
   };
 });
+
+jest.mock('./src/sonicFeedback/SonicFeedbackContext', () => ({
+  __esModule: true,
+  SonicFeedbackProvider: ({ children }: { children: unknown }) => children,
+  useSonicFeedback: () => ({
+    isEnabled: true,
+    isReady: true,
+    setEnabled: jest.fn(async () => true),
+  }),
+}));

@@ -6,6 +6,8 @@ import { StyleSheet } from 'react-native';
 import { HomeScreen } from '../HomeScreen';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { triggerDiagnosticHaptic } from '../../utils/diagnosticHaptics';
+import { useSonicFeedback } from '../../sonicFeedback/SonicFeedbackContext';
+import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
@@ -18,6 +20,14 @@ jest.mock('../../hooks/useReducedMotionPreference', () => ({
 
 jest.mock('../../utils/diagnosticHaptics', () => ({
   triggerDiagnosticHaptic: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('../../sonicFeedback/SonicFeedbackContext', () => ({
+  useSonicFeedback: jest.fn(),
+}));
+
+jest.mock('../../utils/sonicFeedback', () => ({
+  triggerSonicFeedback: jest.fn(),
 }));
 
 function makeTranslator(locale: Locale) {
@@ -38,6 +48,7 @@ function mockLocale(locale: Locale) {
   };
 
   jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => value);
+  return value;
 }
 
 function renderHomeScreen() {
@@ -101,6 +112,12 @@ describe('HomeScreen', () => {
     (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
     mockLocale('pt-BR');
     (triggerDiagnosticHaptic as jest.Mock).mockClear();
+    (triggerSonicFeedback as jest.Mock).mockClear();
+    (useSonicFeedback as jest.Mock).mockReturnValue({
+      isEnabled: true,
+      isReady: true,
+      setEnabled: jest.fn(async () => true),
+    });
     await AsyncStorage.clear();
   });
 
@@ -111,7 +128,59 @@ describe('HomeScreen', () => {
     fireEvent.press(getByTestId('home-card-portfolio'));
 
     await waitFor(() => expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('deck-start'));
+    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('deck-start'));
     expect(navigation.navigate).toHaveBeenCalledWith('Card', { deckId: 'portfolio' });
+  });
+
+  it('plays sound-on only when Sonic Feedback is enabled from the menu', async () => {
+    const setEnabled = jest.fn(async () => true);
+    (useSonicFeedback as jest.Mock).mockReturnValue({
+      isEnabled: false,
+      isReady: true,
+      setEnabled,
+    });
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-sonic-feedback-action')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-sonic-feedback-action'));
+
+    await waitFor(() => expect(setEnabled).toHaveBeenCalledWith(true));
+    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('sound-on'));
+  });
+
+  it('keeps disabling Sonic Feedback silent', async () => {
+    const setEnabled = jest.fn(async () => true);
+    (useSonicFeedback as jest.Mock).mockReturnValue({
+      isEnabled: true,
+      isReady: true,
+      setEnabled,
+    });
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-sonic-feedback-action')).toBeTruthy());
+    (triggerSonicFeedback as jest.Mock).mockClear();
+
+    fireEvent.press(getByTestId('home-menu-sonic-feedback-action'));
+
+    await waitFor(() => expect(setEnabled).toHaveBeenCalledWith(false));
+    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('sound-on');
+  });
+
+  it('does not play a cue on language change', async () => {
+    const localeMock = mockLocale('pt-BR');
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-language-action')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-language-action'));
+
+    await waitFor(() => expect(localeMock.setLocale).toHaveBeenCalledWith('en'));
+    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('switch-tick');
   });
 
   it('does not fire haptics for a cancelled home-card drag', async () => {

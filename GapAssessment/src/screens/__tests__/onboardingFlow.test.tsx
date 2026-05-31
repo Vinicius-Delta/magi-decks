@@ -9,15 +9,31 @@ import { hasSeenOnboarding } from '../../storage/onboardingStorage';
 import { initDeckState, saveResponse } from '../../storage/deckStorage';
 import { COLORS } from '../../theme/tokens';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
+import { useSonicFeedback } from '../../sonicFeedback/SonicFeedbackContext';
+import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../utils/sonicFeedback', () => ({
+  triggerSonicFeedback: jest.fn(),
+}));
+
+jest.mock('../../sonicFeedback/SonicFeedbackContext', () => ({
+  useSonicFeedback: jest.fn(),
 }));
 
 describe('onboarding flow conformance', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    (useSonicFeedback as jest.Mock).mockReturnValue({
+      isEnabled: true,
+      isReady: true,
+      setEnabled: jest.fn(async () => true),
+    });
+    (triggerSonicFeedback as jest.Mock).mockClear();
     await AsyncStorage.clear();
   });
 
@@ -70,7 +86,31 @@ describe('onboarding flow conformance', () => {
     fireEvent.press(getByTestId('onboarding-primary-action'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home', { entry: 'onboarding-first-run' }));
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm');
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('deck-start');
     await expect(hasSeenOnboarding()).resolves.toBe(true);
+  });
+
+  it('uses undo-reverse cue when moving back a committed onboarding step', async () => {
+    const navigation = {
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByTestId } = render(
+      <OnboardingScreen
+        navigation={navigation as never}
+        route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
+      />
+    );
+
+    fireEvent.press(getByTestId('onboarding-primary-action'));
+    await waitFor(() => expect(getByTestId('onboarding-secondary-action')).toBeTruthy());
+    fireEvent.press(getByTestId('onboarding-secondary-action'));
+
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
   });
 
   it('lets the first step skip the tutorial with "Pular tutorial"', async () => {

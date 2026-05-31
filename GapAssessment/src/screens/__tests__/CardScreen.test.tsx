@@ -6,6 +6,7 @@ import * as Reanimated from 'react-native-reanimated';
 import { CardScreen } from '../CardScreen';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { triggerDiagnosticHaptic } from '../../utils/diagnosticHaptics';
+import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
@@ -19,6 +20,10 @@ jest.mock('../../hooks/useReducedMotionPreference', () => ({
 
 jest.mock('../../utils/diagnosticHaptics', () => ({
   triggerDiagnosticHaptic: jest.fn(() => Promise.resolve()),
+}));
+
+jest.mock('../../utils/sonicFeedback', () => ({
+  triggerSonicFeedback: jest.fn(),
 }));
 
 function makeTranslator(locale: Locale) {
@@ -92,6 +97,7 @@ describe('CardScreen', () => {
     (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
     mockLocale('pt-BR');
     (triggerDiagnosticHaptic as jest.Mock).mockClear();
+    (triggerSonicFeedback as jest.Mock).mockClear();
     await AsyncStorage.clear();
   });
 
@@ -104,14 +110,19 @@ describe('CardScreen', () => {
 
     await expectCardProgress(getByTestId, '02/10');
     await waitFor(() => expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('answer-confirm'));
+    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm'));
 
     (triggerDiagnosticHaptic as jest.Mock).mockClear();
+    (triggerSonicFeedback as jest.Mock).mockClear();
     await answerDeck(getByTestId, 10, 'card-response-confirm', 2);
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Review', { deckId: 'portfolio' }));
     const calls = (triggerDiagnosticHaptic as jest.Mock).mock.calls.map((entry) => entry[0]);
-    expect(calls.filter((cue) => cue === 'answer-confirm')).toHaveLength(9);
+    expect(calls.filter((cue) => cue === 'answer-confirm')).toHaveLength(8);
     expect(calls.filter((cue) => cue === 'deck-complete')).toHaveLength(1);
+    const sonicCalls = (triggerSonicFeedback as jest.Mock).mock.calls.map((entry) => entry[0]);
+    expect(sonicCalls.filter((cue) => cue === 'answer-confirm')).toHaveLength(8);
+    expect(sonicCalls.filter((cue) => cue === 'deck-complete')).toHaveLength(1);
   });
 
   it('advances after a response even when the fade animation is cancelled', async () => {
@@ -165,6 +176,22 @@ describe('CardScreen', () => {
     await waitFor(() => expect(getByTestId('card-response-wave-preciso-melhorar')).toBeTruthy());
   });
 
+  it('does not play feedback on cancelled swipe gestures', async () => {
+    await initDeckState('portfolio');
+    const { getByTestId, navigation } = await renderCardScreen('portfolio');
+
+    const gestureSurface = getByTestId('card-gesture-surface');
+    fireEvent(gestureSurface, 'gestureStart', { translationX: 0, translationY: 0 });
+    fireEvent(gestureSurface, 'gestureUpdate', { translationX: 20, translationY: 0 });
+    fireEvent(gestureSurface, 'gestureEnd', { translationX: 20, translationY: 0 });
+    fireEvent(gestureSurface, 'gestureFinalize', { translationX: 20, translationY: 0 });
+
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
+    expect(triggerDiagnosticHaptic).not.toHaveBeenCalled();
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
   it('lets the user undo the latest answer and return to the previous card', async () => {
     await initDeckState('portfolio');
     const { getByTestId, queryByTestId } = await renderCardScreen('portfolio');
@@ -182,6 +209,7 @@ describe('CardScreen', () => {
     await expectCardProgress(getByTestId, '01/10');
     expect(queryByTestId('card-undo-action')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({ answers: {} });
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
   });
 
   it('lets the user undo the latest needs-work answer and return to the previous card', async () => {
@@ -201,6 +229,7 @@ describe('CardScreen', () => {
     await expectCardProgress(getByTestId, '01/10');
     expect(queryByTestId('card-undo-action')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({ answers: {} });
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
   });
 
   it('keeps the current card visible when undo fails and shows the error inline', async () => {

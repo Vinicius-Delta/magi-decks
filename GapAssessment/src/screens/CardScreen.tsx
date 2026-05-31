@@ -33,6 +33,7 @@ import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
@@ -354,9 +355,14 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       try {
         setActionError(null);
         const nextState = await saveResponseAndReturnState(deckId, currentCard.id, response);
-        await triggerDiagnosticHaptic(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
-        if (deck && Object.keys(nextState.answers).length >= deck.cards.length) {
+        const isFinalCardResponse = deck ? Object.keys(nextState.answers).length >= deck.cards.length : false;
+
+        if (isFinalCardResponse) {
           await triggerDiagnosticHaptic('deck-complete');
+          triggerSonicFeedback('deck-complete');
+        } else {
+          await triggerDiagnosticHaptic(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
+          triggerSonicFeedback(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
         }
         setAnsweredCount(Object.keys(nextState.answers).length);
         goToNext();
@@ -388,6 +394,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       const { deletedAnswer, state } = await deleteResponseAndReturnState(deckId, previousCard.id);
       const previousResponse = deletedAnswer?.response;
       setAnsweredCount(Object.keys(state.answers).length);
+      triggerSonicFeedback('undo-reverse');
 
       if (isReducedMotion) {
         translateX.value = 0;
@@ -727,6 +734,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         <GestureDetector gesture={panGesture}>
           <Animated.View
             {...getSharedTransitionProps(`deckCard-${deckId}`)}
+            testID="card-gesture-surface"
             style={[
               styles.card,
               cardDeckSurfaceStyle,

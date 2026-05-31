@@ -25,6 +25,7 @@ import { ReviewFocusCard } from '../components/ReviewFocusCard';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import {
   completeEntryRitualFocus,
   loadEntryRitualSnapshot,
@@ -326,6 +327,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasCinematicRevealRef = useRef(false);
+  const previousSnapshotStatusRef = useRef<EntryRitualSnapshot['status'] | null>(null);
   const screenEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const contentEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const stateSwapProgress = useSharedValue(1);
@@ -381,6 +383,18 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       clearInterval(intervalId);
     };
   }, [reloadCollection, snapshot?.status]);
+
+  useEffect(() => {
+    if (isLoading || !snapshot) {
+      return;
+    }
+
+    if (snapshot.status === 'completion' && previousSnapshotStatusRef.current !== 'completion') {
+      triggerSonicFeedback('focus-complete');
+    }
+
+    previousSnapshotStatusRef.current = snapshot.status;
+  }, [isLoading, snapshot]);
 
   const handleRetryLoad = useCallback(() => {
     void reloadCollection();
@@ -485,7 +499,8 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     setIsLoading(true);
 
     try {
-      setSnapshot(await revealEntryRitualFocus(locale));
+      const nextSnapshot = await revealEntryRitualFocus(locale);
+      setSnapshot(nextSnapshot);
       setHasLoadError(false);
     } catch {
       setSnapshot(null);
@@ -497,12 +512,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   }, [locale]);
 
   const handleRevealPress = useCallback(() => {
-    if (isReducedMotion) {
-      void handleReveal();
+    if (isCinematicRevealActive) {
       return;
     }
 
-    if (isCinematicRevealActive) {
+    triggerSonicFeedback('ritual-reveal');
+
+    if (isReducedMotion) {
+      void handleReveal();
       return;
     }
 
@@ -1078,7 +1095,7 @@ const styles = StyleSheet.create({
   lockedRibbonText: {
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.caption,
+    fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.semibold,
     letterSpacing: 1,
     textTransform: 'uppercase',
@@ -1287,3 +1304,4 @@ const styles = StyleSheet.create({
     opacity: 0.88,
   },
 });
+

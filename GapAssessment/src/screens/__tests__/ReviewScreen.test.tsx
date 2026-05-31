@@ -9,11 +9,16 @@ import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
 import { getDeckById } from '../../data/decks';
+import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 import * as DeckStorage from '../../storage/deckStorage';
 import { getArchivedResult, initDeckState, loadDeckState, markDeckCompleted, saveResponse } from '../../storage/deckStorage';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../utils/sonicFeedback', () => ({
+  triggerSonicFeedback: jest.fn(),
 }));
 
 function makeTranslator(locale: Locale) {
@@ -79,6 +84,7 @@ describe('ReviewScreen', () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
     mockLocale('pt-BR');
+    (triggerSonicFeedback as jest.Mock).mockClear();
     await AsyncStorage.clear();
   });
 
@@ -235,5 +241,21 @@ describe('ReviewScreen', () => {
 
     await waitFor(() => expect(getByTestId('review-item-details-curriculo-1')).toBeTruthy(), { timeout: 2000 });
     await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 2000 });
+  });
+
+  it('plays paper-unfold once when the first review item expands in an entry', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await seedCompletedReviewDeck('portfolio');
+
+    const { getByTestId } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('paper-unfold');
+
+    (triggerSonicFeedback as jest.Mock).mockClear();
+    fireEvent.press(getByTestId('review-item-portfolio-1'));
+    fireEvent.press(getByTestId('review-item-portfolio-1'));
+
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 });

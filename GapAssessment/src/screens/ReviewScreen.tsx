@@ -31,6 +31,7 @@ import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deck
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
@@ -220,6 +221,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const introAutoExpandCancelledRef = useRef(false);
+  const hasPlayedPaperUnfoldRef = useRef(false);
 
   const clearIntroTimers = useCallback(() => {
     if (revealListTimeoutRef.current) {
@@ -399,8 +401,18 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     clearIntroTimers();
   }, [clearIntroTimers]);
 
+  useEffect(() => {
+    if (!expandedId || hasPlayedPaperUnfoldRef.current) {
+      return;
+    }
+
+    hasPlayedPaperUnfoldRef.current = true;
+    triggerSonicFeedback('paper-unfold');
+  }, [expandedId]);
+
   useFocusEffect(
     useCallback(() => {
+      hasPlayedPaperUnfoldRef.current = false;
       if (prefersReducedMotion) {
         screenOpacity.value = 1;
         screenTranslateY.value = 0;

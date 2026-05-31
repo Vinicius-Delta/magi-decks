@@ -69,8 +69,16 @@ The pending same-day reminder attached to one Daily Focus Lock.
 _Avoid_: Notification preference, recurring alert, inbox item
 
 **Focus Reminder Toast**:
-The transient confirmation shown immediately after the Focus Reminder Action schedules or replaces a Focus Reminder.
+The transient confirmation shown on the Deck Catalog immediately after the Focus Reminder Action schedules or replaces a Focus Reminder and exits the ritual, using a time-specific message in the user's local time format such as `Reminder set for 3:15 PM.`.
 _Avoid_: System notification, persistent banner, completion celebration
+
+**Focus Reminder Denied Toast**:
+The transient feedback shown on the current Ritual Focus Surface when the Focus Reminder Action cannot schedule a Focus Reminder because permission was denied, using the message `Reminders are off for this app.`.
+_Avoid_: Silent failure, persistent warning, system notification
+
+**Focus Reminder Unsupported Toast**:
+The transient feedback shown on the current Ritual Focus Surface when the Focus Reminder Action cannot schedule a Focus Reminder because the current platform does not support it, using the message `Reminders aren't available`.
+_Avoid_: Silent failure, persistent warning, system notification
 
 **Focus Reminder Hint**:
 The passive Ritual Focus Surface text that shows a Focus Reminder is already active for the current Daily Focus Lock.
@@ -144,6 +152,10 @@ _Avoid_: Success sound, correct-answer sound
 A Sonic Feedback cue for a Card response that marks evidence as needing review.
 _Avoid_: Failure sound, wrong-answer sound
 
+**Sonic Source Asset**:
+A raw audio file used to produce a Sonic Feedback cue without defining that cue's product meaning.
+_Avoid_: Canonical cue name, user-facing cue label
+
 **Deck Admission Rule**:
 A new top-level deck qualifies only when it audits a distinct job-search artifact the user can inspect directly.
 _Avoid_: Generic coaching topic, behavior habit deck
@@ -184,9 +196,12 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - A **Focus Reminder** belongs to exactly one **Daily Focus Lock**
 - The **Focus Reminder Action** requests notification permission when needed before scheduling a **Focus Reminder**
 - If notification permission is denied or unavailable, the **Focus Reminder Action** does not schedule a **Focus Reminder** and keeps the user on the current **Ritual Focus Surface**
+- If notification permission is denied, the current **Ritual Focus Surface** shows a **Focus Reminder Denied Toast**
+- If the current platform does not support reminders, the current **Ritual Focus Surface** shows a **Focus Reminder Unsupported Toast**
 - The **Focus Reminder Action** keeps the same action label before and after a **Focus Reminder** already exists for the current **Daily Focus Lock**
 - Scheduling or replacing a **Focus Reminder** shows one **Focus Reminder Toast**
 - A resumed **Ritual Focus Surface** can show one **Focus Reminder Hint** for the active **Focus Reminder**
+- Persistent **Focus Reminder** state is shown inside the **Entry Ritual**, not on the **Deck Catalog**
 - Opening a live **Focus Reminder** returns the user to the locked **Ritual Focus Surface**
 - A **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress
 - When a **Daily Focus Lock** ends, any pending **Focus Reminder** for that lock is canceled
@@ -218,6 +233,7 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - **Sonic Feedback** should occur only on a **Committed State Change**
 - The **Sonic Feedback Toggle** controls whether **Sonic Feedback** plays
 - **Confirm Cue** and **Flag Cue** are sibling diagnostic choices, not success and failure states
+- A **Sonic Source Asset** may be replaced without changing the **Sonic Feedback** cue's product meaning
 - A new **First-Class Deck** should satisfy the **Deck Admission Rule**
 
 ## Example dialogue
@@ -385,8 +401,12 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "failed reminder tap" could silently become a plain exit; resolved: when no same-day reminder can be scheduled, the **Focus Reminder Action** keeps the user on the current **Ritual Focus Surface** and says there is not much time left today.
 - "what if the reminder survives after the focus stops being valid?" could leave a stale notification behind; resolved: when a **Daily Focus Lock** ends for any reason, any pending **Focus Reminder** for that lock is canceled.
 - "what if notification permission is missing?" could make the action exit without doing its job; resolved: the **Focus Reminder Action** requests permission when needed and, if permission is denied or unavailable, keeps the user on the current **Ritual Focus Surface** without scheduling a **Focus Reminder**.
+- "what should unsupported platforms or denied reminders tell the user?" could leave the failure state too implicit; resolved: denied permission shows a **Focus Reminder Denied Toast** with `Reminders are off for this app.`, while unsupported platforms show a **Focus Reminder Unsupported Toast** with `Reminders aren't available` on the current **Ritual Focus Surface**.
 - "should the action switch to an update state after scheduling?" could create a second visible mode for the same behavior; resolved: the **Focus Reminder Action** keeps the same label even when it replaces an existing **Focus Reminder** for the current **Daily Focus Lock**.
 - "how does the user know a reminder exists if the button label never changes?" could hide reminder replacement too much; resolved: scheduling or replacing a **Focus Reminder** shows a **Focus Reminder Toast**, and resumed visits can show a passive **Focus Reminder Hint**.
+- "where should the reminder confirmation appear if the ritual exits right away?" could make success feedback easy to miss; resolved: the **Focus Reminder Toast** appears on the **Deck Catalog** after the ritual exits.
+- "should the Deck Catalog carry ongoing reminder state too?" could leak ritual state into a different top-level surface; resolved: persistent **Focus Reminder** state stays inside the **Entry Ritual**, not on the **Deck Catalog**.
+- "how does the user know what silent replacement changed?" could stay too hidden if the button label never changes; resolved: the **Focus Reminder Toast** uses a time-specific confirmation in the user's local time format, such as `Reminder set for 3:15 PM.`.
 - "where should the reminder bring the user back?" could bypass the ritual surface entirely; resolved: opening a live **Focus Reminder** returns the user to the locked **Ritual Focus Surface** instead of opening the source deck directly.
 - "what if the user taps a stale reminder after the lock ended?" could accidentally resurrect expired focus; resolved: opening a stale **Focus Reminder** routes to the current normal **Entry Ritual** state instead of reviving the expired **Daily Focus Lock**.
 - "what if the user reopens the **Entry Ritual** later that same day after already revealing a focus?" could make the lock feel soft or optional; resolved: while the **Daily Focus Lock** is active, reopening the **Entry Ritual** resumes the same **Ritual Focus Surface** immediately.

@@ -21,6 +21,7 @@ import { hasSeenOnboarding } from './src/storage/onboardingStorage';
 import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
 import { LocaleProvider } from './src/i18n/LocaleContext';
+import { SonicFeedbackProvider } from './src/sonicFeedback/SonicFeedbackContext';
 
 const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
 
@@ -160,40 +161,42 @@ export default function App() {
 
   return (
     <LocaleProvider>
-      <AppErrorBoundary>
-        <SafeAreaProvider>
-          <GestureHandlerRootView style={styles.appShell}>
-            {showSplash ? (
-              <StartupSplash
-                isBootstrapReady={isBootstrapReady}
-                onComplete={handleSplashComplete}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.appContent,
-                  Platform.OS === 'web' && styles.webAppContent,
-                  webAppContentWidthStyle,
-                ]}
-              >
-                <ShaderBackground />
-                <NavigationContainer
-                  theme={navigationTheme}
+      <SonicFeedbackProvider>
+        <AppErrorBoundary>
+          <SafeAreaProvider>
+            <GestureHandlerRootView style={styles.appShell}>
+              {showSplash ? (
+                <StartupSplash
+                  isBootstrapReady={isBootstrapReady}
+                  onComplete={handleSplashComplete}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.appContent,
+                    Platform.OS === 'web' && styles.webAppContent,
+                    webAppContentWidthStyle,
+                  ]}
                 >
-                  <StatusBar style="dark" />
-                  <RootNavigator
-                    key={initialRouteName}
-                    initialRouteName={initialRouteName}
-                    allowImproveCarouselPreview={allowImproveCarouselPreview}
-                    allowReviewLayoutPreview={allowReviewLayoutPreview}
-                    allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
-                  />
-                </NavigationContainer>
-              </View>
-            )}
-          </GestureHandlerRootView>
-        </SafeAreaProvider>
-      </AppErrorBoundary>
+                  <ShaderBackground />
+                  <NavigationContainer
+                    theme={navigationTheme}
+                  >
+                    <StatusBar style="dark" />
+                    <RootNavigator
+                      key={initialRouteName}
+                      initialRouteName={initialRouteName}
+                      allowImproveCarouselPreview={allowImproveCarouselPreview}
+                      allowReviewLayoutPreview={allowReviewLayoutPreview}
+                      allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
+                    />
+                  </NavigationContainer>
+                </View>
+              )}
+            </GestureHandlerRootView>
+          </SafeAreaProvider>
+        </AppErrorBoundary>
+      </SonicFeedbackProvider>
     </LocaleProvider>
   );
 }

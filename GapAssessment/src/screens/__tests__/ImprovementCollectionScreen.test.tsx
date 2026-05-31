@@ -9,11 +9,16 @@ import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
 import * as EntryRitualDataModule from '../entryRitualData';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
+import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 import { initDeckState, loadDeckState, markDeckCompleted, saveResponse } from '../../storage/deckStorage';
 import { getLocalDayKey, saveEntryRitualStoredState } from '../../storage/entryRitualStorage';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../utils/sonicFeedback', () => ({
+  triggerSonicFeedback: jest.fn(),
 }));
 
 function makeTranslator(locale: Locale) {
@@ -48,6 +53,7 @@ describe('ImprovementCollectionScreen', () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     mockLocale('pt-BR');
+    (triggerSonicFeedback as jest.Mock).mockClear();
     navigation.navigate.mockReset();
     navigation.replace.mockReset();
     await AsyncStorage.clear();
@@ -94,6 +100,7 @@ describe('ImprovementCollectionScreen', () => {
     fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
 
     await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('ritual-reveal');
     expect(getByTestId('entry-ritual-stack-back')).toBeTruthy();
     expect(getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
@@ -272,6 +279,7 @@ describe('ImprovementCollectionScreen', () => {
     fireEvent.press(getByTestId('entry-ritual-completed'));
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('focus-complete');
     expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 

@@ -57,6 +57,8 @@ import {
 } from './homeScreenMotion';
 import { useLocale } from '../i18n/LocaleContext';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { useSonicFeedback } from '../sonicFeedback/SonicFeedbackContext';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
   GlobalNavigationOverlay,
@@ -384,6 +386,7 @@ const HOME_CARD_VARIANTS = [
 
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const { t, locale, setLocale } = useLocale();
+  const { isEnabled: isSonicFeedbackEnabled, setEnabled: setSonicFeedbackEnabled } = useSonicFeedback();
   const showCardAnimationDebug =
     Platform.OS === 'web' &&
     typeof window !== 'undefined' &&
@@ -668,6 +671,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         );
         await recordDeckEntry(deckId, hasCompletedOtherDeck);
         await triggerDiagnosticHaptic('deck-start');
+        triggerSonicFeedback('deck-start');
         navigation.navigate('Card', { deckId });
       } catch (error) {
         console.error('Failed to handle deck press:', error);
@@ -1249,6 +1253,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     await setLocale(nextLocale);
   }, [closeMenu, locale, setLocale]);
 
+  const handleToggleSonicFeedback = useCallback(async () => {
+    const nextEnabled = !isSonicFeedbackEnabled;
+    closeMenu();
+
+    const didPersist = await setSonicFeedbackEnabled(nextEnabled);
+    if (didPersist && nextEnabled) {
+      triggerSonicFeedback('sound-on');
+    }
+  }, [closeMenu, isSonicFeedbackEnabled, setSonicFeedbackEnabled]);
+
   const handleOpenEntryRitual = useCallback(() => {
     navigation.navigate('EntryRitual');
   }, [navigation]);
@@ -1629,6 +1643,20 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
                 </Pressable>
                 <Pressable
+                  onPress={handleToggleSonicFeedback}
+                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('home.menu.sonicFeedback')}
+                  testID="home-menu-sonic-feedback-action"
+                >
+                  <View style={styles.menuItemSplitRow}>
+                    <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
+                    <Text style={styles.menuItemMetaText}>
+                      {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
                   onPress={handleSwitchLanguage}
                   style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}
                   accessibilityRole="button"
@@ -1903,6 +1931,21 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
+  },
+  menuItemSplitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+  },
+  menuItemMetaText: {
+    color: COLORS.bodySlate,
+    fontSize: TYPE_SCALE.xs,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
   },
   title: {
     ...TITLE_ROLES.screenHeaderTitle,
