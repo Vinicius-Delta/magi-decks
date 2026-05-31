@@ -60,6 +60,22 @@ _Avoid_: Same-card loop, random reshuffle, permanent exclusion
 The same-day rule that keeps the user's revealed Next Focus on the same flagged-for-improvement Card for the rest of the day.
 _Avoid_: Permanent recommendation, multi-day memory, deck-level lock
 
+**Focus Reminder Action**:
+The revealed-focus action that schedules one same-day reminder for the current Daily Focus Lock using the longest available fallback from 3 hours, 1 hour, 30 minutes, 15 minutes, then 5 minutes, replacing any previous reminder for that same lock, and otherwise says there is not much time left today while keeping the user on the current Ritual Focus Surface.
+_Avoid_: Notification toggle, global notification setting, reminder center
+
+**Focus Reminder**:
+The pending same-day reminder attached to one Daily Focus Lock.
+_Avoid_: Notification preference, recurring alert, inbox item
+
+**Focus Reminder Toast**:
+The transient confirmation shown immediately after the Focus Reminder Action schedules or replaces a Focus Reminder.
+_Avoid_: System notification, persistent banner, completion celebration
+
+**Focus Reminder Hint**:
+The passive Ritual Focus Surface text that shows a Focus Reminder is already active for the current Daily Focus Lock.
+_Avoid_: Primary action, reminder history, persistent toast
+
 **Focus Completion Screen**:
 A dedicated congratulation screen shown when the locked Next Focus is no longer flagged-for-improvement after saved progress updates.
 _Avoid_: Silent unlock, generic success toast, automatic next recommendation
@@ -164,7 +180,17 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - Revealing the ritual card creates a **Daily Focus Lock**
 - Reopening the **Entry Ritual** during an active **Daily Focus Lock** resumes the same **Ritual Focus Surface** immediately
 - While the **Ritual Focus Surface** is visible during an active **Daily Focus Lock**, the user sees a live countdown to the next local day boundary
+- The **Focus Reminder Action** schedules one reminder for the current **Daily Focus Lock** using the longest available fallback from 3 hours, 1 hour, 30 minutes, 15 minutes, then 5 minutes, replaces any previous reminder for that same lock, and otherwise says there is not much time left today while keeping the user on the current **Ritual Focus Surface**
+- A **Focus Reminder** belongs to exactly one **Daily Focus Lock**
+- The **Focus Reminder Action** requests notification permission when needed before scheduling a **Focus Reminder**
+- If notification permission is denied or unavailable, the **Focus Reminder Action** does not schedule a **Focus Reminder** and keeps the user on the current **Ritual Focus Surface**
+- The **Focus Reminder Action** keeps the same action label before and after a **Focus Reminder** already exists for the current **Daily Focus Lock**
+- Scheduling or replacing a **Focus Reminder** shows one **Focus Reminder Toast**
+- A resumed **Ritual Focus Surface** can show one **Focus Reminder Hint** for the active **Focus Reminder**
+- Opening a live **Focus Reminder** returns the user to the locked **Ritual Focus Surface**
 - A **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress
+- When a **Daily Focus Lock** ends, any pending **Focus Reminder** for that lock is canceled
+- Opening a stale **Focus Reminder** routes to the current normal **Entry Ritual** state instead of reviving the expired **Daily Focus Lock**
 - If the source **Assessment Deck** of a locked **Next Focus** stops being currently visible during the same day, the **Daily Focus Lock** still keeps that same **Next Focus** for the rest of the day
 - If a locked **Next Focus** is no longer an openable **Card**, the **Daily Focus Lock** ends and the **Entry Ritual** returns to its normal unlocked starting state so the user can pick another **Next Focus**
 - When saved progress updates make the locked **Next Focus** no longer flagged-for-improvement, the **Focus Completion Screen** appears immediately
@@ -354,6 +380,15 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "`later`" could imply either a dismissed recommendation or a sticky same-day focus; resolved: choosing `later` returns the user to the **Deck Catalog** while preserving the current day's **Daily Focus Lock** on the revealed **Next Focus**.
 - "`later`" could also become a forced redirect; resolved: choosing `later` returns the user to the **Deck Catalog**.
 - "stay on the same card for the day" could conflict with leaving the ritual for later; resolved: revealing the ritual card creates the **Daily Focus Lock**, and choosing `later` keeps that same-day lock active for the next visit.
+- "notification feature" could imply a persistent preference or generic alerts; resolved: use **Focus Reminder Action** for the one-tap action that schedules one same-day reminder for the current **Daily Focus Lock** using the longest available fallback from 3 hours, 1 hour, 30 minutes, 15 minutes, then 5 minutes, and otherwise says there is not much time left today before returning the user to the **Deck Catalog**.
+- "multiple reminder taps" could imply stacking reminders for one focus; resolved: the **Focus Reminder Action** replaces the previous reminder for the same **Daily Focus Lock** instead of adding another one.
+- "failed reminder tap" could silently become a plain exit; resolved: when no same-day reminder can be scheduled, the **Focus Reminder Action** keeps the user on the current **Ritual Focus Surface** and says there is not much time left today.
+- "what if the reminder survives after the focus stops being valid?" could leave a stale notification behind; resolved: when a **Daily Focus Lock** ends for any reason, any pending **Focus Reminder** for that lock is canceled.
+- "what if notification permission is missing?" could make the action exit without doing its job; resolved: the **Focus Reminder Action** requests permission when needed and, if permission is denied or unavailable, keeps the user on the current **Ritual Focus Surface** without scheduling a **Focus Reminder**.
+- "should the action switch to an update state after scheduling?" could create a second visible mode for the same behavior; resolved: the **Focus Reminder Action** keeps the same label even when it replaces an existing **Focus Reminder** for the current **Daily Focus Lock**.
+- "how does the user know a reminder exists if the button label never changes?" could hide reminder replacement too much; resolved: scheduling or replacing a **Focus Reminder** shows a **Focus Reminder Toast**, and resumed visits can show a passive **Focus Reminder Hint**.
+- "where should the reminder bring the user back?" could bypass the ritual surface entirely; resolved: opening a live **Focus Reminder** returns the user to the locked **Ritual Focus Surface** instead of opening the source deck directly.
+- "what if the user taps a stale reminder after the lock ended?" could accidentally resurrect expired focus; resolved: opening a stale **Focus Reminder** routes to the current normal **Entry Ritual** state instead of reviving the expired **Daily Focus Lock**.
 - "what if the user reopens the **Entry Ritual** later that same day after already revealing a focus?" could make the lock feel soft or optional; resolved: while the **Daily Focus Lock** is active, reopening the **Entry Ritual** resumes the same **Ritual Focus Surface** immediately.
 - "what ends 'daily' if the card still needs work tomorrow?" could leave the lock effectively multi-day; resolved: the **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress.
 - "should a revealed focus break if its deck stops being currently visible later that day?" could make the lock feel unstable; resolved: once revealed, the **Daily Focus Lock** keeps the same **Next Focus** for the rest of the day even if its source **Assessment Deck** stops being currently visible.
