@@ -702,17 +702,29 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                 </View>
               </>
             ) : (
-              <Pressable
-                onPress={handleRetake}
-                style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={t('review.retake.actionA11y')}
-                accessibilityHint={t('review.retake.actionHint')}
-                testID="review-retake-action"
-              >
-                <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
-              </Pressable>
+              <View style={styles.retakeFooterActionsRow}>
+                <Pressable
+                  onPress={handleRetake}
+                  style={({ pressed }) => [styles.retakeAction, pressed && styles.pressed]}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('review.retake.actionA11y')}
+                  accessibilityHint={t('review.retake.actionHint')}
+                  testID="review-retake-action"
+                >
+                  <Text style={styles.retakeActionText}>{t('review.retake.action')}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleBackToHome}
+                  style={({ pressed }) => [styles.returnAction, pressed && styles.pressed]}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('review.return.actionA11y')}
+                  testID="review-return-action"
+                >
+                  <Text style={styles.returnActionText}>{t('review.return.action')}</Text>
+                </Pressable>
+              </View>
             )}
           </Animated.View>
         </View>
@@ -952,6 +964,13 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
+  retakeFooterActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.inset,
+    width: '100%',
+  },
   retakeZoneConfirming: {
     flex: 1,
     borderTopWidth: 1,
@@ -965,6 +984,7 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   retakeAction: {
+    flex: 2,
     minHeight: 44,
     borderRadius: RADII.lg,
     borderWidth: 1,
@@ -974,12 +994,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
-    maxWidth: 420,
-    alignSelf: 'center',
-    width: '100%',
-    marginVertical: 0,
   },
   retakeActionText: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+  },
+  returnAction: {
+    flex: 3,
+    minHeight: 44,
+    borderRadius: RADII.lg,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+  },
+  returnActionText: {
     color: COLORS.ink,
     fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.bold,
