@@ -48,17 +48,17 @@ _Avoid_: Single-deck reading, per-deck ritual mode, isolated deck result
 The one specific flagged-for-improvement Card that the Entry Ritual tells the user to work on next in their materials.
 _Avoid_: Personality truth, abstract diagnosis, vague priority, grouped results
 
-**Next Focus Confirmation**:
-The lightweight confirmation step that lets the user start the recommended Next Focus now or leave it for later before opening that Card.
-_Avoid_: Forced auto-open, multi-step wizard, alternate recommendation chooser, reshuffle action
+**Pre-Reveal Ritual State**:
+The facedown ritual step that lets the user reveal one Next Focus at reveal time without computing or preserving it early.
+_Avoid_: Precomputed recommendation, hidden reveal step, alternate recommendation chooser, reshuffle action
 
 **Focus Repetition Guard**:
 The rule that avoids recommending the same Next Focus again when other flagged-for-improvement Cards are available.
 _Avoid_: Same-card loop, random reshuffle, permanent exclusion
 
 **Daily Focus Lock**:
-The same-day rule that keeps the user's started Next Focus on the same flagged-for-improvement Card for the rest of the day.
-_Avoid_: Permanent recommendation, later-mode memory, deck-level lock
+The same-day rule that keeps the user's revealed Next Focus on the same flagged-for-improvement Card for the rest of the day.
+_Avoid_: Permanent recommendation, multi-day memory, deck-level lock
 
 **Focus Completion Screen**:
 A dedicated congratulation screen shown when the locked Next Focus is no longer flagged-for-improvement after saved progress updates.
@@ -68,12 +68,12 @@ _Avoid_: Silent unlock, generic success toast, automatic next recommendation
 A simple Entry Ritual state shown after the ritual has already been unlocked when no flagged-for-improvement Cards currently remain and no Daily Focus Lock is active.
 _Avoid_: Celebration replay, locked ritual, hidden destination
 
-**Ritual Primary Action**:
-The main post-recommendation action that sends the user from the Entry Ritual into the recommended Next Focus.
-_Avoid_: Dead-end reveal, multi-action menu, decorative share action
+**Ritual Reveal Action**:
+The main ritual action that reveals the facedown card and computes today's Next Focus at that moment.
+_Avoid_: Hidden reveal step, alternate recommendation chooser, reshuffle action
 
-**Focus Work Surface**:
-A focused one-card workspace that opens the recommended Next Focus without dropping the user into the full deck flow.
+**Ritual Focus Surface**:
+The revealed one-card ritual surface that keeps the recommended Next Focus visible without dropping the user into the full deck flow.
 _Avoid_: Full deck flow, grouped results screen, generic evidence page
 
 **LinkedIn Deck**:
@@ -152,17 +152,18 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - The **Cross-Deck Reading** reveals one **Next Focus**
 - A **Next Focus** is exactly one flagged-for-improvement **Card**
 - The **Entry Ritual** presents the **Next Focus** directly
-- The **Entry Ritual** includes one **Next Focus Confirmation** before opening the **Next Focus**
-- The **Next Focus Confirmation** offers `start now` or `later`, not a different **Next Focus**
-- Leaving the **Next Focus Confirmation** without choosing either action is equivalent to choosing `later`
+- The **Entry Ritual** includes one **Pre-Reveal Ritual State** before revealing the **Next Focus**
+- The **Pre-Reveal Ritual State** offers one reveal action, not a different **Next Focus**
+- Leaving the **Pre-Reveal Ritual State** without revealing does not preserve a same-day focus and the next visit recomputes from latest saved progress
 - The **Cross-Deck Reading** uses a **Focus Repetition Guard**
 - The **Focus Repetition Guard** picks the first flagged-for-improvement **Card** in **Deck Catalog** order that is not the last started **Next Focus**, and repeats only when no other flagged **Cards** remain
-- Only choosing `start now` updates which **Next Focus** counts as the last started **Next Focus**
+- Revealing the ritual card updates which **Next Focus** counts as the last started **Next Focus**
 - The remembered last started **Next Focus** resets only at the next local day boundary
-- Choosing `later` does not preserve the same **Next Focus** and the next **Entry Ritual** visit recomputes from latest saved progress
+- Choosing `later` preserves the same-day **Daily Focus Lock** on the current **Next Focus**
 - Choosing `later` returns the user to the **Deck Catalog**
-- Choosing `start now` creates a **Daily Focus Lock**
-- Reopening the **Entry Ritual** during an active **Daily Focus Lock** resumes the same **Focus Work Surface** immediately
+- Revealing the ritual card creates a **Daily Focus Lock**
+- Reopening the **Entry Ritual** during an active **Daily Focus Lock** resumes the same **Ritual Focus Surface** immediately
+- While the **Ritual Focus Surface** is visible during an active **Daily Focus Lock**, the user sees a live countdown to the next local day boundary
 - A **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress
 - If the source **Assessment Deck** of a locked **Next Focus** stops being currently visible during the same day, the **Daily Focus Lock** still keeps that same **Next Focus** for the rest of the day
 - If a locked **Next Focus** is no longer an openable **Card**, the **Daily Focus Lock** ends and the **Entry Ritual** returns to its normal unlocked starting state so the user can pick another **Next Focus**
@@ -173,9 +174,9 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - The **No-Focus State** includes one continue action that returns the user to the **Deck Catalog**
 - Returning to the **Deck Catalog** from the **Entry Ritual** does not highlight a deck or card
 - The **Cross-Deck Reading** chooses the **Next Focus** directly without **Diagnostic Pattern** categories
-- Choosing `start now` opens the **Focus Work Surface** for the **Next Focus**
-- The **Focus Work Surface** stays on the same **Next Focus** for the rest of the day
-- The **Ritual Primary Action** opens the **Focus Work Surface**
+- Revealing the ritual card shows the **Ritual Focus Surface** for the **Next Focus**
+- The **Ritual Focus Surface** stays on the same **Next Focus** for the rest of the day
+- The **Ritual Reveal Action** opens the **Ritual Focus Surface**
 - The **LinkedIn Deck** is one type of **Assessment Deck**
 - The **Deck Catalog** contains many **Assessment Decks**
 - A **First-Class Deck** appears inside the **Deck Catalog**
@@ -344,20 +345,19 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "one concrete thing" could still imply a grouped set; resolved: a **Next Focus** is exactly one flagged-for-improvement **Card**.
 - "different outcomes" could drift into a heavier diagnosis product; resolved: the **Cross-Deck Reading** chooses the **Next Focus** directly instead of revealing **Diagnostic Pattern** categories.
 - "choose one of three cards" could add fake choice before action; resolved: the **Entry Ritual** presents the **Next Focus** directly instead of making the user pick among outcome cards.
-- "present it directly" could imply an immediate jump into the Card; resolved: the **Entry Ritual** includes one **Next Focus Confirmation** before opening the **Next Focus**.
-- "pick a focus now vs later" could imply choosing a different recommendation; resolved: the **Next Focus Confirmation** is only a timing choice between `start now` and `later`.
-- "what if the user leaves confirmation without choosing?" could create a hidden third state; resolved: leaving the **Next Focus Confirmation** without choosing either action is equivalent to choosing `later`.
+- "present it directly" could imply computing and preserving a focus too early; resolved: the **Entry Ritual** includes one **Pre-Reveal Ritual State** before revealing the **Next Focus**.
+- "what if the user wants to leave before reveal?" could create a hidden same-day focus; resolved: leaving the **Pre-Reveal Ritual State** without revealing preserves nothing and the next visit recomputes from latest saved progress.
+- "what updates the remembered last started **Next Focus**?" could drift into tracking every shown screen; resolved: revealing the ritual card updates which **Next Focus** counts as the last started **Next Focus**.
 - "simple stable rule" could still repeat the same card forever; resolved: the **Cross-Deck Reading** uses a **Focus Repetition Guard** when other flagged-for-improvement **Cards** are available.
 - "avoid repeating the same focus" could grow into a heavy ranking system; resolved: use a simple rotation rule based on **Deck Catalog** order and the last started **Next Focus**.
-- "what counts as the last started **Next Focus**?" could drift into tracking every shown recommendation; resolved: only choosing `start now` updates which **Next Focus** counts as the last started **Next Focus**.
 - "when should the remembered last started **Next Focus** stop mattering?" could drift into stale forever-memory or immediate same-day reset; resolved: the remembered last started **Next Focus** resets only at the next local day boundary.
-- "`later`" could imply a saved reminder or sticky recommendation; resolved: choosing `later` does not preserve the same **Next Focus**, and the next visit recomputes from latest saved progress.
+- "`later`" could imply either a dismissed recommendation or a sticky same-day focus; resolved: choosing `later` returns the user to the **Deck Catalog** while preserving the current day's **Daily Focus Lock** on the revealed **Next Focus**.
 - "`later`" could also become a forced redirect; resolved: choosing `later` returns the user to the **Deck Catalog**.
-- "stay on the same card for the day" could conflict with fresh recomputation; resolved: only `start now` creates a **Daily Focus Lock**, while `later` still recomputes on the next visit.
-- "what if the user reopens the **Entry Ritual** later that same day after already starting?" could make the lock feel soft or optional; resolved: while the **Daily Focus Lock** is active, reopening the **Entry Ritual** resumes the same **Focus Work Surface** immediately.
+- "stay on the same card for the day" could conflict with leaving the ritual for later; resolved: revealing the ritual card creates the **Daily Focus Lock**, and choosing `later` keeps that same-day lock active for the next visit.
+- "what if the user reopens the **Entry Ritual** later that same day after already revealing a focus?" could make the lock feel soft or optional; resolved: while the **Daily Focus Lock** is active, reopening the **Entry Ritual** resumes the same **Ritual Focus Surface** immediately.
 - "what ends 'daily' if the card still needs work tomorrow?" could leave the lock effectively multi-day; resolved: the **Daily Focus Lock** expires at the next local day boundary and the next **Entry Ritual** visit recomputes from latest saved progress.
-- "should a started focus break if its deck stops being currently visible later that day?" could make the lock feel unstable; resolved: once started, the **Daily Focus Lock** keeps the same **Next Focus** for the rest of the day even if its source **Assessment Deck** stops being currently visible.
-- "what if the started focus becomes impossible to open later that same day?" could tempt a hidden error state or silent substitution; resolved: end the **Daily Focus Lock** and return to the normal unlocked **Entry Ritual** starting state so the user can pick another **Next Focus**, with no dedicated unavailability message.
+- "should a revealed focus break if its deck stops being currently visible later that day?" could make the lock feel unstable; resolved: once revealed, the **Daily Focus Lock** keeps the same **Next Focus** for the rest of the day even if its source **Assessment Deck** stops being currently visible.
+- "what if the revealed focus becomes impossible to open later that same day?" could tempt a hidden error state or silent substitution; resolved: end the **Daily Focus Lock** and return to the normal unlocked **Entry Ritual** starting state so the user can pick another **Next Focus**, with no dedicated unavailability message.
 - "when should completion be shown after the focused card is fixed?" could leave the unlock invisible or delayed; resolved: if saved progress updates make the locked **Next Focus** no longer flagged-for-improvement, show the **Focus Completion Screen** immediately.
 - "what if the focused card is fixed later that same day?" could leave the lock stale; resolved: end the **Daily Focus Lock** and show a dedicated **Focus Completion Screen**.
 - "a congratulation screen" could become another recommendation funnel; resolved: the **Focus Completion Screen** stops at celebration, offers no new **Next Focus**, and returns the user to the **Deck Catalog**.
@@ -367,5 +367,5 @@ _Avoid_: Generic coaching topic, behavior habit deck
 - "returning to the Deck Catalog" could become another guided funnel; resolved: it returns to the normal unmodified **Deck Catalog** without highlighting a deck or card.
 - "how the recommendation is picked" could still become overengineered; resolved: the first **Entry Ritual** should choose the **Next Focus** directly without pattern scoring categories.
 - "why this card was chosen" could imply a required explanation layer; resolved: the first **Entry Ritual** presents the **Next Focus** without a reason.
-- "`start now`" could throw the user into the full deck flow; resolved: it opens a **Focus Work Surface** for the **Next Focus**.
-- "what happens after the recommendation" could stay open-ended; resolved: the **Ritual Primary Action** opens the **Focus Work Surface**.
+- "revealing the card" could still imply a full deck jump; resolved: it opens the **Ritual Focus Surface** for the **Next Focus**.
+- "what happens after the recommendation" could stay open-ended; resolved: the **Ritual Reveal Action** opens the **Ritual Focus Surface**.

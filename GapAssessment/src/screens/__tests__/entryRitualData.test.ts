@@ -101,6 +101,29 @@ describe('entryRitualData', () => {
             'b-2': { cardId: 'b-2', response: 'preciso-melhorar', timestamp: 1 },
           },
           startedAt: 1,
+          completedAt: 1,
+          archivedAt: null,
+        },
+      },
+      storedState: createEntryRitualStoredState(),
+      now: 1,
+    });
+
+    expect(ENTRY_RITUAL_UNLOCK_THRESHOLD).toBe(1);
+    expect(result.snapshot.status).toBe('pre-reveal');
+    expect(result.snapshot.hasUnlocked).toBe(true);
+  });
+
+  it('keeps the ritual locked when no finished deck exists yet', () => {
+    const result = resolveEntryRitualSnapshot({
+      decks: baseDecks,
+      deckStates: {
+        'deck-b': {
+          deckId: 'deck-b',
+          answers: {
+            'b-2': { cardId: 'b-2', response: 'preciso-melhorar', timestamp: 1 },
+          },
+          startedAt: 1,
           completedAt: null,
           archivedAt: null,
         },
@@ -109,12 +132,11 @@ describe('entryRitualData', () => {
       now: 1,
     });
 
-    expect(ENTRY_RITUAL_UNLOCK_THRESHOLD).toBe(3);
     expect(result.snapshot.status).toBe('locked');
     expect(result.snapshot.hasUnlocked).toBe(false);
   });
 
-  it('unlocks into the pre-reveal ritual state when the threshold is met', () => {
+  it('unlocks into the pre-reveal ritual state when one finished deck and one flagged card exist', () => {
     const result = resolveEntryRitualSnapshot({
       decks: baseDecks,
       deckStates: {
@@ -122,19 +144,9 @@ describe('entryRitualData', () => {
           deckId: 'deck-b',
           answers: {
             'b-1': { cardId: 'b-1', response: 'preciso-melhorar', timestamp: 1 },
-            'b-2': { cardId: 'b-2', response: 'preciso-melhorar', timestamp: 2 },
           },
           startedAt: 1,
-          completedAt: null,
-          archivedAt: null,
-        },
-        'deck-a': {
-          deckId: 'deck-a',
-          answers: {
-            'a-1': { cardId: 'a-1', response: 'preciso-melhorar', timestamp: 3 },
-          },
-          startedAt: 1,
-          completedAt: null,
+          completedAt: 50,
           archivedAt: null,
         },
       },
@@ -159,7 +171,7 @@ describe('entryRitualData', () => {
             'b-2': { cardId: 'b-2', response: 'preciso-melhorar', timestamp: 2 },
           },
           startedAt: 1,
-          completedAt: null,
+          completedAt: 50,
           archivedAt: null,
         },
         'deck-a': {
@@ -199,7 +211,7 @@ describe('entryRitualData', () => {
             'b-1': { cardId: 'b-1', response: 'preciso-melhorar', timestamp: 1 },
           },
           startedAt: 1,
-          completedAt: null,
+          completedAt: 1,
           archivedAt: null,
         },
         'deck-a': {

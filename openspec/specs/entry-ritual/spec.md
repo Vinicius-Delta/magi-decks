@@ -3,9 +3,7 @@
 ## Purpose
 
 Top-level next-focus recommendation flow: ritual unlock, facedown reveal, one Next Focus at reveal time, Daily Focus Lock, in-ritual completion, and no-focus behavior.
-
 ## Requirements
-
 ### Requirement: Entry Ritual unlocks once from enough flagged evidence
 The system SHALL keep the Entry Ritual unavailable until latest saved progress for currently visible Assessment Decks contains at least 3 flagged-for-improvement Cards that are still openable. Before the first unlock, the system SHALL show a visible locked state with one recovery action back to the Deck Catalog. After the threshold has been met once, the Entry Ritual SHALL remain available on later visits and SHALL NOT relock when eligible flagged-card evidence drops.
 
@@ -74,7 +72,17 @@ The system SHALL place one pre-reveal ritual state between Entry Ritual availabi
 - **THEN** the system shows the No-Focus State
 
 ### Requirement: Daily Focus Lock preserves same-day focus commitment
-Revealing the ritual card SHALL create a Daily Focus Lock for the revealed Next Focus for the rest of the user’s current local day. While the lock is active, reopening the Entry Ritual SHALL resume the same revealed focus card immediately instead of returning to the facedown ritual state or recomputing. If the source Assessment Deck later stops being currently visible during that same day, the active lock SHALL still keep the same Next Focus. If the locked card is no longer an openable Card, the system SHALL end the lock and return to the normal unlocked Entry Ritual starting state so the user can reveal another Next Focus. The Daily Focus Lock SHALL expire at the next local day boundary. Choosing `later` after reveal SHALL leave the ritual while keeping the same active lock for the rest of the day.
+Revealing the ritual card SHALL create a Daily Focus Lock for the revealed Next Focus for the rest of the user's current local day. While the lock is active, reopening the Entry Ritual SHALL resume the same revealed focus card immediately instead of returning to the facedown ritual state or recomputing. While a Daily Focus Lock is active and the ritual focus surface is visible, the system SHALL show countdown text for the remaining lock time until the next local day boundary. That countdown SHALL be based on the user's current local time, SHALL reflect the current remaining same-day lock time, and SHALL appear again when the same locked focus is resumed later that day. The system SHALL NOT show that countdown when no Daily Focus Lock is active. If the source Assessment Deck later stops being currently visible during that same day, the active lock SHALL still keep the same Next Focus. If the locked card is no longer an openable Card, the system SHALL end the lock and return to the normal unlocked Entry Ritual starting state so the user can reveal another Next Focus. The Daily Focus Lock SHALL expire at the next local day boundary. Choosing `later` after reveal SHALL leave the ritual while keeping the same active lock for the rest of the day.
+
+#### Scenario: Active same-day focus shows a countdown
+- **WHEN** a Daily Focus Lock is active
+- **AND** the revealed ritual focus card is visible
+- **THEN** the system shows countdown text for the remaining lock time until the next local day boundary
+- **AND** the countdown matches the current remaining same-day lock time
+
+#### Scenario: Countdown is absent without an active lock
+- **WHEN** no Daily Focus Lock is active
+- **THEN** the system does not show the same-day lock countdown
 
 #### Scenario: User chooses later after reveal
 - **WHEN** the user revealed a Next Focus earlier in the same local day
@@ -82,6 +90,7 @@ Revealing the ritual card SHALL create a Daily Focus Lock for the revealed Next 
 - **AND** the user chooses `later`
 - **THEN** the system returns the user to the normal Deck Catalog
 - **AND** reopening the Entry Ritual later the same day resumes the same revealed focus card immediately
+- **AND** the resumed focus surface shows the remaining same-day lock countdown
 
 #### Scenario: Source deck visibility changes during the same day
 - **WHEN** a Daily Focus Lock is active
@@ -94,6 +103,14 @@ Revealing the ritual card SHALL create a Daily Focus Lock for the revealed Next 
 - **THEN** the system ends the Daily Focus Lock
 - **AND** the system returns to the normal unlocked Entry Ritual starting state
 - **AND** the system does not show a dedicated unavailability message
+
+#### Scenario: Local day boundary passes while the focus surface is open
+- **WHEN** a Daily Focus Lock is active
+- **AND** the revealed ritual focus card is visible
+- **AND** the next local day boundary passes
+- **THEN** the system ends the Daily Focus Lock
+- **AND** the system stops showing the expired countdown
+- **AND** the system returns to the normal unlocked Entry Ritual starting state using current eligible evidence
 
 #### Scenario: User returns after the local day boundary
 - **WHEN** a user previously revealed a Next Focus on an earlier local day
@@ -153,3 +170,4 @@ The system SHALL render the recommended focus card and the resumed same-day focu
 - **WHEN** a Daily Focus Lock is active and the user reopens Entry Ritual
 - **THEN** the resumed focus card title is shown in the same localized imperative follow-up form
 - **AND** the ritual does not fall back to the interrogative assessment title on the resumed focus surface
+

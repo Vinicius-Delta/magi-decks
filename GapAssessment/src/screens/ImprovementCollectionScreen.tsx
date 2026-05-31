@@ -35,6 +35,22 @@ const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
+const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
+
+function getRemainingDailyLockMs(nowMs: number): number {
+  const nextDayBoundary = new Date(nowMs);
+  nextDayBoundary.setHours(24, 0, 0, 0);
+  return Math.max(0, nextDayBoundary.getTime() - nowMs);
+}
+
+function formatRemainingDailyLockTime(remainingMs: number): string {
+  const totalMinutes = Math.max(1, Math.ceil(remainingMs / 60000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const hoursPart = `${hours}h`;
+  const minutesPart = `${minutes.toString().padStart(2, '0')}m`;
+  return `${hoursPart} ${minutesPart}`;
+}
 
 const ENTRY_RITUAL_MOTION = {
   routeEnter: {
@@ -75,6 +91,42 @@ function EmptyStateCard({
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateBody}>{body}</Text>
       {children}
+    </View>
+  );
+}
+
+function LockedRitualState({
+  kicker,
+  body,
+  ribbonLabel,
+  children,
+}: {
+  kicker: string;
+  body: string;
+  ribbonLabel: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.lockedState} testID="entry-ritual-state-locked">
+      <View style={styles.ritualStamp}>
+        <View style={styles.ritualStampRule} />
+        <Text style={styles.ritualStampText}>{kicker}</Text>
+        <View style={styles.ritualStampRule} />
+      </View>
+      <View style={styles.lockedCardShell}>
+        <RitualCardStack variant="card">
+          <View style={styles.lockedCardFace}>
+            <View style={styles.lockedRibbon} pointerEvents="none">
+              <Text style={styles.lockedRibbonText}>{ribbonLabel}</Text>
+            </View>
+            <FacedownCardArtwork />
+          </View>
+        </RitualCardStack>
+      </View>
+      <View style={styles.lockedCopyBlock}>
+        <Text style={styles.lockedBody}>{body}</Text>
+        {children}
+      </View>
     </View>
   );
 }
@@ -257,6 +309,11 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets]
   );
+  const focusScreenFrameStyle = useMemo(() => getScreenFrameStyle(insets, { bottom: 0 }), [insets]);
+  const focusFooterInsetStyle = useMemo(
+    () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.md }),
+    [insets.bottom]
+  );
   const {
     isVisible: isGlobalNavigationVisible,
     handleScroll: handleGlobalNavigationScroll,
@@ -264,6 +321,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
+  const [remainingDailyLockMs, setRemainingDailyLockMs] = useState<number | null>(null);
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
   const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -302,6 +360,27 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (snapshot?.status !== 'focus') {
+      setRemainingDailyLockMs(null);
+      return;
+    }
+
+    const refreshRemaining = () => {
+      const remaining = getRemainingDailyLockMs(Date.now());
+      setRemainingDailyLockMs(remaining);
+      if (remaining <= 0) {
+        void reloadCollection();
+      }
+    };
+
+    refreshRemaining();
+    const intervalId = setInterval(refreshRemaining, DAILY_LOCK_COUNTDOWN_REFRESH_MS);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [reloadCollection, snapshot?.status]);
 
   const handleRetryLoad = useCallback(() => {
     void reloadCollection();
@@ -532,17 +611,92 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       { scale: interpolate(focusSettleProgress.value, [0, 1], [1 - 0.018 * (1 - wasFlipRevealSharedValue.value), 1], Extrapolation.CLAMP) },
     ],
   }));
+  const isFocusActive = !isLoading && snapshot?.status === 'focus' && selectedItem !== null;
+
+  const ritualFocusActions = selectedItem ? (
+    <View style={styles.ritualFocusActions}>
+      <Pressable
+        onPress={handleOpenDeckCatalog}
+        style={({ pressed }) => [
+          styles.ritualFocusButton,
+          styles.ritualFocusButtonLater,
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={t('entryRitual.later')}
+        testID="entry-ritual-later"
+      >
+        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
+      </Pressable>
+      <Pressable
+        onPress={handleCompletePress}
+        style={({ pressed }) => [
+          styles.ritualFocusButton,
+          styles.ritualFocusButtonCompleted,
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={t('entryRitual.completed')}
+        testID="entry-ritual-completed"
+      >
+        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
+      </Pressable>
+    </View>
+  ) : null;
+
   return (
     <Animated.View style={[styles.screen, screenEntryStyle]} testID="entry-ritual-screen">
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[styles.content, WEB_APP_FOREGROUND_FRAME, screenFrameStyle]}
-        showsVerticalScrollIndicator={false}
-        onScroll={handleGlobalNavigationScroll}
-        scrollEventThrottle={16}
-        testID="entry-ritual-scroll-view"
-      >
-        <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
+      {isFocusActive ? (
+        <Animated.View
+          style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
+        >
+          {remainingDailyLockMs !== null ? (
+            <View style={styles.focusHeader} testID="entry-ritual-daily-lock-countdown">
+              <View style={styles.dailyLockCountdownBanner}>
+                <Text style={styles.dailyLockCountdownText}>
+                  {t('entryRitual.dailyLock.countdown', {
+                    remaining: formatRemainingDailyLockTime(remainingDailyLockMs),
+                  })}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          <ScrollView
+            style={styles.focusScroll}
+            contentContainerStyle={styles.focusScrollContent}
+            showsVerticalScrollIndicator={false}
+            onScroll={handleGlobalNavigationScroll}
+            scrollEventThrottle={16}
+            testID="entry-ritual-scroll-view"
+          >
+            <Animated.View
+              style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle]}
+              testID="entry-ritual-focus-surface"
+            >
+              <RitualCardStack>
+                <ReviewFocusCard
+                  deckId={selectedItem.deckId}
+                  tituloAcao={selectedItem.tituloAcao}
+                  dica={selectedItem.dica}
+                  passos={selectedItem.passos}
+                  testID={`entry-ritual-focus-${selectedItem.cardId}`}
+                  variant="ritual"
+                />
+              </RitualCardStack>
+            </Animated.View>
+          </ScrollView>
+          <View style={[styles.focusFooter, focusFooterInsetStyle]}>{ritualFocusActions}</View>
+        </Animated.View>
+      ) : (
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[styles.content, WEB_APP_FOREGROUND_FRAME, screenFrameStyle]}
+          showsVerticalScrollIndicator={false}
+          onScroll={handleGlobalNavigationScroll}
+          scrollEventThrottle={16}
+          testID="entry-ritual-scroll-view"
+        >
+          <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {shouldShowLoadingCard ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
 
           {!isLoading && hasLoadError ? (
@@ -571,12 +725,12 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           ) : null}
 
           {!isLoading && snapshot?.status === 'locked' ? (
-            <EmptyStateCard
-              title={t('entryRitual.locked.title')}
+            <LockedRitualState
+              kicker={t('entryRitual.locked.kicker')}
               body={t('entryRitual.locked.body')}
-              testID="entry-ritual-state-locked"
+              ribbonLabel={t('entryRitual.locked.ribbon')}
             >
-              <View style={styles.stateActions}>
+              <View style={styles.lockedActionRow}>
                 <Pressable
                   onPress={handleOpenDeckCatalog}
                   style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
@@ -586,7 +740,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
                   <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
                 </Pressable>
               </View>
-            </EmptyStateCard>
+            </LockedRitualState>
           ) : null}
 
           {!isLoading && snapshot?.status === 'no-focus' ? (
@@ -643,50 +797,9 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
             </View>
           ) : null}
 
-          {!isLoading && snapshot?.status === 'focus' && selectedItem ? (
-            <Animated.View style={[styles.ritualSection, focusSurfaceStyle]} testID="entry-ritual-focus-surface">
-              <RitualCardStack>
-                <ReviewFocusCard
-                  deckId={selectedItem.deckId}
-                  tituloAcao={selectedItem.tituloAcao}
-                  dica={selectedItem.dica}
-                  passos={selectedItem.passos}
-                  testID={`entry-ritual-focus-${selectedItem.cardId}`}
-                  variant="ritual"
-                />
-              </RitualCardStack>
-              <View style={styles.ritualFocusActions}>
-                <Pressable
-                  onPress={handleOpenDeckCatalog}
-                  style={({ pressed }) => [
-                    styles.ritualFocusButton,
-                    styles.ritualFocusButtonLater,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('entryRitual.later')}
-                  testID="entry-ritual-later"
-                >
-                  <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleCompletePress}
-                  style={({ pressed }) => [
-                    styles.ritualFocusButton,
-                    styles.ritualFocusButtonCompleted,
-                    pressed && styles.pressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('entryRitual.completed')}
-                  testID="entry-ritual-completed"
-                >
-                  <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
-                </Pressable>
-              </View>
-            </Animated.View>
-          ) : null}
         </Animated.View>
-      </ScrollView>
+        </ScrollView>
+      )}
       <GlobalNavigationOverlay
         activeRoute="EntryRitual"
         onPressDeckCatalog={handleOpenDeckCatalog}
@@ -718,6 +831,40 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     gap: SPACING.lg,
+  },
+  focusScreen: {
+    flex: 1,
+    width: '100%',
+    gap: SPACING.md,
+  },
+  focusHeader: {
+    alignItems: 'center',
+    paddingBottom: SPACING.xs,
+  },
+  dailyLockCountdownBanner: {
+    maxWidth: '100%',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.surface, 0.92),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.hairline, 0.85),
+  },
+  focusScroll: {
+    flex: 1,
+    minHeight: 0,
+  },
+  focusScrollContent: {
+    flexGrow: 1,
+    paddingBottom: SPACING.lg,
+  },
+  focusCardSection: {
+    alignSelf: 'stretch',
+    width: '100%',
+  },
+  focusFooter: {
+    minHeight: 160,
+    paddingTop: SPACING.md,
   },
   loadingCard: {
     minHeight: 240,
@@ -777,10 +924,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   decorativeCardBackCard: {
-    right: undefined,
-    left: undefined,
-    width: '78%',
-    maxWidth: FACEDOWN_CARD_WIDTH,
+    right: 0,
+    left: 0,
     bottom: 16,
     borderRadius: RADII.softCard,
     transform: [{ translateY: -6 }, { rotate: '-4deg' }],
@@ -802,10 +947,8 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   decorativeCardFrontCard: {
-    right: undefined,
-    left: undefined,
-    width: '78%',
-    maxWidth: FACEDOWN_CARD_WIDTH,
+    right: 0,
+    left: 0,
     bottom: 8,
     borderRadius: RADII.softCard,
     transform: [{ translateY: -2 }, { rotate: '2deg' }],
@@ -895,6 +1038,70 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+  },
+  lockedState: {
+    alignItems: 'center',
+    gap: SPACING.block,
+    paddingVertical: SPACING.xl,
+  },
+  lockedCardShell: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  lockedCardFace: {
+    minHeight: 380,
+    width: '100%',
+    position: 'relative',
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.softCard,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  lockedRibbon: {
+    position: 'absolute',
+    top: 18,
+    left: 300,
+    width: 177,
+    height: 34,
+    paddingHorizontal: SPACING.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.textSecondary, 0.2),
+    transform: [{ rotate: '32deg' }],
+    zIndex: 5,
+  },
+  lockedRibbonText: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.caption,
+    fontWeight: FONT_WEIGHT.semibold,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    marginLeft: -8,
+  },
+  lockedCopyBlock: {
+    width: '100%',
+    maxWidth: 360,
+    alignItems: 'center',
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.md,
+  },
+  lockedActionRow: {
+    width: '100%',
+    alignItems: 'center',
+    paddingTop: SPACING.xs,
+  },
+  lockedBody: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+    textAlign: 'center',
   },
   facedownArtwork: {
     position: 'absolute',
@@ -1005,9 +1212,14 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     alignSelf: 'stretch',
     width: '100%',
-    paddingTop: SPACING.md,
-    paddingBottom: SPACING.sm,
     gap: SPACING.md,
+  },
+  dailyLockCountdownText: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    textAlign: 'center',
   },
   ritualFocusButton: {
     flex: 1,

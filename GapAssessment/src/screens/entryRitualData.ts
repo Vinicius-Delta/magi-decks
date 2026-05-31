@@ -11,7 +11,7 @@ import {
 import { saveResponse } from '../storage/deckStorage';
 import type { Deck, DeckState } from '../types';
 
-export const ENTRY_RITUAL_UNLOCK_THRESHOLD = 3;
+export const ENTRY_RITUAL_UNLOCK_THRESHOLD = 1;
 
 export type EntryRitualSnapshot = {
   status: 'locked' | 'pre-reveal' | 'focus' | 'completion' | 'no-focus';
@@ -31,6 +31,13 @@ function hasDeckSavedAnswers(state: DeckState | undefined): boolean {
   }
 
   return Object.keys(state.answers).length > 0;
+}
+
+function hasCompletedVisibleDeck(decks: Deck[], deckStates: Record<string, DeckState>): boolean {
+  return decks.some((deck) => {
+    const state = deckStates[deck.id];
+    return state?.completedAt != null;
+  });
 }
 
 function toFocusItem(deck: Deck, cardIndex: number): EntryRitualFocusItem {
@@ -139,8 +146,9 @@ export function resolveEntryRitualSnapshot({
     dailyFocusLock: storedState.dailyFocusLock?.dayKey === currentDayKey ? storedState.dailyFocusLock : null,
   };
   const { items } = buildEntryRitualEligibleItems(decks, deckStates);
+  const hasCompletedDeck = hasCompletedVisibleDeck(decks, deckStates);
 
-  if (!nextStoredState.unlockedAt && items.length >= ENTRY_RITUAL_UNLOCK_THRESHOLD) {
+  if (!nextStoredState.unlockedAt && hasCompletedDeck && items.length >= ENTRY_RITUAL_UNLOCK_THRESHOLD) {
     nextStoredState.unlockedAt = now;
   }
 

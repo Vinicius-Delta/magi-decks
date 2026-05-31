@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -88,7 +88,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     : t('onboarding.next');
   const primaryButtonAccessibilityLabel = primaryButtonLabel;
   const secondaryButtonLabel = canGoBack ? t('onboarding.back') : t('onboarding.skip');
-  const cardStackHeight = Math.max(360, Math.min(430, Math.round(windowHeight * 0.54)));
+  const cardStackHeight = Math.max(360, Math.min(480, Math.round(windowHeight * 0.6)));
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
@@ -546,7 +546,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                 </Text>
               </Animated.View>
               <View style={styles.cardBody}>
-                <View style={styles.cardContent}>
+                <ScrollView
+                  style={styles.cardContent}
+                  showsVerticalScrollIndicator={false}
+                  nestedScrollEnabled
+                >
                   <View style={styles.cardIntroBlock}>
                     <Text
                       onTextLayout={handleTextLayout}
@@ -592,7 +596,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                       </View>
                     ) : null}
                   </View>
-                </View>
+                </ScrollView>
               </View>
             </Animated.View>
           </GestureDetector>
@@ -762,14 +766,12 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     flex: 1,
+    overflow: 'hidden',
   },
   cardContent: {
-    flex: 1,
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xxl,
     paddingBottom: SPACING.xxl,
-    justifyContent: 'flex-start',
-    gap: SPACING.sm,
   },
   cardIntroBlock: {
     zIndex: 1,

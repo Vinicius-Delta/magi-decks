@@ -9,7 +9,7 @@ import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
 import * as EntryRitualDataModule from '../entryRitualData';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
-import { initDeckState, loadDeckState, saveResponse } from '../../storage/deckStorage';
+import { initDeckState, loadDeckState, markDeckCompleted, saveResponse } from '../../storage/deckStorage';
 import { getLocalDayKey, saveEntryRitualStoredState } from '../../storage/entryRitualStorage';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
@@ -78,8 +78,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
-    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
-    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
 
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
@@ -116,8 +115,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
-    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
-    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
 
     const { getByTestId, queryByTestId } = render(
       <ImprovementCollectionScreen
@@ -146,8 +144,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
-    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
-    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
 
     const { getByTestId, getByText, queryByText, unmount } = render(
       <ImprovementCollectionScreen
@@ -159,6 +156,7 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
     await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
     fireEvent.press(getByTestId('entry-ritual-later'));
@@ -176,6 +174,7 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(resumed.getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    expect(resumed.getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
     expect(resumed.getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
@@ -255,8 +254,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
-    await saveResponse('portfolio', portfolio.cards[0].id, 'preciso-melhorar');
-    await saveResponse('linkedin', linkedin.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
 
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
