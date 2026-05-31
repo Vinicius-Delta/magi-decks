@@ -1233,8 +1233,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ritualFocusButtonLater: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.hairline,
   },
   ritualFocusButtonCompleted: {
     backgroundColor: COLORS.successSurface,
