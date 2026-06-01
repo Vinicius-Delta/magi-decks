@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+Document the Sonic Feedback cue contract across the app's core flows.
+
+## Requirements
 
 ### Requirement: Sonic Feedback preference is visible and persistent
 The system SHALL enable Sonic Feedback by default and SHALL expose a visible Home submenu toggle that lets the user turn Sonic Feedback off or back on. The system SHALL persist the preference across app restarts. The system SHALL treat Sonic Feedback as separate from reduced-motion preferences.

@@ -54,4 +54,3 @@ The system SHALL persist the user-selected app language locally and apply it on 
 - **AND** the web app opens from a URL with locale suffix `en`
 - **THEN** the current session starts in English
 - **AND** the saved preference remains `pt-BR` until the user changes it in the app
-
