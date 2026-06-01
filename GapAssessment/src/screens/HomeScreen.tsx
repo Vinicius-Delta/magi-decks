@@ -10,6 +10,7 @@ import {
   type ListRenderItemInfo,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Constants from 'expo-constants';
 import Animated, {
   cancelAnimation,
   useSharedValue,
@@ -74,6 +75,9 @@ const COUNTER_SPARKLE_SIZE = 12;
 const HOME_DRAWER_WIDTH_RATIO = 0.82;
 const HOME_DRAWER_MAX_WIDTH = 360;
 const HOME_DRAWER_CLOSE_THRESHOLD = 0.24;
+const HOME_DRAWER_APP_NAME = 'MAGI';
+const HOME_DRAWER_CREATOR_NAME = 'Vinicius Santos';
+const HOME_DRAWER_SOUND_COPYRIGHT = 'Sound: Tranquility by Helton Yan (CC BY 4.0)';
 
 function compressProgress(progress: number, start: number, end: number) {
   'worklet';
@@ -416,6 +420,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     onDismiss: () => setReminderToastMessage(null),
   });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const appVersion = Constants.expoConfig?.version ?? '1.0.0';
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -1887,55 +1892,71 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   </View>
                 ) : (
                   <>
-                    <Pressable
-                      onPress={handleSwitchLanguage}
-                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.menu.language')}
-                      testID="home-menu-language-action"
-                    >
-                      <Text style={styles.menuItemText}>
-                        {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={handleOpenTutorial}
-                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.menu.tutorial')}
-                      testID="home-menu-tutorial-action"
-                    >
-                      <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={handleToggleSonicFeedback}
-                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.menu.sonicFeedback')}
-                      testID="home-menu-sonic-feedback-action"
-                    >
-                      <View style={styles.menuItemSplitRow}>
-                        <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
-                        <Text style={styles.menuItemMetaText}>
-                          {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
-                        </Text>
+                    <View style={styles.menuActionStack}>
+                      <View style={styles.menuActionGroup}>
+                        <Pressable
+                          onPress={handleOpenTutorial}
+                          style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.menu.tutorial')}
+                          testID="home-menu-tutorial-action"
+                        >
+                          <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={handleSwitchLanguage}
+                          style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.menu.language')}
+                          testID="home-menu-language-action"
+                        >
+                          <Text style={styles.menuItemText}>
+                            {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          onPress={handleToggleSonicFeedback}
+                          style={({ pressed }) => [
+                            styles.menuItem,
+                            styles.menuItemLast,
+                            pressed && styles.menuItemPressed,
+                          ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.menu.sonicFeedback')}
+                          testID="home-menu-sonic-feedback-action"
+                        >
+                          <View style={styles.menuItemSplitRow}>
+                            <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
+                            <Text style={styles.menuItemMetaText}>
+                              {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
+                            </Text>
+                          </View>
+                        </Pressable>
                       </View>
-                    </Pressable>
-                    <Pressable
-                      onPress={handleOpenEraseConfirmation}
-                      style={({ pressed }) => [
-                        styles.menuItem,
-                        styles.menuItemLast,
-                        pressed && styles.menuItemPressed,
-                      ]}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.menu.eraseAll')}
-                      testID="home-menu-erase-data-action"
-                    >
-                      <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
-                        {t('home.menu.eraseAll')}
-                      </Text>
-                    </Pressable>
+                      <View style={styles.menuDangerGroup}>
+                        <Pressable
+                          onPress={handleOpenEraseConfirmation}
+                          style={({ pressed }) => [
+                            styles.menuItem,
+                            styles.menuItemLast,
+                            pressed && styles.menuItemPressed,
+                          ]}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('home.menu.eraseAll')}
+                          testID="home-menu-erase-data-action"
+                        >
+                          <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
+                            {t('home.menu.eraseAll')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                    <View style={styles.menuInfoBlock} testID="home-menu-app-info">
+                      <Text style={styles.menuInfoLine}>{HOME_DRAWER_APP_NAME}</Text>
+                      <Text style={styles.menuInfoLine}>{`Version ${appVersion}`}</Text>
+                      <Text style={styles.menuInfoLine}>{`Creator: ${HOME_DRAWER_CREATOR_NAME}`}</Text>
+                      <Text style={styles.menuInfoLine}>{HOME_DRAWER_SOUND_COPYRIGHT}</Text>
+                    </View>
                   </>
                 )}
               </View>
@@ -2266,7 +2287,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.hairline,
+    borderBottomColor: withAlpha(COLORS.hairline, 0.82),
   },
   menuItemLast: {
     borderBottomWidth: 0,
@@ -2298,6 +2319,39 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     textTransform: 'uppercase',
     letterSpacing: 0.7,
+  },
+  menuActionStack: {
+    paddingHorizontal: SPACING.md,
+    gap: SPACING.sm,
+  },
+  menuActionGroup: {
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.hairline, 0.88),
+    backgroundColor: COLORS.surface,
+    overflow: 'hidden',
+  },
+  menuDangerGroup: {
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.warningFill, 0.34),
+    backgroundColor: withAlpha(COLORS.warningSurface, 0.58),
+    overflow: 'hidden',
+  },
+  menuInfoBlock: {
+    marginTop: SPACING.md,
+    paddingTop: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.hairline,
+    gap: SPACING.xxs,
+  },
+  menuInfoLine: {
+    color: COLORS.bodySlate,
+    fontSize: TYPE_SCALE.xs,
+    lineHeight: 16,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
   },
   title: {
     ...TITLE_ROLES.screenHeaderTitle,

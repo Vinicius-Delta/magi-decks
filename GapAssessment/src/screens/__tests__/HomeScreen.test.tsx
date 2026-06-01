@@ -239,8 +239,8 @@ describe('HomeScreen', () => {
     expect(queryByTestId('home-menu-trigger')).toBeNull();
 
     const expectedOrder = [
-      'home-menu-language-action',
       'home-menu-tutorial-action',
+      'home-menu-language-action',
       'home-menu-sonic-feedback-action',
       'home-menu-erase-data-action',
     ];
