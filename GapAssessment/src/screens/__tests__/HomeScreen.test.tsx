@@ -8,9 +8,11 @@ import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreferen
 import { triggerDiagnosticHaptic } from '../../utils/diagnosticHaptics';
 import { useSonicFeedback } from '../../sonicFeedback/SonicFeedbackContext';
 import { triggerSonicFeedback } from '../../utils/sonicFeedback';
+import { useAppSession } from '../../appSession/AppSessionContext';
 import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
+import * as DecksModule from '../../data/decks';
 import { getDeckById } from '../../data/decks';
 import { initDeckState, loadDeckState, saveResponse } from '../../storage/deckStorage';
 
@@ -24,6 +26,10 @@ jest.mock('../../utils/diagnosticHaptics', () => ({
 
 jest.mock('../../sonicFeedback/SonicFeedbackContext', () => ({
   useSonicFeedback: jest.fn(),
+}));
+
+jest.mock('../../appSession/AppSessionContext', () => ({
+  useAppSession: jest.fn(),
 }));
 
 jest.mock('../../utils/sonicFeedback', () => ({
@@ -107,6 +113,21 @@ async function dragHomeDeck(
   return card;
 }
 
+async function completeDeck(deckId: string, response: 'ja-fiz' | 'preciso-melhorar' = 'ja-fiz') {
+  const deck = getDeckById(deckId);
+
+  if (!deck) {
+    throw new Error(`Expected deck "${deckId}" to exist for test setup.`);
+  }
+
+  await initDeckState(deckId);
+  for (const card of deck.cards) {
+    await saveResponse(deckId, card.id, response);
+  }
+}
+
+let requestUserDataResetMock: jest.Mock;
+
 describe('HomeScreen', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
@@ -114,6 +135,10 @@ describe('HomeScreen', () => {
     mockLocale('pt-BR');
     (triggerDiagnosticHaptic as jest.Mock).mockClear();
     (triggerSonicFeedback as jest.Mock).mockClear();
+    requestUserDataResetMock = jest.fn(async () => {});
+    (useAppSession as jest.Mock).mockReturnValue({
+      requestUserDataReset: requestUserDataResetMock,
+    });
     (useSonicFeedback as jest.Mock).mockReturnValue({
       isEnabled: true,
       isReady: true,
@@ -182,6 +207,40 @@ describe('HomeScreen', () => {
 
     await waitFor(() => expect(localeMock.setLocale).toHaveBeenCalledWith('en'));
     expect(triggerSonicFeedback).not.toHaveBeenCalledWith('switch-tick');
+  });
+
+  it('shows a confirmation panel for erasing user data and lets the user cancel', async () => {
+    const { getByTestId, queryByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-erase-data-action')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-erase-data-action'));
+
+    await waitFor(() => expect(getByTestId('home-menu-erase-confirmation')).toBeTruthy());
+    expect(getByTestId('home-menu-erase-cancel')).toBeTruthy();
+    expect(getByTestId('home-menu-erase-confirm')).toBeTruthy();
+
+    fireEvent.press(getByTestId('home-menu-erase-cancel'));
+
+    await waitFor(() => expect(queryByTestId('home-menu-erase-confirmation')).toBeNull());
+    expect(requestUserDataResetMock).not.toHaveBeenCalled();
+  });
+
+  it('requests the app reset when the user confirms erasing user data', async () => {
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-erase-data-action')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-erase-data-action'));
+    await waitFor(() => expect(getByTestId('home-menu-erase-confirmation')).toBeTruthy());
+
+    fireEvent.press(getByTestId('home-menu-erase-confirm'));
+
+    await waitFor(() => expect(requestUserDataResetMock).toHaveBeenCalledTimes(1));
   });
 
   it('does not fire haptics for a cancelled home-card drag', async () => {
@@ -258,6 +317,42 @@ describe('HomeScreen', () => {
     });
   });
 
+  it('shows sparkle only for completed hero counters', async () => {
+    await completeDeck('curriculo');
+
+    const { getByTestId, queryByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expect(getByTestId('home-counter-sparkle-hero-curriculo')).toBeTruthy();
+    expect(queryByTestId('home-counter-sparkle-hero-portfolio')).toBeNull();
+  });
+
+  it('shows sparkle for completed overflow counters', async () => {
+    const baseDecks = DecksModule.getDecks('pt-BR');
+    const overflowDeck = {
+      id: 'overflow-demo',
+      title: 'Overflow demo',
+      cards: [],
+    };
+
+    jest.spyOn(DecksModule, 'getDecks').mockImplementation(() => [...baseDecks, overflowDeck]);
+
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-card-overflow-demo')).toBeTruthy());
+    expect(getByTestId('home-counter-sparkle-overflow-overflow-demo')).toBeTruthy();
+  });
+
+  it('renders completed sparkle in reduced motion without relying on animation loop timing', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await completeDeck('curriculo');
+
+    const { getByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expect(getByTestId('home-counter-sparkle-hero-curriculo')).toBeTruthy();
+  });
+
   it('renders and consumes one-shot reminder success toast from route params', async () => {
     const reminderMessage = 'Focus reminder set for 3:30 PM';
     const { getByTestId, getByText, navigation } = renderHomeScreen({
@@ -270,5 +365,59 @@ describe('HomeScreen', () => {
     expect(getByTestId('home-reminder-success-toast')).toBeTruthy();
     expect(getByText(reminderMessage)).toBeTruthy();
     expect(navigation.setParams).toHaveBeenCalledWith({ reminderToast: undefined });
+  });
+
+  it('shows completed-diagnosis helper only after all decks are completed', async () => {
+    await completeDeck('curriculo');
+    await completeDeck('portfolio');
+
+    const { getByTestId, queryByTestId, unmount } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expect(queryByTestId('home-completed-diagnosis-helper')).toBeNull();
+    unmount();
+
+    await completeDeck('linkedin');
+
+    const afterAllCompleted = renderHomeScreen();
+
+    await waitFor(() => expect(afterAllCompleted.getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
+  });
+
+  it('shows actionable completed-helper copy when any answer is still needs-work', async () => {
+    await completeDeck('curriculo', 'preciso-melhorar');
+    await completeDeck('portfolio', 'ja-fiz');
+    await completeDeck('linkedin', 'ja-fiz');
+
+    const { getByTestId, getByText } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
+    expect(getByText('Agora transforme os pontos críticos em ação.')).toBeTruthy();
+    expect(getByText('Você ainda tem itens marcados como preciso melhorar. Abra Agir para avançar no próximo foco.')).toBeTruthy();
+  });
+
+  it('shows calm completed-helper copy when no needs-work answers remain', async () => {
+    await completeDeck('curriculo', 'ja-fiz');
+    await completeDeck('portfolio', 'ja-fiz');
+    await completeDeck('linkedin', 'ja-fiz');
+
+    const { getByTestId, getByText } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
+    expect(getByText('Tudo certo por enquanto.')).toBeTruthy();
+    expect(getByText('Você concluiu todos os decks e não há pontos críticos pendentes nesta rodada. Abra Agir quando quiser revisar o próximo passo.')).toBeTruthy();
+  });
+
+  it('opens Entry Ritual when tapping the completed-diagnosis helper', async () => {
+    await completeDeck('curriculo', 'preciso-melhorar');
+    await completeDeck('portfolio', 'ja-fiz');
+    await completeDeck('linkedin', 'ja-fiz');
+
+    const { getByTestId, navigation } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
+    fireEvent.press(getByTestId('home-completed-diagnosis-helper'));
+
+    expect(navigation.navigate).toHaveBeenCalledWith('EntryRitual');
   });
 });

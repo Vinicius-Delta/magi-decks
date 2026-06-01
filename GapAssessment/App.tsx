@@ -19,7 +19,9 @@ import {
 } from './src/navigation/reviewLayoutPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
+import { AppSessionProvider } from './src/appSession/AppSessionContext';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
+import { eraseAllUserData } from './src/storage/userDataReset';
 import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
 import { LocaleProvider } from './src/i18n/LocaleContext';
@@ -74,6 +76,7 @@ export default function App() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const pendingReminderOpenRef = useRef(false);
   const lastHandledReminderResponseIdRef = useRef<string | null>(null);
+  const [appSessionKey, setAppSessionKey] = useState(0);
   const [initialRouteName, setInitialRouteName] = useState<
     | 'Onboarding'
     | 'Home'
@@ -86,6 +89,18 @@ export default function App() {
   const allowImproveCarouselPreview = useMemo(() => isImproveCarouselPreviewAvailable(), []);
   const allowReviewLayoutPreview = useMemo(() => isReviewLayoutPreviewAvailable(), []);
   const allowReviewExpandMotionPreview = useMemo(() => isReviewExpandMotionPreviewAvailable(), []);
+  const appSession = useMemo(
+    () => ({
+      requestUserDataReset: async () => {
+        await eraseAllUserData();
+        pendingReminderOpenRef.current = false;
+        lastHandledReminderResponseIdRef.current = null;
+        setInitialRouteName('Onboarding');
+        setAppSessionKey((current) => current + 1);
+      },
+    }),
+    []
+  );
   const webAppContentWidthStyle = useMemo(
     () => getWebOnlyStyle({ maxWidth: Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) }),
     [windowWidth]
@@ -230,46 +245,48 @@ export default function App() {
   const showSplash = !splashDone || initialRouteName === null;
 
   return (
-    <LocaleProvider>
-      <SonicFeedbackProvider>
-        <AppErrorBoundary>
-          <SafeAreaProvider>
-            <GestureHandlerRootView style={styles.appShell}>
-              {showSplash ? (
-                <StartupSplash
-                  isBootstrapReady={isBootstrapReady}
-                  onComplete={handleSplashComplete}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.appContent,
-                    Platform.OS === 'web' && styles.webAppContent,
-                    webAppContentWidthStyle,
-                  ]}
-                >
-                  <ShaderBackground />
-                  <NavigationContainer
-                    ref={navigationRef}
-                    onReady={handleNavigationReady}
-                    theme={navigationTheme}
+    <AppSessionProvider value={appSession}>
+      <LocaleProvider key={appSessionKey}>
+        <SonicFeedbackProvider key={appSessionKey}>
+          <AppErrorBoundary>
+            <SafeAreaProvider>
+              <GestureHandlerRootView style={styles.appShell}>
+                {showSplash ? (
+                  <StartupSplash
+                    isBootstrapReady={isBootstrapReady}
+                    onComplete={handleSplashComplete}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.appContent,
+                      Platform.OS === 'web' && styles.webAppContent,
+                      webAppContentWidthStyle,
+                    ]}
                   >
-                    <StatusBar style="dark" />
-                    <RootNavigator
-                      key={initialRouteName}
-                      initialRouteName={initialRouteName}
-                      allowImproveCarouselPreview={allowImproveCarouselPreview}
-                      allowReviewLayoutPreview={allowReviewLayoutPreview}
-                      allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
-                    />
-                  </NavigationContainer>
-                </View>
-              )}
-            </GestureHandlerRootView>
-          </SafeAreaProvider>
-        </AppErrorBoundary>
-      </SonicFeedbackProvider>
-    </LocaleProvider>
+                    <ShaderBackground />
+                    <NavigationContainer
+                      ref={navigationRef}
+                      onReady={handleNavigationReady}
+                      theme={navigationTheme}
+                    >
+                      <StatusBar style="dark" />
+                      <RootNavigator
+                        key={initialRouteName}
+                        initialRouteName={initialRouteName}
+                        allowImproveCarouselPreview={allowImproveCarouselPreview}
+                        allowReviewLayoutPreview={allowReviewLayoutPreview}
+                        allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
+                      />
+                    </NavigationContainer>
+                  </View>
+                )}
+              </GestureHandlerRootView>
+            </SafeAreaProvider>
+          </AppErrorBoundary>
+        </SonicFeedbackProvider>
+      </LocaleProvider>
+    </AppSessionProvider>
   );
 }
 

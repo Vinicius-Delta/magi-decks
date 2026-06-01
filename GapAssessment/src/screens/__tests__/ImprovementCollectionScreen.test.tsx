@@ -384,6 +384,7 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
     expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
   });
@@ -420,6 +421,7 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
     expect(triggerSonicFeedback).toHaveBeenCalledWith('focus-complete');
+    expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
     expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 

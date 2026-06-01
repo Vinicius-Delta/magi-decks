@@ -13,11 +13,16 @@ import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
 import { getArchivedResult, loadDeckState } from '../../storage/deckStorage';
 import { loadMetrics } from '../../storage/metricsStorage';
+import { useAppSession } from '../../appSession/AppSessionContext';
 
 jest.setTimeout(20000);
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../appSession/AppSessionContext', () => ({
+  useAppSession: jest.fn(),
 }));
 
 type TestRoute =
@@ -138,6 +143,9 @@ describe('critical app flow', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
+    (useAppSession as jest.Mock).mockReturnValue({
+      requestUserDataReset: jest.fn(async () => {}),
+    });
     jest.spyOn(Animated, 'timing').mockImplementation(((value, config) => ({
       start: (callback?: (result: { finished: boolean }) => void) => {
         (value as { setValue: (next: unknown) => void }).setValue(config.toValue as unknown);
@@ -343,7 +351,6 @@ describe('critical app flow', () => {
   });
 
 });
-
 
 
 

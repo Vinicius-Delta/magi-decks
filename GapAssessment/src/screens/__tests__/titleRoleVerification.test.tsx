@@ -11,9 +11,14 @@ import { getDeckById } from '../../data/decks';
 import { initDeckState, saveResponse } from '../../storage/deckStorage';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { COLORS } from '../../theme/tokens';
+import { useAppSession } from '../../appSession/AppSessionContext';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../appSession/AppSessionContext', () => ({
+  useAppSession: jest.fn(),
 }));
 
 type TestRoute =
@@ -80,6 +85,9 @@ describe('shared title role verification', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    (useAppSession as jest.Mock).mockReturnValue({
+      requestUserDataReset: jest.fn(async () => {}),
+    });
     await AsyncStorage.clear();
   });
 

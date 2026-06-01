@@ -9,6 +9,19 @@ export type DeleteDeckResponseResult = {
   state: DeckState;
 };
 
+export function getDeckStorageKeys(deckId: string): string[] {
+  return [DECK_STATE_KEY(deckId), ARCHIVED_KEY(deckId)];
+}
+
+export async function clearDeckStorage(deckId: string): Promise<void> {
+  try {
+    await AsyncStorage.multiRemove(getDeckStorageKeys(deckId));
+  } catch (error) {
+    console.error('Failed to clear deck storage:', error);
+    throw error;
+  }
+}
+
 function createDeckState(deckId: string): DeckState {
   return {
     deckId,

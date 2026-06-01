@@ -25,6 +25,7 @@ import Animated, {
   Easing,
   runOnJS,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -56,6 +57,7 @@ import {
   isHomeCardSwipeArmed,
 } from './homeScreenMotion';
 import { useLocale } from '../i18n/LocaleContext';
+import { useAppSession } from '../appSession/AppSessionContext';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 import { useSonicFeedback } from '../sonicFeedback/SonicFeedbackContext';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
@@ -68,6 +70,7 @@ import { ReminderToastOverlay, useReminderToast } from '../components/ReminderTo
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
+const COUNTER_SPARKLE_SIZE = 12;
 
 function compressProgress(progress: number, start: number, end: number) {
   'worklet';
@@ -387,6 +390,7 @@ const HOME_CARD_VARIANTS = [
 
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const { t, locale, setLocale } = useLocale();
+  const { requestUserDataReset } = useAppSession();
   const { isEnabled: isSonicFeedbackEnabled, setEnabled: setSonicFeedbackEnabled } = useSonicFeedback();
   const showCardAnimationDebug =
     Platform.OS === 'web' &&
@@ -400,6 +404,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
   const [reminderToastMessage, setReminderToastMessage] = useState<string | null>(null);
+  const [isEraseConfirmationOpen, setIsEraseConfirmationOpen] = useState(false);
+  const [isResettingUserData, setIsResettingUserData] = useState(false);
+  const [eraseErrorMessage, setEraseErrorMessage] = useState<string | null>(null);
   const {
     displayMessage: reminderToastDisplayMessage,
     animatedStyle: reminderToastAnimatedStyle,
@@ -460,6 +467,27 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
   const showFirstRunHelper =
     route.params?.entry === 'onboarding-first-run' && deckProgress.answeredTotal === 0;
+  const isAllDecksCompleted =
+    deckProgress.totalDecks > 0 && deckProgress.completedCount === deckProgress.totalDecks;
+  const hasActionableCompletedAnswer = useMemo(
+    () =>
+      Object.values(deckStates).some((deckState) =>
+        Object.values(deckState.answers).some((answer) => answer.response === 'preciso-melhorar')
+      ),
+    [deckStates]
+  );
+  const showCompletedDiagnosisHelper = isAllDecksCompleted && !showFirstRunHelper;
+  const completedDiagnosisHelperCopy = hasActionableCompletedAnswer
+    ? {
+        eyebrow: t('home.completedHelper.actionable.eyebrow'),
+        title: t('home.completedHelper.actionable.title'),
+        body: t('home.completedHelper.actionable.body'),
+      }
+    : {
+        eyebrow: t('home.completedHelper.calm.eyebrow'),
+        title: t('home.completedHelper.calm.title'),
+        body: t('home.completedHelper.calm.body'),
+      };
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
   const screenTranslateY = useSharedValue(0);
@@ -498,6 +526,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card3DragY = useSharedValue(0);
   const card3DragActive = useSharedValue(0);
   const card3DragMoved = useSharedValue(0);
+  const completedCounterSparkleProgress = useSharedValue(0);
   const [card1SwipeStage, setCard1SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card2SwipeStage, setCard2SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card3SwipeStage, setCard3SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
@@ -521,14 +550,43 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
 
+  useEffect(() => {
+    cancelAnimation(completedCounterSparkleProgress);
+
+    if (isReducedMotion) {
+      completedCounterSparkleProgress.value = 1;
+      return;
+    }
+
+    completedCounterSparkleProgress.value = 0;
+    completedCounterSparkleProgress.value = withRepeat(
+      withSequence(
+        withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
+        withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.sin) })
+      ),
+      -1,
+      false
+    );
+
+    return () => {
+      cancelAnimation(completedCounterSparkleProgress);
+    };
+  }, [completedCounterSparkleProgress, isReducedMotion]);
+
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
+    setIsEraseConfirmationOpen(false);
+    setEraseErrorMessage(null);
   }, []);
   const openMenu = useCallback(() => {
     setIsMenuOpen(true);
+    setIsEraseConfirmationOpen(false);
+    setEraseErrorMessage(null);
   }, []);
   const toggleMenu = useCallback(() => {
     setIsMenuOpen((current) => !current);
+    setIsEraseConfirmationOpen(false);
+    setEraseErrorMessage(null);
   }, []);
 
   const loadAllStates = useCallback(async () => {
@@ -1215,6 +1273,24 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ],
   }));
 
+  const completedCounterSparkleStyle = useAnimatedStyle(() => {
+    if (isReducedMotion) {
+      return {
+        opacity: 0.84,
+        transform: [{ scale: 1 }],
+      };
+    }
+
+    return {
+      opacity: interpolate(completedCounterSparkleProgress.value, [0, 0.5, 1], [0.56, 1, 0.62], Extrapolation.CLAMP),
+      transform: [
+        {
+          scale: interpolate(completedCounterSparkleProgress.value, [0, 0.5, 1], [0.9, 1.08, 0.94], Extrapolation.CLAMP),
+        },
+      ],
+    };
+  }, [isReducedMotion]);
+
   useFocusEffect(
     useCallback(() => {
       cardPressBlockedUntilRef.current = {};
@@ -1282,6 +1358,39 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }, [closeMenu, isSonicFeedbackEnabled, setSonicFeedbackEnabled]);
 
+  const handleOpenEraseConfirmation = useCallback(() => {
+    setEraseErrorMessage(null);
+    setIsEraseConfirmationOpen(true);
+  }, []);
+
+  const handleCancelEraseUserData = useCallback(() => {
+    setIsEraseConfirmationOpen(false);
+    setEraseErrorMessage(null);
+  }, []);
+
+  const handleConfirmEraseUserData = useCallback(async () => {
+    if (isResettingUserData) {
+      return;
+    }
+
+    setIsResettingUserData(true);
+    setEraseErrorMessage(null);
+
+    let resetCompleted = false;
+
+    try {
+      await requestUserDataReset();
+      resetCompleted = true;
+    } catch (error) {
+      console.error('Failed to erase user data from home menu:', error);
+      setEraseErrorMessage(t('home.menu.eraseError'));
+    } finally {
+      if (!resetCompleted) {
+        setIsResettingUserData(false);
+      }
+    }
+  }, [isResettingUserData, requestUserDataReset, t]);
+
   const handleOpenEntryRitual = useCallback(() => {
     navigation.navigate('EntryRitual');
   }, [navigation]);
@@ -1302,6 +1411,49 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         <View style={styles.menuDot} />
       </View>
     </Pressable>
+  );
+
+  const renderDeckCountPill = useCallback(
+    (
+      answered: number,
+      total: number,
+      accent: string,
+      surface: string,
+      completed: boolean,
+      sparkleTestID: string,
+      pillStyle?: object
+    ) => (
+      <View
+        style={[
+          styles.deckCountPill,
+          pillStyle,
+          {
+            backgroundColor: withAlpha(surface, 0.12),
+            borderColor: withAlpha(accent, 0.18),
+          },
+        ]}
+      >
+        <View style={styles.deckCountContent}>
+          <Text style={[styles.deckCount, { color: accent }]}>{`${answered}/${total}`}</Text>
+          {completed ? (
+            <Animated.View
+              testID={sparkleTestID}
+              style={[styles.deckCountSparkle, completedCounterSparkleStyle]}
+              pointerEvents="none"
+              accessible={false}
+            >
+              <Svg width={COUNTER_SPARKLE_SIZE} height={COUNTER_SPARKLE_SIZE} viewBox="0 0 12 12">
+                <Path
+                  d="M6 0.75L7.25 4.75L11.25 6L7.25 7.25L6 11.25L4.75 7.25L0.75 6L4.75 4.75L6 0.75Z"
+                  fill={accent}
+                />
+              </Svg>
+            </Animated.View>
+          ) : null}
+        </View>
+      </View>
+    ),
+    [completedCounterSparkleStyle]
   );
 
   const renderOverflowDeckItem = useCallback(
@@ -1340,20 +1492,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               : `${answered} de ${total} itens checados neste deck.`}
           >
             <View style={styles.overflowDeckMetaRow}>
-              <View
-                style={[
-                  styles.deckCountPill,
-                  styles.overflowDeckCountPill,
-                  {
-                    backgroundColor: withAlpha(cardTheme.surface, 0.12),
-                    borderColor: withAlpha(cardTheme.accent, 0.18),
-                  },
-                ]}
-              >
-                <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
-                  {`${answered}/${total}`}
-                </Text>
-              </View>
+              {renderDeckCountPill(
+                answered,
+                total,
+                cardTheme.accent,
+                cardTheme.surface,
+                completed,
+                `home-counter-sparkle-overflow-${deck.id}`,
+                styles.overflowDeckCountPill
+              )}
               <Text style={[styles.overflowDeckAction, { color: cardTheme.accent }]}>{actionLabel}</Text>
             </View>
             <Text style={styles.overflowDeckTitle}>{deck.title}</Text>
@@ -1362,7 +1509,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         </Animated.View>
       );
     },
-    [deckListTransitionStyle, handleOverflowDeckPress, isNavigating, t]
+    [deckListTransitionStyle, handleOverflowDeckPress, isNavigating, renderDeckCountPill, t]
   );
 
   const homeListHeader = (
@@ -1411,6 +1558,20 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             <Text style={styles.firstRunHelperTitle}>{t('home.firstRun.title')}</Text>
             <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
           </View>
+        ) : null}
+        {showCompletedDiagnosisHelper ? (
+          <Pressable
+            testID="home-completed-diagnosis-helper"
+            style={({ pressed }) => [styles.firstRunHelper, pressed && styles.buttonPressed]}
+            onPress={handleOpenEntryRitual}
+            disabled={isNavigating}
+            accessibilityRole="button"
+            accessibilityLabel={completedDiagnosisHelperCopy.title}
+          >
+            <Text style={styles.firstRunHelperEyebrow}>{completedDiagnosisHelperCopy.eyebrow}</Text>
+            <Text style={styles.firstRunHelperTitle}>{completedDiagnosisHelperCopy.title}</Text>
+            <Text style={styles.firstRunHelperBody}>{completedDiagnosisHelperCopy.body}</Text>
+          </Pressable>
         ) : null}
         {heroDeckSummaries.map((summary, index) => {
           const { deck, answered, total, completed } = summary;
@@ -1554,19 +1715,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         </View>
                       ) : null}
                       <View style={styles.deckTopRow}>
-                        <View
-                          style={[
-                            styles.deckCountPill,
-                            {
-                              backgroundColor: withAlpha(cardTheme.surface, 0.12),
-                            },
-                            { borderColor: withAlpha(cardTheme.accent, 0.18) },
-                          ]}
-                        >
-                          <Text style={[styles.deckCount, { color: cardTheme.accent }]}>
-                            {`${answered}/${total}`}
-                          </Text>
-                        </View>
+                        {renderDeckCountPill(
+                          answered,
+                          total,
+                          cardTheme.accent,
+                          cardTheme.surface,
+                          completed,
+                          `home-counter-sparkle-hero-${deck.id}`
+                        )}
                         <View style={styles.deckTopRight}>
                           <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
                             <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
@@ -1660,40 +1816,96 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             <View style={menuOverlayAnchorStyle}>
               <View style={styles.menuOverlayMenuWrap}>{menuTrigger}</View>
               <View ref={menuPanelRef} style={menuPanelStyle} testID="home-menu-panel">
-                <Pressable
-                  onPress={handleOpenTutorial}
-                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.menu.tutorial')}
-                  testID="home-menu-tutorial-action"
-                >
-                  <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleToggleSonicFeedback}
-                  style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.menu.sonicFeedback')}
-                  testID="home-menu-sonic-feedback-action"
-                >
-                  <View style={styles.menuItemSplitRow}>
-                    <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
-                    <Text style={styles.menuItemMetaText}>
-                      {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
-                    </Text>
+                {isEraseConfirmationOpen ? (
+                  <View style={styles.menuConfirmPanel} testID="home-menu-erase-confirmation">
+                    <Text style={styles.menuConfirmTitle}>{t('home.menu.eraseConfirmTitle')}</Text>
+                    <Text style={styles.menuConfirmBody}>{t('home.menu.eraseConfirmBody')}</Text>
+                    {eraseErrorMessage ? <Text style={styles.menuConfirmError}>{eraseErrorMessage}</Text> : null}
+                    <View style={styles.menuConfirmActions}>
+                      <Pressable
+                        onPress={handleCancelEraseUserData}
+                        style={({ pressed }) => [
+                          styles.menuConfirmSecondary,
+                          pressed && styles.menuConfirmSecondaryPressed,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('common.cancel')}
+                        disabled={isResettingUserData}
+                        testID="home-menu-erase-cancel"
+                      >
+                        <Text style={styles.menuConfirmSecondaryText}>{t('common.cancel')}</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={handleConfirmEraseUserData}
+                        style={({ pressed }) => [
+                          styles.menuConfirmPrimary,
+                          pressed && styles.menuConfirmPrimaryPressed,
+                          isResettingUserData && styles.menuConfirmPrimaryDisabled,
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('home.menu.eraseConfirmAction')}
+                        disabled={isResettingUserData}
+                        testID="home-menu-erase-confirm"
+                      >
+                        <Text style={styles.menuConfirmPrimaryText}>
+                          {isResettingUserData ? t('home.menu.eraseInProgress') : t('home.menu.eraseConfirmAction')}
+                        </Text>
+                      </Pressable>
+                    </View>
                   </View>
-                </Pressable>
-                <Pressable
-                  onPress={handleSwitchLanguage}
-                  style={({ pressed }) => [styles.menuItem, styles.menuItemLast, pressed && styles.menuItemPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('home.menu.language')}
-                  testID="home-menu-language-action"
-                >
-                  <Text style={styles.menuItemText}>
-                    {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
-                  </Text>
-                </Pressable>
+                ) : (
+                  <>
+                    <Pressable
+                      onPress={handleOpenTutorial}
+                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.menu.tutorial')}
+                      testID="home-menu-tutorial-action"
+                    >
+                      <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={handleToggleSonicFeedback}
+                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.menu.sonicFeedback')}
+                      testID="home-menu-sonic-feedback-action"
+                    >
+                      <View style={styles.menuItemSplitRow}>
+                        <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
+                        <Text style={styles.menuItemMetaText}>
+                          {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
+                        </Text>
+                      </View>
+                    </Pressable>
+                    <Pressable
+                      onPress={handleSwitchLanguage}
+                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.menu.language')}
+                      testID="home-menu-language-action"
+                    >
+                      <Text style={styles.menuItemText}>
+                        {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={handleOpenEraseConfirmation}
+                      style={({ pressed }) => [
+                        styles.menuItem,
+                        styles.menuItemLast,
+                        pressed && styles.menuItemPressed,
+                      ]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.menu.eraseAll')}
+                      testID="home-menu-erase-data-action"
+                    >
+                      <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
+                        {t('home.menu.eraseAll')}
+                      </Text>
+                    </Pressable>
+                  </>
+                )}
               </View>
             </View>
           </View>
@@ -1910,6 +2122,81 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 2,
   },
+  menuConfirmPanel: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.lg,
+    gap: SPACING.md,
+  },
+  menuConfirmTitle: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  menuConfirmBody: {
+    color: COLORS.bodySlate,
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 20,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  menuConfirmError: {
+    color: COLORS.curriculoAccent,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
+  },
+  menuConfirmActions: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  menuConfirmSecondary: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.sm,
+  },
+  menuConfirmSecondaryPressed: {
+    backgroundColor: COLORS.paperBurn,
+  },
+  menuConfirmSecondaryText: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
+  menuConfirmPrimary: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.warningSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: SPACING.sm,
+  },
+  menuConfirmPrimaryPressed: {
+    backgroundColor: withAlpha(COLORS.warningFill, 0.16),
+  },
+  menuConfirmPrimaryDisabled: {
+    opacity: 0.7,
+  },
+  menuConfirmPrimaryText: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+  },
   menuItem: {
     minHeight: 46,
     paddingVertical: SPACING.sm,
@@ -1930,6 +2217,9 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
+  },
+  menuItemDangerText: {
+    color: COLORS.curriculoAccent,
   },
   menuItemSplitRow: {
     flexDirection: 'row',
@@ -2170,6 +2460,20 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
+  },
+  deckCountContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+    height: '100%',
+    gap: SPACING.xs,
+  },
+  deckCountSparkle: {
+    width: COUNTER_SPARKLE_SIZE,
+    height: COUNTER_SPARKLE_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
   },
   deckDivider: {
     display: 'none',

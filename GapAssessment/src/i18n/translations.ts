@@ -51,6 +51,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.toggleOn': 'Ligado',
     'home.menu.toggleOff': 'Desligado',
     'home.menu.language': 'Idioma',
+    'home.menu.eraseAll': 'Apagar todos os dados',
+    'home.menu.eraseConfirmTitle': 'Apagar todos os dados?',
+    'home.menu.eraseConfirmBody':
+      'Isso remove progresso salvo, preferências, métricas e lembretes deste aparelho.',
+    'home.menu.eraseConfirmAction': 'Apagar agora',
+    'home.menu.eraseInProgress': 'Apagando...',
+    'home.menu.eraseError': 'Não foi possível apagar os dados do usuário. Tente novamente.',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',
     'home.card.start': 'Começar',
@@ -68,6 +75,14 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.firstRun.title': 'Vamos escolher seu primeiro deck.',
     'home.firstRun.body':
       'Se as rejeições recentes apontam para um ponto específico, comece por esse deck. Se não houver um sinal claro, recomendamos começar pelo seu Currículo.',
+    'home.completedHelper.actionable.eyebrow': 'Diagnóstico concluído',
+    'home.completedHelper.actionable.title': 'Agora transforme os pontos críticos em ação.',
+    'home.completedHelper.actionable.body':
+      'Você ainda tem itens marcados como preciso melhorar. Abra Agir para avançar no próximo foco.',
+    'home.completedHelper.calm.eyebrow': 'Diagnóstico concluído',
+    'home.completedHelper.calm.title': 'Tudo certo por enquanto.',
+    'home.completedHelper.calm.body':
+      'Você concluiu todos os decks e não há pontos críticos pendentes nesta rodada. Abra Agir quando quiser revisar o próximo passo.',
     'home.error.title': 'Não foi possível carregar os decks',
     'home.error.loadFailed': 'Não foi possível carregar seu progresso agora.',
     'home.error.openDeck': 'Não foi possível abrir este deck agora. Tente novamente.',
@@ -233,6 +248,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.menu.toggleOn': 'On',
     'home.menu.toggleOff': 'Off',
     'home.menu.language': 'Language',
+    'home.menu.eraseAll': 'Erase all user data',
+    'home.menu.eraseConfirmTitle': 'Erase all user data?',
+    'home.menu.eraseConfirmBody':
+      'This removes saved progress, preferences, metrics, and reminders from this device.',
+    'home.menu.eraseConfirmAction': 'Erase now',
+    'home.menu.eraseInProgress': 'Erasing...',
+    'home.menu.eraseError': 'Could not erase user data. Try again.',
     'home.lang.pt': 'Português (BR)',
     'home.lang.en': 'English',
     'home.card.start': 'Start',
@@ -250,6 +272,14 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.firstRun.title': "Let's choose your first deck.",
     'home.firstRun.body':
       "If recent rejections point to a specific issue, start with that deck. If there's no clear signal, start with your resume first.",
+    'home.completedHelper.actionable.eyebrow': 'Diagnosis complete',
+    'home.completedHelper.actionable.title': 'Turn critical points into action',
+    'home.completedHelper.actionable.body':
+      'You still have items marked as needs work. Open Act to move your next focus forward.',
+    'home.completedHelper.calm.eyebrow': 'Diagnosis complete',
+    'home.completedHelper.calm.title': 'Everything looks solid for now.',
+    'home.completedHelper.calm.body':
+      'You completed every deck and there are no pending critical points in this round. Open Act whenever you want to review your next step.',
     'home.error.title': 'Could not load decks',
     'home.error.loadFailed': 'Could not load your progress right now.',
     'home.error.openDeck': 'Could not open this deck right now. Try again.',

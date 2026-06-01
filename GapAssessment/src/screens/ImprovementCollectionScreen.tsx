@@ -7,7 +7,6 @@ import Animated, {
   Extrapolation,
   interpolate,
   runOnJS,
-  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -40,8 +39,6 @@ import {
 } from './entryRitualData';
 const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const ARCHIVE_ROW_HEIGHT = 48;
-const CHECKMARK_PATH_LENGTH = 18;
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
@@ -224,7 +221,7 @@ function CompletionStateCard({
         </Animated.View>
       </View>
 
-      <Animated.View style={[styles.completionContinuationPanel, titleStyle]}>
+      <View style={styles.completionContinuationPanel}>
         <View style={styles.completionReadout}>
           <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
           <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
@@ -239,7 +236,7 @@ function CompletionStateCard({
             <Text style={styles.completionActionText}>{ctaLabel}</Text>
           </Pressable>
         </Animated.View>
-      </Animated.View>
+      </View>
     </View>
   );
 }
@@ -992,7 +989,17 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
                 pointerEvents="none"
               >
                 <View style={styles.completionArchiveRow}>
-                  <View style={styles.completionArchiveDot} />
+                  <View style={styles.completionArchiveSeal}>
+                    <Svg width={18} height={18} viewBox="0 0 20 20" fill="none">
+                      <Path
+                        d="M4 10.5 L8.2 14.4 L16.5 6.1"
+                        stroke={COLORS.ember}
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                  </View>
                   <Text style={styles.completionArchiveLabel} numberOfLines={1}>
                     {selectedItem.tituloAcao}
                   </Text>
@@ -1081,9 +1088,12 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
 
           {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
             <CompletionStateCard
+              deckId={selectedItem.deckId}
               title={t('entryRitual.completion.title')}
               body={t('entryRitual.completion.body')}
               archivedItemLabel={selectedItem.tituloAcao}
+              dica={selectedItem.dica}
+              passos={selectedItem.passos}
               ctaLabel={t('entryRitual.continue')}
               onContinue={handleOpenDeckCatalog}
               isReducedMotion={isReducedMotion}

@@ -11,6 +11,7 @@ import { COLORS } from '../../theme/tokens';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { useSonicFeedback } from '../../sonicFeedback/SonicFeedbackContext';
 import { triggerSonicFeedback } from '../../utils/sonicFeedback';
+import { useAppSession } from '../../appSession/AppSessionContext';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -24,6 +25,10 @@ jest.mock('../../sonicFeedback/SonicFeedbackContext', () => ({
   useSonicFeedback: jest.fn(),
 }));
 
+jest.mock('../../appSession/AppSessionContext', () => ({
+  useAppSession: jest.fn(),
+}));
+
 describe('onboarding flow conformance', () => {
   beforeEach(async () => {
     jest.restoreAllMocks();
@@ -32,6 +37,9 @@ describe('onboarding flow conformance', () => {
       isEnabled: true,
       isReady: true,
       setEnabled: jest.fn(async () => true),
+    });
+    (useAppSession as jest.Mock).mockReturnValue({
+      requestUserDataReset: jest.fn(async () => {}),
     });
     (triggerSonicFeedback as jest.Mock).mockClear();
     await AsyncStorage.clear();

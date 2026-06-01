@@ -15,9 +15,14 @@ import { translations } from '../../i18n/translations';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { initDeckState, markDeckCompleted, saveResponse } from '../../storage/deckStorage';
 import { SPACING } from '../../theme/tokens';
+import { useAppSession } from '../../appSession/AppSessionContext';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
+}));
+
+jest.mock('../../appSession/AppSessionContext', () => ({
+  useAppSession: jest.fn(),
 }));
 
 type TestRoute =
@@ -138,6 +143,9 @@ describe('global navigation', () => {
     jest.restoreAllMocks();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     mockLocale('pt-BR');
+    (useAppSession as jest.Mock).mockReturnValue({
+      requestUserDataReset: jest.fn(async () => {}),
+    });
     await AsyncStorage.clear();
   });
 
