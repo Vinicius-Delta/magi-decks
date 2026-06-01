@@ -837,8 +837,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
 
     menuDrawerTranslateX.value = isReducedMotion
-      ? 0
-      : withTiming(0, { duration: 260, easing: BREATH_EASE });
+      ? withTiming(0, { duration: 140, easing: Easing.out(Easing.quad) })
+      : withTiming(0, { duration: 230, easing: Easing.out(Easing.cubic) });
   }, [isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]);
 
   useEffect(() => {
@@ -1835,7 +1835,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 style={({ pressed }) => [
                   styles.menuCloseButton,
                   { top: Math.max(insets.top, SPACING.sm) },
-                  pressed && styles.menuButtonPressed,
+                  pressed && styles.menuCloseButtonPressed,
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={t('home.menu.close')}
@@ -1843,6 +1843,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               >
                 <Text style={styles.menuCloseIcon}>×</Text>
               </Pressable>
+              <View style={styles.menuPanelAccent} pointerEvents="none" />
               <View
                 style={[
                   styles.menuPanelContentAnchor,
@@ -1896,7 +1897,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       <View style={styles.menuActionGroup}>
                         <Pressable
                           onPress={handleOpenTutorial}
-                          style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                          style={({ pressed }) => [
+                            styles.menuItem,
+                            pressed && styles.menuItemPressed,
+                            pressed && styles.menuItemPressedMotion,
+                          ]}
                           accessibilityRole="button"
                           accessibilityLabel={t('home.menu.tutorial')}
                           testID="home-menu-tutorial-action"
@@ -1905,7 +1910,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         </Pressable>
                         <Pressable
                           onPress={handleSwitchLanguage}
-                          style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                          style={({ pressed }) => [
+                            styles.menuItem,
+                            pressed && styles.menuItemPressed,
+                            pressed && styles.menuItemPressedMotion,
+                          ]}
                           accessibilityRole="button"
                           accessibilityLabel={t('home.menu.language')}
                           testID="home-menu-language-action"
@@ -1920,6 +1929,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                             styles.menuItem,
                             styles.menuItemLast,
                             pressed && styles.menuItemPressed,
+                            pressed && styles.menuItemPressedMotion,
                           ]}
                           accessibilityRole="button"
                           accessibilityLabel={t('home.menu.sonicFeedback')}
@@ -1939,7 +1949,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                           style={({ pressed }) => [
                             styles.menuItem,
                             styles.menuItemLast,
-                            pressed && styles.menuItemPressed,
+                            pressed && styles.menuDangerItemPressed,
+                            pressed && styles.menuItemPressedMotion,
                           ]}
                           accessibilityRole="button"
                           accessibilityLabel={t('home.menu.eraseAll')}
@@ -2170,7 +2181,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 0,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.82),
-    backgroundColor: COLORS.surface,
+    backgroundColor: '#F9F5F0',
     zIndex: 20,
     overflow: 'hidden',
     shadowColor: COLORS.ink,
@@ -2179,6 +2190,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 8, height: 0 },
     elevation: 4,
     paddingTop: SPACING.section,
+  },
+  menuPanelAccent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: withAlpha(COLORS.ember, 0.42),
+    zIndex: 3,
   },
   menuCloseButton: {
     position: 'absolute',
@@ -2193,6 +2213,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 4,
+    shadowColor: COLORS.ink,
+    shadowOpacity: 0.045,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
+  },
+  menuCloseButtonPressed: {
+    opacity: 0.84,
+    transform: [{ scale: 0.97 }],
   },
   menuCloseIcon: {
     color: COLORS.bodySlate,
@@ -2205,6 +2234,7 @@ const styles = StyleSheet.create({
   menuPanelContentAnchor: {
     flex: 1,
     justifyContent: 'flex-end',
+    backgroundColor: '#F9F5F0',
   },
   menuConfirmPanel: {
     paddingHorizontal: SPACING.lg,
@@ -2294,6 +2324,12 @@ const styles = StyleSheet.create({
   },
   menuItemPressed: {
     backgroundColor: COLORS.paperBurn,
+  },
+  menuDangerItemPressed: {
+    backgroundColor: withAlpha(COLORS.curriculoAccent, 0.14),
+  },
+  menuItemPressedMotion: {
+    transform: [{ scale: 0.992 }, { translateY: 1 }],
   },
   menuItemText: {
     color: COLORS.ink,
