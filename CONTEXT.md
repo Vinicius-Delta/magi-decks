@@ -141,7 +141,7 @@ A user action or system transition that changes assessment progress, navigation 
 _Avoid_: Hover feedback, drag feedback, decorative motion
 
 **Sonic Feedback Toggle**:
-A visible Home screen submenu control that lets the user turn Sonic Feedback off or back on.
+A visible Home Drawer control that lets the user turn Sonic Feedback off or back on.
 _Avoid_: Hidden audio setting, reduced-motion setting
 
 **Confirm Cue**:
@@ -272,7 +272,7 @@ _Avoid_: Generic coaching topic, behavior habit deck
 > **Domain expert:** "No, only play **Sonic Feedback** once the drag produces a **Committed State Change**."
 
 > **Dev:** "Should Sonic Feedback follow reduced motion?"
-> **Domain expert:** "No, use a separate **Sonic Feedback Toggle** in the Home screen submenu."
+> **Domain expert:** "No, use a separate **Sonic Feedback Toggle** in the Home Drawer."
 
 > **Dev:** "Should 'Já fiz' sound successful and 'Preciso melhorar' sound wrong?"
 > **Domain expert:** "No, use a **Confirm Cue** for present evidence and a **Flag Cue** for evidence that needs review."

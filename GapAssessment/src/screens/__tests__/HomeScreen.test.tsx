@@ -113,6 +113,22 @@ async function dragHomeDeck(
   return card;
 }
 
+async function swipeHomeMenuLeft(
+  getByTestId: (matcher: RegExp | string) => any,
+  translationX = -180,
+  velocityX = -900
+) {
+  await waitFor(() => expect(getByTestId('home-menu-panel')).toBeTruthy());
+  const panel = getByTestId('home-menu-panel');
+
+  act(() => {
+    fireEvent(panel, 'gestureStart', { translationX: 0, translationY: 0, velocityX: 0 });
+    fireEvent(panel, 'gestureUpdate', { translationX, translationY: 0, velocityX });
+    fireEvent(panel, 'gestureEnd', { translationX, translationY: 0, velocityX });
+    fireEvent(panel, 'gestureFinalize', { translationX, translationY: 0, velocityX });
+  });
+}
+
 async function completeDeck(deckId: string, response: 'ja-fiz' | 'preciso-melhorar' = 'ja-fiz') {
   const deck = getDeckById(deckId);
 
@@ -207,6 +223,45 @@ describe('HomeScreen', () => {
 
     await waitFor(() => expect(localeMock.setLocale).toHaveBeenCalledWith('en'));
     expect(triggerSonicFeedback).not.toHaveBeenCalledWith('switch-tick');
+  });
+
+  it('opens the Home drawer from the left and keeps the action order', async () => {
+    const { getByTestId, queryByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-panel')).toBeTruthy());
+
+    const panel = getByTestId('home-menu-panel');
+    const flatPanelStyle = StyleSheet.flatten(panel.props.style);
+    expect(flatPanelStyle.left).toBe(0);
+    expect(getByTestId('home-menu-close-action')).toBeTruthy();
+    expect(queryByTestId('home-menu-trigger')).toBeNull();
+
+    const expectedOrder = [
+      'home-menu-language-action',
+      'home-menu-tutorial-action',
+      'home-menu-sonic-feedback-action',
+      'home-menu-erase-data-action',
+    ];
+    const actionOrder = panel
+      .findAll((node) => typeof node.props?.testID === 'string')
+      .map((node) => node.props.testID as string)
+      .filter((testId, index, source) => expectedOrder.includes(testId) && source.indexOf(testId) === index);
+
+    expect(actionOrder).toEqual(expectedOrder);
+  });
+
+  it('closes the Home drawer when swiped left', async () => {
+    const { getByTestId, queryByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
+    fireEvent.press(getByTestId('home-menu-trigger'));
+    await waitFor(() => expect(getByTestId('home-menu-language-action')).toBeTruthy());
+
+    await swipeHomeMenuLeft(getByTestId);
+
+    await waitFor(() => expect(queryByTestId('home-menu-language-action')).toBeNull());
   });
 
   it('shows a confirmation panel for erasing user data and lets the user cancel', async () => {

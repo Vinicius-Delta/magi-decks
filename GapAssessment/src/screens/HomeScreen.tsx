@@ -35,7 +35,7 @@ import type { DeckState } from '../types';
 import { loadDeckStates, markDeckStarted } from '../storage/deckStorage';
 import { recordDeckEntry } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import { WEB_APP_FOREGROUND_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, getScreenFrameStyle, useTopOffsetStyle } from '../theme/layout';
+import { WEB_APP_FOREGROUND_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, getScreenFrameStyle } from '../theme/layout';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import {
   COLORS,
@@ -71,6 +71,9 @@ import { ReminderToastOverlay, useReminderToast } from '../components/ReminderTo
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
 const COUNTER_SPARKLE_SIZE = 12;
+const HOME_DRAWER_WIDTH_RATIO = 0.82;
+const HOME_DRAWER_MAX_WIDTH = 360;
+const HOME_DRAWER_CLOSE_THRESHOLD = 0.24;
 
 function compressProgress(progress: number, start: number, end: number) {
   'worklet';
@@ -395,7 +398,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     Platform.OS === 'web' &&
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cardAnimationDebug') === '1';
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const [deckStates, setDeckStates] = useState<Record<string, DeckState>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -413,7 +416,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     onDismiss: () => setReminderToastMessage(null),
   });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
     let answeredTotal = 0;
@@ -494,11 +496,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const headerAccentOpacity = useSharedValue(0);
   const titleEnterProgress = useSharedValue(0);
   const menuEnterProgress = useSharedValue(0);
+  const menuDrawerTranslateX = useSharedValue(0);
   const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
-  const menuOverlayFrameRef = useRef<View | null>(null);
-  const menuPanelRef = useRef<View | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
   const isNavigatingRef = useRef(false);
   const deckSummaryByIdRef = useRef(deckSummaryById);
@@ -573,11 +574,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
-    setIsEraseConfirmationOpen(false);
-    setEraseErrorMessage(null);
-  }, []);
-  const openMenu = useCallback(() => {
-    setIsMenuOpen(true);
     setIsEraseConfirmationOpen(false);
     setEraseErrorMessage(null);
   }, []);
@@ -805,18 +801,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     isVisible: isGlobalNavigationVisible,
     handleScroll: handleGlobalNavigationScroll,
   } = useGlobalNavigationVisibility();
-  const menuOverlayTopStyle = useTopOffsetStyle(scrollContentStyle.paddingTop);
-  const menuOverlayFrameStyle = React.useMemo(
-    () => [styles.menuOverlayFrame, menuOverlayTopStyle],
-    [menuOverlayTopStyle]
-  );
-  const menuOverlayAnchorStyle = React.useMemo(
-    () => [styles.menuOverlayAnchor, WEB_APP_FOREGROUND_FRAME],
-    []
-  );
-  const menuPanelStyle = React.useMemo(
-    () => [styles.menuPanel, menuPanelShiftX !== 0 ? { transform: [{ translateX: menuPanelShiftX }] } : null],
-    [menuPanelShiftX]
+  const menuDrawerWidth = useMemo(
+    () => Math.min(Math.round(windowWidth * HOME_DRAWER_WIDTH_RATIO), HOME_DRAWER_MAX_WIDTH),
+    [windowWidth]
   );
   const handleOverflowDeckPress = useCallback((deckId: string, absoluteIndex: number) => {
     startDeckPress(deckId, absoluteIndex);
@@ -839,47 +826,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
 
   useEffect(() => {
-    if (!(Platform.OS === 'web' && isMenuOpen)) {
-      if (menuPanelShiftX !== 0) {
-        setMenuPanelShiftX(0);
-      }
+    if (!isMenuOpen) {
+      menuDrawerTranslateX.value = -menuDrawerWidth;
       return;
     }
 
-    const frameNode = menuOverlayFrameRef.current;
-    const panelNode = menuPanelRef.current;
-
-    if (
-      !frameNode ||
-      !panelNode ||
-      typeof frameNode.measureInWindow !== 'function' ||
-      typeof panelNode.measureInWindow !== 'function'
-    ) {
-      return;
-    }
-
-    const frameInset = SPACING.xs;
-    const recalculateMenuPanelShift = () => {
-      frameNode.measureInWindow((frameX, _frameY, frameWidth) => {
-        panelNode.measureInWindow((panelX, _panelY, panelWidth) => {
-          const minX = frameX + frameInset;
-          const maxX = frameX + frameWidth - panelWidth - frameInset;
-          let nextShift = 0;
-
-          if (panelX < minX) {
-            nextShift = minX - panelX;
-          } else if (panelX > maxX) {
-            nextShift = maxX - panelX;
-          }
-
-          setMenuPanelShiftX((current) => (Math.abs(current - nextShift) < 0.5 ? current : nextShift));
-        });
-      });
-    };
-
-    const handle = setTimeout(recalculateMenuPanelShift, 0);
-    return () => clearTimeout(handle);
-  }, [isMenuOpen, menuPanelShiftX, windowWidth]);
+    menuDrawerTranslateX.value = isReducedMotion
+      ? 0
+      : withTiming(0, { duration: 260, easing: BREATH_EASE });
+  }, [isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]);
 
   useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
@@ -1224,6 +1179,22 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ],
   }));
 
+  const menuBackdropTransitionStyle = useAnimatedStyle(
+    () => ({
+      opacity: interpolate(
+        menuDrawerTranslateX.value,
+        [-menuDrawerWidth, 0],
+        [0, 1],
+        Extrapolation.CLAMP
+      ),
+    }),
+    [menuDrawerWidth]
+  );
+
+  const menuDrawerTransitionStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: menuDrawerTranslateX.value }],
+  }));
+
   const ruleTransitionStyle = useAnimatedStyle(() => ({
     opacity: ruleEnterProgress.value,
     transform: [
@@ -1268,6 +1239,51 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       ],
     };
   }, [isReducedMotion]);
+
+  const menuDrawerSwipeGesture = useMemo(
+    () =>
+      Gesture.Pan()
+        .onUpdate((event) => {
+          if (!isMenuOpen) {
+            return;
+          }
+
+          const clampedX = Math.max(-menuDrawerWidth, Math.min(0, event.translationX));
+          menuDrawerTranslateX.value = clampedX;
+        })
+        .onEnd((event) => {
+          if (!isMenuOpen) {
+            return;
+          }
+
+          const shouldClose =
+            event.translationX <= -menuDrawerWidth * HOME_DRAWER_CLOSE_THRESHOLD ||
+            event.velocityX < -460;
+
+          if (shouldClose) {
+            if (isReducedMotion) {
+              runOnJS(closeMenu)();
+              return;
+            }
+
+            menuDrawerTranslateX.value = withTiming(
+              -menuDrawerWidth,
+              { duration: 170, easing: BREATH_EASE },
+              (finished) => {
+                if (finished) {
+                  runOnJS(closeMenu)();
+                }
+              }
+            );
+            return;
+          }
+
+          menuDrawerTranslateX.value = isReducedMotion
+            ? 0
+            : withTiming(0, { duration: 160, easing: BREATH_EASE });
+        }),
+    [closeMenu, isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -1795,17 +1811,43 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       ) : null}
       {isMenuOpen && !showCardAnimationDebug ? (
         <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
-          <Pressable
-            style={styles.menuDismissLayer}
-            onPress={closeMenu}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.menu.close')}
-            testID="home-menu-dismiss"
-          />
-          <View ref={menuOverlayFrameRef} style={[menuOverlayFrameStyle, styles.boxNonePointerEvents]}>
-            <View style={menuOverlayAnchorStyle}>
-              <View style={styles.menuOverlayMenuWrap}>{menuTrigger}</View>
-              <View ref={menuPanelRef} style={menuPanelStyle} testID="home-menu-panel">
+          <Animated.View style={[styles.menuDismissLayerWrap, menuBackdropTransitionStyle]}>
+            <Pressable
+              style={styles.menuDismissLayer}
+              onPress={closeMenu}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.menu.close')}
+              testID="home-menu-dismiss"
+            />
+          </Animated.View>
+          <GestureDetector gesture={menuDrawerSwipeGesture}>
+            <Animated.View
+              style={[styles.menuPanel, { width: menuDrawerWidth }, menuDrawerTransitionStyle]}
+              testID="home-menu-panel"
+            >
+              <Pressable
+                onPress={closeMenu}
+                style={({ pressed }) => [
+                  styles.menuCloseButton,
+                  { top: Math.max(insets.top, SPACING.sm) },
+                  pressed && styles.menuButtonPressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={t('home.menu.close')}
+                testID="home-menu-close-action"
+              >
+                <Text style={styles.menuCloseIcon}>×</Text>
+              </Pressable>
+              <View
+                style={[
+                  styles.menuPanelContentAnchor,
+                  {
+                    paddingBottom:
+                      Math.max(insets.bottom + SPACING.lg, SPACING.section) +
+                      Math.round(windowHeight * 0.1),
+                  },
+                ]}
+              >
                 {isEraseConfirmationOpen ? (
                   <View style={styles.menuConfirmPanel} testID="home-menu-erase-confirmation">
                     <Text style={styles.menuConfirmTitle}>{t('home.menu.eraseConfirmTitle')}</Text>
@@ -1846,6 +1888,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 ) : (
                   <>
                     <Pressable
+                      onPress={handleSwitchLanguage}
+                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('home.menu.language')}
+                      testID="home-menu-language-action"
+                    >
+                      <Text style={styles.menuItemText}>
+                        {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
                       onPress={handleOpenTutorial}
                       style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
                       accessibilityRole="button"
@@ -1869,17 +1922,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       </View>
                     </Pressable>
                     <Pressable
-                      onPress={handleSwitchLanguage}
-                      style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('home.menu.language')}
-                      testID="home-menu-language-action"
-                    >
-                      <Text style={styles.menuItemText}>
-                        {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
-                      </Text>
-                    </Pressable>
-                    <Pressable
                       onPress={handleOpenEraseConfirmation}
                       style={({ pressed }) => [
                         styles.menuItem,
@@ -1897,8 +1939,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   </>
                 )}
               </View>
-            </View>
-          </View>
+            </Animated.View>
+          </GestureDetector>
         </View>
       ) : null}
       <FlatList
@@ -1939,11 +1981,16 @@ const styles = StyleSheet.create({
   },
   menuOverlay: {
     ...StyleSheet.absoluteFillObject,
+    zIndex: 40,
+  },
+  menuDismissLayerWrap: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: withAlpha(COLORS.ink, 0.24),
     zIndex: 10,
   },
   menuDismissLayer: {
     ...StyleSheet.absoluteFillObject,
-    zIndex: 10,
+    zIndex: 11,
   },
   boxNonePointerEvents: {
     pointerEvents: 'box-none',
@@ -2059,25 +2106,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
   },
-  menuOverlayFrame: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    paddingHorizontal: SPACING.screen,
-    zIndex: 30,
-  },
-  menuOverlayAnchor: {
-    width: '100%',
-    alignSelf: 'center',
-    alignItems: 'flex-end',
-    overflow: 'visible',
-  },
-  menuOverlayMenuWrap: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    zIndex: 31,
-  },
   menuButton: {
     width: 44,
     height: 44,
@@ -2110,21 +2138,52 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.emberGlow,
   },
   menuPanel: {
-    marginTop: 50,
-    marginRight: 0,
-    minWidth: 196,
-    maxWidth: '100%',
-    borderRadius: RADII.soft,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    marginTop: 0,
+    borderTopRightRadius: RADII.soft,
+    borderBottomRightRadius: RADII.soft,
+    borderTopLeftRadius: 0,
+    borderBottomLeftRadius: 0,
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.82),
     backgroundColor: COLORS.surface,
-    zIndex: 30,
+    zIndex: 20,
     overflow: 'hidden',
     shadowColor: COLORS.ink,
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    shadowOffset: { width: 8, height: 0 },
+    elevation: 4,
+    paddingTop: SPACING.section,
+  },
+  menuCloseButton: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.sm,
+    width: 40,
+    height: 40,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.hairline, 0.86),
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 4,
+  },
+  menuCloseIcon: {
+    color: COLORS.bodySlate,
+    fontSize: 24,
+    lineHeight: 24,
+    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.medium,
+    marginTop: -1,
+  },
+  menuPanelContentAnchor: {
+    flex: 1,
+    justifyContent: 'flex-end',
   },
   menuConfirmPanel: {
     paddingHorizontal: SPACING.lg,

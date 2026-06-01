@@ -167,7 +167,7 @@ describe('onboarding flow conformance', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('Onboarding', { mode: 'review' });
   });
 
-  it('toggles the Home overflow menu closed from the same trigger', async () => {
+  it('closes the Home overflow menu from the drawer close button', async () => {
     const navigation = {
       navigate: jest.fn(),
       replace: jest.fn(),
@@ -187,7 +187,7 @@ describe('onboarding flow conformance', () => {
     fireEvent.press(getByTestId('home-menu-trigger'));
     await waitFor(() => expect(getByTestId('home-menu-tutorial-action')).toBeTruthy());
 
-    fireEvent.press(getByTestId('home-menu-trigger'));
+    fireEvent.press(getByTestId('home-menu-close-action'));
     await waitFor(() => expect(queryByTestId('home-menu-tutorial-action')).toBeNull());
   });
 
