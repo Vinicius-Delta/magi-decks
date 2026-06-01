@@ -194,8 +194,7 @@ const HOME_CARD_THEMES = {
 function HomeOverflowDeckSeparator() {
   return <View style={styles.overflowDeckSeparator} />;
 }
- 
- 
+
 const HOME_CARD_GRADIENT_RECIPES = {
   curriculo: {
     baseColors: [
@@ -1503,31 +1502,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
             </Animated.View>
           </View>
-          <View style={styles.headerProgressRail} accessible={false}>
-            {deckProgress.deckSummaries.map((item, index) => {
-              const deckTheme =
-                HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-              const isCompleted = item.completed;
-              const isInProgress = index === deckProgress.inProgressIndex;
-              const segmentToneStyle = isCompleted
-                ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-                : isInProgress
-                  ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
-                  : styles.headerProgressSegmentIdle;
-
-              return (
-              <View
-                key={item.deck.id}
-                style={[
-                  styles.headerProgressSegment,
-                  segmentToneStyle,
-                  index === 0 && styles.headerProgressSegmentFirst,
-                  index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
-                ]}
-              />
-              );
-            })}
-          </View>
         </Animated.View>
       ) : null}
 
@@ -1751,6 +1725,42 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     </>
   );
 
+  const homeListFooter = useMemo(() => {
+    if (showCardAnimationDebug) {
+      return null;
+    }
+
+    return (
+      <View style={[styles.homeProgressRailFooter, WEB_APP_FOREGROUND_FRAME]} testID="home-progress-rail-footer">
+        <View style={styles.headerProgressRail} accessible={false}>
+          {deckProgress.deckSummaries.map((item, index) => {
+            const deckTheme =
+              HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+            const isCompleted = item.completed;
+            const isInProgress = index === deckProgress.inProgressIndex;
+            const segmentToneStyle = isCompleted
+              ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
+              : isInProgress
+                ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
+                : styles.headerProgressSegmentIdle;
+
+            return (
+              <View
+                key={item.deck.id}
+                style={[
+                  styles.headerProgressSegment,
+                  segmentToneStyle,
+                  index === 0 && styles.headerProgressSegmentFirst,
+                  index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
+                ]}
+              />
+            );
+          })}
+        </View>
+      </View>
+    );
+  }, [deckProgress.deckSummaries, deckProgress.inProgressIndex, showCardAnimationDebug]);
+
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -1896,6 +1906,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         renderItem={renderOverflowDeckItem}
         keyExtractor={(item) => item.summary.deck.id}
         ListHeaderComponent={homeListHeader}
+        ListFooterComponent={homeListFooter}
         ItemSeparatorComponent={overflowDeckSummaries.length > 1 ? HomeOverflowDeckSeparator : undefined}
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
@@ -2012,10 +2023,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 0,
   },
+  homeProgressRailFooter: {
+    marginTop: SPACING.lg,
+    paddingTop: SPACING.lg,
+  },
   headerProgressRail: {
     flexDirection: 'row',
     gap: SPACING.xs,
-    marginTop: SPACING.xs,
   },
   headerProgressSegment: {
     flex: 1,
