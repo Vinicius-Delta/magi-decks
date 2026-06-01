@@ -67,6 +67,9 @@ import {
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
+const REMINDER_TOAST_VISIBLE_MS = 2800;
+const REMINDER_TOAST_ENTER_MS = 240;
+const REMINDER_TOAST_EXIT_MS = 180;
 
 function compressProgress(progress: number, start: number, end: number) {
   'worklet';
@@ -398,6 +401,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isNavigating, setIsNavigating] = useState(false);
+  const [reminderToastMessage, setReminderToastMessage] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [menuPanelShiftX, setMenuPanelShiftX] = useState(0);
   const decks = useMemo(() => getDecks(locale), [locale]);
@@ -466,8 +470,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const menuOverlayFrameRef = useRef<View | null>(null);
   const menuPanelRef = useRef<View | null>(null);
   const cardPressBlockedUntilRef = useRef<Record<number, number>>({});
+  const reminderToastHideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reminderToastClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isNavigatingRef = useRef(false);
   const deckSummaryByIdRef = useRef(deckSummaryById);
+  const reminderToastProgress = useSharedValue(0);
   const cardEnterProgress = useSharedValue(0);
   const card1Breath = useSharedValue(0);
   const card2Motion = useSharedValue(0);
@@ -497,6 +504,73 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     isNavigatingRef.current = isNavigating;
   }, [isNavigating]);
+
+  useEffect(() => {
+    return () => {
+      if (reminderToastHideTimeoutRef.current) {
+        clearTimeout(reminderToastHideTimeoutRef.current);
+        reminderToastHideTimeoutRef.current = null;
+      }
+
+      if (reminderToastClearTimeoutRef.current) {
+        clearTimeout(reminderToastClearTimeoutRef.current);
+        reminderToastClearTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const toastMessage = route.params?.reminderToast?.message;
+
+    if (!toastMessage) {
+      return;
+    }
+
+    setReminderToastMessage(toastMessage);
+    cancelAnimation(reminderToastProgress);
+    reminderToastProgress.value = withTiming(1, {
+      duration: isReducedMotion ? 0 : REMINDER_TOAST_ENTER_MS,
+      easing: BREATH_EASE,
+    });
+
+    if (reminderToastHideTimeoutRef.current) {
+      clearTimeout(reminderToastHideTimeoutRef.current);
+      reminderToastHideTimeoutRef.current = null;
+    }
+
+    if (reminderToastClearTimeoutRef.current) {
+      clearTimeout(reminderToastClearTimeoutRef.current);
+      reminderToastClearTimeoutRef.current = null;
+    }
+
+    reminderToastHideTimeoutRef.current = setTimeout(() => {
+      reminderToastHideTimeoutRef.current = null;
+
+      if (isReducedMotion) {
+        reminderToastProgress.value = 0;
+        setReminderToastMessage(null);
+        return;
+      }
+
+      cancelAnimation(reminderToastProgress);
+      reminderToastProgress.value = withTiming(0, {
+        duration: REMINDER_TOAST_EXIT_MS,
+        easing: Easing.inOut(Easing.quad),
+      });
+
+      reminderToastClearTimeoutRef.current = setTimeout(() => {
+        reminderToastClearTimeoutRef.current = null;
+        setReminderToastMessage(null);
+      }, REMINDER_TOAST_EXIT_MS);
+    }, REMINDER_TOAST_VISIBLE_MS);
+
+    navigation.setParams?.({ reminderToast: undefined });
+  }, [
+    isReducedMotion,
+    navigation,
+    reminderToastProgress,
+    route.params?.reminderToast?.message,
+  ]);
 
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
@@ -732,6 +806,26 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     () => getScreenFrameStyle(insets, { bottom: SPACING.section + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets.bottom, insets.top]
   );
+  const reminderToastOverlayStyle = React.useMemo(
+    () => [
+      styles.improveToastOverlay,
+      {
+        bottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.lg,
+      },
+    ],
+    [insets.bottom]
+  );
+  const reminderToastAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: reminderToastProgress.value,
+    transform: [
+      {
+        translateY: interpolate(reminderToastProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP),
+      },
+      {
+        scale: interpolate(reminderToastProgress.value, [0, 1], [0.98, 1], Extrapolation.CLAMP),
+      },
+    ],
+  }));
   const {
     isVisible: isGlobalNavigationVisible,
     handleScroll: handleGlobalNavigationScroll,
@@ -1620,6 +1714,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
+      {reminderToastMessage ? (
+        <Animated.View
+          style={[reminderToastOverlayStyle, reminderToastAnimatedStyle]}
+          pointerEvents="none"
+          testID="home-reminder-success-toast"
+        >
+          <View style={styles.improveToast}>
+            <Text style={styles.improveToastText}>{reminderToastMessage}</Text>
+          </View>
+        </Animated.View>
+      ) : null}
       {isMenuOpen && !showCardAnimationDebug ? (
         <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
           <Pressable

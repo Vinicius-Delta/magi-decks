@@ -2,8 +2,19 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type RootStackParamList = {
   Onboarding: { mode?: 'first-run' | 'review' } | undefined;
-  Home: { entry?: 'onboarding-first-run' } | undefined;
-  EntryRitual: undefined;
+  Home:
+    | {
+        entry?: 'onboarding-first-run';
+        reminderToast?: {
+          message: string;
+        };
+      }
+    | undefined;
+  EntryRitual:
+    | {
+        entry?: 'reminder';
+      }
+    | undefined;
   ImproveCarouselPreview: undefined;
   ReviewLayoutPreview: undefined;
   ReviewExpandMotionPreview: undefined;

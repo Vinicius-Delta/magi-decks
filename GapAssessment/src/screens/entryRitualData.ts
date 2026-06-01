@@ -5,11 +5,19 @@ import {
   getLocalDayKey,
   loadEntryRitualStoredState,
   saveEntryRitualStoredState,
+  type EntryRitualDailyFocusLock,
+  type EntryRitualFocusReminder,
+  type EntryRitualFocusReminderLock,
   type EntryRitualFocusItem,
   type EntryRitualStoredState,
 } from '../storage/entryRitualStorage';
 import { saveResponse } from '../storage/deckStorage';
 import type { Deck, DeckState } from '../types';
+import {
+  cancelFocusReminder,
+  lockMatchesReminder,
+  scheduleEntryRitualFocusReminder,
+} from '../notifications/entryRitualReminder';
 
 export const ENTRY_RITUAL_UNLOCK_THRESHOLD = 1;
 
@@ -18,7 +26,18 @@ export type EntryRitualSnapshot = {
   hasUnlocked: boolean;
   eligibleCount: number;
   selectedItem: EntryRitualFocusItem | null;
+  activeReminder: { scheduledFor: number } | null;
 };
+
+export type EntryRitualScheduleReminderResult =
+  | {
+      status: 'scheduled';
+      localTimeLabel: string;
+      replacedExisting: boolean;
+    }
+  | { status: 'denied' }
+  | { status: 'unsupported' }
+  | { status: 'no-time-left' };
 
 type EntryRitualResolution = {
   snapshot: EntryRitualSnapshot;
@@ -75,6 +94,53 @@ function refreshFocusItem(decks: Deck[], item: EntryRitualFocusItem): EntryRitua
   }
 
   return toFocusItem(deck, cardIndex);
+}
+
+function toReminderLock(lock: EntryRitualDailyFocusLock): EntryRitualFocusReminderLock {
+  return {
+    dayKey: lock.dayKey,
+    deckId: lock.item.deckId,
+    cardId: lock.item.cardId,
+  };
+}
+
+function getActiveReminderForLock({
+  reminder,
+  lock,
+  now,
+}: {
+  reminder: EntryRitualFocusReminder | null;
+  lock: EntryRitualDailyFocusLock;
+  now: number;
+}): { scheduledFor: number } | null {
+  if (!reminder || reminder.scheduledFor <= now || !lockMatchesReminder(toReminderLock(lock), reminder)) {
+    return null;
+  }
+
+  return {
+    scheduledFor: reminder.scheduledFor,
+  };
+}
+
+async function cancelRemovedReminder({
+  previousState,
+  nextState,
+}: {
+  previousState: EntryRitualStoredState;
+  nextState: EntryRitualStoredState;
+}): Promise<void> {
+  const previousReminder = previousState.focusReminder;
+  const nextReminder = nextState.focusReminder;
+
+  if (!previousReminder) {
+    return;
+  }
+
+  if (previousReminder.notificationId === nextReminder?.notificationId) {
+    return;
+  }
+
+  await cancelFocusReminder(previousReminder);
 }
 
 export function buildEntryRitualEligibleItems(
@@ -144,7 +210,13 @@ export function resolveEntryRitualSnapshot({
     rememberedLastStarted:
       storedState.rememberedLastStarted?.dayKey === currentDayKey ? storedState.rememberedLastStarted : null,
     dailyFocusLock: storedState.dailyFocusLock?.dayKey === currentDayKey ? storedState.dailyFocusLock : null,
+    focusReminder: storedState.focusReminder?.lock.dayKey === currentDayKey ? storedState.focusReminder : null,
   };
+
+  if (nextStoredState.focusReminder && nextStoredState.focusReminder.scheduledFor <= now) {
+    nextStoredState.focusReminder = null;
+  }
+
   const { items } = buildEntryRitualEligibleItems(decks, deckStates);
   const hasCompletedDeck = hasCompletedVisibleDeck(decks, deckStates);
 
@@ -155,18 +227,28 @@ export function resolveEntryRitualSnapshot({
   const hasUnlocked = nextStoredState.unlockedAt !== null;
   const activeLock = nextStoredState.dailyFocusLock;
 
+  if (!activeLock) {
+    nextStoredState.focusReminder = null;
+  }
+
   if (activeLock) {
+    if (nextStoredState.focusReminder && !lockMatchesReminder(toReminderLock(activeLock), nextStoredState.focusReminder)) {
+      nextStoredState.focusReminder = null;
+    }
+
     const lockedDeckState = deckStates[activeLock.item.deckId];
     const lockedAnswer = lockedDeckState?.answers[activeLock.item.cardId];
 
     if (lockedAnswer?.response !== 'preciso-melhorar') {
       nextStoredState.dailyFocusLock = null;
+      nextStoredState.focusReminder = null;
       return {
         snapshot: {
           status: 'completion',
           hasUnlocked,
           eligibleCount: items.length,
           selectedItem: activeLock.item,
+          activeReminder: null,
         },
         storedState: nextStoredState,
       };
@@ -181,6 +263,11 @@ export function resolveEntryRitualSnapshot({
           hasUnlocked,
           eligibleCount: items.length,
           selectedItem: refreshedFocusItem,
+          activeReminder: getActiveReminderForLock({
+            reminder: nextStoredState.focusReminder,
+            lock: activeLock,
+            now,
+          }),
         },
         storedState: nextStoredState,
       };
@@ -195,12 +282,18 @@ export function resolveEntryRitualSnapshot({
           hasUnlocked,
           eligibleCount: items.length,
           selectedItem: activeLock.item,
+          activeReminder: getActiveReminderForLock({
+            reminder: nextStoredState.focusReminder,
+            lock: activeLock,
+            now,
+          }),
         },
         storedState: nextStoredState,
       };
     }
 
     nextStoredState.dailyFocusLock = null;
+    nextStoredState.focusReminder = null;
   }
 
   if (!hasUnlocked) {
@@ -210,6 +303,7 @@ export function resolveEntryRitualSnapshot({
         hasUnlocked: false,
         eligibleCount: items.length,
         selectedItem: null,
+        activeReminder: null,
       },
       storedState: nextStoredState,
     };
@@ -224,6 +318,7 @@ export function resolveEntryRitualSnapshot({
         hasUnlocked: true,
         eligibleCount: 0,
         selectedItem: null,
+        activeReminder: null,
       },
       storedState: nextStoredState,
     };
@@ -235,6 +330,7 @@ export function resolveEntryRitualSnapshot({
       hasUnlocked: true,
       eligibleCount: items.length,
       selectedItem: null,
+      activeReminder: null,
     },
     storedState: nextStoredState,
   };
@@ -273,6 +369,7 @@ export function resolveEntryRitualReveal({
         hasUnlocked: true,
         eligibleCount: 0,
         selectedItem: null,
+        activeReminder: null,
       },
       storedState: baseResolution.storedState,
     };
@@ -284,6 +381,7 @@ export function resolveEntryRitualReveal({
       hasUnlocked: true,
       eligibleCount: items.length,
       selectedItem: nextFocus,
+      activeReminder: null,
     },
     storedState: {
       ...baseResolution.storedState,
@@ -296,6 +394,7 @@ export function resolveEntryRitualReveal({
         dayKey: currentDayKey,
         item: nextFocus,
       },
+      focusReminder: null,
     },
   };
 }
@@ -313,6 +412,10 @@ export async function loadEntryRitualSnapshot(locale: Locale, now: number = Date
   const resolution = resolveEntryRitualSnapshot({ decks, deckStates, storedState, now });
 
   if (JSON.stringify(resolution.storedState) !== JSON.stringify(storedState)) {
+    await cancelRemovedReminder({
+      previousState: storedState,
+      nextState: resolution.storedState,
+    });
     await saveEntryRitualStoredState(resolution.storedState);
   }
 
@@ -326,6 +429,10 @@ export async function revealEntryRitualFocus(locale: Locale, now: number = Date.
   const resolution = resolveEntryRitualReveal({ decks, deckStates, storedState, now });
 
   if (JSON.stringify(resolution.storedState) !== JSON.stringify(storedState)) {
+    await cancelRemovedReminder({
+      previousState: storedState,
+      nextState: resolution.storedState,
+    });
     await saveEntryRitualStoredState(resolution.storedState);
   }
 
@@ -339,4 +446,42 @@ export async function completeEntryRitualFocus(
 ): Promise<EntryRitualSnapshot> {
   await saveResponse(item.deckId, item.cardId, 'ja-fiz');
   return loadEntryRitualSnapshot(locale, now);
+}
+
+export async function scheduleEntryRitualReminder(
+  locale: Locale,
+  now: number = Date.now()
+): Promise<EntryRitualScheduleReminderResult> {
+  const storedState = await loadEntryRitualStoredState();
+  const currentDayKey = getLocalDayKey(now);
+  const activeLock = storedState.dailyFocusLock?.dayKey === currentDayKey ? storedState.dailyFocusLock : null;
+
+  if (!activeLock) {
+    return { status: 'no-time-left' };
+  }
+
+  const activeReminder =
+    storedState.focusReminder?.lock.dayKey === currentDayKey ? storedState.focusReminder : null;
+  const lock = toReminderLock(activeLock);
+  const schedulingResult = await scheduleEntryRitualFocusReminder({
+    lock,
+    locale,
+    now,
+    existingReminder: activeReminder,
+  });
+
+  if (schedulingResult.status !== 'scheduled') {
+    return schedulingResult;
+  }
+
+  await saveEntryRitualStoredState({
+    ...storedState,
+    focusReminder: schedulingResult.reminder,
+  });
+
+  return {
+    status: 'scheduled',
+    localTimeLabel: schedulingResult.localTimeLabel,
+    replacedExisting: schedulingResult.replacedExisting,
+  };
 }

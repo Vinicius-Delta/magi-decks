@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
+import * as Notifications from 'expo-notifications';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import type { RootStackParamList } from './src/navigation/types';
 import { isImproveCarouselPreviewAvailable, resolveImproveCarouselPreviewInitialRoute } from './src/navigation/improveCarouselPreviewRoute';
 import {
   isReviewExpandMotionPreviewAvailable,
@@ -22,6 +24,7 @@ import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
 import { LocaleProvider } from './src/i18n/LocaleContext';
 import { SonicFeedbackProvider } from './src/sonicFeedback/SonicFeedbackContext';
+import { routeEntryRitualReminderResponse } from './src/navigation/entryRitualReminderRouting';
 
 const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
 
@@ -68,6 +71,9 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const pendingReminderOpenRef = useRef(false);
+  const lastHandledReminderResponseIdRef = useRef<string | null>(null);
   const [initialRouteName, setInitialRouteName] = useState<
     | 'Onboarding'
     | 'Home'
@@ -92,6 +98,46 @@ export default function App() {
   });
   const isBootstrapReady = (fontsLoaded || !!fontError) && initialRouteName !== null;
   const handleSplashComplete = useCallback(() => setSplashDone(true), []);
+
+  const openEntryRitualFromReminder = useCallback(() => {
+    if (!navigationRef.isReady()) {
+      pendingReminderOpenRef.current = true;
+      return;
+    }
+
+    pendingReminderOpenRef.current = false;
+    navigationRef.navigate('EntryRitual', { entry: 'reminder' });
+  }, [navigationRef]);
+
+  const handleReminderResponse = useCallback(
+    (response: Notifications.NotificationResponse | null | undefined) => {
+      const responseIdentifier = response?.notification.request.identifier ?? null;
+
+      return routeEntryRitualReminderResponse({
+        response,
+        openEntryRitual: () => {
+          if (responseIdentifier && lastHandledReminderResponseIdRef.current === responseIdentifier) {
+            return;
+          }
+
+          if (responseIdentifier) {
+            lastHandledReminderResponseIdRef.current = responseIdentifier;
+          }
+
+          openEntryRitualFromReminder();
+        },
+      });
+    },
+    [openEntryRitualFromReminder]
+  );
+
+  const handleNavigationReady = useCallback(() => {
+    if (!pendingReminderOpenRef.current) {
+      return;
+    }
+
+    openEntryRitualFromReminder();
+  }, [openEntryRitualFromReminder]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -127,6 +173,30 @@ export default function App() {
       console.error('Failed to load app fonts:', fontError);
     }
   }, [fontError]);
+
+  useEffect(() => {
+    let isActive = true;
+    const responseSubscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      handleReminderResponse(response);
+    });
+
+    void Notifications.getLastNotificationResponseAsync()
+      .then((response) => {
+        if (!isActive) {
+          return;
+        }
+
+        handleReminderResponse(response);
+      })
+      .catch((error) => {
+        console.error('Failed to resolve last reminder response:', error);
+      });
+
+    return () => {
+      isActive = false;
+      responseSubscription.remove();
+    };
+  }, [handleReminderResponse]);
 
   useEffect(() => {
     let isMounted = true;
@@ -180,6 +250,8 @@ export default function App() {
                 >
                   <ShaderBackground />
                   <NavigationContainer
+                    ref={navigationRef}
+                    onReady={handleNavigationReady}
                     theme={navigationTheme}
                   >
                     <StatusBar style="dark" />

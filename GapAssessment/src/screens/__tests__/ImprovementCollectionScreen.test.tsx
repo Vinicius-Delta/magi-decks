@@ -166,9 +166,17 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
-    fireEvent.press(getByTestId('entry-ritual-later'));
+    fireEvent.press(getByTestId('entry-ritual-remind-later'));
 
-    expect(navigation.replace).toHaveBeenCalledWith('Home');
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
+    expect(navigation.replace).toHaveBeenCalledWith(
+      'Home',
+      expect.objectContaining({
+        reminderToast: expect.objectContaining({
+          message: expect.any(String),
+        }),
+      })
+    );
 
     unmount();
     navigation.replace.mockReset();
@@ -182,9 +190,131 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(resumed.getByTestId('entry-ritual-focus-surface')).toBeTruthy());
     expect(resumed.getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
+    expect(resumed.getByTestId('entry-ritual-focus-reminder-hint')).toBeTruthy();
     expect(resumed.getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+  });
+
+  it('passes a time-specific reminder success toast to Deck Catalog after scheduling', async () => {
+    jest.spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder').mockResolvedValue({
+      status: 'scheduled',
+      localTimeLabel: '3:30 PM',
+      replacedExisting: false,
+    });
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for reminder success toast test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+
+    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
+    expect(navigation.replace).toHaveBeenCalledWith(
+      'Home',
+      expect.objectContaining({
+        reminderToast: expect.objectContaining({
+          message: expect.stringContaining('3:30 PM'),
+        }),
+      })
+    );
+  });
+
+  it('stays on focus and shows the permission denied reminder toast', async () => {
+    jest.spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder').mockResolvedValue({ status: 'denied' });
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for reminder failure test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId, queryByTestId, getByText } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+
+    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+
+    await waitFor(() => expect(getByTestId('entry-ritual-reminder-failure-toast')).toBeTruthy());
+    expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.denied'])).toBeTruthy();
+    expect(queryByTestId('entry-ritual-focus-surface')).toBeTruthy();
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
+
+  it('shows unsupported and no-time-left reminder toasts without exiting focus', async () => {
+    jest
+      .spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder')
+      .mockResolvedValueOnce({ status: 'unsupported' })
+      .mockResolvedValueOnce({ status: 'no-time-left' });
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for reminder failure variants test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId, getByText } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+
+    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+    await waitFor(() => expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.unsupported'])).toBeTruthy());
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+    await waitFor(() => expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.noTimeLeft'])).toBeTruthy());
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
 
   it('shows the no-focus state after unlock when no eligible recommendation remains', async () => {
@@ -192,6 +322,7 @@ describe('ImprovementCollectionScreen', () => {
       unlockedAt: 1,
       rememberedLastStarted: null,
       dailyFocusLock: null,
+      focusReminder: null,
     });
 
     const { getByTestId, getByText } = render(
@@ -232,6 +363,15 @@ describe('ImprovementCollectionScreen', () => {
           tituloAcao: deck.cards[0].tituloAcao,
           dica: deck.cards[0].dica,
           passos: deck.cards[0].passos,
+        },
+      },
+      focusReminder: {
+        notificationId: 'existing-reminder-id',
+        scheduledFor: Date.now() + 10 * 60 * 1000,
+        lock: {
+          dayKey,
+          deckId: 'curriculo',
+          cardId: deck.cards[0].id,
         },
       },
     });
@@ -302,6 +442,7 @@ describe('ImprovementCollectionScreen', () => {
         hasUnlocked: true,
         eligibleCount: 1,
         selectedItem: null,
+        activeReminder: null,
       });
 
     const { getByTestId, getByText } = render(

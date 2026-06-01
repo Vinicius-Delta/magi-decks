@@ -232,6 +232,7 @@ describe('entryRitualData', () => {
           dayKey: previousDayKey,
         },
         dailyFocusLock: null,
+        focusReminder: null,
       },
       now,
     });
@@ -269,12 +270,61 @@ describe('entryRitualData', () => {
         unlockedAt: 1,
         rememberedLastStarted: null,
         dailyFocusLock: { dayKey, item: lockItem },
+        focusReminder: null,
       },
       now: Date.now(),
     });
 
     expect(result.snapshot.status).toBe('focus');
     expect(result.snapshot.selectedItem).toEqual(lockItem);
+  });
+
+  it('exposes active reminder metadata for the current locked focus', () => {
+    const now = Date.now();
+    const dayKey = getLocalDayKey(now);
+
+    const result = resolveEntryRitualSnapshot({
+      decks: baseDecks,
+      deckStates: {
+        'deck-b': {
+          deckId: 'deck-b',
+          answers: {
+            'b-1': { cardId: 'b-1', response: 'preciso-melhorar', timestamp: 1 },
+          },
+          startedAt: 1,
+          completedAt: null,
+          archivedAt: null,
+        },
+      },
+      storedState: {
+        unlockedAt: 1,
+        rememberedLastStarted: null,
+        dailyFocusLock: {
+          dayKey,
+          item: {
+            deckId: 'deck-b',
+            deckTitle: 'Deck B',
+            cardId: 'b-1',
+            tituloAcao: 'Do B1',
+            dica: 'hint b1',
+            passos: ['b1'],
+          },
+        },
+        focusReminder: {
+          notificationId: 'focus-reminder-id',
+          scheduledFor: now + 15 * 60 * 1000,
+          lock: {
+            dayKey,
+            deckId: 'deck-b',
+            cardId: 'b-1',
+          },
+        },
+      },
+      now,
+    });
+
+    expect(result.snapshot.status).toBe('focus');
+    expect(result.snapshot.activeReminder?.scheduledFor).toBeGreaterThan(now);
   });
 
   it('expires the daily focus lock at the next local day boundary', () => {
@@ -298,12 +348,22 @@ describe('entryRitualData', () => {
             passos: ['b1'],
           },
         },
+        focusReminder: {
+          notificationId: 'expired-lock-reminder',
+          scheduledFor: now + 30 * 60 * 1000,
+          lock: {
+            dayKey: previousDayKey,
+            deckId: 'deck-b',
+            cardId: 'b-1',
+          },
+        },
       },
       now,
     });
 
     expect(result.snapshot.status).toBe('no-focus');
     expect(result.storedState.dailyFocusLock).toBeNull();
+    expect(result.storedState.focusReminder).toBeNull();
   });
 
   it('shows completion when the locked card is no longer flagged', () => {
@@ -335,12 +395,22 @@ describe('entryRitualData', () => {
             passos: ['b1'],
           },
         },
+        focusReminder: {
+          notificationId: 'completed-lock-reminder',
+          scheduledFor: Date.now() + 30 * 60 * 1000,
+          lock: {
+            dayKey,
+            deckId: 'deck-b',
+            cardId: 'b-1',
+          },
+        },
       },
       now: Date.now(),
     });
 
     expect(result.snapshot.status).toBe('completion');
     expect(result.storedState.dailyFocusLock).toBeNull();
+    expect(result.storedState.focusReminder).toBeNull();
   });
 
   it('invalidates the lock when the visible source deck no longer contains the card', () => {
@@ -378,6 +448,7 @@ describe('entryRitualData', () => {
             passos: ['b1'],
           },
         },
+        focusReminder: null,
       },
       now: Date.now(),
     });

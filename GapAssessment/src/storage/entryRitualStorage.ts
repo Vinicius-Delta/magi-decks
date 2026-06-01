@@ -22,10 +22,23 @@ export type EntryRitualDailyFocusLock = {
   item: EntryRitualFocusItem;
 };
 
+export type EntryRitualFocusReminderLock = {
+  dayKey: string;
+  deckId: string;
+  cardId: string;
+};
+
+export type EntryRitualFocusReminder = {
+  notificationId: string;
+  scheduledFor: number;
+  lock: EntryRitualFocusReminderLock;
+};
+
 export type EntryRitualStoredState = {
   unlockedAt: number | null;
   rememberedLastStarted: EntryRitualRememberedFocus | null;
   dailyFocusLock: EntryRitualDailyFocusLock | null;
+  focusReminder: EntryRitualFocusReminder | null;
 };
 
 export function createEntryRitualStoredState(): EntryRitualStoredState {
@@ -33,6 +46,7 @@ export function createEntryRitualStoredState(): EntryRitualStoredState {
     unlockedAt: null,
     rememberedLastStarted: null,
     dailyFocusLock: null,
+    focusReminder: null,
   };
 }
 
@@ -82,6 +96,26 @@ function sanitizeFocusItem(value: unknown): EntryRitualFocusItem | null {
   };
 }
 
+function sanitizeReminderLock(value: unknown): EntryRitualFocusReminderLock | null {
+  if (!isObject(value)) {
+    return null;
+  }
+
+  const dayKey = readString(value.dayKey);
+  const deckId = readString(value.deckId);
+  const cardId = readString(value.cardId);
+
+  if (!dayKey || !deckId || !cardId) {
+    return null;
+  }
+
+  return {
+    dayKey,
+    deckId,
+    cardId,
+  };
+}
+
 function sanitizeStoredState(value: unknown): EntryRitualStoredState {
   if (!isObject(value)) {
     return createEntryRitualStoredState();
@@ -100,6 +134,13 @@ function sanitizeStoredState(value: unknown): EntryRitualStoredState {
         item: sanitizeFocusItem(value.dailyFocusLock.item),
       }
     : null;
+  const focusReminder = isObject(value.focusReminder)
+    ? {
+        notificationId: readString(value.focusReminder.notificationId),
+        scheduledFor: readNumber(value.focusReminder.scheduledFor),
+        lock: sanitizeReminderLock(value.focusReminder.lock),
+      }
+    : null;
 
   return {
     unlockedAt: readNumber(value.unlockedAt),
@@ -116,6 +157,16 @@ function sanitizeStoredState(value: unknown): EntryRitualStoredState {
         ? {
             dayKey: dailyFocusLock.dayKey,
             item: dailyFocusLock.item,
+          }
+        : null,
+    focusReminder:
+      focusReminder?.notificationId &&
+      focusReminder.scheduledFor !== null &&
+      focusReminder.lock
+        ? {
+            notificationId: focusReminder.notificationId,
+            scheduledFor: focusReminder.scheduledFor,
+            lock: focusReminder.lock,
           }
         : null,
   };

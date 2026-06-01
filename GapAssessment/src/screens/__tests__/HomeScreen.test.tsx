@@ -51,10 +51,11 @@ function mockLocale(locale: Locale) {
   return value;
 }
 
-function renderHomeScreen() {
+function renderHomeScreen(params?: { entry?: 'onboarding-first-run'; reminderToast?: { message: string } }) {
   const navigation = {
     navigate: jest.fn(),
     replace: jest.fn(),
+    setParams: jest.fn(),
     goBack: jest.fn(),
     canGoBack: () => false,
   };
@@ -62,7 +63,7 @@ function renderHomeScreen() {
   const screen = render(
     <HomeScreen
       navigation={navigation as never}
-      route={{ key: 'Home', name: 'Home', params: undefined } as never}
+      route={{ key: 'Home', name: 'Home', params } as never}
     />
   );
 
@@ -255,5 +256,19 @@ describe('HomeScreen', () => {
         [deck.cards[0].id]: expect.objectContaining({ response: 'ja-fiz' }),
       },
     });
+  });
+
+  it('renders and consumes one-shot reminder success toast from route params', async () => {
+    const reminderMessage = 'Focus reminder set for 3:30 PM';
+    const { getByTestId, getByText, navigation } = renderHomeScreen({
+      reminderToast: {
+        message: reminderMessage,
+      },
+    });
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expect(getByTestId('home-reminder-success-toast')).toBeTruthy();
+    expect(getByText(reminderMessage)).toBeTruthy();
+    expect(navigation.setParams).toHaveBeenCalledWith({ reminderToast: undefined });
   });
 });

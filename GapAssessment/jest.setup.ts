@@ -84,6 +84,25 @@ jest.mock('expo-audio', () => ({
   setAudioModeAsync: jest.fn(async () => {}),
 }));
 
+jest.mock('expo-notifications', () => ({
+  __esModule: true,
+  AndroidImportance: {
+    DEFAULT: 3,
+  },
+  SchedulableTriggerInputTypes: {
+    DATE: 'date',
+  },
+  getPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  setNotificationChannelAsync: jest.fn(async () => {}),
+  scheduleNotificationAsync: jest.fn(async () => 'scheduled-notification-id'),
+  cancelScheduledNotificationAsync: jest.fn(async () => {}),
+  addNotificationResponseReceivedListener: jest.fn(() => ({
+    remove: jest.fn(),
+  })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+}));
+
 jest.mock('react-native/Libraries/Lists/FlatList', () => {
   const React = require('react');
   const { ScrollView } = jest.requireActual('react-native');

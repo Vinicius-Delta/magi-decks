@@ -30,6 +30,7 @@ import {
   completeEntryRitualFocus,
   loadEntryRitualSnapshot,
   revealEntryRitualFocus,
+  scheduleEntryRitualReminder,
   type EntryRitualSnapshot,
 } from './entryRitualData';
 const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
@@ -51,6 +52,13 @@ function formatRemainingDailyLockTime(remainingMs: number): string {
   const hoursPart = `${hours}h`;
   const minutesPart = `${minutes.toString().padStart(2, '0')}m`;
   return `${hoursPart} ${minutesPart}`;
+}
+
+function formatReminderTime(timestampMs: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale === 'pt-BR' ? 'pt-BR' : 'en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(timestampMs));
 }
 
 const ENTRY_RITUAL_MOTION = {
@@ -323,6 +331,8 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [remainingDailyLockMs, setRemainingDailyLockMs] = useState<number | null>(null);
+  const [reminderFailureToast, setReminderFailureToast] = useState<string | null>(null);
+  const [isSchedulingReminder, setIsSchedulingReminder] = useState(false);
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
   const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -399,6 +409,13 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const handleRetryLoad = useCallback(() => {
     void reloadCollection();
   }, [reloadCollection]);
+
+  useEffect(() => {
+    if (snapshot?.status !== 'focus') {
+      setReminderFailureToast(null);
+      setIsSchedulingReminder(false);
+    }
+  }, [snapshot?.status]);
 
   useFocusEffect(
     useCallback(() => {
@@ -591,6 +608,48 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     void handleComplete();
   }, [handleComplete]);
 
+  const handleRemindLaterPress = useCallback(() => {
+    if (!selectedItem || isSchedulingReminder) {
+      return;
+    }
+
+    setReminderFailureToast(null);
+    setIsSchedulingReminder(true);
+
+    void (async () => {
+      try {
+        const result = await scheduleEntryRitualReminder(locale);
+
+        if (result.status === 'scheduled') {
+          navigation.replace('Home', {
+            reminderToast: {
+              message: t('entryRitual.reminder.successToast', {
+                time: result.localTimeLabel,
+              }),
+            },
+          });
+          return;
+        }
+
+        if (result.status === 'denied') {
+          setReminderFailureToast(t('entryRitual.reminder.failure.denied'));
+          return;
+        }
+
+        if (result.status === 'unsupported') {
+          setReminderFailureToast(t('entryRitual.reminder.failure.unsupported'));
+          return;
+        }
+
+        setReminderFailureToast(t('entryRitual.reminder.failure.noTimeLeft'));
+      } catch {
+        setReminderFailureToast(t('entryRitual.error.body'));
+      } finally {
+        setIsSchedulingReminder(false);
+      }
+    })();
+  }, [isSchedulingReminder, locale, navigation, selectedItem, t]);
+
   const screenEntryStyle = useAnimatedStyle(() => ({
     opacity: screenEnterProgress.value,
     transform: [{ translateY: interpolate(screenEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
@@ -633,17 +692,18 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const ritualFocusActions = selectedItem ? (
     <View style={styles.ritualFocusActions}>
       <Pressable
-        onPress={handleOpenDeckCatalog}
+        onPress={handleRemindLaterPress}
         style={({ pressed }) => [
           styles.ritualFocusButton,
           styles.ritualFocusButtonLater,
           pressed && styles.pressed,
         ]}
+        disabled={isSchedulingReminder}
         accessibilityRole="button"
-        accessibilityLabel={t('entryRitual.later')}
-        testID="entry-ritual-later"
+        accessibilityLabel={t('entryRitual.remindLater')}
+        testID="entry-ritual-remind-later"
       >
-        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.later')}</Text>
+        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.remindLater')}</Text>
       </Pressable>
       <Pressable
         onPress={handleCompletePress}
@@ -676,6 +736,15 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
                   })}
                 </Text>
               </View>
+              {snapshot?.activeReminder ? (
+                <View style={styles.focusReminderHint} testID="entry-ritual-focus-reminder-hint">
+                  <Text style={styles.focusReminderHintText}>
+                    {t('entryRitual.reminder.hint', {
+                      time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
+                    })}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           ) : null}
           <ScrollView
@@ -702,7 +771,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
               </RitualCardStack>
             </Animated.View>
           </ScrollView>
-          <View style={[styles.focusFooter, focusFooterInsetStyle]}>{ritualFocusActions}</View>
+          <View style={[styles.focusFooter, focusFooterInsetStyle]}>
+            {reminderFailureToast ? (
+              <View style={styles.focusReminderFailureToast} testID="entry-ritual-reminder-failure-toast">
+                <Text style={styles.focusReminderFailureToastText}>{reminderFailureToast}</Text>
+              </View>
+            ) : null}
+            {ritualFocusActions}
+          </View>
         </Animated.View>
       ) : (
         <ScrollView
@@ -857,6 +933,7 @@ const styles = StyleSheet.create({
   focusHeader: {
     alignItems: 'center',
     paddingBottom: SPACING.xs,
+    gap: SPACING.xs,
   },
   dailyLockCountdownBanner: {
     maxWidth: '100%',
@@ -866,6 +943,22 @@ const styles = StyleSheet.create({
     backgroundColor: withAlpha(COLORS.surface, 0.92),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.85),
+  },
+  focusReminderHint: {
+    maxWidth: '100%',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.emberGlow, 0.88),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.ember, 0.24),
+  },
+  focusReminderHintText: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.medium,
+    textAlign: 'center',
   },
   focusScroll: {
     flex: 1,
@@ -882,6 +975,7 @@ const styles = StyleSheet.create({
   focusFooter: {
     minHeight: 160,
     paddingTop: SPACING.md,
+    gap: SPACING.sm,
   },
   loadingCard: {
     minHeight: 240,
@@ -1230,6 +1324,22 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     width: '100%',
     gap: SPACING.md,
+  },
+  focusReminderFailureToast: {
+    alignSelf: 'stretch',
+    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    backgroundColor: withAlpha(COLORS.warningSurface, 0.9),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.ember, 0.3),
+  },
+  focusReminderFailureToastText: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    textAlign: 'center',
   },
   dailyLockCountdownText: {
     color: COLORS.textSecondary,
