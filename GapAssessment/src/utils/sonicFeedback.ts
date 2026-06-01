@@ -2,6 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 import {
   SONIC_FEEDBACK_CUE_ASSETS,
   SONIC_FEEDBACK_CUE_VOLUMES,
+  SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
   SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES,
   type SonicFeedbackCueId,
 } from '../sonicFeedback/sonicFeedbackCues';
@@ -45,7 +46,8 @@ function getOrCreateCuePlayer(cue: SonicFeedbackCueId): AudioPlayer {
   }
 
   const nextPlayer = createAudioPlayer(SONIC_FEEDBACK_CUE_ASSETS[cue]);
-  nextPlayer.volume = SONIC_FEEDBACK_CUE_VOLUMES[cue] ?? 1;
+  const cueVolume = SONIC_FEEDBACK_CUE_VOLUMES[cue] ?? 1;
+  nextPlayer.volume = cueVolume * SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER;
   cuePlayers.set(cue, nextPlayer);
   return nextPlayer;
 }

@@ -6,13 +6,17 @@ import Animated, {
   Easing,
   Extrapolation,
   interpolate,
+  runOnJS,
+  useAnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withRepeat,
   withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { EntryRitualScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
@@ -21,6 +25,7 @@ import {
   GlobalNavigationOverlay,
   useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
+import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
@@ -34,6 +39,9 @@ import {
   type EntryRitualSnapshot,
 } from './entryRitualData';
 const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const ARCHIVE_ROW_HEIGHT = 48;
+const CHECKMARK_PATH_LENGTH = 18;
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
@@ -100,6 +108,138 @@ function EmptyStateCard({
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateBody}>{body}</Text>
       {children}
+    </View>
+  );
+}
+
+function CompletionStateCard({
+  deckId,
+  title,
+  body,
+  archivedItemLabel,
+  dica,
+  passos,
+  ctaLabel,
+  onContinue,
+  isReducedMotion,
+  skipArchiveEntrance,
+  testID,
+}: {
+  deckId: string;
+  title: string;
+  body: string;
+  archivedItemLabel: string;
+  dica: string;
+  passos: string[];
+  ctaLabel: string;
+  onContinue: () => void;
+  isReducedMotion: boolean;
+  skipArchiveEntrance: boolean;
+  testID: string;
+}) {
+  const ease = { easing: ENTRY_RITUAL_EASE };
+
+  const archiveProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
+  const stackProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
+  const titleProgress = useSharedValue(0);
+  const bodyProgress = useSharedValue(0);
+  const ctaProgress = useSharedValue(0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      archiveProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      stackProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      titleProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      bodyProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      ctaProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      return;
+    }
+    archiveProgress.value = withSpring(1, { damping: 18, stiffness: 180 });
+    if (!skipArchiveEntrance) {
+      stackProgress.value = withDelay(110, withTiming(1, { duration: 360, ...ease }));
+    }
+    titleProgress.value = withDelay(280, withTiming(1, { duration: 240, ...ease }));
+    bodyProgress.value = withDelay(380, withTiming(1, { duration: 220, ...ease }));
+    ctaProgress.value = withDelay(500, withTiming(1, { duration: 220, ...ease }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const archiveRowStyle = useAnimatedStyle(() => ({
+    opacity: archiveProgress.value,
+    transform: [{ translateY: interpolate(archiveProgress.value, [0, 1], [8, 0], Extrapolation.CLAMP) }],
+  }));
+  const stackStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(stackProgress.value, [0, 0.2, 1], [0, 1, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(stackProgress.value, [0, 1], [0, -12], Extrapolation.CLAMP) },
+      { scale: interpolate(stackProgress.value, [0, 1], [1.02, 0.94], Extrapolation.CLAMP) },
+    ],
+  }));
+  const titleStyle = useAnimatedStyle(() => ({
+    opacity: titleProgress.value,
+    transform: [{ translateY: interpolate(titleProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) }],
+  }));
+  const bodyStyle = useAnimatedStyle(() => ({
+    opacity: bodyProgress.value,
+    transform: [{ translateY: interpolate(bodyProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP) }],
+  }));
+  const ctaStyle = useAnimatedStyle(() => ({
+    opacity: ctaProgress.value,
+    transform: [{ translateY: interpolate(ctaProgress.value, [0, 1], [8, 0], Extrapolation.CLAMP) }],
+  }));
+
+  return (
+    <View style={styles.completionCard} testID={testID}>
+      <Animated.View style={[styles.completionArchiveRow, archiveRowStyle]}>
+        <View style={styles.completionArchiveSeal}>
+          <Svg width={18} height={18} viewBox="0 0 20 20" fill="none">
+            <Path
+              d="M4 10.5 L8.2 14.4 L16.5 6.1"
+              stroke={COLORS.ember}
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        </View>
+        <Text style={styles.completionArchiveLabel} numberOfLines={2}>
+          {archivedItemLabel}
+        </Text>
+      </Animated.View>
+
+      <View style={styles.completionStackRegion}>
+        <Animated.View style={[styles.completionStackShell, stackStyle]}>
+          <RitualCardStack variant="full">
+            <View style={styles.completionArchivedCardFrame}>
+              <ReviewFocusCard
+                deckId={deckId}
+                tituloAcao={archivedItemLabel}
+                dica={dica}
+                passos={passos}
+                testID="entry-ritual-completion-archived-card"
+                variant="archived"
+              />
+            </View>
+          </RitualCardStack>
+        </Animated.View>
+      </View>
+
+      <Animated.View style={[styles.completionContinuationPanel, titleStyle]}>
+        <View style={styles.completionReadout}>
+          <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
+          <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
+        </View>
+
+        <Animated.View style={[styles.completionActionBand, ctaStyle]}>
+          <Pressable
+            onPress={onContinue}
+            style={({ pressed }) => [styles.completionAction, pressed && styles.tilePressed]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.completionActionText}>{ctaLabel}</Text>
+          </Pressable>
+        </Animated.View>
+      </Animated.View>
     </View>
   );
 }
@@ -332,12 +472,19 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const [hasLoadError, setHasLoadError] = useState(false);
   const [remainingDailyLockMs, setRemainingDailyLockMs] = useState<number | null>(null);
   const [reminderFailureToast, setReminderFailureToast] = useState<string | null>(null);
+  const {
+    displayMessage: reminderFailureToastMessage,
+    animatedStyle: reminderFailureToastAnimatedStyle,
+  } = useReminderToast(reminderFailureToast, isReducedMotion);
   const [isSchedulingReminder, setIsSchedulingReminder] = useState(false);
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
   const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasCinematicRevealRef = useRef(false);
   const previousSnapshotStatusRef = useRef<EntryRitualSnapshot['status'] | null>(null);
+  const previousRenderableStatusRef = useRef<EntryRitualRenderableStatus | null>(null);
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
   const screenEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const contentEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
   const stateSwapProgress = useSharedValue(1);
@@ -346,12 +493,20 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const stageExitProgress = useSharedValue(0);
   const wasFlipRevealSharedValue = useSharedValue(0);
 
+  const [isCollapsingFocus, setIsCollapsingFocus] = useState(false);
+  const collapseProgress = useSharedValue(0);
+  const focusScrollHeight = useSharedValue(0);
+  const completionWasCollapsedRef = useRef(false);
+
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
 
-  const reloadCollection = useCallback(async () => {
-    setIsLoading(true);
+  const reloadCollection = useCallback(async (options?: { keepPreviousContent?: boolean }) => {
+    const keepPreviousContent = options?.keepPreviousContent ?? false;
+    if (!keepPreviousContent) {
+      setIsLoading(true);
+    }
 
     try {
       setSnapshot(await loadEntryRitualSnapshot(locale));
@@ -370,6 +525,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         clearTimeout(revealTimerRef.current);
         revealTimerRef.current = null;
       }
+
     };
   }, []);
 
@@ -419,6 +575,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
 
   useFocusEffect(
     useCallback(() => {
+      previousRenderableStatusRef.current = null;
       if (revealTimerRef.current) {
         clearTimeout(revealTimerRef.current);
         revealTimerRef.current = null;
@@ -428,6 +585,11 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       cancelAnimation(revealFlipProgress);
       revealFlipProgress.value = 0;
       focusSettleProgress.value = 0;
+      cancelAnimation(collapseProgress);
+      collapseProgress.value = 0;
+      focusScrollHeight.value = 0;
+      setIsCollapsingFocus(false);
+      completionWasCollapsedRef.current = false;
 
       screenEnterProgress.value = 0;
       contentEnterProgress.value = 0;
@@ -449,10 +611,12 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         );
       }
 
-      void reloadCollection();
+      void reloadCollection({ keepPreviousContent: snapshotRef.current != null });
     }, [
+      collapseProgress,
       contentEnterProgress,
       focusSettleProgress,
+      focusScrollHeight,
       isReducedMotion,
       reloadCollection,
       revealFlipProgress,
@@ -470,15 +634,24 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const shouldRenderPreReveal = snapshot?.status === 'pre-reveal' && (!isLoading || isCinematicRevealActive);
 
   useEffect(() => {
+    const previousStatus = previousRenderableStatusRef.current;
+    previousRenderableStatusRef.current = renderableStatus;
+
     if (wasCinematicRevealRef.current) {
       stateSwapProgress.value = 1;
-      return;
+    } else if (renderableStatus === 'loading' || renderableStatus === 'error') {
+      // Route-enter already fades content; loading/error are too brief to dim again.
+      stateSwapProgress.value = 1;
+    } else if (previousStatus === null || previousStatus === 'loading' || previousStatus === 'error') {
+      // First paint after focus load — avoid a second opacity dip over route-enter.
+      stateSwapProgress.value = 1;
+    } else {
+      stateSwapProgress.value = 0;
+      stateSwapProgress.value = withTiming(1, {
+        duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.stateSwap.in,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      });
     }
-    stateSwapProgress.value = 0;
-    stateSwapProgress.value = withTiming(1, {
-      duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.stateSwap.in,
-      easing: ENTRY_RITUAL_EASE_SOFT,
-    });
   }, [isReducedMotion, renderableStatus, stateSwapProgress]);
 
   useEffect(() => {
@@ -591,6 +764,8 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       return;
     }
 
+    setIsCollapsingFocus(false);
+    collapseProgress.value = 0;
     setIsLoading(true);
 
     try {
@@ -602,11 +777,26 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     } finally {
       setIsLoading(false);
     }
-  }, [locale, selectedItem]);
+  }, [collapseProgress, locale, selectedItem]);
 
-  const handleCompletePress = useCallback(() => {
+  const fireCompleteAfterCollapse = useCallback(() => {
+    completionWasCollapsedRef.current = true;
     void handleComplete();
   }, [handleComplete]);
+
+  const handleCompletePress = useCallback(() => {
+    if (focusScrollHeight.value > 0 && !isReducedMotion) {
+      setIsCollapsingFocus(true);
+      collapseProgress.value = withTiming(1, { duration: 360, easing: ENTRY_RITUAL_EASE }, (finished) => {
+        if (finished) {
+          runOnJS(fireCompleteAfterCollapse)();
+        }
+      });
+    } else {
+      completionWasCollapsedRef.current = false;
+      void handleComplete();
+    }
+  }, [collapseProgress, fireCompleteAfterCollapse, focusScrollHeight, handleComplete, isReducedMotion]);
 
   const handleRemindLaterPress = useCallback(() => {
     if (!selectedItem || isSchedulingReminder) {
@@ -687,6 +877,23 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       { scale: interpolate(focusSettleProgress.value, [0, 1], [1 - 0.018 * (1 - wasFlipRevealSharedValue.value), 1], Extrapolation.CLAMP) },
     ],
   }));
+  const collapseWrapperStyle = useAnimatedStyle(() => {
+    if (collapseProgress.value === 0) return { flex: 1 };
+    const h = focusScrollHeight.value;
+    return {
+      height: interpolate(collapseProgress.value, [0, 1], [h, ARCHIVE_ROW_HEIGHT], Extrapolation.CLAMP),
+      overflow: 'hidden' as const,
+    };
+  });
+  const collapseCardOpacityStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(collapseProgress.value, [0, 0.55], [1, 0], Extrapolation.CLAMP),
+  }));
+  const collapseArchiveOverlayStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(collapseProgress.value, [0.35, 0.85], [0, 1], Extrapolation.CLAMP),
+  }));
+  const collapseFooterStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(collapseProgress.value, [0, 0.4], [1, 0], Extrapolation.CLAMP),
+  }));
   const isFocusActive = !isLoading && snapshot?.status === 'focus' && selectedItem !== null;
 
   const ritualFocusActions = selectedItem ? (
@@ -747,38 +954,55 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
               ) : null}
             </View>
           ) : null}
-          <ScrollView
-            style={styles.focusScroll}
-            contentContainerStyle={styles.focusScrollContent}
-            showsVerticalScrollIndicator={false}
-            onScroll={handleGlobalNavigationScroll}
-            scrollEventThrottle={16}
-            testID="entry-ritual-scroll-view"
+          <Animated.View
+            style={collapseWrapperStyle}
+            onLayout={(e) => {
+              if (focusScrollHeight.value === 0) {
+                focusScrollHeight.value = e.nativeEvent.layout.height;
+              }
+            }}
           >
-            <Animated.View
-              style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle]}
-              testID="entry-ritual-focus-surface"
+            <ScrollView
+              style={styles.focusScroll}
+              contentContainerStyle={styles.focusScrollContent}
+              showsVerticalScrollIndicator={false}
+              onScroll={handleGlobalNavigationScroll}
+              scrollEventThrottle={16}
+              testID="entry-ritual-scroll-view"
             >
-              <RitualCardStack>
-                <ReviewFocusCard
-                  deckId={selectedItem.deckId}
-                  tituloAcao={selectedItem.tituloAcao}
-                  dica={selectedItem.dica}
-                  passos={selectedItem.passos}
-                  testID={`entry-ritual-focus-${selectedItem.cardId}`}
-                  variant="ritual"
-                />
-              </RitualCardStack>
-            </Animated.View>
-          </ScrollView>
-          <View style={[styles.focusFooter, focusFooterInsetStyle]}>
-            {reminderFailureToast ? (
-              <View style={styles.focusReminderFailureToast} testID="entry-ritual-reminder-failure-toast">
-                <Text style={styles.focusReminderFailureToastText}>{reminderFailureToast}</Text>
-              </View>
+              <Animated.View
+                style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle, collapseCardOpacityStyle]}
+                testID="entry-ritual-focus-surface"
+              >
+                <RitualCardStack>
+                  <ReviewFocusCard
+                    deckId={selectedItem.deckId}
+                    tituloAcao={selectedItem.tituloAcao}
+                    dica={selectedItem.dica}
+                    passos={selectedItem.passos}
+                    testID={`entry-ritual-focus-${selectedItem.cardId}`}
+                    variant="ritual"
+                  />
+                </RitualCardStack>
+              </Animated.View>
+            </ScrollView>
+            {isCollapsingFocus ? (
+              <Animated.View
+                style={[styles.completionArchiveOverlayContainer, collapseArchiveOverlayStyle]}
+                pointerEvents="none"
+              >
+                <View style={styles.completionArchiveRow}>
+                  <View style={styles.completionArchiveDot} />
+                  <Text style={styles.completionArchiveLabel} numberOfLines={1}>
+                    {selectedItem.tituloAcao}
+                  </Text>
+                </View>
+              </Animated.View>
             ) : null}
+          </Animated.View>
+          <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, collapseFooterStyle]}>
             {ritualFocusActions}
-          </View>
+          </Animated.View>
         </Animated.View>
       ) : (
         <ScrollView
@@ -856,22 +1080,16 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           ) : null}
 
           {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
-            <EmptyStateCard
+            <CompletionStateCard
               title={t('entryRitual.completion.title')}
               body={t('entryRitual.completion.body')}
+              archivedItemLabel={selectedItem.tituloAcao}
+              ctaLabel={t('entryRitual.continue')}
+              onContinue={handleOpenDeckCatalog}
+              isReducedMotion={isReducedMotion}
+              skipArchiveEntrance={completionWasCollapsedRef.current}
               testID="entry-ritual-state-completion"
-            >
-              <View style={styles.stateActions}>
-                <Pressable
-                  onPress={handleOpenDeckCatalog}
-                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.back')}
-                >
-                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-                </Pressable>
-              </View>
-            </EmptyStateCard>
+            />
           ) : null}
 
           {shouldRenderPreReveal ? (
@@ -893,6 +1111,14 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         </Animated.View>
         </ScrollView>
       )}
+      {reminderFailureToastMessage ? (
+        <ReminderToastOverlay
+          message={reminderFailureToastMessage}
+          bottomInset={insets.bottom}
+          animatedStyle={reminderFailureToastAnimatedStyle}
+          testID="entry-ritual-reminder-failure-toast"
+        />
+      ) : null}
       <GlobalNavigationOverlay
         activeRoute="EntryRitual"
         onPressDeckCatalog={handleOpenDeckCatalog}
@@ -1325,22 +1551,6 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: SPACING.md,
   },
-  focusReminderFailureToast: {
-    alignSelf: 'stretch',
-    borderRadius: RADII.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    backgroundColor: withAlpha(COLORS.warningSurface, 0.9),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ember, 0.3),
-  },
-  focusReminderFailureToastText: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    textAlign: 'center',
-  },
   dailyLockCountdownText: {
     color: COLORS.textSecondary,
     fontFamily: FONT_FAMILIES.medium,
@@ -1413,5 +1623,102 @@ const styles = StyleSheet.create({
   tilePressed: {
     opacity: 0.88,
   },
+  completionCard: {
+    gap: SPACING.xl,
+    alignItems: 'stretch',
+  },
+  completionArchiveRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: SPACING.sm,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.hairline,
+    backgroundColor: withAlpha(COLORS.surface, 0.74),
+  },
+  completionArchiveSeal: {
+    width: 26,
+    height: 26,
+    borderRadius: RADII.pill,
+    backgroundColor: withAlpha(COLORS.successSurface, 0.84),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.ember, 0.26),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+    flexShrink: 0,
+  },
+  completionArchiveLabel: {
+    flex: 1,
+    color: COLORS.textMuted,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.label,
+    fontWeight: FONT_WEIGHT.medium,
+    lineHeight: 18,
+  },
+  completionStackRegion: {
+    minHeight: 240,
+    justifyContent: 'flex-start',
+  },
+  completionStackShell: {
+    width: '100%',
+  },
+  completionArchivedCardFrame: {
+    paddingTop: SPACING.lg,
+  },
+  completionReadout: {
+    gap: SPACING.md,
+  },
+  completionTitle: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.section,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  completionBody: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 24,
+  },
+  completionContinuationPanel: {
+    gap: SPACING.lg,
+    marginTop: -SPACING.section,
+    paddingTop: SPACING.section + SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.lg,
+    borderRadius: RADII.soft,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.hairline, 0.9),
+  },
+  completionActionBand: {
+    paddingTop: SPACING.xs,
+  },
+  completionAction: {
+    minHeight: 48,
+    width: '100%',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: RADII.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.textSecondary, 0.12),
+  },
+  completionActionText: {
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: TYPE_SCALE.body,
+    fontWeight: FONT_WEIGHT.medium,
+  },
+  completionArchiveOverlayContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
 });
-

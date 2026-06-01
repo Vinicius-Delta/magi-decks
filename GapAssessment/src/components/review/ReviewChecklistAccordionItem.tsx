@@ -45,6 +45,7 @@ type ReviewChecklistAccordionItemProps = {
   isExpanded: boolean;
   isReducedMotion: boolean;
   tintStyles: ReviewChecklistAccordionTintStyles;
+  onExpandStart?: (cardId: string) => void;
   onPress: (cardId: string) => void;
   testIDPrefix?: 'review-item' | 'review-checklist-row' | 'review-expand-motion-row';
 };
@@ -55,14 +56,19 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   isExpanded,
   isReducedMotion,
   tintStyles,
+  onExpandStart,
   onPress,
   testIDPrefix = 'review-item',
 }: ReviewChecklistAccordionItemProps) {
   const { t } = useLocale();
+  const handleExpandStart = useCallback(() => {
+    onExpandStart?.(card.id);
+  }, [card.id, onExpandStart]);
   const { progress, isBodyMounted } = useReviewAccordionExpandProgress(isExpanded, isReducedMotion, {
     enterMs: REVIEW_SWIPE_ENTER_MS,
     exitMs: REVIEW_SWIPE_EXIT_MS,
     easing: REVIEW_SWIPE_EASE,
+    onExpandStart: handleExpandStart,
   });
   const collapsedBackgroundColor = tintStyles.reviewItem.backgroundColor;
   const collapsedBorderColor = tintStyles.reviewItem.borderColor;
@@ -80,8 +86,12 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   const isTransitioning = isBodyMounted || isExpanded;
   const revealPx = REVIEW_EXPAND_REVEAL_PX;
   const handlePress = useCallback(() => {
+    if (!isExpanded && isReducedMotion) {
+      handleExpandStart();
+    }
+
     onPress(card.id);
-  }, [card.id, onPress]);
+  }, [handleExpandStart, isExpanded, isReducedMotion, onPress]);
 
   const handleContentLayout = useCallback(
     (event: LayoutChangeEvent) => {

@@ -165,7 +165,7 @@ describe('global navigation', () => {
     const { getByTestId, getByText } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    expect(getByText('Assess')).toBeTruthy();
+    expect(getByText('Evaluate')).toBeTruthy();
     expect(getByText('Act')).toBeTruthy();
   });
 

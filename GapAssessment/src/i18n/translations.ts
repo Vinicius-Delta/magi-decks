@@ -18,7 +18,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'entryRitual.locked.title': 'Ritual ainda bloqueado.',
     'entryRitual.locked.body': 'Conclua um deck e marque um card como preciso melhorar para abrir o Ritual de entrada.',
     'entryRitual.locked.ribbon': 'Bloqueado',
-    'entryRitual.preReveal.kicker': 'OBJETIVO DO DIA',
+    'entryRitual.preReveal.kicker': 'PRÓXIMO PASSO',
     'entryRitual.preReveal.tapHint': 'Toque para revelar',
     'entryRitual.later': 'Voltar',
     'entryRitual.remindLater': 'Me lembrar depois',
@@ -192,7 +192,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'common.cancel': 'Cancel',
 
     // Global navigation
-    'globalNav.deckCatalog': 'Assess',
+    'globalNav.deckCatalog': 'Evaluate',
     'globalNav.entryRitual': 'Act',
 
     // Entry Ritual
@@ -200,7 +200,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'entryRitual.locked.title': 'Entry Ritual is still locked.',
     'entryRitual.locked.body': 'Finish one deck and mark one card as needs work to open Entry Ritual.',
     'entryRitual.locked.ribbon': 'Locked',
-    'entryRitual.preReveal.kicker': 'GOAL OF THE DAY',
+    'entryRitual.preReveal.kicker': 'NEXT STEP',
     'entryRitual.preReveal.tapHint': 'Tap to reveal',
     'entryRitual.later': 'Return',
     'entryRitual.remindLater': 'Remind me later',

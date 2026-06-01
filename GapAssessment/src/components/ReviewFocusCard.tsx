@@ -24,7 +24,7 @@ export type ReviewFocusCardProps = {
   dica: string;
   passos: string[];
   testID: string;
-  variant?: 'default' | 'ritual';
+  variant?: 'default' | 'ritual' | 'archived';
 };
 
 export function ReviewFocusCard({
@@ -52,6 +52,8 @@ export function ReviewFocusCard({
     }),
     [deckTheme.border, deckTheme.surfaceMuted]
   );
+  const isArchived = variant === 'archived';
+  const visiblePassos = isArchived ? passos.slice(0, 2) : passos;
 
   return (
     <View
@@ -59,25 +61,28 @@ export function ReviewFocusCard({
         styles.reviewItem,
         deckTintStyle,
         variant === 'default' ? styles.reviewItemFeatured : styles.reviewItemRitual,
+        isArchived ? styles.reviewItemArchived : null,
       ]}
       testID={testID}
     >
       <View style={styles.itemHeader}>
-        <Text style={styles.itemTitle}>{tituloAcao}</Text>
+        <Text style={[styles.itemTitle, isArchived ? styles.itemTitleArchived : null]}>{tituloAcao}</Text>
       </View>
 
       <View style={styles.expandedContent}>
-        <View style={styles.dicaBox}>
-          <Text style={styles.dicaText}>{dica}</Text>
+        <View style={[styles.dicaBox, isArchived ? styles.dicaBoxArchived : null]}>
+          <Text style={[styles.dicaText, isArchived ? styles.dicaTextArchived : null]}>{dica}</Text>
         </View>
-        <View style={styles.passosBox}>
-          <Text style={styles.sectionStamp}>{t('review.item.howTitle')}</Text>
-          {passos.map((passo, idx) => (
+        <View style={[styles.passosBox, isArchived ? styles.passosBoxArchived : null]}>
+          <Text style={[styles.sectionStamp, isArchived ? styles.sectionStampArchived : null]}>
+            {t('review.item.howTitle')}
+          </Text>
+          {visiblePassos.map((passo, idx) => (
             <View key={`${testID}-step-${idx + 1}`} style={styles.passoRow}>
-              <View style={[styles.stepBadge, stepBadgeTintStyle]}>
+              <View style={[styles.stepBadge, stepBadgeTintStyle, isArchived ? styles.stepBadgeArchived : null]}>
                 <Text style={styles.stepBadgeText}>{idx + 1}</Text>
               </View>
-              <Text style={styles.passoText}>{passo}</Text>
+              <Text style={[styles.passoText, isArchived ? styles.passoTextArchived : null]}>{passo}</Text>
             </View>
           ))}
         </View>
@@ -108,6 +113,12 @@ const styles = StyleSheet.create({
   reviewItemRitual: {
     borderRadius: RADII.xl,
   },
+  reviewItemArchived: {
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.lg,
+    borderColor: withAlpha(COLORS.hairline, 0.92),
+    backgroundColor: withAlpha(COLORS.surface, 0.9),
+  },
   itemHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -121,6 +132,10 @@ const styles = StyleSheet.create({
     lineHeight: 30,
     fontFamily: FONT_FAMILIES.semibold,
   },
+  itemTitleArchived: {
+    fontSize: 20,
+    lineHeight: 27,
+  },
   expandedContent: {
     gap: SPACING.lg,
   },
@@ -128,17 +143,28 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.lg,
     gap: SPACING.sm,
   },
+  dicaBoxArchived: {
+    paddingTop: SPACING.md,
+  },
   dicaText: {
     fontSize: TYPE_SCALE.body,
     color: COLORS.bodySlate,
     lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
   },
+  dicaTextArchived: {
+    color: COLORS.textSecondary,
+    lineHeight: 21,
+  },
   passosBox: {
     gap: SPACING.compact,
     paddingTop: SPACING.lg,
     borderTopWidth: 1,
     borderTopColor: COLORS.hairline,
+  },
+  passosBoxArchived: {
+    paddingTop: SPACING.md,
+    gap: SPACING.sm,
   },
   sectionStamp: {
     alignSelf: 'flex-start',
@@ -148,6 +174,10 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1.4,
+  },
+  sectionStampArchived: {
+    color: withAlpha(COLORS.textSecondary, 0.8),
+    marginBottom: SPACING.xxs,
   },
   passoRow: {
     flexDirection: 'row',
@@ -165,6 +195,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 1,
   },
+  stepBadgeArchived: {
+    opacity: 0.92,
+  },
   stepBadgeText: {
     fontSize: TYPE_SCALE.xs,
     fontWeight: FONT_WEIGHT.bold,
@@ -177,5 +210,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     flex: 1,
     fontFamily: FONT_FAMILIES.regular,
+  },
+  passoTextArchived: {
+    color: COLORS.bodySlate,
   },
 });

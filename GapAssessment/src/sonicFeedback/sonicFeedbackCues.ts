@@ -48,6 +48,11 @@ export const SONIC_FEEDBACK_CUE_ASSETS: Record<SonicFeedbackCueId, number> = {
   'review-landing': require('../../assets/audio/sonic-feedback/review-landing.m4a'),
 };
 
+export const SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER = Math.pow(10, -3 / 20);
+export const SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER = Math.pow(10, -3 / 20);
+
 export const SONIC_FEEDBACK_CUE_VOLUMES: Partial<Record<SonicFeedbackCueId, number>> = {
+  'answer-confirm': SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
+  'answer-flag': SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
   'focus-complete': 0.55,
 };

@@ -362,7 +362,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           triggerSonicFeedback('deck-complete');
         } else {
           await triggerDiagnosticHaptic(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
-          triggerSonicFeedback(response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag');
         }
         setAnsweredCount(Object.keys(nextState.answers).length);
         goToNext();
@@ -429,6 +428,13 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     (response: CardResponse, originX?: number) => {
       if (!currentCard || isAnimating || isUndoSubmitting) return;
       setIsAnimating(true);
+
+      const isFinalCardResponse = deck ? currentIndex === deck.cards.length - 1 : false;
+      const sonicCue = response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag';
+
+      if (!isFinalCardResponse) {
+        triggerSonicFeedback(sonicCue);
+      }
 
       if (isReducedMotion) {
         setSelectedResponse(null);

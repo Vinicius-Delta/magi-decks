@@ -5,6 +5,7 @@ jest.mock('expo-audio', () => {
     seekTo: jest.Mock<Promise<void>, [number]>;
     remove: jest.Mock;
     playing: boolean;
+    volume: number;
   }> = [];
 
   const createAudioPlayer = jest.fn(() => {
@@ -14,6 +15,7 @@ jest.mock('expo-audio', () => {
       seekTo: jest.fn(async (_seconds: number) => {}),
       remove: jest.fn(),
       playing: false,
+      volume: 1,
     };
     players.push(player);
     return player;
@@ -36,10 +38,15 @@ import {
   setSonicFeedbackPlaybackEnabled,
   triggerSonicFeedback,
 } from '../sonicFeedback';
-import { SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES } from '../../sonicFeedback/sonicFeedbackCues';
+import {
+  SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
+  SONIC_FEEDBACK_CUE_VOLUMES,
+  SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
+  SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES,
+} from '../../sonicFeedback/sonicFeedbackCues';
 
 const expoAudioMock = jest.requireMock('expo-audio') as {
-  __players: Array<{ play: jest.Mock; seekTo: jest.Mock }>;
+  __players: Array<{ play: jest.Mock; seekTo: jest.Mock; volume: number }>;
   createAudioPlayer: jest.Mock;
   setAudioModeAsync: jest.Mock;
 };
@@ -94,5 +101,27 @@ describe('sonicFeedback utility', () => {
     await flushAsyncWork();
 
     expect(expoAudioMock.createAudioPlayer).toHaveBeenCalledTimes(SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES.length);
+  });
+
+  it('applies the global attenuation together with per-cue volume overrides', async () => {
+    triggerSonicFeedback('answer-confirm');
+    await flushAsyncWork();
+    triggerSonicFeedback('answer-flag');
+    await flushAsyncWork();
+    triggerSonicFeedback('focus-complete');
+    await flushAsyncWork();
+
+    expect(expoAudioMock.__players[0].volume).toBeCloseTo(
+      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
+      6
+    );
+    expect(expoAudioMock.__players[1].volume).toBeCloseTo(
+      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
+      6
+    );
+    expect(expoAudioMock.__players[2].volume).toBeCloseTo(
+      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * (SONIC_FEEDBACK_CUE_VOLUMES['focus-complete'] ?? 1),
+      6
+    );
   });
 });

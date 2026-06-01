@@ -1,6 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as Reanimated from 'react-native-reanimated';
 
 import { CardScreen } from '../CardScreen';
@@ -13,6 +13,7 @@ import { translations } from '../../i18n/translations';
 import { getDeckById } from '../../data/decks';
 import * as DeckStorage from '../../storage/deckStorage';
 import { initDeckState, loadDeckState } from '../../storage/deckStorage';
+import type { DeckState } from '../../types';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -69,26 +70,23 @@ async function renderCardScreen(deckId: string) {
   };
 }
 
+function buildMockDeckState(
+  deckId: string,
+  answers: DeckState['answers']
+): DeckState {
+  return {
+    deckId,
+    answers,
+    startedAt: null,
+    completedAt: null,
+    archivedAt: null,
+  };
+}
+
 async function expectCardProgress(getByTestId: (matcher: RegExp | string) => any, progress: string) {
   await waitFor(() =>
     expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toMatchObject({ text: progress })
   );
-}
-
-async function answerDeck(
-  getByTestId: (matcher: RegExp | string) => any,
-  totalCards: number,
-  responseTestId: 'card-response-confirm' | 'card-response-needs-work',
-  startingCardNumber = 1
-) {
-  for (let cardNumber = startingCardNumber; cardNumber <= totalCards; cardNumber += 1) {
-    await waitFor(() => expect(getByTestId(responseTestId)).toBeTruthy());
-    fireEvent.press(getByTestId(responseTestId));
-
-    if (cardNumber < totalCards) {
-      await expectCardProgress(getByTestId, `${String(cardNumber + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`);
-    }
-  }
 }
 
 describe('CardScreen', () => {
@@ -101,28 +99,95 @@ describe('CardScreen', () => {
     await AsyncStorage.clear();
   });
 
-  it('fires confirm and completion haptics after committed answer persistence', async () => {
+  it('fires answer cues at commit intent and keeps haptics after persistence', async () => {
     await initDeckState('portfolio');
+    let resolveSaveResponse: ((state: DeckState) => void) | null = null;
+
+    jest.spyOn(DeckStorage, 'saveResponseAndReturnState').mockImplementation(
+      () =>
+        new Promise<DeckState>((resolve) => {
+          resolveSaveResponse = resolve;
+        })
+    );
+
     const { getByTestId, navigation } = await renderCardScreen('portfolio');
 
     await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
     fireEvent.press(getByTestId('card-response-confirm'));
 
+    expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm');
+    expect(triggerDiagnosticHaptic).not.toHaveBeenCalled();
+
+    expect(resolveSaveResponse).not.toBeNull();
+    await act(async () => {
+      resolveSaveResponse!(
+        buildMockDeckState('portfolio', {
+          'portfolio-1': {
+            cardId: 'portfolio-1',
+            response: 'ja-fiz',
+            timestamp: Date.now(),
+          },
+        })
+      );
+    });
+
     await expectCardProgress(getByTestId, '02/10');
     await waitFor(() => expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('answer-confirm'));
-    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm'));
+    expect(navigation.replace).not.toHaveBeenCalled();
+  });
 
-    (triggerDiagnosticHaptic as jest.Mock).mockClear();
-    (triggerSonicFeedback as jest.Mock).mockClear();
-    await answerDeck(getByTestId, 10, 'card-response-confirm', 2);
+  it('plays only deck-complete on the final card and waits for persistence before navigating', async () => {
+    await initDeckState('portfolio');
+    const deck = getDeckById('portfolio');
 
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for final-card test setup.');
+    }
+
+    for (const card of deck.cards.slice(0, -1)) {
+      await DeckStorage.saveResponse('portfolio', card.id, 'ja-fiz');
+    }
+
+    let resolveSaveResponse: ((state: DeckState) => void) | null = null;
+
+    jest.spyOn(DeckStorage, 'saveResponseAndReturnState').mockImplementation(
+      () =>
+        new Promise<DeckState>((resolve) => {
+          resolveSaveResponse = resolve;
+        })
+    );
+
+    const { getByTestId, navigation } = await renderCardScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
+    fireEvent.press(getByTestId('card-response-confirm'));
+
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+    expect(triggerDiagnosticHaptic).not.toHaveBeenCalled();
+
+    expect(resolveSaveResponse).not.toBeNull();
+    await act(async () => {
+      resolveSaveResponse!(
+        buildMockDeckState(
+          'portfolio',
+          Object.fromEntries(
+            deck.cards.map((card) => [
+              card.id,
+              {
+                cardId: card.id,
+                response: 'ja-fiz',
+                timestamp: Date.now(),
+              },
+            ])
+          )
+        )
+      );
+    });
+
+    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('deck-complete'));
+    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('answer-confirm');
+    await waitFor(() => expect(triggerDiagnosticHaptic).toHaveBeenCalledWith('deck-complete'));
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Review', { deckId: 'portfolio' }));
-    const calls = (triggerDiagnosticHaptic as jest.Mock).mock.calls.map((entry) => entry[0]);
-    expect(calls.filter((cue) => cue === 'answer-confirm')).toHaveLength(8);
-    expect(calls.filter((cue) => cue === 'deck-complete')).toHaveLength(1);
-    const sonicCalls = (triggerSonicFeedback as jest.Mock).mock.calls.map((entry) => entry[0]);
-    expect(sonicCalls.filter((cue) => cue === 'answer-confirm')).toHaveLength(8);
-    expect(sonicCalls.filter((cue) => cue === 'deck-complete')).toHaveLength(1);
   });
 
   it('advances after a response even when the fade animation is cancelled', async () => {

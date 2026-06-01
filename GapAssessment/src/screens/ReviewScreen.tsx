@@ -223,6 +223,15 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const introAutoExpandCancelledRef = useRef(false);
   const hasPlayedPaperUnfoldRef = useRef(false);
 
+  const playPaperUnfoldOnce = useCallback(() => {
+    if (hasPlayedPaperUnfoldRef.current) {
+      return;
+    }
+
+    hasPlayedPaperUnfoldRef.current = true;
+    triggerSonicFeedback('paper-unfold');
+  }, []);
+
   const clearIntroTimers = useCallback(() => {
     if (revealListTimeoutRef.current) {
       clearTimeout(revealListTimeoutRef.current);
@@ -331,7 +340,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion]);
+  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion, playPaperUnfoldOnce]);
 
   useEffect(() => {
     loadReview();
@@ -360,6 +369,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       setIsFlaggedListVisible(true);
       setExpandedId(flaggedCards[0]?.id ?? null);
       setIsRetakeVisible(true);
+      playPaperUnfoldOnce();
       return;
     }
 
@@ -400,15 +410,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   useEffect(() => () => {
     clearIntroTimers();
   }, [clearIntroTimers]);
-
-  useEffect(() => {
-    if (!expandedId || hasPlayedPaperUnfoldRef.current) {
-      return;
-    }
-
-    hasPlayedPaperUnfoldRef.current = true;
-    triggerSonicFeedback('paper-unfold');
-  }, [expandedId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -539,11 +540,12 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           isExpanded={expandedId === item.id}
           isReducedMotion={prefersReducedMotion}
           tintStyles={reviewAccordionTintStyles}
+          onExpandStart={playPaperUnfoldOnce}
           onPress={handleExpandCard}
         />
       </StaggerItem>
     ),
-    [expandedId, handleExpandCard, prefersReducedMotion, reviewAccordionTintStyles]
+    [expandedId, handleExpandCard, playPaperUnfoldOnce, prefersReducedMotion, reviewAccordionTintStyles]
   );
 
   const reviewHeader = (
