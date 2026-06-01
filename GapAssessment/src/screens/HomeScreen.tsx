@@ -494,7 +494,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const headerEnterProgress = useSharedValue(1);
   const headerAccentOpacity = useSharedValue(0);
   const titleEnterProgress = useSharedValue(0);
-  const prefaceEnterProgress = useSharedValue(0);
   const menuEnterProgress = useSharedValue(0);
   const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
@@ -618,7 +617,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         headerEnterProgress.value = isReducedMotion ? 1 : 0;
         headerAccentOpacity.value = isReducedMotion ? 0 : 0.9;
         titleEnterProgress.value = isReducedMotion ? 1 : 0;
-        prefaceEnterProgress.value = isReducedMotion ? 1 : 0;
         menuEnterProgress.value = isReducedMotion ? 1 : 0;
         ruleEnterProgress.value = isReducedMotion ? 1 : 0;
         screenOpacity.value = withTiming(1, {
@@ -645,10 +643,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           isReducedMotion ? 0 : 180,
           withTiming(1, { duration: isReducedMotion ? 120 : 360, easing: BREATH_EASE })
         );
-        prefaceEnterProgress.value = withDelay(
-          isReducedMotion ? 0 : 220,
-          withTiming(1, { duration: isReducedMotion ? 120 : 440, easing: BREATH_EASE })
-        );
         ruleEnterProgress.value = withDelay(
           isReducedMotion ? 0 : 320,
           withTiming(1, { duration: isReducedMotion ? 120 : 500, easing: BREATH_EASE })
@@ -663,7 +657,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         const delay = isReducedMotion ? 0 : 120;
 
         titleEnterProgress.value = 1;
-        prefaceEnterProgress.value = 1;
         menuEnterProgress.value = 1;
         ruleEnterProgress.value = 1;
 
@@ -898,7 +891,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         headerEnterProgress.value = 1;
         cardEnterProgress.value = 1;
         titleEnterProgress.value = 1;
-        prefaceEnterProgress.value = 1;
         menuEnterProgress.value = 1;
         ruleEnterProgress.value = 1;
       } else {
@@ -907,10 +899,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         menuEnterProgress.value = withDelay(
           140,
           withTiming(1, { duration: 360, easing: BREATH_EASE })
-        );
-        prefaceEnterProgress.value = withDelay(
-          180,
-          withTiming(1, { duration: 440, easing: BREATH_EASE })
         );
         ruleEnterProgress.value = withDelay(
           280,
@@ -1237,15 +1225,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ],
   }));
 
-  const prefaceTransitionStyle = useAnimatedStyle(() => ({
-    opacity: prefaceEnterProgress.value,
-    transform: [
-      {
-        translateY: interpolate(prefaceEnterProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-
   const ruleTransitionStyle = useAnimatedStyle(() => ({
     opacity: ruleEnterProgress.value,
     transform: [
@@ -1517,12 +1496,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       {!showCardAnimationDebug ? (
         <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
           <View style={styles.headerTopRow}>
-            <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
             <Animated.View style={[styles.menuWrap, isMenuOpen && styles.menuWrapOpen, menuTransitionStyle]}>
               {isMenuOpen ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
             </Animated.View>
+            <Animated.View style={styles.titleScreenCenter} pointerEvents="none">
+              <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
+            </Animated.View>
           </View>
-          <Animated.Text style={[styles.headerPreface, prefaceTransitionStyle]}>{t('home.preface')}</Animated.Text>
           <View style={styles.headerProgressRail} accessible={false}>
             {deckProgress.deckSummaries.map((item, index) => {
               const deckTheme =
@@ -2018,10 +1998,19 @@ const styles = StyleSheet.create({
   headerTopRow: {
     position: 'relative',
     zIndex: 20,
+    minHeight: 44,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
     alignItems: 'center',
-    gap: SPACING.md,
+  },
+  titleScreenCenter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 0,
   },
   headerProgressRail: {
     flexDirection: 'row',
@@ -2046,6 +2035,7 @@ const styles = StyleSheet.create({
   },
   menuWrap: {
     position: 'relative',
+    zIndex: 1,
     overflow: 'visible',
   },
   menuWrapOpen: {
@@ -2238,13 +2228,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 28,
+    fontSize: 16,
     lineHeight: 28,
-    width: '100%',
-    flex: 1,
-  },
-  headerPreface: {
-    paddingBottom: SPACING.sm,
+    textAlign: 'center',
   },
   deckList: {
     gap: SPACING.lg,

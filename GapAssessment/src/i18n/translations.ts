@@ -43,11 +43,10 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Home
     'home.title': 'Decks de diagnóstico',
-    'home.preface': 'Em 10 minutos, identifique o que você precisa ajustar.',
     'home.menu.open': 'Abrir menu',
     'home.menu.close': 'Fechar menu',
     'home.menu.tutorial': 'Rever tutorial',
-    'home.menu.sonicFeedback': 'Feedback sonoro',
+    'home.menu.sonicFeedback': 'Som',
     'home.menu.toggleOn': 'Ligado',
     'home.menu.toggleOff': 'Desligado',
     'home.menu.language': 'Idioma',
@@ -240,11 +239,10 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Home
     'home.title': 'Diagnostic decks',
-    'home.preface': 'In 10 minutes, identify what you need to fix.',
     'home.menu.open': 'Open menu',
     'home.menu.close': 'Close menu',
     'home.menu.tutorial': 'Review tutorial',
-    'home.menu.sonicFeedback': 'Sonic Feedback',
+    'home.menu.sonicFeedback': 'Sound',
     'home.menu.toggleOn': 'On',
     'home.menu.toggleOff': 'Off',
     'home.menu.language': 'Language',
