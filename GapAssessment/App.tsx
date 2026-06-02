@@ -20,6 +20,7 @@ import {
 import {
   isEntryRitualPreviewAvailable,
   resolveEntryRitualPreviewInitialRoute,
+  getEntryRitualPreviewStateFromPath,
 } from './src/navigation/entryRitualPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
@@ -95,6 +96,7 @@ export default function App() {
   const allowReviewLayoutPreview = useMemo(() => isReviewLayoutPreviewAvailable(), []);
   const allowReviewExpandMotionPreview = useMemo(() => isReviewExpandMotionPreviewAvailable(), []);
   const allowEntryRitualPreview = useMemo(() => isEntryRitualPreviewAvailable(), []);
+  const entryRitualPreviewInitialState = useMemo(() => getEntryRitualPreviewStateFromPath(), []);
   const appSession = useMemo(
     () => ({
       requestUserDataReset: async () => {
@@ -287,6 +289,7 @@ export default function App() {
                         allowReviewLayoutPreview={allowReviewLayoutPreview}
                         allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
                         allowEntryRitualPreview={allowEntryRitualPreview}
+                        entryRitualPreviewInitialState={entryRitualPreviewInitialState ?? undefined}
                       />
                     </NavigationContainer>
                   </View>

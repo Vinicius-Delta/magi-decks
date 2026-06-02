@@ -8,6 +8,7 @@ import { ReviewExpandMotionPreviewHub } from '../screens/reviewExpandMotion/Revi
 import { ReviewLayoutPreviewHub } from '../screens/reviewLayouts/ReviewLayoutPreviewHub';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
+import type { EntryRitualRenderableStatus } from '../screens/entryRitualData';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -28,6 +29,7 @@ type RootNavigatorProps = {
   allowReviewLayoutPreview?: boolean;
   allowReviewExpandMotionPreview?: boolean;
   allowEntryRitualPreview?: boolean;
+  entryRitualPreviewInitialState?: EntryRitualRenderableStatus;
 };
 
 export function RootNavigator({
@@ -36,6 +38,7 @@ export function RootNavigator({
   allowReviewLayoutPreview = false,
   allowReviewExpandMotionPreview = false,
   allowEntryRitualPreview = false,
+  entryRitualPreviewInitialState,
 }: RootNavigatorProps) {
   return (
     <Stack.Navigator
@@ -68,6 +71,11 @@ export function RootNavigator({
         <Stack.Screen
           name="EntryRitualPreview"
           component={ImprovementCollectionScreen}
+          initialParams={
+            entryRitualPreviewInitialState
+              ? { state: entryRitualPreviewInitialState }
+              : undefined
+          }
           options={{
             animation: 'fade',
           }}

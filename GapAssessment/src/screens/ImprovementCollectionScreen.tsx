@@ -18,6 +18,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { EntryRitualPreviewScreenProps, EntryRitualScreenProps } from '../navigation/types';
+import { getEntryRitualPreviewStateFromPath } from '../navigation/entryRitualPreviewRoute';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
@@ -416,12 +417,11 @@ function FacedownRitualCard({
       </View>
       <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
         <View style={styles.facedownAura} pointerEvents="none">
-          <View style={styles.facedownAuraPrimary} />
           <View style={styles.facedownAuraSecondary} />
         </View>
         <View style={styles.flipContainer}>
           <Animated.View style={[styles.flipFaceFront, flipFrontStyle]}>
-            <RitualCardStack>
+            <RitualCardStack variant="card">
               <Pressable
                 onPress={onPress}
                 style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
@@ -429,7 +429,7 @@ function FacedownRitualCard({
                 accessibilityLabel={tapHint}
                 testID="entry-ritual-pre-reveal"
               >
-                <View style={styles.facedownCardFace}>
+                <View style={[styles.lockedCardFace, styles.facedownCardFace]}>
                   <FacedownCardArtwork />
                 </View>
               </Pressable>
@@ -469,7 +469,11 @@ function FacedownRitualCard({
 export function ImprovementCollectionScreen({ navigation, route }: EntryRitualScreenProps | EntryRitualPreviewScreenProps) {
   const { t, locale } = useLocale();
   const isPreview = route.name === 'EntryRitualPreview';
-  const previewState = isPreview && 'state' in route.params ? route.params.state : undefined;
+  const previewState = isPreview && route.params && 'state' in route.params
+    ? route.params.state
+    : isPreview
+      ? getEntryRitualPreviewStateFromPath()
+      : undefined;
   const decks = useMemo(() => getDecks(locale), [locale]);
   const emptyDeckProgress = useMemo<EntryRitualDeckProgressSummary[]>(
     () =>
@@ -720,7 +724,6 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     : hasLoadError
       ? 'error'
       : (snapshot?.status ?? 'loading');
-  const shouldShowLoadingCard = isLoading && !isCinematicRevealActive;
   const shouldRenderPreReveal = snapshot?.status === 'pre-reveal' && (!isLoading || isCinematicRevealActive);
 
   useEffect(() => {
@@ -1153,8 +1156,6 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
           testID="entry-ritual-scroll-view"
         >
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
-          {shouldShowLoadingCard ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
-
           {!isLoading && hasLoadError ? (
             <View style={styles.stateCard} testID="entry-ritual-state-error">
               <Text style={styles.stateTitle}>{t('entryRitual.error.title')}</Text>
@@ -1415,13 +1416,6 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.md,
     gap: SPACING.sm,
   },
-  loadingCard: {
-    minHeight: 240,
-    borderRadius: RADII.softCard,
-    backgroundColor: withAlpha(COLORS.surface, 0.72),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.1),
-  },
   stateCard: {
     padding: SPACING.xl,
     borderRadius: RADII.softCard,
@@ -1529,13 +1523,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  facedownAuraPrimary: {
-    position: 'absolute',
-    width: 340,
-    height: 340,
-    borderRadius: 999,
-    backgroundColor: withAlpha(COLORS.ashCool, 0.1),
-  },
   facedownAuraSecondary: {
     position: 'absolute',
     width: 250,
@@ -1585,13 +1572,6 @@ const styles = StyleSheet.create({
   },
   facedownCardFace: {
     minHeight: 380,
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.softCard,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
   lockedState: {
     alignItems: 'center',
@@ -1748,7 +1728,7 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(COLORS.textSecondary, 0.08),
   },
   facedownRevealActionText: {
-    color: COLORS.textSecondary,
+    color: withAlpha(COLORS.textSecondary, 1),
     fontFamily: FONT_FAMILIES.medium,
     fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.medium,
@@ -1824,19 +1804,19 @@ const styles = StyleSheet.create({
   },
   secondaryAction: {
     minHeight: 44,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADII.lg,
+    paddingHorizontal: SPACING.xxl,
+    paddingVertical: SPACING.md,
+    borderRadius: RADII.pill,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.paperBurn,
+    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.textSecondary, 0.12),
   },
   secondaryActionText: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.body,
+    fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.medium,
   },
   tilePressed: {
@@ -1931,7 +1911,7 @@ const styles = StyleSheet.create({
   completionActionText: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.body,
+    fontSize: TYPE_SCALE.base,
     fontWeight: FONT_WEIGHT.medium,
   },
   completionArchiveOverlayContainer: {

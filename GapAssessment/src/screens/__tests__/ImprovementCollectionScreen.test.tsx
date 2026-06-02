@@ -182,7 +182,7 @@ describe('ImprovementCollectionScreen', () => {
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
@@ -192,7 +192,6 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
 
     fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    expect(queryByTestId('entry-ritual-loading')).toBeNull();
     await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
   });
 
