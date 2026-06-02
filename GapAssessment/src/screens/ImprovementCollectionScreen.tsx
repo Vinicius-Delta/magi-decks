@@ -295,6 +295,7 @@ function LockedRitualState({
 
 const RITUAL_STACK_MIN_HEIGHT = 240;
 const FACEDOWN_STACK_MIN_HEIGHT = 420;
+const LOCKED_CARD_MAX_WIDTH = 336;
 
 function RitualCardStack({
   children,
@@ -1396,7 +1397,11 @@ const styles = StyleSheet.create({
   },
   cardStackContainerCard: {
     alignItems: 'center',
-    minHeight: FACEDOWN_STACK_MIN_HEIGHT,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: LOCKED_CARD_MAX_WIDTH,
+    minHeight: 0,
+    paddingBottom: SPACING.xl,
   },
   decorativeCardBack: {
     position: 'absolute',
@@ -1416,9 +1421,9 @@ const styles = StyleSheet.create({
   decorativeCardBackCard: {
     right: 0,
     left: 0,
-    bottom: 16,
+    bottom: SPACING.xl,
     borderRadius: RADII.softCard,
-    transform: [{ translateY: -6 }, { rotate: '-4deg' }],
+    transform: [{ translateY: -5 }, { rotate: '-3deg' }],
     opacity: 0.7,
   },
   decorativeCardFront: {
@@ -1439,9 +1444,9 @@ const styles = StyleSheet.create({
   decorativeCardFrontCard: {
     right: 0,
     left: 0,
-    bottom: 8,
+    bottom: SPACING.md,
     borderRadius: RADII.softCard,
-    transform: [{ translateY: -2 }, { rotate: '2deg' }],
+    transform: [{ translateY: -2 }, { rotate: '1.6deg' }],
     opacity: 0.9,
   },
   cardStackForeground: {
@@ -1450,13 +1455,13 @@ const styles = StyleSheet.create({
   },
   facedownStage: {
     alignItems: 'center',
-    gap: SPACING.lg,
+    gap: SPACING.md,
   },
   facedownCardMotionShell: {
     width: '100%',
     alignItems: 'center',
     position: 'relative',
-    marginTop: SPACING.lg,
+    marginTop: SPACING.md,
   },
   facedownAura: {
     position: 'absolute',
@@ -1532,15 +1537,17 @@ const styles = StyleSheet.create({
   },
   lockedState: {
     alignItems: 'center',
-    gap: SPACING.block,
-    paddingVertical: SPACING.xl,
+    gap: SPACING.xl,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.sm,
   },
   lockedCardShell: {
     width: '100%',
     alignItems: 'center',
   },
   lockedCardFace: {
-    minHeight: 380,
+    aspectRatio: 0.86,
+    minHeight: 0,
     width: '100%',
     position: 'relative',
     backgroundColor: COLORS.surface,
@@ -1553,17 +1560,17 @@ const styles = StyleSheet.create({
   },
   lockedRibbon: {
     position: 'absolute',
-    top: 18,
-    left: 300,
-    width: 177,
-    height: 34,
+    top: 16,
+    right: -46,
+    width: 164,
+    height: 32,
     paddingHorizontal: SPACING.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.textSecondary, 0.2),
-    transform: [{ rotate: '32deg' }],
+    transform: [{ rotate: '34deg' }],
     zIndex: 5,
   },
   lockedRibbonText: {
@@ -1573,19 +1580,20 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
     letterSpacing: 1,
     textTransform: 'uppercase',
-    marginLeft: -8,
+    marginLeft: -6,
   },
   lockedCopyBlock: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: 332,
     alignItems: 'center',
-    gap: SPACING.md,
+    gap: SPACING.sm,
     paddingHorizontal: SPACING.md,
+    marginTop: -SPACING.xs,
   },
   lockedActionRow: {
     width: '100%',
     alignItems: 'center',
-    paddingTop: SPACING.xs,
+    paddingTop: SPACING.sm,
   },
   lockedBody: {
     color: COLORS.textSecondary,
