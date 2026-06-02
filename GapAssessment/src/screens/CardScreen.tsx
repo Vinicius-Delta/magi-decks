@@ -997,7 +997,7 @@ const styles = StyleSheet.create({
   },
   deckTitleText: {
     ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 20,
     letterSpacing: -0.2,
     color: COLORS.ink,

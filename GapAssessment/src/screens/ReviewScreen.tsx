@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
   },
   deckTitleText: {
     ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 20,
     letterSpacing: -0.2,
     color: COLORS.ink,
@@ -1029,7 +1029,7 @@ const styles = StyleSheet.create({
   },
   returnActionText: {
     color: COLORS.ink,
-    fontSize: TYPE_SCALE.base,
+    fontSize: TYPE_SCALE.body,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
   },

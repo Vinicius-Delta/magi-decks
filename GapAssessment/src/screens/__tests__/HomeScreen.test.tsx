@@ -245,9 +245,12 @@ describe('HomeScreen', () => {
       'home-menu-erase-data-action',
     ];
     const actionOrder = panel
-      .findAll((node) => typeof node.props?.testID === 'string')
-      .map((node) => node.props.testID as string)
-      .filter((testId, index, source) => expectedOrder.includes(testId) && source.indexOf(testId) === index);
+      .findAll((node: TestNodeWithId) => typeof node.props?.testID === 'string')
+      .map((node: TestNodeWithId) => node.props?.testID as string)
+      .filter(
+        (testId: string, index: number, source: string[]) =>
+          expectedOrder.includes(testId) && source.indexOf(testId) === index
+      );
 
     expect(actionOrder).toEqual(expectedOrder);
   });
@@ -476,3 +479,8 @@ describe('HomeScreen', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('EntryRitual');
   });
 });
+type TestNodeWithId = {
+  props?: {
+    testID?: unknown;
+  };
+};

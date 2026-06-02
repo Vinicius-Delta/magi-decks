@@ -1404,11 +1404,29 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       hitSlop={10}
       testID="home-menu-trigger"
     >
-      <View style={styles.menuDotsRow} accessible={false}>
-        <View style={styles.menuDot} />
-        <View style={styles.menuDot} />
-        <View style={styles.menuDot} />
-      </View>
+      <Svg accessible={false} width={18} height={18} viewBox="0 0 18 18">
+        <Path
+          d="M3 5.5h12"
+          fill="none"
+          stroke={COLORS.emberGlow}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M3 9h12"
+          fill="none"
+          stroke={COLORS.emberGlow}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M3 12.5h12"
+          fill="none"
+          stroke={COLORS.emberGlow}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+        />
+      </Svg>
     </Pressable>
   );
 
@@ -1893,79 +1911,99 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   </View>
                 ) : (
                   <>
-                    <View style={styles.menuActionStack}>
-                      <View style={styles.menuActionGroup}>
-                        <Pressable
-                          onPress={handleOpenTutorial}
-                          style={({ pressed }) => [
-                            styles.menuItem,
-                            pressed && styles.menuItemPressed,
-                            pressed && styles.menuItemPressedMotion,
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('home.menu.tutorial')}
-                          testID="home-menu-tutorial-action"
-                        >
-                          <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={handleSwitchLanguage}
-                          style={({ pressed }) => [
-                            styles.menuItem,
-                            pressed && styles.menuItemPressed,
-                            pressed && styles.menuItemPressedMotion,
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('home.menu.language')}
-                          testID="home-menu-language-action"
-                        >
-                          <Text style={styles.menuItemText}>
-                            {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
-                          </Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={handleToggleSonicFeedback}
-                          style={({ pressed }) => [
-                            styles.menuItem,
-                            styles.menuItemLast,
-                            pressed && styles.menuItemPressed,
-                            pressed && styles.menuItemPressedMotion,
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('home.menu.sonicFeedback')}
-                          testID="home-menu-sonic-feedback-action"
-                        >
-                          <View style={styles.menuItemSplitRow}>
-                            <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
-                            <Text style={styles.menuItemMetaText}>
-                              {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
-                            </Text>
-                          </View>
-                        </Pressable>
+                    <View style={styles.menuSheetBody}>
+                      <View style={styles.menuSheetHeader}>
+                        <Text style={styles.menuSheetTitle}>{t('home.menu.sheetTitle')}</Text>
                       </View>
-                      <View style={styles.menuDangerGroup}>
-                        <Pressable
-                          onPress={handleOpenEraseConfirmation}
-                          style={({ pressed }) => [
-                            styles.menuItem,
-                            styles.menuItemLast,
-                            pressed && styles.menuDangerItemPressed,
-                            pressed && styles.menuItemPressedMotion,
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('home.menu.eraseAll')}
-                          testID="home-menu-erase-data-action"
-                        >
-                          <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
-                            {t('home.menu.eraseAll')}
-                          </Text>
-                        </Pressable>
+                      <View style={styles.menuActionStack}>
+                        <View style={styles.menuSheetSectionLead}>
+                          <Text style={styles.menuSectionLabel}>{t('home.menu.guideLabel')}</Text>
+                          <View style={styles.menuActionGroup}>
+                            <Pressable
+                              onPress={handleOpenTutorial}
+                              style={({ pressed }) => [
+                                styles.menuItem,
+                                styles.menuItemLast,
+                                pressed && styles.menuItemPressed,
+                                pressed && styles.menuItemPressedMotion,
+                              ]}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('home.menu.tutorial')}
+                              testID="home-menu-tutorial-action"
+                            >
+                              <Text style={styles.menuItemText}>{t('home.menu.tutorial')}</Text>
+                            </Pressable>
+                          </View>
+                        </View>
+                        <View style={styles.menuSheetSection}>
+                          <Text style={styles.menuSectionLabel}>{t('home.menu.deviceLabel')}</Text>
+                          <View style={styles.menuActionGroup}>
+                            <Pressable
+                              onPress={handleSwitchLanguage}
+                              style={({ pressed }) => [
+                                styles.menuItem,
+                                pressed && styles.menuItemPressed,
+                                pressed && styles.menuItemPressedMotion,
+                              ]}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('home.menu.language')}
+                              testID="home-menu-language-action"
+                            >
+                              <View style={styles.menuItemSplitRow}>
+                                <Text style={styles.menuItemText}>{t('home.menu.language')}</Text>
+                                <Text style={styles.menuItemMetaText}>
+                                  {locale === 'pt-BR' ? t('home.lang.en') : t('home.lang.pt')}
+                                </Text>
+                              </View>
+                            </Pressable>
+                            <Pressable
+                              onPress={handleToggleSonicFeedback}
+                              style={({ pressed }) => [
+                                styles.menuItem,
+                                styles.menuItemLast,
+                                pressed && styles.menuItemPressed,
+                                pressed && styles.menuItemPressedMotion,
+                              ]}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('home.menu.sonicFeedback')}
+                              testID="home-menu-sonic-feedback-action"
+                            >
+                              <View style={styles.menuItemSplitRow}>
+                                <Text style={styles.menuItemText}>{t('home.menu.sonicFeedback')}</Text>
+                                <Text style={styles.menuItemMetaText}>
+                                  {isSonicFeedbackEnabled ? t('home.menu.toggleOn') : t('home.menu.toggleOff')}
+                                </Text>
+                              </View>
+                            </Pressable>
+                          </View>
+                        </View>
+                        <View style={styles.menuSheetSectionLead}>
+                          <Text style={styles.menuSectionLabel}>{t('home.menu.eraseLabel')}</Text>
+                          <View style={styles.menuDangerGroup}>
+                            <Pressable
+                              onPress={handleOpenEraseConfirmation}
+                              style={({ pressed }) => [
+                                styles.menuDangerAction,
+                                pressed && styles.menuDangerItemPressed,
+                                pressed && styles.menuItemPressedMotion,
+                              ]}
+                              accessibilityRole="button"
+                              accessibilityLabel={t('home.menu.eraseAll')}
+                              testID="home-menu-erase-data-action"
+                            >
+                              <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
+                                {t('home.menu.eraseAll')}
+                              </Text>
+                            </Pressable>
+                            <Text style={styles.menuDangerBody}>{t('home.menu.eraseConfirmBody')}</Text>
+                          </View>
+                        </View>
                       </View>
                     </View>
                     <View style={styles.menuInfoBlock} testID="home-menu-app-info">
-                      <Text style={styles.menuInfoLine}>{HOME_DRAWER_APP_NAME}</Text>
-                      <Text style={styles.menuInfoLine}>{`Version ${appVersion}`}</Text>
-                      <Text style={styles.menuInfoLine}>{`Creator: ${HOME_DRAWER_CREATOR_NAME}`}</Text>
+                      <Text style={styles.menuInfoStamp}>{HOME_DRAWER_APP_NAME}</Text>
+                      <Text style={styles.menuInfoLine}>{`${t('home.menu.versionLabel')} ${appVersion}`}</Text>
+                      <Text style={styles.menuInfoLine}>{`${t('home.menu.creatorLabel')} ${HOME_DRAWER_CREATOR_NAME}`}</Text>
                       <Text style={styles.menuInfoLine}>{HOME_DRAWER_SOUND_COPYRIGHT}</Text>
                     </View>
                   </>
@@ -2156,19 +2194,6 @@ const styles = StyleSheet.create({
   menuButtonPressed: {
     opacity: 0.84,
   },
-  menuDotsRow: {
-    marginTop: 0,
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.xs,
-  },
-  menuDot: {
-    width: 4,
-    height: 4,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.emberGlow,
-  },
   menuPanel: {
     position: 'absolute',
     top: 0,
@@ -2233,8 +2258,9 @@ const styles = StyleSheet.create({
   },
   menuPanelContentAnchor: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     backgroundColor: '#F9F5F0',
+    paddingTop: SPACING.xxxl + SPACING.md,
   },
   menuConfirmPanel: {
     paddingHorizontal: SPACING.lg,
@@ -2357,8 +2383,40 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   menuActionStack: {
+    gap: SPACING.lg,
+  },
+  menuSheetBody: {
     paddingHorizontal: SPACING.md,
+    gap: SPACING.xxl,
+  },
+  menuSheetHeader: {
     gap: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+  },
+  menuSheetTitle: {
+    color: COLORS.ink,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: FONT_WEIGHT.semibold,
+    fontFamily: FONT_FAMILIES.semibold,
+    letterSpacing: -0.4,
+  },
+  menuSheetSection: {
+    gap: SPACING.sm,
+  },
+  menuSheetSectionLead: {
+    gap: SPACING.sm,
+    paddingTop: SPACING.lg,
+  },
+  menuSectionLabel: {
+    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.xs,
+    lineHeight: 16,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    paddingHorizontal: SPACING.sm,
   },
   menuActionGroup: {
     borderRadius: RADII.soft,
@@ -2373,14 +2431,45 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(COLORS.warningFill, 0.34),
     backgroundColor: withAlpha(COLORS.warningSurface, 0.58),
     overflow: 'hidden',
+    padding: SPACING.md,
+    gap: SPACING.md,
+  },
+  menuDangerBody: {
+    color: COLORS.bodySlate,
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
+    paddingLeft: SPACING.xs,
+    width: 300,
+  },
+  menuDangerAction: {
+    minHeight: 46,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    justifyContent: 'center',
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.warningFill, 0.36),
+    backgroundColor: withAlpha(COLORS.surface, 0.72),
   },
   menuInfoBlock: {
-    marginTop: SPACING.md,
-    paddingTop: SPACING.sm,
-    paddingHorizontal: SPACING.md,
+    marginTop: 30,
+    paddingTop: SPACING.lg,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.hairline,
     gap: SPACING.xxs,
+  },
+  menuInfoStamp: {
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.xs,
+    lineHeight: 16,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   menuInfoLine: {
     color: COLORS.bodySlate,
@@ -2393,6 +2482,7 @@ const styles = StyleSheet.create({
     ...TITLE_ROLES.screenHeaderTitle,
     fontSize: 16,
     lineHeight: 28,
+    letterSpacing: -0.2,
     textAlign: 'center',
   },
   deckList: {
