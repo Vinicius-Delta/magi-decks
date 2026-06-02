@@ -12,7 +12,6 @@ import Animated, {
   withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
@@ -63,6 +62,45 @@ type EntryRitualDeckProgressSummary = {
   progressRatio: number;
   isFullyConfirmed: boolean;
 };
+
+function AnimatedProgressSegment({
+  item,
+  startRatio,
+  isReducedMotion,
+}: {
+  item: EntryRitualDeckProgressSummary;
+  startRatio: number;
+  isReducedMotion: boolean;
+}) {
+  const progress = useSharedValue(isReducedMotion ? item.progressRatio : startRatio);
+
+  useEffect(() => {
+    progress.value = withTiming(item.progressRatio, {
+      duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : 420,
+      easing: ENTRY_RITUAL_EASE,
+    });
+  }, [isReducedMotion, item.progressRatio, progress]);
+
+  const segmentStyle = useAnimatedStyle(() => ({
+    width: `${progress.value * 100}%`,
+  }));
+
+  const deckTheme =
+    ENTRY_RITUAL_PROGRESS_THEMES[item.deckId as keyof typeof ENTRY_RITUAL_PROGRESS_THEMES] ??
+    ENTRY_RITUAL_PROGRESS_THEMES.curriculo;
+  const segmentFillStyle = item.isFullyConfirmed
+    ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
+    : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
+
+  return (
+    <View style={styles.progressHeaderSegment}>
+      <Animated.View
+        testID={`entry-ritual-progress-segment-fill-${item.deckId}`}
+        style={[styles.progressHeaderSegmentFill, segmentFillStyle, segmentStyle]}
+      />
+    </View>
+  );
+}
 
 function getRemainingDailyLockMs(nowMs: number): number {
   const nextDayBoundary = new Date(nowMs);
@@ -129,24 +167,18 @@ function EmptyStateCard({
 }
 
 function CompletionStateCard({
-  deckId,
   title,
   body,
   archivedItemLabel,
-  dica,
-  passos,
   ctaLabel,
   onContinue,
   isReducedMotion,
   skipArchiveEntrance,
   testID,
 }: {
-  deckId: string;
   title: string;
   body: string;
   archivedItemLabel: string;
-  dica: string;
-  passos: string[];
   ctaLabel: string;
   onContinue: () => void;
   isReducedMotion: boolean;
@@ -156,7 +188,6 @@ function CompletionStateCard({
   const ease = { easing: ENTRY_RITUAL_EASE };
 
   const archiveProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
-  const stackProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
   const titleProgress = useSharedValue(0);
   const bodyProgress = useSharedValue(0);
   const ctaProgress = useSharedValue(0);
@@ -164,32 +195,21 @@ function CompletionStateCard({
   useEffect(() => {
     if (isReducedMotion) {
       archiveProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      stackProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
       titleProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
       bodyProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
       ctaProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
       return;
     }
-    archiveProgress.value = withSpring(1, { damping: 18, stiffness: 180 });
-    if (!skipArchiveEntrance) {
-      stackProgress.value = withDelay(110, withTiming(1, { duration: 360, ...ease }));
-    }
-    titleProgress.value = withDelay(280, withTiming(1, { duration: 240, ...ease }));
-    bodyProgress.value = withDelay(380, withTiming(1, { duration: 220, ...ease }));
-    ctaProgress.value = withDelay(500, withTiming(1, { duration: 220, ...ease }));
+    archiveProgress.value = withDelay(skipArchiveEntrance ? 0 : 80, withTiming(1, { duration: 220, ...ease }));
+    titleProgress.value = withTiming(1, { duration: 240, ...ease });
+    bodyProgress.value = withDelay(90, withTiming(1, { duration: 220, ...ease }));
+    ctaProgress.value = withDelay(180, withTiming(1, { duration: 220, ...ease }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const archiveRowStyle = useAnimatedStyle(() => ({
     opacity: archiveProgress.value,
     transform: [{ translateY: interpolate(archiveProgress.value, [0, 1], [8, 0], Extrapolation.CLAMP) }],
-  }));
-  const stackStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(stackProgress.value, [0, 0.2, 1], [0, 1, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(stackProgress.value, [0, 1], [0, -12], Extrapolation.CLAMP) },
-      { scale: interpolate(stackProgress.value, [0, 1], [1.02, 0.94], Extrapolation.CLAMP) },
-    ],
   }));
   const titleStyle = useAnimatedStyle(() => ({
     opacity: titleProgress.value,
@@ -206,38 +226,8 @@ function CompletionStateCard({
 
   return (
     <View style={styles.completionCard} testID={testID}>
-      <Animated.View style={[styles.completionArchiveRow, archiveRowStyle]}>
-        <View style={styles.completionArchiveSeal}>
-          <Svg width={18} height={18} viewBox="0 0 20 20" fill="none">
-            <Path
-              d="M4 10.5 L8.2 14.4 L16.5 6.1"
-              stroke={COLORS.ember}
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </View>
-        <Text style={styles.completionArchiveLabel} numberOfLines={2}>
-          {archivedItemLabel}
-        </Text>
-      </Animated.View>
-
-      <View style={styles.completionStackRegion}>
-        <Animated.View style={[styles.completionStackShell, stackStyle]}>
-          <RitualCardStack variant="full">
-            <View style={styles.completionArchivedCardFrame}>
-              <ReviewFocusCard
-                deckId={deckId}
-                tituloAcao={archivedItemLabel}
-                dica={dica}
-                passos={passos}
-                testID="entry-ritual-completion-archived-card"
-                variant="archived"
-              />
-            </View>
-          </RitualCardStack>
-        </Animated.View>
+      <View style={styles.completionConfirmationMark}>
+        <FacedownCardSeal size="compact" />
       </View>
 
       <View style={styles.completionContinuationPanel}>
@@ -246,13 +236,27 @@ function CompletionStateCard({
           <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
         </View>
 
+        <Animated.View
+          style={[styles.completionArchiveRow, archiveRowStyle]}
+          testID="entry-ritual-completion-archived-card"
+        >
+          <View style={styles.completionReceiptMarker} />
+          <Text style={styles.completionArchiveLabel} numberOfLines={2}>
+            {archivedItemLabel}
+          </Text>
+        </Animated.View>
+
         <Animated.View style={[styles.completionActionBand, ctaStyle]}>
           <Pressable
             onPress={onContinue}
-            style={({ pressed }) => [styles.completionAction, pressed && styles.tilePressed]}
+            style={({ pressed }) => [
+              styles.completionAction,
+              styles.ritualFocusButtonCompleted,
+              pressed && styles.pressed,
+            ]}
             accessibilityRole="button"
           >
-            <Text style={styles.completionActionText}>{ctaLabel}</Text>
+            <Text style={styles.ritualFocusButtonText}>{ctaLabel}</Text>
           </Pressable>
         </Animated.View>
       </View>
@@ -326,6 +330,21 @@ function RitualCardStack({
   );
 }
 
+function FacedownCardSeal({ size = 'default' }: { size?: 'default' | 'compact' }) {
+  const isCompact = size === 'compact';
+  return (
+    <View style={isCompact ? styles.facedownSealCompact : styles.facedownSeal}>
+      <View style={isCompact ? styles.facedownSealOuterCompact : styles.facedownSealOuter}>
+        <View style={isCompact ? styles.facedownSealInnerCompact : styles.facedownSealInner}>
+          <View style={isCompact ? styles.facedownSealGlyphLine1Compact : styles.facedownSealGlyphLine1} />
+          <View style={isCompact ? styles.facedownSealGlyphLine2Compact : styles.facedownSealGlyphLine2} />
+          <View style={isCompact ? styles.facedownSealGlyphLine3Compact : styles.facedownSealGlyphLine3} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 function FacedownCardArtwork() {
   return (
     <View style={styles.facedownArtwork} pointerEvents="none">
@@ -338,15 +357,7 @@ function FacedownCardArtwork() {
       <View style={[styles.facedownSpoke, { transform: [{ rotate: '135deg' }] }]} />
       <View style={[styles.facedownSpoke, { transform: [{ rotate: '157.5deg' }] }]} />
       <View style={styles.facedownSpokeRing} />
-      <View style={styles.facedownSeal}>
-        <View style={styles.facedownSealOuter}>
-          <View style={styles.facedownSealInner}>
-            <View style={styles.facedownSealGlyphLine1} />
-            <View style={styles.facedownSealGlyphLine2} />
-            <View style={styles.facedownSealGlyphLine3} />
-          </View>
-        </View>
-      </View>
+      <FacedownCardSeal />
     </View>
   );
 }
@@ -532,6 +543,8 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   const collapseProgress = useSharedValue(0);
   const focusScrollHeight = useSharedValue(0);
   const completionWasCollapsedRef = useRef(false);
+  const headerDeckProgressRef = useRef(headerDeckProgress);
+  const completionProgressStartRef = useRef<EntryRitualDeckProgressSummary[] | null>(null);
 
   const buildHeaderDeckProgress = useCallback(
     (deckStates: Record<string, DeckState>) =>
@@ -555,6 +568,10 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   useEffect(() => {
     setHeaderDeckProgress(emptyDeckProgress);
   }, [emptyDeckProgress]);
+
+  useEffect(() => {
+    headerDeckProgressRef.current = headerDeckProgress;
+  }, [headerDeckProgress]);
 
   // Preview mode: inject mock data immediately
   useEffect(() => {
@@ -661,6 +678,9 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       setReminderFailureToast(null);
       setIsSchedulingReminder(false);
     }
+    if (snapshot?.status !== 'completion') {
+      completionProgressStartRef.current = null;
+    }
   }, [snapshot?.status]);
 
   useFocusEffect(
@@ -680,6 +700,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       focusScrollHeight.value = 0;
       setIsCollapsingFocus(false);
       completionWasCollapsedRef.current = false;
+      completionProgressStartRef.current = null;
 
       screenEnterProgress.value = 0;
       contentEnterProgress.value = 0;
@@ -864,6 +885,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     try {
       const nextSnapshot = await completeEntryRitualFocus(selectedItem, locale);
       const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
+      completionProgressStartRef.current = headerDeckProgressRef.current;
       setSnapshot(nextSnapshot);
       setHeaderDeckProgress(buildHeaderDeckProgress(deckStates));
       setHasLoadError(false);
@@ -995,6 +1017,11 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     opacity: interpolate(collapseProgress.value, [0, 0.4], [1, 0], Extrapolation.CLAMP),
   }));
   const isFocusActive = !isLoading && snapshot?.status === 'focus' && selectedItem !== null;
+  const completionProgressStartByDeckId = new Map(
+    snapshot?.status === 'completion' && completionProgressStartRef.current
+      ? completionProgressStartRef.current.map((item) => [item.deckId, item.progressRatio])
+      : []
+  );
 
   const ritualFocusActions = selectedItem ? (
     <View style={styles.ritualFocusActions}>
@@ -1034,24 +1061,13 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
         <View style={styles.progressHeaderRailCenter} pointerEvents="none">
           <View style={styles.progressHeaderRail} accessible={false}>
             {renderedDeckProgress.map((item) => {
-              const deckTheme =
-                ENTRY_RITUAL_PROGRESS_THEMES[item.deckId as keyof typeof ENTRY_RITUAL_PROGRESS_THEMES] ??
-                ENTRY_RITUAL_PROGRESS_THEMES.curriculo;
-              const segmentFillStyle = item.isFullyConfirmed
-                ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-                : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
-
               return (
-                <View key={item.deckId} style={styles.progressHeaderSegment}>
-                  <View
-                    testID={`entry-ritual-progress-segment-fill-${item.deckId}`}
-                    style={[
-                      styles.progressHeaderSegmentFill,
-                      segmentFillStyle,
-                      { width: `${item.progressRatio * 100}%` },
-                    ]}
-                  />
-                </View>
+                <AnimatedProgressSegment
+                  key={item.deckId}
+                  item={item}
+                  startRatio={completionProgressStartByDeckId.get(item.deckId) ?? item.progressRatio}
+                  isReducedMotion={isReducedMotion}
+                />
               );
             })}
           </View>
@@ -1221,12 +1237,9 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
           {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
             <CompletionStateCard
-              deckId={selectedItem.deckId}
               title={t('entryRitual.completion.title')}
               body={t('entryRitual.completion.body')}
               archivedItemLabel={selectedItem.tituloAcao}
-              dica={selectedItem.dica}
-              passos={selectedItem.passos}
               ctaLabel={t('entryRitual.continue')}
               onContinue={handleOpenDeckCatalog}
               isReducedMotion={isReducedMotion}
@@ -1361,6 +1374,8 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
   },
   stateMotionSurface: {
+    flexGrow: 1,
+    width: '100%',
     justifyContent: 'center',
     gap: SPACING.lg,
   },
@@ -1379,7 +1394,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.surface, 0.92),
+    backgroundColor: withAlpha(COLORS.canvas, 0.92),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.85),
   },
@@ -1666,7 +1681,7 @@ const styles = StyleSheet.create({
     width: 104,
     height: 104,
     borderRadius: 999,
-    backgroundColor: COLORS.darkSurface,
+    backgroundColor: COLORS.bodySlate,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -1707,6 +1722,53 @@ const styles = StyleSheet.create({
     width: 20,
     height: 4,
     borderRadius: 2,
+    backgroundColor: withAlpha(COLORS.inverseText, 0.45),
+  },
+  facedownSealCompact: {
+    width: 64,
+    height: 64,
+    borderRadius: 999,
+    backgroundColor: COLORS.bodySlate,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.inverseText, 0.10),
+  },
+  facedownSealOuterCompact: {
+    width: 47,
+    height: 47,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: withAlpha(COLORS.inverseText, 0.68),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  facedownSealInnerCompact: {
+    width: 27,
+    height: 27,
+    borderRadius: 999,
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingLeft: 2,
+    gap: 4,
+  },
+  facedownSealGlyphLine1Compact: {
+    width: 22,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: COLORS.inverseText,
+  },
+  facedownSealGlyphLine2Compact: {
+    width: 17,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: withAlpha(COLORS.inverseText, 0.70),
+  },
+  facedownSealGlyphLine3Compact: {
+    width: 12,
+    height: 2,
+    borderRadius: 1,
     backgroundColor: withAlpha(COLORS.inverseText, 0.45),
   },
   facedownCopyBlock: {
@@ -1823,19 +1885,26 @@ const styles = StyleSheet.create({
     opacity: 0.88,
   },
   completionCard: {
-    gap: SPACING.xl,
-    alignItems: 'stretch',
+    alignItems: 'center',
+  },
+  completionConfirmationMark: {
+    width: 64,
+    height: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: -SPACING.xl,
+    zIndex: 2,
   },
   completionArchiveRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: SPACING.sm,
-    paddingVertical: SPACING.sm,
+    paddingVertical: SPACING.compact,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.md,
     borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: withAlpha(COLORS.surface, 0.74),
+    borderColor: withAlpha(COLORS.hairline, 0.94),
+    backgroundColor: withAlpha(COLORS.canvas, 0.78),
   },
   completionArchiveSeal: {
     width: 26,
@@ -1849,32 +1918,30 @@ const styles = StyleSheet.create({
     marginTop: 1,
     flexShrink: 0,
   },
+  completionReceiptMarker: {
+    width: 7,
+    height: 7,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.ember,
+    flexShrink: 0,
+  },
   completionArchiveLabel: {
     flex: 1,
-    color: COLORS.textMuted,
+    color: COLORS.bodySlate,
     fontFamily: FONT_FAMILIES.medium,
     fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.medium,
     lineHeight: 18,
   },
-  completionStackRegion: {
-    minHeight: 240,
-    justifyContent: 'flex-start',
-  },
-  completionStackShell: {
-    width: '100%',
-  },
-  completionArchivedCardFrame: {
-    paddingTop: SPACING.lg,
-  },
   completionReadout: {
-    gap: SPACING.md,
+    gap: SPACING.sm,
   },
   completionTitle: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.semibold,
+    textAlign: 'center',
   },
   completionBody: {
     color: COLORS.textSecondary,
@@ -1883,13 +1950,13 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   completionContinuationPanel: {
+    alignSelf: 'stretch',
     gap: SPACING.lg,
-    marginTop: -SPACING.section,
-    paddingTop: SPACING.section + SPACING.sm,
+    paddingTop: SPACING.xxxl,
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.lg,
-    borderRadius: RADII.soft,
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
+    borderRadius: RADII.xl,
+    backgroundColor: withAlpha(COLORS.surface, 0.96),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.9),
   },
@@ -1900,19 +1967,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     width: '100%',
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
+    paddingVertical: SPACING.md,
     borderRadius: RADII.lg,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.12),
-  },
-  completionActionText: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.medium,
+    overflow: 'hidden',
   },
   completionArchiveOverlayContainer: {
     position: 'absolute',

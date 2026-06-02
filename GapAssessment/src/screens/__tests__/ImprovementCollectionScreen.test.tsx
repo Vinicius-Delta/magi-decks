@@ -441,9 +441,15 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
     expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
     expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
+
+    const curriculoFillStyle = StyleSheet.flatten(
+      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+    );
+    expect(Number.parseFloat(curriculoFillStyle.width)).toBeCloseTo((1 / deck.cards.length) * 100, 4);
   });
 
   it('writes ja-fiz and shows the completion outcome when completed is chosen from the revealed focus', async () => {
@@ -478,9 +484,16 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
     expect(triggerSonicFeedback).toHaveBeenCalledWith('focus-complete');
+    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
     expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
     expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    const curriculoFillStyle = StyleSheet.flatten(
+      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+    );
+    expect(Number.parseFloat(curriculoFillStyle.width)).toBeCloseTo((1 / curriculo.cards.length) * 100, 4);
 
     const deckState = await loadDeckState('curriculo');
     expect(deckState?.answers[curriculo.cards[0].id]?.response).toBe('ja-fiz');

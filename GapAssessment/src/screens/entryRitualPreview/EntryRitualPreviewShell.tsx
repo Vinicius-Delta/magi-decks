@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   devBadge: {
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
-    borderRadius: RADII.xs,
+    borderRadius: RADII.sm,
     backgroundColor: COLORS.ember,
   },
   devBadgeText: {
