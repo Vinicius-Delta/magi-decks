@@ -1116,7 +1116,6 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           scrollEventThrottle={16}
           testID="entry-ritual-scroll-view"
         >
-          {progressHeader}
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {shouldShowLoadingCard ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
 
@@ -1215,6 +1214,8 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
             </View>
           ) : null}
 
+          {progressHeader}
+
         </Animated.View>
         </ScrollView>
       )}
@@ -1257,13 +1258,19 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: 30,
     overflow: 'visible',
-    marginBottom: SPACING.block,
+    width: '100%',
+    marginBottom: 0,
     gap: SPACING.xs,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
   },
   progressHeaderTopRow: {
     position: 'relative',
     zIndex: 20,
     minHeight: 44,
+    width: '100%',
+    maxWidth: 300,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -1294,7 +1301,6 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
   },
   stateMotionSurface: {
-    flex: 1,
     justifyContent: 'center',
     gap: SPACING.lg,
   },
@@ -1444,12 +1450,13 @@ const styles = StyleSheet.create({
   },
   facedownStage: {
     alignItems: 'center',
-    gap: SPACING.block,
+    gap: SPACING.lg,
   },
   facedownCardMotionShell: {
     width: '100%',
     alignItems: 'center',
     position: 'relative',
+    marginTop: SPACING.lg,
   },
   facedownAura: {
     position: 'absolute',
@@ -1658,7 +1665,6 @@ const styles = StyleSheet.create({
   },
   facedownCopyBlock: {
     width: '100%',
-    maxWidth: 360,
     alignItems: 'center',
     gap: SPACING.lg,
     paddingHorizontal: SPACING.md,

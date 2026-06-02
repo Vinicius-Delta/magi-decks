@@ -73,7 +73,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
   });
 
-  it('renders the moved progress rail before ritual state content and uses confirmed-card fills', async () => {
+  it('renders the moved progress rail after ritual state content and uses confirmed-card fills', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -107,7 +107,7 @@ describe('ImprovementCollectionScreen', () => {
       .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
 
     expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThanOrEqual(0);
-    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeLessThan(
+    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThan(
       orderedTestIds.indexOf('entry-ritual-state-locked')
     );
 

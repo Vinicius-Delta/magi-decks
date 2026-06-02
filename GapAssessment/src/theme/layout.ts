@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
-import { SPACING } from './tokens';
+import { COLORS, SPACING } from './tokens';
 
 export const SCREEN_FRAME_HORIZONTAL_PADDING = SPACING.screen;
 export const SCREEN_FRAME_VERTICAL_TOP_PADDING = SPACING.xxl;
@@ -36,6 +36,15 @@ export function getWebAppForegroundFrameStyle() {
 }
 
 export const WEB_APP_FOREGROUND_FRAME = webOnlyStyle(getWebAppForegroundFrameStyle());
+
+/** Hairline border for the centered web app content column (`COLORS.hairline` / #E4DAD0). */
+export const WEB_APP_FOREGROUND_BORDER = {
+  borderWidth: 1,
+  borderColor: COLORS.hairline,
+} as const;
+
+export const WEB_APP_FOREGROUND_SURFACE = webOnlyStyle(WEB_APP_FOREGROUND_BORDER);
+
 export const WEB_HOME_CONTENT_FRAME = WEB_APP_FOREGROUND_FRAME;
 
 export const WEB_STRETCH_CARD = webOnlyStyle({

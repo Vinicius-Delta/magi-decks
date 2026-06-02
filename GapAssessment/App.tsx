@@ -22,7 +22,7 @@ import { StartupSplash } from './src/components/StartupSplash';
 import { AppSessionProvider } from './src/appSession/AppSessionContext';
 import { hasSeenOnboarding } from './src/storage/onboardingStorage';
 import { eraseAllUserData } from './src/storage/userDataReset';
-import { WEB_APP_CONTENT_MAX_WIDTH, getWebOnlyStyle } from './src/theme/layout';
+import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_SURFACE, getWebOnlyStyle } from './src/theme/layout';
 import { COLORS } from './src/theme/tokens';
 import { LocaleProvider } from './src/i18n/LocaleContext';
 import { SonicFeedbackProvider } from './src/sonicFeedback/SonicFeedbackContext';
@@ -262,6 +262,7 @@ export default function App() {
                       styles.appContent,
                       Platform.OS === 'web' && styles.webAppContent,
                       webAppContentWidthStyle,
+                      WEB_APP_FOREGROUND_SURFACE,
                     ]}
                   >
                     <ShaderBackground />
