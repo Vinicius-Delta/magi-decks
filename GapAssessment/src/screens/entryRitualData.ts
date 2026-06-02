@@ -29,6 +29,8 @@ export type EntryRitualSnapshot = {
   activeReminder: { scheduledFor: number } | null;
 };
 
+export type EntryRitualRenderableStatus = EntryRitualSnapshot['status'] | 'loading' | 'error';
+
 export type EntryRitualScheduleReminderResult =
   | {
       status: 'scheduled';

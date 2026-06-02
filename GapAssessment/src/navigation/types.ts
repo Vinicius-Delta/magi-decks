@@ -1,4 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { EntryRitualRenderableStatus } from '../screens/entryRitualData';
 
 export type RootStackParamList = {
   Onboarding: { mode?: 'first-run' | 'review' } | undefined;
@@ -15,6 +16,7 @@ export type RootStackParamList = {
         entry?: 'reminder';
       }
     | undefined;
+  EntryRitualPreview: { state: EntryRitualRenderableStatus };
   ImproveCarouselPreview: undefined;
   ReviewLayoutPreview: undefined;
   ReviewExpandMotionPreview: undefined;
@@ -25,6 +27,7 @@ export type RootStackParamList = {
 export type OnboardingScreenProps = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 export type HomeScreenProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
 export type EntryRitualScreenProps = NativeStackScreenProps<RootStackParamList, 'EntryRitual'>;
+export type EntryRitualPreviewScreenProps = NativeStackScreenProps<RootStackParamList, 'EntryRitualPreview'>;
 export type ImproveCarouselPreviewScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'ImproveCarouselPreview'

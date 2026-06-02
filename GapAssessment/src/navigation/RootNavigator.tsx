@@ -27,6 +27,7 @@ type RootNavigatorProps = {
   allowImproveCarouselPreview?: boolean;
   allowReviewLayoutPreview?: boolean;
   allowReviewExpandMotionPreview?: boolean;
+  allowEntryRitualPreview?: boolean;
 };
 
 export function RootNavigator({
@@ -34,6 +35,7 @@ export function RootNavigator({
   allowImproveCarouselPreview = false,
   allowReviewLayoutPreview = false,
   allowReviewExpandMotionPreview = false,
+  allowEntryRitualPreview = false,
 }: RootNavigatorProps) {
   return (
     <Stack.Navigator
@@ -62,6 +64,15 @@ export function RootNavigator({
           animation: 'fade',
         }}
       />
+      {allowEntryRitualPreview ? (
+        <Stack.Screen
+          name="EntryRitualPreview"
+          component={ImprovementCollectionScreen}
+          options={{
+            animation: 'fade',
+          }}
+        />
+      ) : null}
       {allowImproveCarouselPreview ? (
         <Stack.Screen
           name="ImproveCarouselPreview"

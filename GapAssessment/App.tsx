@@ -17,6 +17,10 @@ import {
   isReviewLayoutPreviewAvailable,
   resolveReviewLayoutPreviewInitialRoute,
 } from './src/navigation/reviewLayoutPreviewRoute';
+import {
+  isEntryRitualPreviewAvailable,
+  resolveEntryRitualPreviewInitialRoute,
+} from './src/navigation/entryRitualPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
 import { AppSessionProvider } from './src/appSession/AppSessionContext';
@@ -83,12 +87,14 @@ export default function App() {
     | 'ImproveCarouselPreview'
     | 'ReviewLayoutPreview'
     | 'ReviewExpandMotionPreview'
+    | 'EntryRitualPreview'
     | null
   >(null);
   const [splashDone, setSplashDone] = useState(false);
   const allowImproveCarouselPreview = useMemo(() => isImproveCarouselPreviewAvailable(), []);
   const allowReviewLayoutPreview = useMemo(() => isReviewLayoutPreviewAvailable(), []);
   const allowReviewExpandMotionPreview = useMemo(() => isReviewExpandMotionPreviewAvailable(), []);
+  const allowEntryRitualPreview = useMemo(() => isEntryRitualPreviewAvailable(), []);
   const appSession = useMemo(
     () => ({
       requestUserDataReset: async () => {
@@ -222,7 +228,8 @@ export default function App() {
           const previewRoute =
             resolveReviewExpandMotionPreviewInitialRoute() ??
             resolveReviewLayoutPreviewInitialRoute() ??
-            resolveImproveCarouselPreviewInitialRoute();
+            resolveImproveCarouselPreviewInitialRoute() ??
+            resolveEntryRitualPreviewInitialRoute();
           setInitialRouteName(previewRoute ?? (seen ? 'Home' : 'Onboarding'));
         }
       })
@@ -232,6 +239,7 @@ export default function App() {
             resolveReviewExpandMotionPreviewInitialRoute() ??
             resolveReviewLayoutPreviewInitialRoute() ??
             resolveImproveCarouselPreviewInitialRoute() ??
+            resolveEntryRitualPreviewInitialRoute() ??
             'Onboarding'
           );
         }
@@ -278,6 +286,7 @@ export default function App() {
                         allowImproveCarouselPreview={allowImproveCarouselPreview}
                         allowReviewLayoutPreview={allowReviewLayoutPreview}
                         allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
+                        allowEntryRitualPreview={allowEntryRitualPreview}
                       />
                     </NavigationContainer>
                   </View>

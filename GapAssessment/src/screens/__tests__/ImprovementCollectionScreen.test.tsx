@@ -61,7 +61,7 @@ describe('ImprovementCollectionScreen', () => {
   });
 
   it('renders the locked ritual state before the first unlock threshold is met', async () => {
-    const { getByTestId, getByText } = render(
+    const { getByTestId, queryByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
@@ -69,11 +69,11 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
-    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
+    expect(queryByTestId('entry-ritual-progress-header')).toBeNull();
     expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
   });
 
-  it('renders the moved progress rail after ritual state content and uses confirmed-card fills', async () => {
+  it('renders the progress rail with correct fills during pre-reveal', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -90,6 +90,7 @@ describe('ImprovementCollectionScreen', () => {
     for (const card of linkedin.cards) {
       await saveResponse('linkedin', card.id, 'ja-fiz');
     }
+    await markDeckCompleted('curriculo');
 
     const { getByTestId } = render(
       <ImprovementCollectionScreen
@@ -98,8 +99,8 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-progress-header')).toBeTruthy());
-    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
 
     const scrollView = getByTestId('entry-ritual-scroll-view');
     const orderedTestIds = scrollView
@@ -108,7 +109,7 @@ describe('ImprovementCollectionScreen', () => {
 
     expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThanOrEqual(0);
     expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThan(
-      orderedTestIds.indexOf('entry-ritual-state-locked')
+      orderedTestIds.indexOf('entry-ritual-pre-reveal')
     );
 
     const curriculoFillStyle = StyleSheet.flatten(

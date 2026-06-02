@@ -17,7 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import type { EntryRitualScreenProps } from '../navigation/types';
+import type { EntryRitualPreviewScreenProps, EntryRitualScreenProps } from '../navigation/types';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
@@ -39,7 +39,10 @@ import {
   revealEntryRitualFocus,
   scheduleEntryRitualReminder,
   type EntryRitualSnapshot,
+  type EntryRitualRenderableStatus,
 } from './entryRitualData';
+import { getEntryRitualPreviewData } from './entryRitualPreview/entryRitualPreviewData';
+import { EntryRitualPreviewShell } from './entryRitualPreview/EntryRitualPreviewShell';
 const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const ARCHIVE_ROW_HEIGHT = 48;
 const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
@@ -102,7 +105,6 @@ const ENTRY_RITUAL_MOTION = {
   reduced: 110,
 } as const;
 
-type EntryRitualRenderableStatus = EntryRitualSnapshot['status'] | 'loading' | 'error';
 type RitualCardStackVariant = 'full' | 'card';
 
 function EmptyStateCard({
@@ -464,8 +466,10 @@ function FacedownRitualCard({
   );
 }
 
-export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenProps) {
+export function ImprovementCollectionScreen({ navigation, route }: EntryRitualScreenProps | EntryRitualPreviewScreenProps) {
   const { t, locale } = useLocale();
+  const isPreview = route.name === 'EntryRitualPreview';
+  const previewState = isPreview && 'state' in route.params ? route.params.state : undefined;
   const decks = useMemo(() => getDecks(locale), [locale]);
   const emptyDeckProgress = useMemo<EntryRitualDeckProgressSummary[]>(
     () =>
@@ -547,6 +551,32 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   useEffect(() => {
     setHeaderDeckProgress(emptyDeckProgress);
   }, [emptyDeckProgress]);
+
+  // Preview mode: inject mock data immediately
+  useEffect(() => {
+    if (!isPreview || !previewState) {
+      return;
+    }
+
+    const mockData = getEntryRitualPreviewData(previewState);
+
+    if (previewState === 'loading') {
+      setIsLoading(true);
+      setHasLoadError(false);
+      setSnapshot(mockData.snapshot);
+      setHeaderDeckProgress(mockData.headerDeckProgress);
+    } else if (previewState === 'error') {
+      setIsLoading(false);
+      setHasLoadError(true);
+      setSnapshot(null);
+      setHeaderDeckProgress(mockData.headerDeckProgress);
+    } else {
+      setIsLoading(false);
+      setHasLoadError(false);
+      setSnapshot(mockData.snapshot);
+      setHeaderDeckProgress(mockData.headerDeckProgress);
+    }
+  }, [isPreview, previewState]);
 
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
@@ -667,13 +697,16 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
         );
       }
 
-      void reloadCollection({ keepPreviousContent: snapshotRef.current != null });
+      if (!isPreview) {
+        void reloadCollection({ keepPreviousContent: snapshotRef.current != null });
+      }
     }, [
       collapseProgress,
       contentEnterProgress,
       focusSettleProgress,
       focusScrollHeight,
       isReducedMotion,
+      isPreview,
       reloadCollection,
       revealFlipProgress,
       screenEnterProgress,
@@ -931,6 +964,9 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const flipStageExitStyle = useAnimatedStyle(() => ({
     opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
   }));
+  const progressExitStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+  }));
   const focusSurfaceStyle = useAnimatedStyle(() => ({
     opacity: focusSettleProgress.value,
     transform: [
@@ -1021,13 +1057,12 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     </View>
   );
 
-  return (
+  const ritualContent = (
     <Animated.View style={[styles.screen, screenEntryStyle]} testID="entry-ritual-screen">
       {isFocusActive ? (
         <Animated.View
           style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
         >
-          {progressHeader}
           {remainingDailyLockMs !== null ? (
             <View style={styles.focusHeader} testID="entry-ritual-daily-lock-countdown">
               <View style={styles.dailyLockCountdownBanner}>
@@ -1215,7 +1250,15 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
             </View>
           ) : null}
 
-          {progressHeader}
+          {!isLoading && !hasLoadError && snapshot?.status !== 'locked' ? (
+            isCinematicRevealActive ? (
+              <Animated.View style={progressExitStyle}>
+                {progressHeader}
+              </Animated.View>
+            ) : (
+              progressHeader
+            )
+          ) : null}
 
         </Animated.View>
         </ScrollView>
@@ -1237,6 +1280,21 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
       />
     </Animated.View>
   );
+
+  if (isPreview && previewState) {
+    return (
+      <EntryRitualPreviewShell
+        activeState={previewState}
+        onSelectState={(nextState) =>
+          navigation.replace('EntryRitualPreview', { state: nextState })
+        }
+      >
+        {ritualContent}
+      </EntryRitualPreviewShell>
+    );
+  }
+
+  return ritualContent;
 }
 
 const styles = StyleSheet.create({
