@@ -427,7 +427,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     let completedCount = 0;
 
     const deckSummaries = decks.map((deck) => {
-      const answered = Object.keys(deckStates[deck.id]?.answers ?? {}).length;
+      const answers = Object.values(deckStates[deck.id]?.answers ?? {});
+      const answered = answers.length;
       const total = deck.cards.length;
       const completed = answered >= total;
 
@@ -444,16 +445,11 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       };
     });
 
-    const inProgressIndex = deckSummaries.findIndex(
-      (summary) => summary.answered > 0 && !summary.completed
-    );
-
     return {
       answeredTotal,
       completedCount,
       totalDecks: decks.length,
       deckSummaries,
-      inProgressIndex,
     };
   }, [deckStates, decks]);
   const deckSummaryById = useMemo(
@@ -1764,42 +1760,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     </>
   );
 
-  const homeListFooter = useMemo(() => {
-    if (showCardAnimationDebug) {
-      return null;
-    }
-
-    return (
-      <View style={[styles.homeProgressRailFooter, WEB_APP_FOREGROUND_FRAME]} testID="home-progress-rail-footer">
-        <View style={styles.headerProgressRail} accessible={false}>
-          {deckProgress.deckSummaries.map((item, index) => {
-            const deckTheme =
-              HOME_CARD_THEMES[item.deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-            const isCompleted = item.completed;
-            const isInProgress = index === deckProgress.inProgressIndex;
-            const segmentToneStyle = isCompleted
-              ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-              : isInProgress
-                ? { backgroundColor: withAlpha(deckTheme.accent, 0.44) }
-                : styles.headerProgressSegmentIdle;
-
-            return (
-              <View
-                key={item.deck.id}
-                style={[
-                  styles.headerProgressSegment,
-                  segmentToneStyle,
-                  index === 0 && styles.headerProgressSegmentFirst,
-                  index === deckProgress.deckSummaries.length - 1 && styles.headerProgressSegmentLast,
-                ]}
-              />
-            );
-          })}
-        </View>
-      </View>
-    );
-  }, [deckProgress.deckSummaries, deckProgress.inProgressIndex, showCardAnimationDebug]);
-
   if (isLoading) {
     return <View style={styles.screen} />;
   }
@@ -2018,7 +1978,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         renderItem={renderOverflowDeckItem}
         keyExtractor={(item) => item.summary.deck.id}
         ListHeaderComponent={homeListHeader}
-        ListFooterComponent={homeListFooter}
         ItemSeparatorComponent={overflowDeckSummaries.length > 1 ? HomeOverflowDeckSeparator : undefined}
         style={styles.container}
         contentContainerStyle={[styles.content, scrollContentStyle]}
@@ -2139,30 +2098,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 0,
-  },
-  homeProgressRailFooter: {
-    marginTop: SPACING.lg,
-    paddingTop: SPACING.lg,
-  },
-  headerProgressRail: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-  },
-  headerProgressSegment: {
-    flex: 1,
-    height: 6,
-    borderRadius: RADII.pill,
-  },
-  headerProgressSegmentFirst: {},
-  headerProgressSegmentLast: {},
-  headerProgressSegmentComplete: {
-    backgroundColor: COLORS.ember,
-  },
-  headerProgressSegmentActive: {
-    backgroundColor: withAlpha(COLORS.ember, 0.72),
-  },
-  headerProgressSegmentIdle: {
-    backgroundColor: COLORS.paperSinged,
   },
   menuWrap: {
     position: 'relative',

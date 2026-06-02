@@ -142,6 +142,23 @@ async function completeDeck(deckId: string, response: 'ja-fiz' | 'preciso-melhor
   }
 }
 
+async function answerDeckCards(
+  deckId: string,
+  count: number,
+  response: 'ja-fiz' | 'preciso-melhorar' = 'ja-fiz'
+) {
+  const deck = getDeckById(deckId);
+
+  if (!deck) {
+    throw new Error(`Expected deck "${deckId}" to exist for test setup.`);
+  }
+
+  await initDeckState(deckId);
+  for (const card of deck.cards.slice(0, count)) {
+    await saveResponse(deckId, card.id, response);
+  }
+}
+
 let requestUserDataResetMock: jest.Mock;
 
 describe('HomeScreen', () => {
@@ -399,6 +416,17 @@ describe('HomeScreen', () => {
 
     await waitFor(() => expect(getByTestId('home-card-overflow-demo')).toBeTruthy());
     expect(getByTestId('home-counter-sparkle-overflow-overflow-demo')).toBeTruthy();
+  });
+
+  it('does not render the old footer rail on Home', async () => {
+    await answerDeckCards('curriculo', 1, 'preciso-melhorar');
+    await answerDeckCards('portfolio', 1, 'ja-fiz');
+    await completeDeck('linkedin');
+
+    const { getByTestId, queryByTestId } = renderHomeScreen();
+
+    await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+    expect(queryByTestId('home-progress-rail-footer')).toBeNull();
   });
 
   it('renders completed sparkle in reduced motion without relying on animation loop timing', async () => {

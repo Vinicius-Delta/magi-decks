@@ -1,5 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { ImprovementCollectionScreen } from '../ImprovementCollectionScreen';
@@ -68,7 +69,63 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
     expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
+  });
+
+  it('renders the moved progress rail before ritual state content and uses confirmed-card fills', async () => {
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for Entry Ritual progress test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('portfolio', portfolio.cards[0].id, 'ja-fiz');
+    for (const card of linkedin.cards) {
+      await saveResponse('linkedin', card.id, 'ja-fiz');
+    }
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('entry-ritual-progress-header')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+
+    const scrollView = getByTestId('entry-ritual-scroll-view');
+    const orderedTestIds = scrollView
+      .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
+      .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
+
+    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThanOrEqual(0);
+    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeLessThan(
+      orderedTestIds.indexOf('entry-ritual-state-locked')
+    );
+
+    const curriculoFillStyle = StyleSheet.flatten(
+      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+    );
+    const portfolioFillStyle = StyleSheet.flatten(
+      getByTestId('entry-ritual-progress-segment-fill-portfolio').props.style
+    );
+    const linkedinFillStyle = StyleSheet.flatten(
+      getByTestId('entry-ritual-progress-segment-fill-linkedin').props.style
+    );
+
+    expect(curriculoFillStyle.width).toBe('0%');
+    expect(Number.parseFloat(portfolioFillStyle.width)).toBeCloseTo((1 / portfolio.cards.length) * 100, 4);
+    expect(Number.parseFloat(portfolioFillStyle.width)).toBeGreaterThan(0);
+    expect(Number.parseFloat(portfolioFillStyle.width)).toBeLessThan(100);
+    expect(linkedinFillStyle.width).toBe('100%');
   });
 
   it('shows a facedown ritual card after unlock and reveals one next focus on tap', async () => {

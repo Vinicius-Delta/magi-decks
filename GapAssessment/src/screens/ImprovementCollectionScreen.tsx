@@ -26,10 +26,13 @@ import {
 } from '../components/GlobalNavigation';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
+import { getDecks } from '../data/decks';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
+import { loadDeckStates } from '../storage/deckStorage';
+import type { DeckState } from '../types';
 import {
   completeEntryRitualFocus,
   loadEntryRitualSnapshot,
@@ -43,6 +46,19 @@ const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
+const ENTRY_RITUAL_PROGRESS_THEMES = {
+  curriculo: { accent: COLORS.curriculoAccent },
+  portfolio: { accent: COLORS.portfolioAccent },
+  linkedin: { accent: COLORS.linkedinAccent },
+} as const;
+
+type EntryRitualDeckProgressSummary = {
+  deckId: string;
+  confirmed: number;
+  total: number;
+  progressRatio: number;
+  isFullyConfirmed: boolean;
+};
 
 function getRemainingDailyLockMs(nowMs: number): number {
   const nextDayBoundary = new Date(nowMs);
@@ -449,6 +465,18 @@ function FacedownRitualCard({
 
 export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenProps) {
   const { t, locale } = useLocale();
+  const decks = useMemo(() => getDecks(locale), [locale]);
+  const emptyDeckProgress = useMemo<EntryRitualDeckProgressSummary[]>(
+    () =>
+      decks.map((deck) => ({
+        deckId: deck.id,
+        confirmed: 0,
+        total: deck.cards.length,
+        progressRatio: 0,
+        isFullyConfirmed: false,
+      })),
+    [decks]
+  );
   const isReducedMotion = useReducedMotionPreference() === true;
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const screenFrameStyle = useMemo(
@@ -465,6 +493,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     handleScroll: handleGlobalNavigationScroll,
   } = useGlobalNavigationVisibility();
   const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
+  const [headerDeckProgress, setHeaderDeckProgress] = useState<EntryRitualDeckProgressSummary[]>(emptyDeckProgress);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [remainingDailyLockMs, setRemainingDailyLockMs] = useState<number | null>(null);
@@ -495,6 +524,29 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   const focusScrollHeight = useSharedValue(0);
   const completionWasCollapsedRef = useRef(false);
 
+  const buildHeaderDeckProgress = useCallback(
+    (deckStates: Record<string, DeckState>) =>
+      decks.map((deck) => {
+        const answers = Object.values(deckStates[deck.id]?.answers ?? {});
+        const confirmed = answers.filter((answer) => answer.response === 'ja-fiz').length;
+        const total = deck.cards.length;
+        const progressRatio = total > 0 ? Math.max(0, Math.min(1, confirmed / total)) : 0;
+
+        return {
+          deckId: deck.id,
+          confirmed,
+          total,
+          progressRatio,
+          isFullyConfirmed: total > 0 && confirmed >= total,
+        };
+      }),
+    [decks]
+  );
+
+  useEffect(() => {
+    setHeaderDeckProgress(emptyDeckProgress);
+  }, [emptyDeckProgress]);
+
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
@@ -506,15 +558,21 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     }
 
     try {
-      setSnapshot(await loadEntryRitualSnapshot(locale));
+      const [nextSnapshot, deckStates] = await Promise.all([
+        loadEntryRitualSnapshot(locale),
+        loadDeckStates(decks.map((deck) => deck.id)),
+      ]);
+      setSnapshot(nextSnapshot);
+      setHeaderDeckProgress(buildHeaderDeckProgress(deckStates));
       setHasLoadError(false);
     } catch {
       setSnapshot(null);
+      setHeaderDeckProgress(emptyDeckProgress);
       setHasLoadError(true);
     } finally {
       setIsLoading(false);
     }
-  }, [locale]);
+  }, [buildHeaderDeckProgress, decks, emptyDeckProgress, locale]);
 
   useEffect(() => {
     return () => {
@@ -622,6 +680,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
   );
 
   const selectedItem = snapshot?.selectedItem ?? null;
+  const renderedDeckProgress = headerDeckProgress.length > 0 ? headerDeckProgress : emptyDeckProgress;
   const renderableStatus: EntryRitualRenderableStatus = isLoading
     ? 'loading'
     : hasLoadError
@@ -766,15 +825,19 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     setIsLoading(true);
 
     try {
-      setSnapshot(await completeEntryRitualFocus(selectedItem, locale));
+      const nextSnapshot = await completeEntryRitualFocus(selectedItem, locale);
+      const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
+      setSnapshot(nextSnapshot);
+      setHeaderDeckProgress(buildHeaderDeckProgress(deckStates));
       setHasLoadError(false);
     } catch {
       setSnapshot(null);
+      setHeaderDeckProgress(emptyDeckProgress);
       setHasLoadError(true);
     } finally {
       setIsLoading(false);
     }
-  }, [collapseProgress, locale, selectedItem]);
+  }, [buildHeaderDeckProgress, collapseProgress, decks, emptyDeckProgress, locale, selectedItem]);
 
   const fireCompleteAfterCollapse = useCallback(() => {
     completionWasCollapsedRef.current = true;
@@ -925,12 +988,45 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
     </View>
   ) : null;
 
+  const progressHeader = (
+    <View style={styles.progressHeader} testID="entry-ritual-progress-header">
+      <View style={styles.progressHeaderTopRow}>
+        <View style={styles.progressHeaderRailCenter} pointerEvents="none">
+          <View style={styles.progressHeaderRail} accessible={false}>
+            {renderedDeckProgress.map((item) => {
+              const deckTheme =
+                ENTRY_RITUAL_PROGRESS_THEMES[item.deckId as keyof typeof ENTRY_RITUAL_PROGRESS_THEMES] ??
+                ENTRY_RITUAL_PROGRESS_THEMES.curriculo;
+              const segmentFillStyle = item.isFullyConfirmed
+                ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
+                : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
+
+              return (
+                <View key={item.deckId} style={styles.progressHeaderSegment}>
+                  <View
+                    testID={`entry-ritual-progress-segment-fill-${item.deckId}`}
+                    style={[
+                      styles.progressHeaderSegmentFill,
+                      segmentFillStyle,
+                      { width: `${item.progressRatio * 100}%` },
+                    ]}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+
   return (
     <Animated.View style={[styles.screen, screenEntryStyle]} testID="entry-ritual-screen">
       {isFocusActive ? (
         <Animated.View
           style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
         >
+          {progressHeader}
           {remainingDailyLockMs !== null ? (
             <View style={styles.focusHeader} testID="entry-ritual-daily-lock-countdown">
               <View style={styles.dailyLockCountdownBanner}>
@@ -1020,6 +1116,7 @@ export function ImprovementCollectionScreen({ navigation }: EntryRitualScreenPro
           scrollEventThrottle={16}
           testID="entry-ritual-scroll-view"
         >
+          {progressHeader}
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {shouldShowLoadingCard ? <View style={styles.loadingCard} testID="entry-ritual-loading" /> : null}
 
@@ -1155,6 +1252,46 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.xl,
     gap: SPACING.block,
+  },
+  progressHeader: {
+    position: 'relative',
+    zIndex: 30,
+    overflow: 'visible',
+    marginBottom: SPACING.block,
+    gap: SPACING.xs,
+  },
+  progressHeaderTopRow: {
+    position: 'relative',
+    zIndex: 20,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  progressHeaderRailCenter: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 0,
+  },
+  progressHeaderRail: {
+    flexDirection: 'row',
+    gap: SPACING.xs,
+    width: '100%',
+  },
+  progressHeaderSegment: {
+    flex: 1,
+    height: 6,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.paperSinged,
+    overflow: 'hidden',
+  },
+  progressHeaderSegmentFill: {
+    height: '100%',
+    borderRadius: RADII.pill,
   },
   stateMotionSurface: {
     flex: 1,
