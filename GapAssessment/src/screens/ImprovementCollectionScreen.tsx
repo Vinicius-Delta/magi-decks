@@ -1214,7 +1214,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
                 <AppButton
                   onPress={handleOpenDeckCatalog}
                   accessibilityLabel={t('common.back')}
-                  label={t('entryRitual.continue')}
+                  label={t('common.back')}
                   variant="secondary"
                 />
               </View>
@@ -1226,7 +1226,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               title={t('entryRitual.completion.title')}
               body={t('entryRitual.completion.body')}
               archivedItemLabel={selectedItem.tituloAcao}
-              ctaLabel={t('entryRitual.continue')}
+              ctaLabel={t('common.back')}
               onContinue={handleOpenDeckCatalog}
               isReducedMotion={isReducedMotion}
               skipArchiveEntrance={completionWasCollapsedRef.current}

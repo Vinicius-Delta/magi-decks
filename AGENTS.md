@@ -1,5 +1,16 @@
 Always speak in English or Brazilian Portuguese, never in other languages. Follow the user's language. If the language is unclear, ask for clarification.
 
+## Caveman Lite Default
+
+For this repository, default to Caveman **lite** style in Codex/Cursor unless the user asks otherwise.
+
+- Remove filler, pleasantries, and hedging.
+- Keep full sentences and professional clarity.
+- Preserve exact technical substance and exact code/error text.
+- Keep code, commits, PR text, and safety-critical warnings normal.
+- Drop Caveman style temporarily for destructive confirmations, security warnings, or when the user seems confused.
+- Switch only if the user explicitly asks for `full`, `ultra`, `wenyan-lite`, `wenyan-full`, `wenyan-ultra`, `stop caveman`, or `normal mode`.
+
 ## 1. Think Before Coding
 
 Don't assume. Don't hide confusion. Surface tradeoffs.
