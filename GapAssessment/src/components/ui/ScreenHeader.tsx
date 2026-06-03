@@ -9,6 +9,7 @@ type ScreenHeaderProps = {
   mainTitle?: string;
   mainTitleStyle?: StyleProp<TextStyle>;
   mainTitleTestID?: string;
+  reserveMainTitleSpace?: boolean;
   subtitle?: string;
   subtitleStyle?: StyleProp<TextStyle>;
   topTitle: string;
@@ -22,6 +23,7 @@ export function ScreenHeader({
   mainTitle,
   mainTitleStyle,
   mainTitleTestID,
+  reserveMainTitleSpace = false,
   subtitle,
   subtitleStyle,
   topTitle,
@@ -36,11 +38,15 @@ export function ScreenHeader({
         </View>
       </View>
 
-      {mainTitle ? (
+      {mainTitle || reserveMainTitleSpace ? (
         <View style={styles.body}>
-          <Text style={[styles.mainTitle, mainTitleStyle]} testID={mainTitleTestID}>
-            {mainTitle}
-          </Text>
+          {mainTitle ? (
+            <Text style={[styles.mainTitle, mainTitleStyle]} testID={mainTitleTestID}>
+              {mainTitle}
+            </Text>
+          ) : (
+            <View style={styles.mainTitleSpacer} testID={mainTitleTestID} />
+          )}
           {subtitle ? <Text style={[styles.subtitle, subtitleStyle]}>{subtitle}</Text> : null}
         </View>
       ) : null}
@@ -86,6 +92,10 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     letterSpacing: -0.1,
     textAlign: 'center',
+  },
+  mainTitleSpacer: {
+    minHeight: 30,
+    width: '100%',
   },
   subtitle: {
     fontSize: TYPE_SCALE.body,

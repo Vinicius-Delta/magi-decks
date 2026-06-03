@@ -209,9 +209,10 @@ describe('ReviewScreen', () => {
     const { getByTestId, getByText, queryByTestId } = await renderReviewScreen('portfolio');
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
-    expect(getByTestId('review-completed-panel')).toBeTruthy();
-    expect(getByTestId('review-completed-visual')).toBeTruthy();
-    expect(getByText('10 itens verificados sem pontos críticos.')).toBeTruthy();
+    expect(getByTestId('review-clear-state')).toBeTruthy();
+    expect(getByTestId('review-clear-state-seal')).toBeTruthy();
+    expect(getByTestId('review-clear-state-readout')).toBeTruthy();
+    expect(getByText('Nenhum ponto sinalizado no seu Portfólio.')).toBeTruthy();
     expect(queryByTestId('review-item-portfolio-1')).toBeNull();
     expect(getByTestId('review-retake-action')).toBeTruthy();
   });
@@ -222,12 +223,12 @@ describe('ReviewScreen', () => {
 
     mockLocale('pt-BR');
     const pt = await renderReviewScreen('portfolio');
-    await waitFor(() => expect(pt.getByText('10 itens verificados sem pontos críticos.')).toBeTruthy());
+    await waitFor(() => expect(pt.getByText('Nenhum ponto sinalizado no seu Portfólio.')).toBeTruthy());
     pt.unmount();
 
     mockLocale('en');
     const en = await renderReviewScreen('portfolio');
-    await waitFor(() => expect(en.getByText('10 items checked with no critical points.')).toBeTruthy());
+    await waitFor(() => expect(en.getByText('No flagged points in your portfolio.')).toBeTruthy());
   });
 
   it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {

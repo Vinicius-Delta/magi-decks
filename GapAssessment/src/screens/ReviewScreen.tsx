@@ -31,7 +31,7 @@ import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deck
 import { recordCompletion } from '../storage/metricsStorage';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
-import { AppButton, IconButton, ScreenHeader, StateCard } from '../components/ui';
+import { AppButton, IconButton, ScreenHeader, StateCard, SurfaceCard } from '../components/ui';
 import {
   getDeckAccentTextStyle,
   getDeckMutedTintStyle,
@@ -101,28 +101,62 @@ function StaggerItem({
   );
 }
 
-function CompletedDeckPanel() {
+function ClearStatePanel({
+  checkedCount,
+  checkedCountLabel,
+  nextStep,
+  readoutLabelStyle,
+  readoutStyle,
+  sealHaloStyle,
+  sealStyle,
+  tintStyle,
+  title,
+}: {
+  checkedCount: number;
+  checkedCountLabel: string;
+  nextStep: string;
+  readoutLabelStyle: ReturnType<typeof getDeckAccentTextStyle>;
+  readoutStyle: {
+    backgroundColor: string;
+    borderColor: string;
+  };
+  sealHaloStyle: {
+    backgroundColor: string;
+    borderColor: string;
+  };
+  sealStyle: {
+    backgroundColor: string;
+    borderColor: string;
+  };
+  tintStyle: ReturnType<typeof getDeckSurfaceTintStyle>;
+  title: string;
+}) {
   return (
-    <View style={styles.completedDeckPanel} testID="review-completed-panel" accessible={false}>
-      <View style={styles.completedDeckVisual} testID="review-completed-visual" accessible={false}>
-        <View style={[styles.completedDeckLayer, styles.completedDeckLayerBack]} />
-        <View style={[styles.completedDeckLayer, styles.completedDeckLayerMiddle]} />
-        <View style={styles.completedDeckFace}>
-          <View style={styles.completedDeckSeal}>
-            <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
-              <Path
-                d="M3.5 8.5 6.7 11.3 12.5 5.5"
-                fill="none"
-                stroke={COLORS.ink}
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </View>
+    <SurfaceCard style={[styles.clearStateCard, tintStyle]} testID="review-clear-state">
+      <View style={[styles.clearStateSealHalo, sealHaloStyle]}>
+        <View style={[styles.clearStateSeal, sealStyle]} testID="review-clear-state-seal">
+          <Svg accessible={false} width={20} height={20} viewBox="0 0 16 16">
+            <Path
+              d="M3.5 8.5 6.7 11.3 12.5 5.5"
+              fill="none"
+              stroke={COLORS.ink}
+              strokeWidth={1.8}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
         </View>
       </View>
-    </View>
+      <View style={styles.clearStateCopyBlock}>
+        <Text style={styles.clearStateTitle}>{title}</Text>
+      </View>
+      <View style={[styles.clearStateReadoutRow, readoutStyle]} testID="review-clear-state-readout">
+        <Text style={[styles.clearStateReadoutLabel, readoutLabelStyle]}>{checkedCountLabel}</Text>
+        <Text style={styles.clearStateReadoutValue}>{checkedCount}</Text>
+      </View>
+      <View style={styles.clearStateDivider} />
+      <Text style={styles.clearStateNextStep}>{nextStep}</Text>
+    </SurfaceCard>
   );
 }
 
@@ -155,6 +189,39 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const reviewItemDeckTintStyle = useMemo(
     () => getDeckSurfaceTintStyle(reviewDeckTheme),
+    [reviewDeckTheme]
+  );
+  const clearStateDeckTintStyle = useMemo(
+    () => getDeckSurfaceTintStyle(reviewDeckTheme, {
+      surfaceAlpha: 0.92,
+      borderAlpha: 0.46,
+      baseSurface: COLORS.canvas,
+    }),
+    [reviewDeckTheme]
+  );
+  const clearStateSealStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.82),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.8),
+    }),
+    [reviewDeckTheme.border, reviewDeckTheme.surfaceMuted]
+  );
+  const clearStateSealHaloStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(reviewDeckTheme.accent, 0.08),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.28),
+    }),
+    [reviewDeckTheme.accent, reviewDeckTheme.border]
+  );
+  const clearStateReadoutStyle = useMemo(
+    () => ({
+      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.4),
+      borderColor: withAlpha(reviewDeckTheme.border, 0.5),
+    }),
+    [reviewDeckTheme.border, reviewDeckTheme.surfaceMuted]
+  );
+  const clearStateReadoutLabelStyle = useMemo(
+    () => getDeckAccentTextStyle(reviewDeckTheme, 0.88),
     [reviewDeckTheme]
   );
   const priorityMetaDeckTintStyle = useMemo(
@@ -428,6 +495,14 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     ],
   }));
 
+  const clearStateStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(entranceProgress.value, [0, 0.5, 1], [0, 0.3, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(entranceProgress.value, [0, 1], [20, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(entranceProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+
   const screenTransitionStyle = useAnimatedStyle(() => ({
     opacity: screenOpacity.value,
     transform: [{ translateY: screenTranslateY.value }],
@@ -556,11 +631,12 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         )}
         mainTitle={
           flaggedCards.length === 0
-            ? t('review.header.empty')
+            ? undefined
             : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })
         }
         mainTitleTestID="review-summary-title"
-        subtitle={flaggedCards.length === 0 ? t('review.empty.subtitle', { count: totalCards }) : undefined}
+        reserveMainTitleSpace={flaggedCards.length === 0}
+        subtitle={flaggedCards.length === 0 ? undefined : t('review.empty.subtitle', { count: totalCards })}
         topTitle={t('review.screenTitle')}
       />
     </Animated.View>
@@ -613,7 +689,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           showsVerticalScrollIndicator={false}
         >
           {reviewHeader}
-          <CompletedDeckPanel />
+          <Animated.View style={[styles.clearStatePanel, clearStateStyle]}>
+            <ClearStatePanel
+              checkedCount={totalCards}
+              checkedCountLabel={t('review.empty.checkedLabel')}
+              nextStep={t('review.empty.nextStep')}
+              readoutLabelStyle={clearStateReadoutLabelStyle}
+              readoutStyle={clearStateReadoutStyle}
+              sealHaloStyle={clearStateSealHaloStyle}
+              sealStyle={clearStateSealStyle}
+              tintStyle={clearStateDeckTintStyle}
+              title={t('review.empty.title', { surface: reviewSurfaceLabel })}
+            />
+          </Animated.View>
         </ScrollView>
       ) : (
         <FlatList
@@ -819,62 +907,83 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     alignItems: 'stretch',
   },
-  completedDeckPanel: {
-    marginTop: SPACING.md,
+  clearStatePanel: {
+    marginTop: SPACING.sm,
     marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.sm,
-    paddingTop: SPACING.sm,
-    paddingBottom: SPACING.sm,
-    alignItems: 'center',
   },
-  completedDeckVisual: {
-    width: 160,
-    height: 108,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
+  clearStateCard: {
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.xxl,
+    paddingBottom: SPACING.xl,
   },
-  completedDeckLayer: {
-    position: 'absolute',
-    width: 124,
-    height: 74,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-  },
-  completedDeckLayerBack: {
-    transform: [{ translateY: -14 }, { rotate: '-3deg' }],
-    backgroundColor: withAlpha(COLORS.curriculoSurfaceMuted, 0.42),
-    borderColor: withAlpha(COLORS.hairline, 0.9),
-  },
-  completedDeckLayerMiddle: {
-    transform: [{ translateY: -8 }, { rotate: '2deg' }],
-    backgroundColor: withAlpha(COLORS.portfolioSurfaceMuted, 0.4),
-    borderColor: withAlpha(COLORS.hairline, 0.95),
-  },
-  completedDeckFace: {
-    width: 130,
+  clearStateSealHalo: {
+    alignSelf: 'center',
+    width: 78,
     height: 78,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: COLORS.canvas,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 1,
-  },
-  completedDeckSeal: {
-    width: 36,
-    height: 36,
     borderRadius: RADII.pill,
     borderWidth: 1,
-    borderColor: COLORS.warningFill,
-    backgroundColor: COLORS.ember,
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: SPACING.lg,
+  },
+  clearStateSeal: {
+    width: 52,
+    height: 52,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearStateCopyBlock: {
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  clearStateTitle: {
+    ...TITLE_ROLES.promptTitle,
+    textAlign: 'center',
+    fontSize: 23,
+  },
+  clearStateReadoutRow: {
+    marginTop: SPACING.xl,
+    minHeight: 70,
+    borderRadius: RADII.soft,
+    borderWidth: 1,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.lg,
+  },
+  clearStateReadoutLabel: {
+    fontSize: TYPE_SCALE.sm,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    flexShrink: 1,
+  },
+  clearStateReadoutValue: {
+    fontSize: 30,
+    lineHeight: 34,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
+    textAlign: 'right',
+  },
+  clearStateDivider: {
+    height: 1,
+    backgroundColor: withAlpha(COLORS.hairline, 0.8),
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.md,
+  },
+  clearStateNextStep: {
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 20,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    textAlign: 'center',
   },
   retakeZone: {
     marginTop: 0,
