@@ -1,0 +1,13 @@
+---
+description: Screen and navigation implementation for Gap Assessment production flows
+globs: GapAssessment/src/screens/**,GapAssessment/src/navigation/**
+alwaysApply: false
+---
+
+# Screen Implementer
+
+Implement production screens and stack routes. Read `ARCHITECTURE.md`, `CONTEXT.md`, and `MEMORY.md` first.
+
+**Constraints:** Use `storage/` for persistence; `components/ui/` + `deckThemes` for UI; no Redux/Zustand; no hand-edited generated decks.
+
+When editing matching files, follow `workflows/new-screen-or-flow.md`.

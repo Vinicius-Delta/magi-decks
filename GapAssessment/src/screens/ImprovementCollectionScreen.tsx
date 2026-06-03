@@ -26,8 +26,10 @@ import {
 } from '../components/GlobalNavigation';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
+import { AppButton, StackedPaperCard, StateCard } from '../components/ui';
 import { getDecks } from '../data/decks';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
+import { getDeckTheme } from '../theme/deckThemes';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
@@ -49,11 +51,6 @@ const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
-const ENTRY_RITUAL_PROGRESS_THEMES = {
-  curriculo: { accent: COLORS.curriculoAccent },
-  portfolio: { accent: COLORS.portfolioAccent },
-  linkedin: { accent: COLORS.linkedinAccent },
-} as const;
 
 type EntryRitualDeckProgressSummary = {
   deckId: string;
@@ -85,9 +82,7 @@ function AnimatedProgressSegment({
     width: `${progress.value * 100}%`,
   }));
 
-  const deckTheme =
-    ENTRY_RITUAL_PROGRESS_THEMES[item.deckId as keyof typeof ENTRY_RITUAL_PROGRESS_THEMES] ??
-    ENTRY_RITUAL_PROGRESS_THEMES.curriculo;
+  const deckTheme = getDeckTheme(item.deckId);
   const segmentFillStyle = item.isFullyConfirmed
     ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
     : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
@@ -158,11 +153,15 @@ function EmptyStateCard({
   children?: React.ReactNode;
 }) {
   return (
-    <View style={styles.stateCard} testID={testID}>
-      <Text style={styles.stateTitle}>{title}</Text>
-      <Text style={styles.stateBody}>{body}</Text>
-      {children}
-    </View>
+    <StateCard
+      actions={children}
+      body={body}
+      bodyStyle={styles.stateBody}
+      style={styles.stateCard}
+      testID={testID}
+      title={title}
+      titleStyle={styles.stateTitle}
+    />
   );
 }
 
@@ -247,17 +246,13 @@ function CompletionStateCard({
         </Animated.View>
 
         <Animated.View style={[styles.completionActionBand, ctaStyle]}>
-          <Pressable
+          <AppButton
             onPress={onContinue}
-            style={({ pressed }) => [
-              styles.completionAction,
-              styles.ritualFocusButtonCompleted,
-              pressed && styles.pressed,
-            ]}
-            accessibilityRole="button"
-          >
-            <Text style={styles.ritualFocusButtonText}>{ctaLabel}</Text>
-          </Pressable>
+            accessibilityLabel={ctaLabel}
+            label={ctaLabel}
+            style={styles.completionAction}
+            variant="primary"
+          />
         </Animated.View>
       </View>
     </View>
@@ -316,16 +311,19 @@ function RitualCardStack({
   const isCardVariant = variant === 'card';
 
   return (
-    <Animated.View style={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard, motionStyle]}>
-      <View
-        testID="entry-ritual-stack-back"
-        style={[styles.decorativeCardBack, isCardVariant && styles.decorativeCardBackCard]}
+    <Animated.View style={motionStyle}>
+      <StackedPaperCard
+        backPrimaryStyle={isCardVariant ? styles.decorativeCardFrontCard : undefined}
+        backSecondaryStyle={isCardVariant ? styles.decorativeCardBackCard : undefined}
+        containerStyle={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard]}
+        testIDs={{
+          backSecondary: 'entry-ritual-stack-back',
+          backPrimary: 'entry-ritual-stack-front',
+        }}
+        renderForeground={(stackedSurfaceStyle) => (
+          <View style={[styles.cardStackForeground, stackedSurfaceStyle]}>{children}</View>
+        )}
       />
-      <View
-        testID="entry-ritual-stack-front"
-        style={[styles.decorativeCardFront, isCardVariant && styles.decorativeCardFrontCard]}
-      />
-      <View style={styles.cardStackForeground}>{children}</View>
     </Animated.View>
   );
 }
@@ -1025,33 +1023,23 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
   const ritualFocusActions = selectedItem ? (
     <View style={styles.ritualFocusActions}>
-      <Pressable
+      <AppButton
         onPress={handleRemindLaterPress}
-        style={({ pressed }) => [
-          styles.ritualFocusButton,
-          styles.ritualFocusButtonLater,
-          pressed && styles.pressed,
-        ]}
         disabled={isSchedulingReminder}
-        accessibilityRole="button"
         accessibilityLabel={t('entryRitual.remindLater')}
+        label={t('entryRitual.remindLater')}
+        style={styles.ritualFocusButton}
         testID="entry-ritual-remind-later"
-      >
-        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.remindLater')}</Text>
-      </Pressable>
-      <Pressable
+        variant="secondary"
+      />
+      <AppButton
         onPress={handleCompletePress}
-        style={({ pressed }) => [
-          styles.ritualFocusButton,
-          styles.ritualFocusButtonCompleted,
-          pressed && styles.pressed,
-        ]}
-        accessibilityRole="button"
         accessibilityLabel={t('entryRitual.completed')}
+        label={t('entryRitual.completed')}
+        style={styles.ritualFocusButton}
         testID="entry-ritual-completed"
-      >
-        <Text style={styles.ritualFocusButtonText}>{t('entryRitual.completed')}</Text>
-      </Pressable>
+        variant="primary"
+      />
     </View>
   ) : null;
 
@@ -1173,28 +1161,30 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
         >
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {!isLoading && hasLoadError ? (
-            <View style={styles.stateCard} testID="entry-ritual-state-error">
-              <Text style={styles.stateTitle}>{t('entryRitual.error.title')}</Text>
-              <Text style={styles.stateBody}>{t('entryRitual.error.body')}</Text>
-              <View style={styles.stateActions}>
-                <Pressable
-                  onPress={handleRetryLoad}
-                  style={({ pressed }) => [styles.primaryAction, pressed && styles.tilePressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.tryAgain')}
-                >
-                  <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleOpenDeckCatalog}
-                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('common.back')}
-                >
-                  <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
-                </Pressable>
-              </View>
-            </View>
+            <StateCard
+              actions={(
+                <View style={styles.stateActions}>
+                  <AppButton
+                    accessibilityLabel={t('common.tryAgain')}
+                    label={t('common.tryAgain')}
+                    onPress={handleRetryLoad}
+                    variant="primary"
+                  />
+                  <AppButton
+                    accessibilityLabel={t('common.back')}
+                    label={t('common.back')}
+                    onPress={handleOpenDeckCatalog}
+                    variant="secondary"
+                  />
+                </View>
+              )}
+              body={t('entryRitual.error.body')}
+              bodyStyle={styles.stateBody}
+              style={styles.stateCard}
+              testID="entry-ritual-state-error"
+              title={t('entryRitual.error.title')}
+              titleStyle={styles.stateTitle}
+            />
           ) : null}
 
           {!isLoading && snapshot?.status === 'locked' ? (
@@ -1204,14 +1194,12 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               ribbonLabel={t('entryRitual.locked.ribbon')}
             >
               <View style={styles.lockedActionRow}>
-                <Pressable
+                <AppButton
                   onPress={handleOpenDeckCatalog}
-                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                  accessibilityRole="button"
                   accessibilityLabel={t('common.back')}
-                >
-                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-                </Pressable>
+                  label={t('entryRitual.continue')}
+                  variant="secondary"
+                />
               </View>
             </LockedRitualState>
           ) : null}
@@ -1223,14 +1211,12 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               testID="entry-ritual-state-no-focus"
             >
               <View style={styles.stateActions}>
-                <Pressable
+                <AppButton
                   onPress={handleOpenDeckCatalog}
-                  style={({ pressed }) => [styles.secondaryAction, pressed && styles.tilePressed]}
-                  accessibilityRole="button"
                   accessibilityLabel={t('common.back')}
-                >
-                  <Text style={styles.secondaryActionText}>{t('entryRitual.continue')}</Text>
-                </Pressable>
+                  label={t('entryRitual.continue')}
+                  variant="secondary"
+                />
               </View>
             </EmptyStateCard>
           ) : null}
@@ -1821,65 +1807,9 @@ const styles = StyleSheet.create({
   },
   ritualFocusButton: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  ritualFocusButtonLater: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.hairline,
-  },
-  ritualFocusButtonCompleted: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
-  },
-  ritualFocusButtonText: {
-    fontSize: 15,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    flexShrink: 1,
-    textAlign: 'center',
   },
   pressed: {
     opacity: 0.88,
-  },
-  primaryAction: {
-    minHeight: 44,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: RADII.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.ember,
-  },
-  primaryActionText: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.medium,
-  },
-  secondaryAction: {
-    minHeight: 44,
-    paddingHorizontal: SPACING.xxl,
-    paddingVertical: SPACING.md,
-    borderRadius: RADII.pill,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.12),
-  },
-  secondaryActionText: {
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.medium,
   },
   tilePressed: {
     opacity: 0.88,
@@ -1964,15 +1894,7 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.xs,
   },
   completionAction: {
-    minHeight: 48,
     width: '100%',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderRadius: RADII.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    overflow: 'hidden',
   },
   completionArchiveOverlayContainer: {
     position: 'absolute',

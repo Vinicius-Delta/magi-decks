@@ -20,6 +20,7 @@ import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
+import { AppButton, DiagnosticPromptCard, SegmentedProgress, StackedPaperCard } from '../components/ui';
 import {
   COLORS,
   FONT_FAMILIES,
@@ -518,133 +519,118 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
       <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets)]}>
         <Animated.View style={[styles.headerContainer, firstScreenHeaderStyle]}>
           <Text style={styles.kicker}>{t('onboarding.kicker')}</Text>
-          <View style={styles.progressTrackWrap} testID="onboarding-progress-bar">
-            <View style={styles.segmentedProgressContainer}>
-              {Array.from({ length: totalSteps }).map((_, idx) => (
-                <View
-                  key={idx}
-                  testID="onboarding-progress-segment"
-                  style={[
-                    styles.segment,
-                    idx <= stepIndex && styles.segmentActive,
-                  ]}
-                />
-              ))}
-            </View>
+          <View style={styles.progressTrackWrap}>
+            <SegmentedProgress
+              activeCount={stepIndex + 1}
+              count={totalSteps}
+              segmentTestID="onboarding-progress-segment"
+              testID="onboarding-progress-bar"
+            />
           </View>
         </Animated.View>
 
-        <Animated.View style={[styles.cardStackContainer, { height: cardStackHeight }, firstScreenStackStyle]}>
-          <Animated.View style={[styles.decorativeCardBack, firstScreenBackLayerStyle]} />
-          <Animated.View style={[styles.decorativeCardFront, firstScreenFrontLayerStyle]} />
-          <GestureDetector gesture={panGesture}>
-            <Animated.View style={[styles.card, { minHeight: cardStackHeight, maxHeight: cardStackHeight }, cardTransitionStyle]}>
-              <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
-                <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
-              </Animated.View>
-              <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
-                <Text style={styles.swipeLabelText}>
-                  {isReviewMode && isLastStep
-                    ? t('onboarding.swipe.returnToReview')
-                    : isLastStep
-                      ? t('onboarding.swipe.open')
-                      : t('onboarding.swipe.next')}
-                </Text>
-              </Animated.View>
-              <View style={styles.cardBody}>
-                <ScrollView
-                  style={styles.cardContent}
-                  showsVerticalScrollIndicator={false}
-                  nestedScrollEnabled
-                >
-                  <View style={styles.cardIntroBlock}>
-                    <Text
-                      onTextLayout={handleTextLayout}
-                      testID="onboarding-step-title"
-                      style={[styles.title, useCompactTitle && styles.titleCompact]}
-                    >
-                      {step.title}
+        <Animated.View style={firstScreenStackStyle}>
+          <StackedPaperCard
+            backPrimaryStyle={firstScreenFrontLayerStyle}
+            backSecondaryStyle={firstScreenBackLayerStyle}
+            containerStyle={[styles.cardStackContainer, { height: cardStackHeight }]}
+            frontSurfaceStyle={{ minHeight: cardStackHeight, maxHeight: cardStackHeight }}
+            renderForeground={(stackedSurfaceStyle) => (
+              <GestureDetector gesture={panGesture}>
+                <Animated.View style={[stackedSurfaceStyle, cardTransitionStyle]}>
+                  <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
+                    <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
+                  </Animated.View>
+                  <Animated.View style={[styles.swipeLabel, styles.nextLabel, nextLabelStyle]}>
+                    <Text style={styles.swipeLabelText}>
+                      {isReviewMode && isLastStep
+                        ? t('onboarding.swipe.returnToReview')
+                        : isLastStep
+                          ? t('onboarding.swipe.open')
+                          : t('onboarding.swipe.next')}
                     </Text>
-                    <View style={styles.rule} />
-                    {step.body ? <Text style={styles.body}>{step.body}</Text> : null}
-                    {step.points ? (
-                      <View style={styles.points}>
-                        {stepIndex === 1 ? (
-                          <View style={styles.pointPairRow}>
-                            {step.points.slice(0, 2).map((point, index) => (
-                              <View
-                                key={point}
-                                style={[
-                                  styles.pointPairCard,
-                                  index === 0 ? styles.pointPairCardNeedsWork : styles.pointPairCardConfirm,
-                                ]}
-                              >
-                                <Text style={styles.pointText}>
-                                  <Text style={styles.pointTextLabel}>{point.split('\n')[0]}</Text>
-                                  {point.includes('\n') ? (
-                                    <>
-                                      {'\n'}
-                                      {point.split('\n').slice(1).join('\n').trim()}
-                                    </>
-                                  ) : null}
-                                </Text>
+                  </Animated.View>
+                  <View style={styles.cardBody}>
+                    <ScrollView
+                      style={styles.cardContent}
+                      showsVerticalScrollIndicator={false}
+                      nestedScrollEnabled
+                    >
+                      <DiagnosticPromptCard
+                        body={step.body}
+                        bodyStyle={styles.body}
+                        contentStyle={styles.cardIntroBlock}
+                        title={step.title}
+                        titleStyle={[styles.title, useCompactTitle && styles.titleCompact]}
+                        titleTestID="onboarding-step-title"
+                        onTitleTextLayout={handleTextLayout}
+                      >
+                        {step.points ? (
+                          <View style={styles.points}>
+                            {stepIndex === 1 ? (
+                              <View style={styles.pointPairRow}>
+                                {step.points.slice(0, 2).map((point, index) => (
+                                  <View
+                                    key={point}
+                                    style={[
+                                      styles.pointPairCard,
+                                      index === 0 ? styles.pointPairCardNeedsWork : styles.pointPairCardConfirm,
+                                    ]}
+                                  >
+                                    <Text style={styles.pointText}>
+                                      <Text style={styles.pointTextLabel}>{point.split('\n')[0]}</Text>
+                                      {point.includes('\n') ? (
+                                        <>
+                                          {'\n'}
+                                          {point.split('\n').slice(1).join('\n').trim()}
+                                        </>
+                                      ) : null}
+                                    </Text>
+                                  </View>
+                                ))}
                               </View>
-                            ))}
+                            ) : (
+                              step.points.map((point, index) => (
+                                <View key={point} style={styles.pointRow}>
+                                  {index < 2 ? <View style={styles.pointMarker} /> : <View style={styles.pointMarkerSpacer} />}
+                                  <Text style={styles.pointText}>{point}</Text>
+                                </View>
+                              ))
+                            )}
                           </View>
-                        ) : (
-                          step.points.map((point, index) => (
-                            <View key={point} style={styles.pointRow}>
-                              {index < 2 ? <View style={styles.pointMarker} /> : <View style={styles.pointMarkerSpacer} />}
-                              <Text style={styles.pointText}>{point}</Text>
-                            </View>
-                          ))
-                        )}
-                      </View>
-                    ) : null}
+                        ) : null}
+                      </DiagnosticPromptCard>
+                    </ScrollView>
                   </View>
-                </ScrollView>
-              </View>
-            </Animated.View>
-          </GestureDetector>
+                </Animated.View>
+              </GestureDetector>
+            )}
+          />
         </Animated.View>
 
         <Animated.View style={[styles.detachedButtonRow, firstScreenActionsStyle]}>
-          <Pressable
+          <AppButton
             onPress={canGoBack ? () => animateStepChange(Math.max(0, stepIndex - 1)) : handleSkip}
             disabled={isSaving || isAnimatingStep}
-            accessibilityRole="button"
             accessibilityLabel={secondaryButtonLabel}
+            label={secondaryButtonLabel}
             testID="onboarding-secondary-action"
-            style={({ pressed }) => [
-              styles.button,
-              styles.secondaryButton,
-              (isSaving || isAnimatingStep) && styles.buttonDisabled,
-              pressed && !isSaving && !isAnimatingStep && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.secondaryButtonText}>{secondaryButtonLabel}</Text>
-          </Pressable>
-          <Pressable
+            style={styles.button}
+            variant="secondary"
+          />
+          <AppButton
             onPress={handleNext}
             disabled={isSaving || isAnimatingStep}
-            accessibilityRole="button"
             accessibilityLabel={primaryButtonAccessibilityLabel}
+            label={isSaving
+              ? isReviewMode
+                ? t('onboarding.returning')
+                : t('onboarding.opening')
+              : primaryButtonLabel}
             testID="onboarding-primary-action"
-            style={({ pressed }) => [
-              styles.button,
-              styles.primaryButton,
-              isSaving && styles.buttonDisabled,
-              pressed && !isSaving && styles.buttonPressed,
-            ]}
-          >
-            <Text style={styles.primaryButtonText}>
-              {isSaving
-                ? isReviewMode
-                  ? t('onboarding.returning')
-                  : t('onboarding.opening')
-                : primaryButtonLabel}
-            </Text>
-          </Pressable>
+            style={styles.button}
+            variant="primary"
+          />
         </Animated.View>
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
       </View>

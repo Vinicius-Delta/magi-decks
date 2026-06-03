@@ -1,82 +1,70 @@
 ---
 name: Gap Assessment
-description: Warm paper diagnostic interface for curriculum and portfolio reviews
+description: Warm paper diagnostic interface for job-search material reviews
+sourceOfTruth: GapAssessment/src/theme/tokens.ts
 colors:
-  primary: "#2A231E"
-  accent-bar: "#2A231E"
   ink: "#2A231E"
-  ember: "#7FA89B"
-  ember-soft: "#C5DFCB"
-  ember-glow: "#5C7F78"
-  ash: "#8A7E72"
-  ash-cool: "#978B80"
-  singed: "#D8CCBC"
-  paper-burn: "#F4ECE0"
-  paper-singed: "#EEE2D4"
+  ember: "#93AD8F"
+  ember-glow: "rgba(88, 112, 82, 1)"
+  curriculo-surface: "#F8E8DB"
+  curriculo-surface-muted: "#F1D8C2"
+  curriculo-border: "#D8B594"
+  curriculo-accent: "#986245"
+  portfolio-surface: "#E5EBDD"
+  portfolio-surface-muted: "#D7E1CF"
+  portfolio-border: "#B7C2AE"
+  portfolio-accent: "#6E806A"
+  linkedin-surface: "#E2E9F1"
+  linkedin-surface-muted: "#D2DCE7"
+  linkedin-border: "#B0BEC9"
+  linkedin-accent: "#627487"
+  ash: "#9A8D82"
+  ash-cool: "#A99D93"
+  singed: "#DCD1C7"
+  paper-burn: "#F4EEE7"
+  paper-singed: "#EDE5DA"
   ritual-pause: "#FAF4EB"
   inverse-text: "#F7F1E7"
   dark-surface: "#302722"
-  muted-surface: "#F1E6D8"
   heavy-rule: "#332A24"
-  success-surface: "#C5DFCB"
-  success-fill: "#7FA89B"
+  success-surface: "#DDE8D8"
   warning-surface: "#F1E5D6"
   warning-fill: "#B6926E"
-  canvas: "#F7F0E6"
-  surface: "#FFF9F2"
-  text: "#2A231E"
+  canvas: "#FAF3EA"
+  surface: "#FFFDF8"
   text-muted: "#7C6F63"
   text-secondary: "#695D52"
-  text-tertiary: "#695D52"
   body-slate: "#544A42"
-  info-surface: "#F6EEE3"
-  hairline: "#DDD0C0"
-  border-soft: "#DDD0C0"
+  hairline: "#E4DAD0"
 typography:
-  display:
+  screen-header-title:
     fontFamily: "WorkSans_600SemiBold"
-    fontSize: "48px"
-    fontWeight: 600
-    lineHeight: 1.125
-    letterSpacing: "-1.8px"
-  headline:
-    fontFamily: "WorkSans_600SemiBold"
-    fontSize: "30px"
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-1px"
-  title:
-    fontFamily: "WorkSans_600SemiBold"
-    fontSize: "28px"
-    fontWeight: 600
-    lineHeight: 1.214
-    letterSpacing: "-0.8px"
+    fontSize: "32px"
+    lineHeight: "38px"
+    letterSpacing: "-0.6px"
   prompt-title:
     fontFamily: "WorkSans_600SemiBold"
-    fontSize: "28px"
-    fontWeight: 600
-    lineHeight: 1.33
+    fontSize: "24px"
+    lineHeight: "30px"
     letterSpacing: "-0.5px"
-    marginTop: "0px"
-    paddingTop: "4px"
-    paddingBottom: "12px"
+  prompt-title-compact:
+    fontSize: "20px"
+    lineHeight: "26px"
   body:
     fontFamily: "WorkSans_400Regular"
     fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.57
-    letterSpacing: "normal"
+    lineHeight: "22px"
   label:
     fontFamily: "WorkSans_600SemiBold"
     fontSize: "13px"
-    fontWeight: 600
-    lineHeight: 1.385
-    letterSpacing: "0.6px"
+    lineHeight: "18px"
 rounded:
   sm: "4px"
   md: "8px"
   lg: "10px"
   xl: "12px"
+  soft: "18px"
+  soft-card: "24px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -94,212 +82,243 @@ spacing:
   screen: "24px"
   section: "40px"
 components:
-  button-primary:
-    backgroundColor: "{colors.success-fill}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "12px 18px"
-  button-secondary:
-    backgroundColor: "{colors.paper-burn}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
-    padding: "12px 18px"
-  deck-card-lead:
-    backgroundColor: "{colors.dark-surface}"
-    textColor: "{colors.inverse-text}"
-    typography: "{typography.title}"
-    rounded: "{rounded.xl}"
-    padding: "24px"
-  deck-card-muted:
-    backgroundColor: "{colors.muted-surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.title}"
-    rounded: "{rounded.xl}"
-    padding: "24px"
-  deck-card-complete:
+  app-button-primary:
     backgroundColor: "{colors.success-surface}"
+    borderColor: "{colors.ember}"
     textColor: "{colors.ink}"
-    typography: "{typography.title}"
-    rounded: "{rounded.xl}"
-    padding: "24px"
-  review-item:
+    minHeight: "48px"
+  app-button-secondary:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    typography: "{typography.body}"
-    rounded: "{rounded.xl}"
-    padding: "20px"
-  review-priority-pill:
-    backgroundColor: "{colors.info-surface}"
-    textColor: "{colors.text-secondary}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "4px 6px"
-  progress-segment-active:
-    backgroundColor: "{colors.ember}"
+    borderColor: "{colors.hairline}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "6px"
-  progress-segment-idle:
-    backgroundColor: "{colors.paper-singed}"
+    minHeight: "48px"
+  app-button-warning:
+    backgroundColor: "{colors.warning-surface}"
+    borderColor: "{colors.warning-fill}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "6px"
-  result-badge:
-    backgroundColor: "{colors.success-fill}"
-    textColor: "{colors.surface}"
-    typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "3px 8px"
-  loading-card:
+    minHeight: "48px"
+  app-button-decision-yes:
+    backgroundColor: "{colors.success-surface}"
+    borderColor: "{colors.ember}"
+    textColor: "{colors.ink}"
+    minHeight: "64px"
+  app-button-decision-no:
+    backgroundColor: "{colors.warning-surface}"
+    borderColor: "{colors.warning-fill}"
+    textColor: "{colors.ink}"
+    minHeight: "64px"
+  icon-button:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.text-muted}"
-    typography: "{typography.body}"
+    borderColor: "{colors.hairline}"
+    size: "44px"
+  surface-card:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.hairline}"
     rounded: "{rounded.xl}"
-    padding: "24px"
-  prompt-title-block:
-    typography: "{typography.prompt-title}"
-    introGap: "0px"
-    introPaddingTop: "0px"
-    bodyPaddingTop: "12px"
+  stacked-paper-card:
+    backSecondary: "{colors.paper-burn}"
+    backPrimary: "{colors.canvas}"
+    frontSurface: "{colors.surface}"
+  state-card:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.hairline}"
+    rounded: "{rounded.xl}"
+  deck-summary-card:
+    backgroundColor: "deck theme surface"
+    borderColor: "deck theme border"
+    rounded: "{rounded.xl}"
+  review-action-card:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.hairline}"
+    rounded: "{rounded.xl}"
+  segmented-progress:
+    activeFill: "{colors.ember}"
+    idleFill: "{colors.singed}"
+    height: "8px"
+  prompt-intro-block:
+    titleRole: "{typography.prompt-title}"
+    compactTitleRole: "{typography.prompt-title-compact}"
+    divider: "{colors.hairline}"
+    bodyPaddingTop: "{spacing.md}"
 ---
 
 # Design System: Gap Assessment
 
+## Source of truth
+
+`GapAssessment/src/theme/tokens.ts` is the source of truth for production token values.
+
+`GapAssessment/src/theme/deckThemes.ts` is the source of truth for production deck identity themes.
+
+This document, `DESIGN.json`, and `docs/design-system.html` describe the system and examples built from those code sources. If a token value changes in code, update the docs to match rather than preserving older language.
+
 ## 1. Overview
 
-**Creative North Star: "The Warm Diagnostic Stack"**
+Gap Assessment is a finite diagnostic tool for designers reviewing resume, portfolio, and LinkedIn materials. The interface should feel warm, direct, and operational. It is not a coaching surface, not a portfolio builder, and not an AI assistant shell.
 
-Gap Assessment should feel like a mobile-first diagnostic tool built from paper, ink, and restrained signals. The interface is warm rather than clinical, but it stays operational and unsentimental. Every screen should read like a compact assessment surface that helps the user decide what to fix next.
+The visual system is paper-led:
 
-The implemented system relies on pale paper backgrounds, dark brown-black framing, muted ash copy, and a single ember-green success accent. Warning states stay dry and subdued. The product never tries to feel luxurious, motivational, or coach-like. It should feel finite, specific, and trustworthy on a phone screen first, with a slightly atmospheric web treatment through the smoke-ring background.
+- pale canvas background
+- quiet bordered surfaces
+- one sans family
+- restrained motion
+- deck-specific tints for curriculum, portfolio, and LinkedIn
+- semantic success and warning fills only when the state earns them
 
-This system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It is not an endless productivity surface. It is a short diagnostic pass with clear results.
+The app should feel like a compact review instrument that helps users decide what to fix next.
 
-**Key Characteristics:**
-- Warm paper canvas with dark ink structure
-- One sans family with compact, forceful hierarchy
-- Mostly flat surfaces separated by rules and tonal shifts
-- Success and review states carried by muted semantic fills, not loud alerts
-- Screen patterns built around stacked cards, segmented progress, and expandable review items
-- Review summaries framed as scrolling tactical plans, not fixed report chrome
+## 2. Production tokens
 
-## 2. Colors
+The current production palette is the warm paper system implemented in `tokens.ts`:
 
-The palette is warm, dry, and restrained. Most of the UI lives in paper neutrals, while ember-green appears only when the system needs to confirm progress, completion, or a successful state.
+- structural ink: `#2A231E`
+- canvas: `#FAF3EA`
+- surface: `#FFFDF8`
+- paper burn: `#F4EEE7`
+- paper singed: `#EDE5DA`
+- hairline: `#E4DAD0`
+- ember accent: `#93AD8F`
+- success surface: `#DDE8D8`
+- warning surface: `#F1E5D6`
+- warning fill: `#B6926E`
 
-### Primary
-- **Dark Ink** (#2A231E): The structural anchor of the system. Use it for major headings, primary text, icons, and the strongest frame lines.
+Deck identity is centralized and must never be redefined locally:
 
-### Secondary
-- **Soft Ember** (#7FA89B): The main positive accent. Use it for active progress segments, primary completion actions, success badges, and completed deck states.
-
-### Tertiary
-- **Weathered Ash** (#8A7E72): A supporting neutral accent for atmospheric shading, quiet depth, and subtle tonal variation in the web background treatment.
-
-### Neutral
-- **Paper Canvas** (#F7F0E6): The app-wide background surface.
-- **Lifted Surface** (#FFF9F2): The default card and content surface.
-- **Muted Surface** (#F1E6D8): Secondary deck and support surfaces.
-- **Paper Burn** (#F4ECE0): Soft inset surface for detached secondary actions and numbered steps.
-- **Paper Singed** (#EEE2D4): Idle progress and placeholder tone.
-- **Ritual Pause** (#FAF4EB): The intermediate paper layer in the stacked card treatment.
-- **Hairline Rule** (#DDD0C0): Quiet dividers and light borders.
-- **Heavy Rule** (#332A24): Stronger structural borders when the surface needs firmer containment.
-- **Body Slate** (#544A42): Long-form explanatory copy and steps.
-- **Muted Copy** (#7C6F63): Secondary summaries and loading text.
-- **Utility Copy** (#695D52): Eyebrows, stamps, hints, and compact metadata.
-- **Inverse Paper** (#F7F1E7): Text on dark surfaces.
-
-### Named Rules
-**The Accent Must Confirm Rule.** Ember-green should signal completion, verified progress, or a confirmed forward action. It is not a decorative accent to spread across the whole screen.
-
-**The Paper Does Most Of The Work Rule.** Warm neutrals carry the interface by default. If a screen feels colorful before it feels structured, the balance is wrong.
+- `curriculo`: surface `#F8E8DB`, muted `#F1D8C2`, border `#D8B594`, accent `#986245`
+- `portfolio`: surface `#E5EBDD`, muted `#D7E1CF`, border `#B7C2AE`, accent `#6E806A`
+- `linkedin`: surface `#E2E9F1`, muted `#D2DCE7`, border `#B0BEC9`, accent `#627487`
 
 ## 3. Typography
 
-**Display Font:** Work Sans Bold
-**Body Font:** Work Sans Regular
-**Label Font:** Work Sans Bold, with extra tracking for stamps and compact metadata
+Use Work Sans throughout the product.
 
-**Character:** The type system is blunt, compact, and mobile-first. It uses a single sans family, then creates hierarchy through tight size jumps, bold weights, and tracked utility labels rather than decorative font mixing.
+- screen header title: 32/38 semi-bold
+- prompt title: 24/30 semi-bold
+- compact prompt title: 20/26
+- body: 14/22 regular
+- label: 13/18 semi-bold
 
-### Hierarchy
-- **Display** (700, 48px, 1.125): Reserved for the home title and the strongest result counts.
-- **Headline** (700, 30px, 1.2): Used for major error states and large screen-level messages.
-- **Title** (600, 28px, 1.214): Used for deck titles and primary card prompts.
-- **Prompt Title** (600, 28px, 1.33): Used for Onboarding step titles and Card affirmation statements. Sits flush in the intro block with 4px top padding and 12px bottom padding; no top margin and no gap between the title and divider. Explanatory body copy below the divider uses 12px top padding.
-- **Body** (400, 14px, 1.57): Used for advice, summaries, review details, and action support copy.
-- **Label** (700, 13px, 0.6px tracking): Used for pills, compact actions, metadata, and most short utility text.
+Prompt intro blocks have a fixed structure:
 
-### Named Rules
-**The Stamped Utility Rule.** Eyebrows, progress labels, and section stamps should feel marked and intentional through tracking and weight, not through extra decoration.
+- title
+- divider
+- body copy with 12px top padding
 
-**The Fast Read Rule.** Body copy stays short and scannable. Even when a card includes a tip and steps, it should feel like an efficient diagnostic read, not a long article.
+Do not invent alternate prompt-title spacing in production screens.
 
-## 4. Elevation
+## 4. Shared production vocabulary
 
-This system is flat by default. Depth comes from paper layering, border contrast, and tonal shifts rather than visible shadows. On the card screen, the stacked back layers create the sense of a physical assessment deck, but they still read as paper sheets rather than floating glass panels. On web, the smoke-ring background adds atmosphere behind the UI without changing the flat surface behavior of the actual components.
-
-### Named Rules
-**The Stack, Not Shadow Rule.** If a surface needs depth, prefer layered paper tones and border contrast before introducing stronger shadow behavior.
-
-**The Surface Must Sit Still Rule.** Cards should feel planted and readable. Motion supports state change, but resting surfaces should not look like they hover.
-
-## 5. Components
+Production screens should compose the named shared components under `GapAssessment/src/components/ui`.
 
 ### Buttons
-Direct and compact.
-- **Shape:** Rounded rectangles with 8px to 10px corners for most actions.
-- **Primary:** Ember-green fill with dark ink text, 48px minimum height, used for confirmation and retry actions.
-- **Secondary:** Warm paper fill with a light border, same core structure as primary, used for back or review actions.
-- **Detached Response Buttons:** On the card screen, the answer buttons sit below the main card as a separate control row, with "Preciso melhorar" on `paper-burn` and "Já fiz" on `success-fill`. Before the first answer only, a compact utility hint below the buttons shows the section title plus one line on tap/swipe to continue. It does not restate what each button means.
 
-### Chips
-Sparse and purposeful.
-- **Verified Pill:** Capsule badge on completed decks with soft ember tint, subtle border, and dark green text.
-- **Result Badge:** Tight rectangular success badge with stronger fill, used for the review success state.
-- **Review Priority Pill:** Quiet fused metadata pill on the first flagged item, combining `ITEM 01` and `COMECE POR AQUI`. It uses the softer paper surface and border language so the cue marks sequence, not severity, and remains visible when the first item is collapsed.
-- **Swipe Labels:** Small pill overlays pinned to the card edges during drag feedback.
+- `primary`: forward action, retry, continue
+- `secondary`: back, cancel, return, neutral action
+- `warning`: destructive or needs-attention confirmation
+- `decisionYes`: binary completed response
+- `decisionNo`: binary needs-work response
+- `icon`: compact navigation or menu action
 
-### Cards / Containers
-Paper-led and stacked.
-- **Home Deck Cards:** Three implemented states. The lead deck uses `dark-surface` with inverse text, the secondary deck uses `muted-surface`, and completed decks use `success-surface`.
-- **Swipe Card:** Large foreground card on `surface`, framed by two quieter paper layers behind it. Internal structure is eyebrow, statement, divider, tip, then steps. The intro block keeps `gap: 0` between the prompt title and divider; the prompt title uses the `prompt-title` role with no top margin. Body copy directly under the divider uses 12px top padding before the first line.
-- **Review Item:** Expandable `surface` card with an item index, a fused first-item priority cue, a multi-line title, a divider, a terse summary-at-rest, and a hidden detail body. Active items stack above the previous collapsed item when selected from lower in the list; the final collapsed item may be shorter to finish the stack cleanly. The row should scan as a checklist item first, not as a disclosure widget.
-- **Review Detail Body:** Expanded review content is split into two stamped sections, `POR QUE ISSO IMPORTA` and `COMO FAZER`. The first explains the hiring relevance of the gap; the second turns it into concrete follow-up steps.
-- **Loading Placeholders:** Skeleton cards use the same surface shapes and borders as the live UI, with singed-paper shimmer lines.
+Every production action should map to one of those roles. New visual button variants require a named product role first.
 
-### Navigation
-Utility-first and compact.
-- **Home Header:** Large product title, small preface, and a thin dividing rule.
-- **Card Header:** Back control, centered deck title, and segmented progress track used as a compact frame element.
-- **Review Header:** Back control, centered title, uppercase review eyebrow, and a bold tactical heading. This header belongs to the review document itself and must scroll with the content instead of behaving like fixed app chrome.
-- **Mobile Treatment:** Navigation stays light and close to content, with no heavy app chrome or tab patterns.
+### Cards and surfaces
 
-### Signature Component
-**The Diagnostic Deck.** The core signature pattern is the stacked card flow: a large prompt card with detached binary actions, segmented progress, stamped sections, and numbered steps. This is the clearest expression of the product's finite diagnostic behavior and should remain the most distinctive pattern in the app.
+- `SurfaceCard`: neutral bordered paper container
+- `StackedPaperCard`: shared layered diagnostic shell
+- `StateCard`: empty, error, no-focus, or recovery state surface
+- `DiagnosticPromptCard`: prompt content block for Card and Onboarding
+- `DeckSummaryCard`: home deck summary pressable shell
+- `ReviewActionCard`: shared review and focus card surface role
 
-## 6. Do's and Don'ts
+### Progress and headers
 
-### Do:
-- **Do** keep the main canvas on `#F7F0E6` with lighter paper surfaces layered on top.
-- **Do** reserve `#7FA89B` for confirmation, completion, and active progress.
-- **Do** use tracked utility labels for short metadata such as stamps, counters, and result markers.
-- **Do** use the quiet fused review priority pill only for the single `ITEM 01 / COMECE POR AQUI` prioritization cue, never as a repeated badge system or a severity taxonomy.
-- **Do** build separation with borders, dividers, and tonal paper shifts before considering heavier visual effects.
-- **Do** preserve the stacked-paper treatment on the card screen, since it is one of the clearest implemented signatures.
-- **Do** let the review summary scroll as one continuous reading surface, including its header, so the screen behaves like a tactical checklist you read top-to-bottom rather than fixed chrome over a list.
-- **Do** keep copy short, direct, and diagnostic so the interface feels like an assessment instrument.
+- `SegmentedProgress`: shared segmented completion bar
+- `PromptIntroBlock`: title + divider + body spacing contract
+- `ScreenHeader`: centered production header with optional icon action and secondary body copy
 
-### Don't:
-- **Don't** make this feel like a course platform with lesson modules, long tutorial panels, or educational dashboard chrome.
-- **Don't** make this feel like a template library with showcase browsing, resume gallery tiles, or ornamental previews.
-- **Don't** mimic an AI writing assistant with chat bubbles, generated-text framing, or assistant-like empty states.
-- **Don't** turn it into a coaching app with celebratory gradients, motivational banners, or emotionally padded copy.
-- **Don't** style it like a job tracker with pipeline boards, management dashboards, or dense filtering chrome.
-- **Don't** make it look like a portfolio builder with case-study cover grids or brand-showcase theatrics.
-- **Don't** replace the current paper-and-ink system with the older smoked-olive language. The implemented screens are warmer, lighter, and more ember-led.
-- **Don't** pin the review heading as fixed chrome above the list. The review surface should move as one document.
-- **Don't** add glass effects, neon accents, or decorative color spreads that compete with the diagnostic reading flow.
+## 5. Screen guidance
+
+### Home and Card
+
+Home and Card must obtain deck tinting from `deckThemes.ts`.
+
+Home deck summaries use `DeckSummaryCard`.
+
+Card uses:
+
+- `ScreenHeader`
+- `SegmentedProgress`
+- `StackedPaperCard`
+- `DiagnosticPromptCard`
+- decision buttons from `AppButton`
+
+### Onboarding
+
+Onboarding reuses the diagnostic shell:
+
+- `SegmentedProgress`
+- `StackedPaperCard`
+- `DiagnosticPromptCard`
+- `AppButton`
+
+Step-specific layouts may stay local, but stacked-paper styling and button skins should not be recreated in the screen.
+
+### Review
+
+Review uses:
+
+- `ScreenHeader`
+- `IconButton`
+- `AppButton`
+- `StateCard`
+- `ReviewChecklistAccordionItem` as the production review action row pattern
+
+The selected production review layout remains the checklist accordion.
+
+The selected production review expand motion remains the swipe accordion used by `ReviewScreen`.
+
+### Entry Ritual
+
+Entry Ritual keeps its ritual-specific reveal, lock, reminder, and completion behavior local.
+
+It should still reuse shared production primitives when they match:
+
+- deck theme lookup from `deckThemes.ts`
+- shared stacked paper shell
+- shared state cards
+- shared button roles
+- shared review action card role for focus cards where applicable
+
+## 6. Preview routes and experiments
+
+Preview routes exist for development comparison, not to expand the production vocabulary.
+
+- production review layout: checklist accordion
+- production review motion: swipe accordion
+- any other preview variant must be labeled as an experiment
+
+Experiments may stay in preview routes when they are still useful for implementation decisions. They must not imply that production supports every visible option.
+
+## 7. Rules
+
+- Prefer borders, paper layers, and deck tints before adding heavier effects.
+- Use deck accents to signal identity, not semantic answer state.
+- Use semantic success and warning surfaces for answers and recovery actions.
+- Keep copy short, diagnostic, and concrete.
+- Preserve reduced motion handling on every animated screen.
+
+## 8. Do and do not
+
+### Do
+
+- use the shared component vocabulary in production screens
+- keep `tokens.ts` and `deckThemes.ts` authoritative
+- keep review as a scrolling tactical surface, not fixed chrome
+- keep the app warm and tactile without decorative flourish
+
+### Do not
+
+- reintroduce stale legacy framing language
+- create screen-local deck theme maps in production files
+- add new production button or card variants without naming and documenting the role
+- present preview experiments as production-supported patterns

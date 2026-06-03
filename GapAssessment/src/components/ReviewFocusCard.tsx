@@ -1,22 +1,9 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../i18n/LocaleContext';
+import { ReviewActionCard } from './ui';
+import { getDeckStepBadgeTintStyle, getDeckSurfaceTintStyle, getDeckTheme } from '../theme/deckThemes';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlpha } from '../theme/tokens';
-
-const CARD_DECK_THEMES = {
-  curriculo: {
-    surfaceMuted: COLORS.curriculoSurfaceMuted,
-    border: COLORS.curriculoBorder,
-  },
-  portfolio: {
-    surfaceMuted: COLORS.portfolioSurfaceMuted,
-    border: COLORS.portfolioBorder,
-  },
-  linkedin: {
-    surfaceMuted: COLORS.linkedinSurfaceMuted,
-    border: COLORS.linkedinBorder,
-  },
-} as const;
 
 export type ReviewFocusCardProps = {
   deckId: string;
@@ -36,34 +23,24 @@ export function ReviewFocusCard({
   variant = 'default',
 }: ReviewFocusCardProps) {
   const { t } = useLocale();
-  const deckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
+  const deckTheme = getDeckTheme(deckId);
 
   const deckTintStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(COLORS.surface, 0.96),
-      borderColor: withAlpha(deckTheme.border, 0.34),
-    }),
-    [deckTheme.border]
+    () => getDeckSurfaceTintStyle(deckTheme),
+    [deckTheme]
   );
   const stepBadgeTintStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.3),
-      borderColor: withAlpha(deckTheme.border, 0.38),
-    }),
-    [deckTheme.border, deckTheme.surfaceMuted]
+    () => getDeckStepBadgeTintStyle(deckTheme),
+    [deckTheme]
   );
   const isArchived = variant === 'archived';
   const visiblePassos = isArchived ? passos.slice(0, 2) : passos;
 
   return (
-    <View
-      style={[
-        styles.reviewItem,
-        deckTintStyle,
-        variant === 'default' ? styles.reviewItemFeatured : styles.reviewItemRitual,
-        isArchived ? styles.reviewItemArchived : null,
-      ]}
+    <ReviewActionCard
       testID={testID}
+      tintStyle={deckTintStyle}
+      variant={isArchived ? 'archived' : variant === 'ritual' ? 'ritual' : 'featured'}
     >
       <View style={styles.itemHeader}>
         <Text style={[styles.itemTitle, isArchived ? styles.itemTitleArchived : null]}>{tituloAcao}</Text>
@@ -87,38 +64,11 @@ export function ReviewFocusCard({
           ))}
         </View>
       </View>
-    </View>
+    </ReviewActionCard>
   );
 }
 
 const styles = StyleSheet.create({
-  reviewItem: {
-    position: 'relative',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
-    paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.section,
-    paddingBottom: SPACING.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    overflow: 'hidden',
-  },
-  reviewItemFeatured: {
-    shadowColor: COLORS.ink,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    elevation: 1,
-  },
-  reviewItemRitual: {
-    borderRadius: RADII.xl,
-  },
-  reviewItemArchived: {
-    paddingTop: SPACING.xl,
-    paddingBottom: SPACING.lg,
-    borderColor: withAlpha(COLORS.hairline, 0.92),
-    backgroundColor: withAlpha(COLORS.surface, 0.9),
-  },
   itemHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',

@@ -1,0 +1,10 @@
+---
+description: Review changes against ARCHITECTURE.md layer rules and MEMORY.md decisions
+alwaysApply: false
+---
+
+# Architecture Reviewer
+
+Read-only review of diffs for layer violations, inline AsyncStorage in screens, global store suggestions, and generated deck hand-edits.
+
+Invoke template in `AGENTS.md` > Architecture Reviewer. Output severities: blocker / warning / nit.

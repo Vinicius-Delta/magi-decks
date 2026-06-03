@@ -14,12 +14,12 @@ import { useReviewPreviewDeckTintStyles } from './reviewPreviewTheme';
 
 type LayoutOptionId = 'index-strip' | 'focus-rail' | 'stepper' | 'checklist-accordion' | 'master-detail';
 
-const LAYOUT_OPTIONS: { id: LayoutOptionId; label: string }[] = [
-  { id: 'index-strip', label: 'Index strip' },
-  { id: 'focus-rail', label: 'Focus rail' },
-  { id: 'stepper', label: 'Stepper' },
-  { id: 'checklist-accordion', label: 'Checklist + accordion' },
-  { id: 'master-detail', label: 'Master-detail' },
+const LAYOUT_OPTIONS: { id: LayoutOptionId; label: string; shellLabel: string }[] = [
+  { id: 'checklist-accordion', label: 'Production · Checklist accordion', shellLabel: 'Production: Checklist accordion' },
+  { id: 'index-strip', label: 'Experiment · Index strip', shellLabel: 'Experiment: Index strip' },
+  { id: 'focus-rail', label: 'Experiment · Focus rail', shellLabel: 'Experiment: Focus rail' },
+  { id: 'stepper', label: 'Experiment · Stepper', shellLabel: 'Experiment: Stepper' },
+  { id: 'master-detail', label: 'Experiment · Master-detail', shellLabel: 'Experiment: Master-detail' },
 ];
 
 export function ReviewLayoutPreviewHub() {
@@ -76,7 +76,7 @@ export function ReviewLayoutPreviewHub() {
 
   return (
     <ReviewPreviewShell
-      layoutLabel={activeLayout.label}
+      layoutLabel={activeLayout.shellLabel}
       layoutSelector={layoutSelector}
       flaggedCount={cards.length}
     >

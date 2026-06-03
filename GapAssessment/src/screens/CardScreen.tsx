@@ -34,29 +34,14 @@ import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference'
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
+import { AppButton, DiagnosticPromptCard, IconButton, ScreenHeader, SegmentedProgress, StackedPaperCard, StateCard } from '../components/ui';
+import {
+  getDeckAccentFillStyle,
+  getDeckSurfaceTintStyle,
+  getDeckTheme,
+} from '../theme/deckThemes';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
-
-const CARD_DECK_THEMES = {
-  curriculo: {
-    surface: COLORS.curriculoSurface,
-    surfaceMuted: COLORS.curriculoSurfaceMuted,
-    border: COLORS.curriculoBorder,
-    accent: COLORS.curriculoAccent,
-  },
-  portfolio: {
-    surface: COLORS.portfolioSurface,
-    surfaceMuted: COLORS.portfolioSurfaceMuted,
-    border: COLORS.portfolioBorder,
-    accent: COLORS.portfolioAccent,
-  },
-  linkedin: {
-    surface: COLORS.linkedinSurface,
-    surfaceMuted: COLORS.linkedinSurfaceMuted,
-    border: COLORS.linkedinBorder,
-    accent: COLORS.linkedinAccent,
-  },
-} as const;
 
 type PendingCardTransition =
   | { type: 'next' }
@@ -241,7 +226,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     () => ({ minHeight: cardStackHeight, maxHeight: cardStackHeight }),
     [cardStackHeight]
   );
-  const cardDeckTheme = CARD_DECK_THEMES[deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo;
+  const cardDeckTheme = getDeckTheme(deckId);
   const decorativeCardBackStyle = useMemo(
     () => ({
       backgroundColor: COLORS.paperBurn,
@@ -257,14 +242,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     []
   );
   const activeSegmentStyle = useMemo(
-    () => ({ backgroundColor: withAlpha(cardDeckTheme.accent, 0.62) }),
+    () => getDeckAccentFillStyle(cardDeckTheme),
     [cardDeckTheme]
   );
   const cardDeckSurfaceStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(COLORS.surface, 0.96),
-      borderColor: withAlpha(cardDeckTheme.border, 0.34),
-    }),
+    () => getDeckSurfaceTintStyle(cardDeckTheme),
     [cardDeckTheme]
   );
   const webCardCursorStyle = useMemo(
@@ -625,28 +607,26 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (screenError) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>{t('card.error.title')}</Text>
-        <Text style={styles.stateText}>{screenError}</Text>
-        <View style={styles.stateActions}>
-          <Pressable
-            onPress={loadState}
-            style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.tryAgain')}
-          >
-            <Text style={styles.primaryActionText}>{t('common.tryAgain')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => navigation.navigate('Home')}
-            style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t('card.a11y.back')}
-          >
-            <Text style={styles.secondaryActionText}>{t('common.back')}</Text>
-          </Pressable>
-        </View>
+        <StateCard
+          actions={(
+            <View style={styles.stateActions}>
+              <AppButton
+                accessibilityLabel={t('common.tryAgain')}
+                label={t('common.tryAgain')}
+                onPress={loadState}
+                variant="primary"
+              />
+              <AppButton
+                accessibilityLabel={t('card.a11y.back')}
+                label={t('common.back')}
+                onPress={() => navigation.navigate('Home')}
+                variant="secondary"
+              />
+            </View>
+          )}
+          body={screenError}
+          title={t('card.error.title')}
+        />
       </View>
     );
   }
@@ -654,17 +634,18 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   if (!deck || !currentCard) {
     return (
       <View style={styles.centerState}>
-        <Text style={styles.stateTitle}>{t('card.error.titleNotFound')}</Text>
-        <Text style={styles.stateText}>{t('card.error.bodyNotFound')}</Text>
-        <Pressable
-          onPress={() => navigation.navigate('Home')}
-          style={({ pressed }) => [styles.primaryAction, pressed && styles.pressed]}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('card.a11y.back')}
-        >
-          <Text style={styles.primaryActionText}>{t('common.back')}</Text>
-        </Pressable>
+        <StateCard
+          actions={(
+            <AppButton
+              accessibilityLabel={t('card.a11y.back')}
+              label={t('common.back')}
+              onPress={() => navigation.navigate('Home')}
+              variant="primary"
+            />
+          )}
+          body={t('card.error.bodyNotFound')}
+          title={t('card.error.titleNotFound')}
+        />
       </View>
     );
   }
@@ -678,14 +659,30 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         screenFrameStyle,
       ]}
     >
-      <View style={styles.headerContainer}>
-        <View style={styles.headerTopRow}>
+      <ScreenHeader
+        bottomContent={(
           <Pressable
             onPress={handleBackNavigation}
-            hitSlop={10}
-            style={({ pressed }) => [styles.headerMenuButton, pressed && styles.headerMenuButtonPressed]}
+            style={({ pressed }) => [styles.progressTrackWrap, pressed && styles.pressed]}
+            hitSlop={8}
+            testID="card-header-progress-tap-target"
             accessibilityRole="button"
+            accessibilityLabel={t('card.a11y.progressLabel', { progress: progressText })}
+            accessibilityValue={{ text: progressText }}
+            accessibilityHint={t('card.a11y.progressHint')}
+          >
+            <SegmentedProgress
+              activeCount={currentIndex + 1}
+              activeSegmentStyle={activeSegmentStyle}
+              count={totalCards}
+            />
+          </Pressable>
+        )}
+        leadingAction={(
+          <IconButton
             accessibilityLabel={t('card.a11y.back')}
+            onPress={handleBackNavigation}
+            style={styles.headerMenuButton}
           >
             <Svg
               accessible={false}
@@ -703,141 +700,99 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                 strokeLinejoin="round"
               />
             </Svg>
-          </Pressable>
-          <View style={styles.headerTitleBlock}>
-            <Text style={styles.deckTitleText}>{deck.title}</Text>
-          </View>
-        </View>
+          </IconButton>
+        )}
+        topTitle={deck.title}
+      />
 
-        <Pressable
-          onPress={handleBackNavigation}
-          style={({ pressed }) => [styles.progressTrackWrap, pressed && styles.pressed]}
-          hitSlop={8}
-          testID="card-header-progress-tap-target"
-          accessibilityRole="button"
-          accessibilityLabel={t('card.a11y.progressLabel', { progress: progressText })}
-          accessibilityValue={{ text: progressText }}
-          accessibilityHint={t('card.a11y.progressHint')}
-        >
-          <View style={styles.segmentedProgressContainer}>
-            {Array.from({ length: totalCards }).map((_, idx) => (
-              <View
-                key={idx}
-                style={[
-                  styles.segment,
-                  idx <= currentIndex && styles.segmentActive,
-                  idx <= currentIndex && activeSegmentStyle,
-                ]}
-              />
-            ))}
-          </View>
-        </Pressable>
-      </View>
-
-      <View style={[styles.cardStackContainer, cardStackContainerStyle]}> 
-        <View testID="card-stack-back-secondary" style={[styles.decorativeCardBack, decorativeCardBackStyle]} />
-        <View testID="card-stack-back-primary" style={[styles.decorativeCardFront, decorativeCardFrontStyle]} />
-        <GestureDetector gesture={panGesture}>
-          <Animated.View
-            {...getSharedTransitionProps(`deckCard-${deckId}`)}
-            testID="card-gesture-surface"
-            style={[
-              styles.card,
-              cardDeckSurfaceStyle,
-              cardStackSurfaceStyle,
-              cardAnimatedStyle,
-              webCardCursorStyle,
-            ]}
-            {...Platform.select({
-              web: {
-                onMouseEnter: () => {
-                  isHovered.value = 1;
+      <StackedPaperCard
+        backPrimaryStyle={decorativeCardFrontStyle}
+        backSecondaryStyle={decorativeCardBackStyle}
+        containerStyle={[styles.cardStackContainer, cardStackContainerStyle]}
+        frontSurfaceStyle={cardDeckSurfaceStyle}
+        testIDs={{
+          backSecondary: 'card-stack-back-secondary',
+          backPrimary: 'card-stack-back-primary',
+        }}
+        renderForeground={(stackedSurfaceStyle) => (
+          <GestureDetector gesture={panGesture}>
+            <Animated.View
+              {...getSharedTransitionProps(`deckCard-${deckId}`)}
+              testID="card-gesture-surface"
+              style={[
+                stackedSurfaceStyle,
+                cardStackSurfaceStyle,
+                cardAnimatedStyle,
+                webCardCursorStyle,
+              ]}
+              {...Platform.select({
+                web: {
+                  onMouseEnter: () => {
+                    isHovered.value = 1;
+                  },
+                  onMouseLeave: () => {
+                    isHovered.value = 0;
+                  },
                 },
-                onMouseLeave: () => {
-                  isHovered.value = 0;
-                },
-              },
-              default: {},
-            })}
-          >
-            {activeSelectedResponse ? (
-              <Animated.View
-                pointerEvents="none"
-                testID={`card-response-wave-${activeSelectedResponse}`}
-                style={[
-                  styles.responseWave,
-                  { left: (selectedResponse?.originX ?? cardContentWidth / 2) - RESPONSE_WAVE_SIZE / 2 },
-                  activeSelectedResponse === 'ja-fiz' ? styles.responseWaveConfirm : styles.responseWaveNeedsWork,
-                  responseWaveStyle,
-                ]}
+                default: {},
+              })}
+            >
+              {activeSelectedResponse ? (
+                <Animated.View
+                  pointerEvents="none"
+                  testID={`card-response-wave-${activeSelectedResponse}`}
+                  style={[
+                    styles.responseWave,
+                    { left: (selectedResponse?.originX ?? cardContentWidth / 2) - RESPONSE_WAVE_SIZE / 2 },
+                    activeSelectedResponse === 'ja-fiz' ? styles.responseWaveConfirm : styles.responseWaveNeedsWork,
+                    responseWaveStyle,
+                  ]}
+                />
+              ) : null}
+
+              <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
+                <Text style={styles.swipeLabelText}>{t('card.swipe.confirm')}</Text>
+              </Animated.View>
+              <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
+                <Text style={styles.swipeLabelText}>{t('card.swipe.needsWork')}</Text>
+              </Animated.View>
+
+              <DiagnosticPromptCard
+                body={currentCard.dica}
+                bodyStyle={styles.dicaText}
+                contentStyle={[styles.cardContent, styles.cardIntroBlock]}
+                style={styles.cardBody}
+                title={currentCard.affirmacao}
+                titleStyle={[styles.affirmacao, useCompactAffirmation && styles.affirmacaoCompact]}
+                titleTestID="card-affirmation"
+                onTitleTextLayout={handleAffirmationLayout}
               />
-            ) : null}
-
-            <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextWarm]}>{t('card.swipe.confirm')}</Text>
             </Animated.View>
-            <Animated.View style={[styles.swipeLabel, styles.precisoLabel, precisoMelhorarStyle]}>
-              <Text style={[styles.swipeLabelText, styles.swipeLabelTextCool]}>{t('card.swipe.needsWork')}</Text>
-            </Animated.View>
-
-            <View key={currentCard.id} style={styles.cardBody}>
-              <View style={styles.cardContent}>
-                <View style={styles.cardIntroBlock}>
-                  <Text
-                    onTextLayout={handleAffirmationLayout}
-                    testID="card-affirmation"
-                    style={[styles.affirmacao, useCompactAffirmation && styles.affirmacaoCompact]}
-                  >
-                    {currentCard.affirmacao}
-                  </Text>
-                  <View style={styles.rule} />
-                  <Text style={styles.dicaText}>{currentCard.dica}</Text>
-                </View>
-              </View>
-            </View>
-          </Animated.View>
-        </GestureDetector>
-      </View>
+          </GestureDetector>
+        )}
+      />
 
       <View style={styles.detachedButtonRow}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            styles.precisoButton,
-            (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
-            pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
-          ]}
-          onPress={() => handleResponse('preciso-melhorar', 0)}
-          disabled={isUndoSubmitting || isAnimating}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.needsWorkLabel')}
+        <AppButton
           accessibilityHint={t('card.a11y.needsWorkHint')}
-          accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
-          testID="card-response-needs-work"
-        >
-          <View style={styles.buttonContent}>
-            <Text style={styles.buttonTextSecondary}>{t('card.needsWork')}</Text>
-          </View>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [
-            styles.button,
-            styles.jaFizButton,
-            (isUndoSubmitting || isAnimating) && styles.buttonDisabled,
-            pressed && !isUndoSubmitting && !isAnimating && styles.pressed,
-          ]}
-          onPress={() => handleResponse('ja-fiz', cardContentWidth)}
+          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.needsWorkLabel')}
           disabled={isUndoSubmitting || isAnimating}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.confirmLabel')}
+          label={t('card.needsWork')}
+          onPress={() => handleResponse('preciso-melhorar', 0)}
+          style={styles.button}
+          testID="card-response-needs-work"
+          variant="decisionNo"
+        />
+        <AppButton
           accessibilityHint={t('card.a11y.confirmHint')}
-          accessibilityState={{ disabled: isUndoSubmitting || isAnimating }}
+          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.confirmLabel')}
+          disabled={isUndoSubmitting || isAnimating}
+          label={t('card.confirm')}
+          onPress={() => handleResponse('ja-fiz', cardContentWidth)}
+          style={styles.button}
           testID="card-response-confirm"
-        >
-          <Text style={styles.buttonTextPrimary}>{t('card.confirm')}</Text>
-        </Pressable>
+          variant="decisionYes"
+        />
       </View>
 
       {answeredCount === 0 ? (
@@ -858,23 +813,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       ) : null}
 
       {canUndoResponse ? (
-        <Pressable
-          onPress={handleUndoResponse}
-          disabled={isUndoSubmitting}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={t('card.a11y.undoLabel')}
+        <AppButton
           accessibilityHint={t('card.a11y.undoHint')}
-          accessibilityState={{ disabled: isUndoSubmitting, busy: isUndoSubmitting }}
+          accessibilityLabel={t('card.a11y.undoLabel')}
+          disabled={isUndoSubmitting}
+          label={isUndoSubmitting ? t('card.undoing') : t('card.undo')}
+          loading={isUndoSubmitting}
+          onPress={handleUndoResponse}
+          style={styles.undoButton}
           testID="card-undo-action"
-          style={({ pressed }) => [
-            styles.undoButton,
-            isUndoSubmitting && styles.undoButtonDisabled,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.undoButtonText}>{isUndoSubmitting ? t('card.undoing') : t('card.undo')}</Text>
-        </Pressable>
+          variant="secondary"
+        />
       ) : null}
 
       {actionError ? (
@@ -924,38 +873,6 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
     marginTop: SPACING.xl,
   },
-  primaryAction: {
-    backgroundColor: COLORS.ember,
-    borderRadius: RADII.md,
-    paddingHorizontal: SPACING.inset,
-    paddingVertical: SPACING.md,
-    minHeight: 48,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.ember,
-  },
-  primaryActionText: {
-    color: COLORS.ink,
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-  },
-  secondaryAction: {
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    paddingHorizontal: SPACING.inset,
-    paddingVertical: SPACING.md,
-    backgroundColor: COLORS.surface,
-    minHeight: 48,
-    justifyContent: 'center',
-  },
-  secondaryActionText: {
-    color: COLORS.ink,
-    fontSize: TYPE_SCALE.base,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-  },
   headerContainer: {
     paddingHorizontal: 0,
     paddingTop: SPACING.xs,
@@ -971,22 +888,6 @@ const styles = StyleSheet.create({
   headerMenuButton: {
     position: 'absolute',
     left: 0,
-    width: 44,
-    height: 44,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.045,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
-  },
-  headerMenuButtonPressed: {
-    opacity: 0.84,
   },
   headerMenuChevron: {
     marginTop: -1,
@@ -1204,74 +1105,10 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 64,
-    paddingVertical: SPACING.lg,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  precisoButton: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
-    borderWidth: 1,
-  },
-  jaFizButton: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
-    borderWidth: 1,
-  },
-  buttonContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.sm,
-    maxWidth: '100%',
-  },
-  buttonTextPrimary: {
-    fontSize: 15,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  buttonTextSecondary: {
-    fontSize: 15,
-    fontWeight: FONT_WEIGHT.semibold,
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  buttonDisabled: {
-    opacity: 0.56,
   },
   undoButton: {
     alignSelf: 'center',
-    minHeight: 44,
     marginTop: SPACING.xs,
-    paddingHorizontal: SPACING.inset,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: COLORS.paperBurn,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  undoButtonDisabled: {
-    opacity: 0.62,
-  },
-  undoButtonText: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.medium,
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.medium,
-    letterSpacing: 0.3,
-    textAlign: 'center',
   },
   inlineErrorText: {
     marginTop: SPACING.sm,

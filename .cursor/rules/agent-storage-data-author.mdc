@@ -1,0 +1,13 @@
+---
+description: AsyncStorage modules and deck JSON generation pipeline
+globs: GapAssessment/src/storage/**,GapAssessment/src/content/decks/**,GapAssessment/src/data/decks/**,GapAssessment/scripts/**
+alwaysApply: false
+---
+
+# Storage and Data Author
+
+Own `storage/` and deck content pipeline. Read `ARCHITECTURE.md` and `MEMORY.md` first.
+
+**Constraints:** Edit JSON then `npm run generate:decks`; never patch `generated.ts` by hand; answers keyed by `card.id`.
+
+When editing matching files, follow `workflows/deck-content-change.md`.

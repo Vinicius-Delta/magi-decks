@@ -67,7 +67,9 @@ import {
   GlobalNavigationOverlay,
   useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
+import { AppButton, DeckSummaryCard, IconButton } from '../components/ui';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
+import { getDeckTheme } from '../theme/deckThemes';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const GRADIENT_DRIFT_EASE = Easing.inOut(Easing.sin);
@@ -177,102 +179,89 @@ function useHomeCardSwipeFeedbackStyles(
   };
 }
 
-const HOME_CARD_THEMES = {
-  curriculo: {
-    surface: COLORS.curriculoSurface,
-    surfaceMuted: COLORS.curriculoSurfaceMuted,
-    border: COLORS.curriculoBorder,
-    accent: COLORS.curriculoAccent,
-  },
-  portfolio: {
-    surface: COLORS.portfolioSurface,
-    surfaceMuted: COLORS.portfolioSurfaceMuted,
-    border: COLORS.portfolioBorder,
-    accent: COLORS.portfolioAccent,
-  },
-  linkedin: {
-    surface: COLORS.linkedinSurface,
-    surfaceMuted: COLORS.linkedinSurfaceMuted,
-    border: COLORS.linkedinBorder,
-    accent: COLORS.linkedinAccent,
-  },
-} as const;
-
 function HomeOverflowDeckSeparator() {
   return <View style={styles.overflowDeckSeparator} />;
 }
 
-const HOME_CARD_GRADIENT_RECIPES = {
-  curriculo: {
-    baseColors: [
-      withAlpha(COLORS.curriculoAccent, 0.38),
-      withAlpha(COLORS.curriculoSurface, 0.13),
-      withAlpha(COLORS.curriculoSurface, 0.62),
-    ] as const,
-    baseStart: { x: 0.02, y: 0.04 },
-    baseEnd: { x: 0.98, y: 0.96 },
-    glowColors: [
-      withAlpha(COLORS.curriculoAccent, 0.32),
-      withAlpha(COLORS.curriculoAccent, 0.10),
-      'transparent',
-    ] as const,
-    glowStart: { x: 0.12, y: 0.08 },
-    glowEnd: { x: 0.92, y: 0.88 },
-    sweepColors: [
-      'transparent',
-      withAlpha(COLORS.surface, 0.20),
-      withAlpha(COLORS.curriculoAccent, 0.24),
-      withAlpha(COLORS.surface, 0.20),
-      'transparent',
-    ] as const,
-  },
-  portfolio: {
-    baseColors: [
-      withAlpha(COLORS.portfolioAccent, 0.35),
-      withAlpha(COLORS.portfolioSurface, 0.11),
-      withAlpha(COLORS.portfolioSurface, 0.63),
-    ] as const,
-    baseStart: { x: 0.12, y: 0.02 },
-    baseEnd: { x: 0.82, y: 1 },
-    glowColors: [
-      withAlpha(COLORS.portfolioAccent, 0.28),
-      withAlpha(COLORS.portfolioAccent, 0.10),
-      'transparent',
-    ] as const,
-    glowStart: { x: 0.3, y: 0.02 },
-    glowEnd: { x: 0.72, y: 0.94 },
-    sweepColors: [
-      'transparent',
-      withAlpha(COLORS.surface, 0.17),
-      withAlpha(COLORS.portfolioAccent, 0.22),
-      withAlpha(COLORS.surface, 0.17),
-      'transparent',
-    ] as const,
-  },
-  linkedin: {
-    baseColors: [
-      withAlpha(COLORS.linkedinAccent, 0.34),
-      withAlpha(COLORS.linkedinSurface, 0.10),
-      withAlpha(COLORS.linkedinSurface, 0.63),
-    ] as const,
-    baseStart: { x: 0.35, y: 0 },
-    baseEnd: { x: 1, y: 0.86 },
-    glowColors: [
-      withAlpha(COLORS.linkedinAccent, 0.27),
-      withAlpha(COLORS.linkedinAccent, 0.08),
-      'transparent',
-    ] as const,
-    glowStart: { x: 0.55, y: 0.08 },
-    glowEnd: { x: 0.95, y: 0.82 },
-    sweepColors: [
-      'transparent',
-      withAlpha(COLORS.surface, 0.15),
-      withAlpha(COLORS.linkedinAccent, 0.21),
-      withAlpha(COLORS.surface, 0.15),
-      'transparent',
-    ] as const,
-  },
-} as const;
+function getHomeCardGradientRecipe(deckId: string) {
+  const theme = getDeckTheme(deckId);
+
+  switch (deckId) {
+    case 'portfolio':
+      return {
+        baseColors: [
+          withAlpha(theme.accent, 0.35),
+          withAlpha(theme.surface, 0.11),
+          withAlpha(theme.surface, 0.63),
+        ] as const,
+        baseStart: { x: 0.12, y: 0.02 },
+        baseEnd: { x: 0.82, y: 1 },
+        glowColors: [
+          withAlpha(theme.accent, 0.28),
+          withAlpha(theme.accent, 0.10),
+          'transparent',
+        ] as const,
+        glowStart: { x: 0.3, y: 0.02 },
+        glowEnd: { x: 0.72, y: 0.94 },
+        sweepColors: [
+          'transparent',
+          withAlpha(COLORS.surface, 0.17),
+          withAlpha(theme.accent, 0.22),
+          withAlpha(COLORS.surface, 0.17),
+          'transparent',
+        ] as const,
+      };
+    case 'linkedin':
+      return {
+        baseColors: [
+          withAlpha(theme.accent, 0.34),
+          withAlpha(theme.surface, 0.10),
+          withAlpha(theme.surface, 0.63),
+        ] as const,
+        baseStart: { x: 0.35, y: 0 },
+        baseEnd: { x: 1, y: 0.86 },
+        glowColors: [
+          withAlpha(theme.accent, 0.27),
+          withAlpha(theme.accent, 0.08),
+          'transparent',
+        ] as const,
+        glowStart: { x: 0.55, y: 0.08 },
+        glowEnd: { x: 0.95, y: 0.82 },
+        sweepColors: [
+          'transparent',
+          withAlpha(COLORS.surface, 0.15),
+          withAlpha(theme.accent, 0.21),
+          withAlpha(COLORS.surface, 0.15),
+          'transparent',
+        ] as const,
+      };
+    case 'curriculo':
+    default:
+      return {
+        baseColors: [
+          withAlpha(theme.accent, 0.38),
+          withAlpha(theme.surface, 0.13),
+          withAlpha(theme.surface, 0.62),
+        ] as const,
+        baseStart: { x: 0.02, y: 0.04 },
+        baseEnd: { x: 0.98, y: 0.96 },
+        glowColors: [
+          withAlpha(theme.accent, 0.32),
+          withAlpha(theme.accent, 0.10),
+          'transparent',
+        ] as const,
+        glowStart: { x: 0.12, y: 0.08 },
+        glowEnd: { x: 0.92, y: 0.88 },
+        sweepColors: [
+          'transparent',
+          withAlpha(COLORS.surface, 0.20),
+          withAlpha(theme.accent, 0.24),
+          withAlpha(COLORS.surface, 0.20),
+          'transparent',
+        ] as const,
+      };
+  }
+}
 
 
 
@@ -813,17 +802,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card1SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card1DragX,
     homeCardSwipeThreshold,
-    HOME_CARD_THEMES.curriculo.accent
+    getDeckTheme('curriculo').accent
   );
   const card2SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card2DragX,
     homeCardSwipeThreshold,
-    HOME_CARD_THEMES.portfolio.accent
+    getDeckTheme('portfolio').accent
   );
   const card3SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card3DragX,
     homeCardSwipeThreshold,
-    HOME_CARD_THEMES.linkedin.accent
+    getDeckTheme('linkedin').accent
   );
 
   useEffect(() => {
@@ -1391,13 +1380,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   }, [navigation]);
 
   const menuTrigger = (
-    <Pressable
+    <IconButton
       onPress={toggleMenu}
-      style={({ pressed }) => [styles.menuButton, pressed && styles.menuButtonPressed]}
-      accessibilityRole="button"
       accessibilityLabel={isMenuOpen ? t('home.menu.close') : t('home.menu.open')}
       accessibilityState={{ expanded: isMenuOpen }}
-      hitSlop={10}
       testID="home-menu-trigger"
     >
       <Svg accessible={false} width={18} height={18} viewBox="0 0 18 18">
@@ -1423,7 +1409,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           strokeLinecap="round"
         />
       </Svg>
-    </Pressable>
+    </IconButton>
   );
 
   const renderDeckCountPill = useCallback(
@@ -1473,8 +1459,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     ({ item, index }: ListRenderItemInfo<(typeof overflowDeckSummaries)[number]>) => {
       const { summary, absoluteIndex } = item;
       const { deck, answered, total, completed } = summary;
-      const cardTheme =
-        HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
+      const cardTheme = getDeckTheme(deck.id);
       const actionLabel = completed
         ? t('home.card.review')
         : answered === 0
@@ -1484,21 +1469,18 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
       return (
         <Animated.View style={deckListTransitionStyle}>
-          <Pressable
+          <DeckSummaryCard
             testID={`home-card-${deck.id}`}
-            style={({ pressed }) => [
+            style={[
               styles.overflowDeckCard,
               index === 0 && styles.overflowDeckCardFirst,
-              {
-                backgroundColor: completed ? cardTheme.surfaceMuted : cardTheme.surface,
-                borderColor: cardTheme.border,
-              },
-              pressed && styles.buttonPressed,
             ]}
+            surfaceStyle={{
+              backgroundColor: completed ? cardTheme.surfaceMuted : cardTheme.surface,
+              borderColor: cardTheme.border,
+            }}
             onPress={() => handleOverflowDeckPress(deck.id, absoluteIndex)}
             disabled={isNavigating}
-            hitSlop={12}
-            accessibilityRole="button"
             accessibilityLabel={`${actionLabel} deck ${deck.title}`}
             accessibilityHint={completed
               ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
@@ -1518,7 +1500,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             </View>
             <Text style={styles.overflowDeckTitle}>{deck.title}</Text>
             <Text style={styles.overflowDeckSubtitle}>{cardSubtitle}</Text>
-          </Pressable>
+          </DeckSummaryCard>
         </Animated.View>
       );
     },
@@ -1564,10 +1546,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         ) : null}
         {heroDeckSummaries.map((summary, index) => {
           const { deck, answered, total, completed } = summary;
-          const cardTheme =
-            HOME_CARD_THEMES[deck.id as keyof typeof HOME_CARD_THEMES] ?? HOME_CARD_THEMES.curriculo;
-          const cardGradientRecipe =
-            HOME_CARD_GRADIENT_RECIPES[deck.id as keyof typeof HOME_CARD_GRADIENT_RECIPES] ?? HOME_CARD_GRADIENT_RECIPES.curriculo;
+          const cardTheme = getDeckTheme(deck.id);
+          const cardGradientRecipe = getHomeCardGradientRecipe(deck.id);
           const cardSubtitle = t('home.card.subtitle.' + deck.id);
           const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
           const actionLabel = completed
@@ -1625,64 +1605,66 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 testID={`home-card-wrap-${deck.id}`}
                 style={[styles.deckCardWrap, cardAnimStyle]}
               >
-                <Pressable
+                <DeckSummaryCard
                   testID={`home-card-${deck.id}`}
-                  style={({ pressed }) => [
+                  style={[
                     styles.deckCard,
                     WEB_STRETCH_CARD,
-                    cardSurfaceStyle,
                     cardVariant.shell,
                     showCardAnimationDebug && styles.deckCardDebug,
-                    pressed && styles.deckMainPressed,
                   ]}
+                  surfaceStyle={cardSurfaceStyle}
+                  pressedStyle={styles.deckMainPressed}
                   onPress={() => startDeckPress(deck.id, index)}
                   disabled={isNavigating}
-                  hitSlop={12}
-                  accessibilityRole="button"
                   accessibilityLabel={`${actionLabel} deck ${deck.title}`}
                   accessibilityHint={completed
                     ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
                     : `${answered} de ${total} itens checados neste deck.`}
+                  backgroundContent={(
+                    <>
+                      <Animated.View
+                        pointerEvents="none"
+                        style={[
+                          styles.deckCardGradient,
+                          cardGradientStyle,
+                          isDebugCard && styles.deckCardGradientDebug,
+                        ]}
+                      >
+                        <LinearGradient
+                          colors={debugCardGradientColors}
+                          start={cardGradientRecipe.baseStart}
+                          end={cardGradientRecipe.baseEnd}
+                          style={styles.deckGradientFill}
+                        />
+                      </Animated.View>
+                      {!isDebugCard ? (
+                        <Animated.View
+                          pointerEvents="none"
+                          style={[
+                            styles.deckCardGlow,
+                            cardGlowStyle,
+                          ]}
+                        >
+                          <LinearGradient
+                            colors={
+                              completed
+                                ? [
+                                    withAlpha(cardTheme.accent, 0.12),
+                                    withAlpha(cardTheme.accent, 0.04),
+                                    'transparent',
+                                  ]
+                                : [...cardGradientRecipe.glowColors]
+                            }
+                            start={cardGradientRecipe.glowStart}
+                            end={cardGradientRecipe.glowEnd}
+                            style={styles.deckGradientFill}
+                          />
+                        </Animated.View>
+                      ) : null}
+                    </>
+                  )}
                 >
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.deckCardGradient,
-                      cardGradientStyle,
-                      isDebugCard && styles.deckCardGradientDebug,
-                    ]}
-                  >
-                    <LinearGradient
-                      colors={debugCardGradientColors}
-                      start={cardGradientRecipe.baseStart}
-                      end={cardGradientRecipe.baseEnd}
-                      style={styles.deckGradientFill}
-                    />
-                  </Animated.View>
-                  {!isDebugCard ? (
-                    <Animated.View
-                      pointerEvents="none"
-                      style={[
-                        styles.deckCardGlow,
-                        cardGlowStyle,
-                      ]}
-                    >
-                      <LinearGradient
-                        colors={
-                          completed
-                            ? [
-                                withAlpha(cardTheme.accent, 0.12),
-                                withAlpha(cardTheme.accent, 0.04),
-                                'transparent',
-                              ]
-                            : [...cardGradientRecipe.glowColors]
-                        }
-                        start={cardGradientRecipe.glowStart}
-                        end={cardGradientRecipe.glowEnd}
-                        style={styles.deckGradientFill}
-                      />
-                    </Animated.View>
-                  ) : null}
                   {!isDebugCard ? (
                     <View style={[styles.deckMain, cardVariant.main]}>
                       <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
@@ -1725,7 +1707,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                       </View>
                     </View>
                   ) : null}
-                </Pressable>
+                </DeckSummaryCard>
                 <Animated.View
                   testID={`home-swipe-hint-${deck.id}`}
                   pointerEvents="none"
@@ -1769,15 +1751,12 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       <View style={styles.errorState}>
         <Text style={styles.errorTitle}>{t('home.error.title')}</Text>
         <Text style={styles.errorText}>{loadError}</Text>
-        <Pressable
+        <AppButton
           onPress={loadAllStates}
-          style={({ pressed }) => [styles.retryButton, pressed && styles.retryButtonPressed]}
-          hitSlop={12}
-          accessibilityRole="button"
           accessibilityLabel={t('home.error.retryA11y')}
-        >
-          <Text style={styles.retryButtonText}>{t('home.error.retry')}</Text>
-        </Pressable>
+          label={t('home.error.retry')}
+          variant="primary"
+        />
       </View>
     );
   }
@@ -1808,19 +1787,17 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               style={[styles.menuPanel, { width: menuDrawerWidth }, menuDrawerTransitionStyle]}
               testID="home-menu-panel"
             >
-              <Pressable
+              <IconButton
                 onPress={closeMenu}
-                style={({ pressed }) => [
+                style={[
                   styles.menuCloseButton,
                   { top: Math.max(insets.top, SPACING.sm) },
-                  pressed && styles.menuCloseButtonPressed,
                 ]}
-                accessibilityRole="button"
                 accessibilityLabel={t('home.menu.close')}
                 testID="home-menu-close-action"
               >
                 <Text style={styles.menuCloseIcon}>×</Text>
-              </Pressable>
+              </IconButton>
               <View style={styles.menuPanelAccent} pointerEvents="none" />
               <View
                 style={[
@@ -1838,35 +1815,25 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                     <Text style={styles.menuConfirmBody}>{t('home.menu.eraseConfirmBody')}</Text>
                     {eraseErrorMessage ? <Text style={styles.menuConfirmError}>{eraseErrorMessage}</Text> : null}
                     <View style={styles.menuConfirmActions}>
-                      <Pressable
+                      <AppButton
                         onPress={handleCancelEraseUserData}
-                        style={({ pressed }) => [
-                          styles.menuConfirmSecondary,
-                          pressed && styles.menuConfirmSecondaryPressed,
-                        ]}
-                        accessibilityRole="button"
                         accessibilityLabel={t('common.cancel')}
                         disabled={isResettingUserData}
+                        label={t('common.cancel')}
+                        style={styles.menuConfirmSecondary}
                         testID="home-menu-erase-cancel"
-                      >
-                        <Text style={styles.menuConfirmSecondaryText}>{t('common.cancel')}</Text>
-                      </Pressable>
-                      <Pressable
+                        variant="secondary"
+                      />
+                      <AppButton
                         onPress={handleConfirmEraseUserData}
-                        style={({ pressed }) => [
-                          styles.menuConfirmPrimary,
-                          pressed && styles.menuConfirmPrimaryPressed,
-                          isResettingUserData && styles.menuConfirmPrimaryDisabled,
-                        ]}
-                        accessibilityRole="button"
                         accessibilityLabel={t('home.menu.eraseConfirmAction')}
                         disabled={isResettingUserData}
+                        label={isResettingUserData ? t('home.menu.eraseInProgress') : t('home.menu.eraseConfirmAction')}
+                        loading={isResettingUserData}
+                        style={styles.menuConfirmPrimary}
                         testID="home-menu-erase-confirm"
-                      >
-                        <Text style={styles.menuConfirmPrimaryText}>
-                          {isResettingUserData ? t('home.menu.eraseInProgress') : t('home.menu.eraseConfirmAction')}
-                        </Text>
-                      </Pressable>
+                        variant="warning"
+                      />
                     </View>
                   </View>
                 ) : (
@@ -2050,28 +2017,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xl,
     fontFamily: FONT_FAMILIES.regular,
   },
-  retryButton: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.lg,
-    paddingHorizontal: SPACING.inset,
-    paddingVertical: SPACING.md,
-    minHeight: 48,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-  },
-  retryButtonPressed: {
-    opacity: 0.88,
-  },
   buttonPressed: {
     opacity: 0.88,
-  },
-  retryButtonText: {
-    color: COLORS.ink,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.bold,
-    letterSpacing: 0.6,
-    fontFamily: FONT_FAMILIES.bold,
   },
   content: {
   },
@@ -2111,24 +2058,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
   },
-  menuButton: {
-    width: 44,
-    height: 44,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.8),
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.045,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
-  },
-  menuButtonPressed: {
-    opacity: 0.84,
-  },
   menuPanel: {
     position: 'absolute',
     top: 0,
@@ -2164,24 +2093,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: SPACING.sm,
     right: SPACING.sm,
-    width: 40,
-    height: 40,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.86),
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
     zIndex: 4,
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.045,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
-  },
-  menuCloseButtonPressed: {
-    opacity: 0.84,
-    transform: [{ scale: 0.97 }],
   },
   menuCloseIcon: {
     color: COLORS.bodySlate,
@@ -2229,48 +2141,9 @@ const styles = StyleSheet.create({
   },
   menuConfirmSecondary: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.sm,
-  },
-  menuConfirmSecondaryPressed: {
-    backgroundColor: COLORS.paperBurn,
-  },
-  menuConfirmSecondaryText: {
-    color: COLORS.ink,
-    fontSize: TYPE_SCALE.sm,
-    lineHeight: 18,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
   },
   menuConfirmPrimary: {
     flex: 1,
-    minHeight: 42,
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    borderColor: COLORS.warningFill,
-    backgroundColor: COLORS.warningSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.sm,
-  },
-  menuConfirmPrimaryPressed: {
-    backgroundColor: withAlpha(COLORS.warningFill, 0.16),
-  },
-  menuConfirmPrimaryDisabled: {
-    opacity: 0.7,
-  },
-  menuConfirmPrimaryText: {
-    color: COLORS.ink,
-    fontSize: TYPE_SCALE.sm,
-    lineHeight: 18,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
   },
   menuItem: {
     minHeight: 46,

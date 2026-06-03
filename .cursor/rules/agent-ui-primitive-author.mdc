@@ -1,0 +1,13 @@
+---
+description: Shared UI primitives and design tokens for Gap Assessment
+globs: GapAssessment/src/components/ui/**,GapAssessment/src/theme/**
+alwaysApply: false
+---
+
+# UI Primitive Author
+
+Extend `components/ui/` and `theme/tokens.ts`. Read `DESIGN.md`, `ARCHITECTURE.md`, and `MEMORY.md` first.
+
+**Constraints:** Pressable only; export from `index.ts`; deck colors via `deckThemes`, not hardcoded in generic buttons.
+
+When editing matching files, follow `workflows/shared-ui-component.md`.

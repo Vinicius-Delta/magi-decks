@@ -37,6 +37,9 @@ export function ReviewPreviewShell({
   scrollPaddingBottom = RETAKE_FOOTER_RESERVED_SPACE,
 }: ReviewPreviewShellProps) {
   const previewChromeLabel = previewKind === 'motion' ? 'Motion preview' : 'Layout preview';
+  const previewChromeNote = previewKind === 'motion'
+    ? 'Production motion stays on the swipe accordion. Other pills are experiments.'
+    : 'Checklist accordion is the selected production layout. Other pills are experiments.';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t } = useLocale();
   const reviewSurfaceLabel = t(`review.surface.${REVIEW_PREVIEW_DECK_ID}`) || t('review.surface.default');
@@ -65,6 +68,7 @@ export function ReviewPreviewShell({
       <View style={styles.previewChrome}>
         <Text style={styles.previewChromeLabel}>{previewChromeLabel}</Text>
         <Text style={styles.previewChromeActive}>{layoutLabel}</Text>
+        <Text style={styles.previewChromeNote}>{previewChromeNote}</Text>
         {layoutSelector}
       </View>
 
@@ -178,6 +182,12 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
+  },
+  previewChromeNote: {
+    fontSize: TYPE_SCALE.sm,
+    lineHeight: 18,
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
   },
   headerContainer: {
     marginBottom: SPACING.md,

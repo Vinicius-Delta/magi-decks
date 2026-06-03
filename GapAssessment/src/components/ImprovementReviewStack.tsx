@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   Extrapolation,
@@ -10,24 +10,17 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { ReviewActionCard } from './ui';
 import { useLocale } from '../i18n/LocaleContext';
 import type { ImprovementCollectionItem } from '../screens/improvementCollectionData';
+import {
+  getDeckAccentTextStyle,
+  getDeckMutedTintStyle,
+  getDeckStepBadgeTintStyle,
+  getDeckSurfaceTintStyle,
+  getDeckTheme,
+} from '../theme/deckThemes';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlpha } from '../theme/tokens';
-
-const CARD_DECK_THEMES = {
-  curriculo: {
-    surfaceMuted: COLORS.curriculoSurfaceMuted,
-    border: COLORS.curriculoBorder,
-  },
-  portfolio: {
-    surfaceMuted: COLORS.portfolioSurfaceMuted,
-    border: COLORS.portfolioBorder,
-  },
-  linkedin: {
-    surfaceMuted: COLORS.linkedinSurfaceMuted,
-    border: COLORS.linkedinBorder,
-  },
-} as const;
 
 const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 const REVIEW_ENTER_MS = 220;
@@ -67,36 +60,22 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
   const cardNumberText = String(itemNumber).padStart(2, '0');
   const isPriorityCard = itemNumber === 1;
   const handlePress = useCallback(() => onPress(item.cardId), [item.cardId, onPress]);
-  const deckTheme = useMemo(
-    () => CARD_DECK_THEMES[item.deckId as keyof typeof CARD_DECK_THEMES] ?? CARD_DECK_THEMES.curriculo,
-    [item.deckId]
-  );
+  const deckTheme = useMemo(() => getDeckTheme(item.deckId), [item.deckId]);
   const deckTintStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(COLORS.surface, 0.96),
-      borderColor: withAlpha(deckTheme.border, 0.34),
-    }),
-    [deckTheme.border]
+    () => getDeckSurfaceTintStyle(deckTheme),
+    [deckTheme]
   );
   const priorityMetaTintStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.22),
-      borderColor: withAlpha(deckTheme.border, 0.34),
-    }),
-    [deckTheme.border, deckTheme.surfaceMuted]
+    () => getDeckMutedTintStyle(deckTheme),
+    [deckTheme]
   );
   const stepBadgeTintStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(deckTheme.surfaceMuted, 0.3),
-      borderColor: withAlpha(deckTheme.border, 0.34),
-    }),
-    [deckTheme.border, deckTheme.surfaceMuted]
+    () => getDeckStepBadgeTintStyle(deckTheme, { borderAlpha: 0.34 }),
+    [deckTheme]
   );
   const itemIndexTintStyle = useMemo(
-    () => ({
-      color: withAlpha(deckTheme.border, 0.86),
-    }),
-    [deckTheme.border]
+    () => getDeckAccentTextStyle(deckTheme, 0.86),
+    [deckTheme]
   );
 
   useEffect(() => {
@@ -167,25 +146,23 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
 
   return (
     <Animated.View style={reviewItemShellStyle}>
-      <Pressable
-        style={({ pressed }) => [
-          styles.reviewItem,
-          deckTintStyle,
-          isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
-          isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
-          pressed && styles.pressed,
-        ]}
-        onPress={handlePress}
-        hitSlop={12}
-        accessibilityRole="button"
+      <ReviewActionCard
+        accessibilityHint={isFeatured ? t('review.item.collapseHint') : t('review.item.expandHint')}
         accessibilityLabel={
           isFeatured
             ? t('review.item.collapseA11y', { title: item.tituloAcao })
             : t('review.item.expandA11y', { title: item.tituloAcao })
         }
-        accessibilityHint={isFeatured ? t('review.item.collapseHint') : t('review.item.expandHint')}
         accessibilityState={{ expanded: isFeatured }}
+        onPress={handlePress}
+        style={[
+          styles.reviewItem,
+          isFeatured ? styles.reviewItemFeatured : styles.reviewItemCollapsed,
+          isLastCollapsed ? styles.reviewItemCollapsedTrailing : null,
+        ]}
         testID={`improvement-card-${item.cardId}`}
+        tintStyle={deckTintStyle}
+        variant={isFeatured ? 'featured' : 'ritual'}
       >
         <View style={styles.itemMetaRow}>
           {isPriorityCard ? (
@@ -243,7 +220,7 @@ const ImprovementReviewItem = React.memo(function ImprovementReviewItem({
             </Animated.View>
           </Animated.View>
         ) : null}
-      </Pressable>
+      </ReviewActionCard>
     </Animated.View>
   );
 });

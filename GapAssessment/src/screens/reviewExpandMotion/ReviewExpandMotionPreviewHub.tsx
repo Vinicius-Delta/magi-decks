@@ -23,6 +23,7 @@ export function ReviewExpandMotionPreviewHub() {
   const activeVariant =
     REVIEW_EXPAND_MOTION_VARIANTS.find((option) => option.id === activeVariantId) ??
     REVIEW_EXPAND_MOTION_VARIANTS[0];
+  const isProductionVariant = activeVariant.id === 'production';
 
   const variantSelector = (
     <View style={styles.selectorBlock}>
@@ -49,7 +50,9 @@ export function ReviewExpandMotionPreviewHub() {
       </ScrollView>
       <Text style={styles.previewHint}>{activeVariant.description}</Text>
       <Text style={styles.previewHintSecondary}>
-        Collapse and re-expand a row after switching pills to see the full motion
+        {isProductionVariant
+          ? 'This pill is the production-selected Review motion.'
+          : 'Experiment only. Collapse and re-expand a row after switching pills to compare it with production.'}
       </Text>
     </View>
   );

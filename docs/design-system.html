@@ -1167,44 +1167,67 @@
       <div class="section-header">
         <p class="section-eyebrow">Section 06</p>
         <h2 class="section-title">Components</h2>
-        <p class="section-desc">Key UI patterns wired to their token values. Background, text, border, and radius on every component trace back to <code>tokens.ts</code>.</p>
+        <p class="section-desc">Key UI patterns wired to their token values. <code>tokens.ts</code> and <code>deckThemes.ts</code> are the production sources of truth for the examples below.</p>
       </div>
 
-      <!-- Buttons -->
+            <!-- Buttons -->
       <div class="component-block">
         <p class="component-block-title">Buttons</p>
         <div class="button-row">
           <div class="btn-with-label">
-            <button class="btn btn-primary">Já fiz</button>
-            <span class="btn-token-label">ember bg · ink text · radius-lg</span>
+            <button class="btn btn-primary">Continue</button>
+            <span class="btn-token-label">primary - successSurface bg - ember border</span>
           </div>
           <div class="btn-with-label">
-            <button class="btn btn-secondary">Preciso melhorar</button>
-            <span class="btn-token-label">paperBurn bg · hairline border · radius-lg</span>
+            <button class="btn btn-secondary">Back</button>
+            <span class="btn-token-label">secondary - surface bg - hairline border</span>
+          </div>
+        </div>
+        <div class="button-row" style="margin-top:12px;">
+          <div class="btn-with-label">
+            <button class="btn" style="background:#F1E5D6;border-color:#B6926E;color:#2A231E;">Delete result</button>
+            <span class="btn-token-label">warning - warningSurface bg - warningFill border</span>
+          </div>
+          <div class="btn-with-label">
+            <button class="btn" style="background:#F1E5D6;border-color:#B6926E;color:#2A231E;">Preciso melhorar</button>
+            <span class="btn-token-label">decisionNo - 64px min height in app</span>
+          </div>
+          <div class="btn-with-label">
+            <button class="btn" style="background:#DDE8D8;border-color:#93AD8F;color:#2A231E;">Ja fiz</button>
+            <span class="btn-token-label">decisionYes - 64px min height in app</span>
+          </div>
+          <div class="btn-with-label">
+            <button class="btn" style="width:44px;min-width:44px;padding:0;border-radius:999px;background:#FFFDF8;border-color:#E4DAD0;color:#2A231E;">&#8592;</button>
+            <span class="btn-token-label">icon - 44px surface button</span>
           </div>
         </div>
       </div>
 
-      <!-- Deck cards -->
+            <!-- Deck cards -->
       <div class="component-block">
-        <p class="component-block-title">Deck Cards</p>
+        <p class="component-block-title">Deck Summary Cards</p>
         <div class="deck-card-row">
-          <div class="deck-card" style="background-color:#302722;border:1px solid #332A24;">
-            <div class="deck-card-eyebrow" style="color:#F7F1E7;">Currículo</div>
-            <div class="deck-card-title" style="color:#F7F1E7;">Estrutura e impacto</div>
-            <div class="deck-card-meta" style="color:#F7F1E7;">darkSurface · inverseText</div>
+          <div class="deck-card" style="background-color:#F8E8DB;border:1px solid #D8B594;">
+            <div class="deck-card-eyebrow" style="color:#986245;">Curriculo</div>
+            <div class="deck-card-title" style="color:#2A231E;">Estrutura e impacto</div>
+            <div class="deck-card-meta" style="color:#695D52;">deckSummaryCard - curriculo theme</div>
           </div>
           <div class="deck-card" style="background-color:#E5EBDD;border:1px solid #B7C2AE;">
-            <div class="deck-card-eyebrow" style="color:#695D52;">Portfólio</div>
+            <div class="deck-card-eyebrow" style="color:#6E806A;">Portfolio</div>
             <div class="deck-card-title" style="color:#2A231E;">Casos e narrativa</div>
-            <div class="deck-card-meta" style="color:#695D52;">portfolioSurface · ink</div>
+            <div class="deck-card-meta" style="color:#695D52;">deckSummaryCard - portfolio theme</div>
           </div>
-          <div class="deck-card" style="background-color:#DDE8D8;border:1px solid #B7C2AE;">
-            <div class="deck-card-eyebrow" style="color:#544A42;">LinkedIn</div>
-            <div class="deck-card-title" style="color:#2A231E;">Presença online</div>
-            <div class="deck-card-meta" style="color:#544A42;">successSurface · ink</div>
+          <div class="deck-card" style="background-color:#E2E9F1;border:1px solid #B0BEC9;">
+            <div class="deck-card-eyebrow" style="color:#627487;">LinkedIn</div>
+            <div class="deck-card-title" style="color:#2A231E;">Presenca online</div>
+            <div class="deck-card-meta" style="color:#695D52;">deckSummaryCard - linkedin theme</div>
           </div>
         </div>
+      </div>
+
+      <div class="component-block">
+        <p class="component-block-title">Production Review Rules</p>
+        <p style="margin:0;font-size:13px;line-height:20px;color:#695D52;">Production review uses the checklist accordion layout and the swipe accordion motion. Other preview variants stay available only as experiments.</p>
       </div>
 
       <!-- Deck surface color variants -->
@@ -1274,7 +1297,7 @@
 
       <!-- Review item -->
       <div class="component-block">
-        <p class="component-block-title">Review Item</p>
+        <p class="component-block-title">Review Action Card</p>
         <div>
           <!-- Collapsed with priority pill -->
           <div class="review-item">
@@ -1286,7 +1309,7 @@
             <div class="review-item-summary">O texto atual lista responsabilidades mas não posiciona a especialidade nem o tipo de empresa em que você gera mais resultado.</div>
           </div>
           <!-- Expanded -->
-          <div class="review-item" style="margin-top:1px;border-radius:var(--radius-md);border-top-color:var(--ember);border-top-width:2px;">
+          <div class="review-item" style="margin-top:1px;border-radius:var(--radius-md);border-color:#B7C2AE;background:#FFFDF8;">
             <div class="review-item-title">A headline do LinkedIn não reflete sua senioridade atual</div>
             <div class="review-item-divider"></div>
             <div class="review-item-summary">Está genérica demais para o nível que você já atingiu.</div>
@@ -1440,3 +1463,4 @@
 </script>
 </body>
 </html>
+

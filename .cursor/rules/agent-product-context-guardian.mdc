@@ -1,0 +1,10 @@
+---
+description: Product terminology and OpenSpec alignment with CONTEXT.md
+alwaysApply: false
+---
+
+# Product Context Guardian
+
+Enforce `CONTEXT.md` and `PRODUCT.md` terms before implementation. Flag anti-references (courses, AI writing, gamification).
+
+Does not implement code unless explicitly asked. Invoke template in `AGENTS.md` > Product Context Guardian.

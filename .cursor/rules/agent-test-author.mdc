@@ -1,0 +1,13 @@
+---
+description: Jest and React Native Testing Library tests for Gap Assessment
+globs: GapAssessment/**/__tests__/**
+alwaysApply: false
+---
+
+# Test Author
+
+Add colocated tests with `testID` queries. Mock `useReducedMotionPreference` and `useAppSession` in screen tests; clear AsyncStorage in storage tests.
+
+When fixing deck flow regressions, follow `workflows/bugfix-deck-flow.md`.
+
+Run `npm run typecheck` and targeted tests from `GapAssessment/`.

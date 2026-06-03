@@ -1,227 +1,191 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-05-08T00:00:00.000Z",
+  "generatedAt": "2026-06-02T00:00:00.000Z",
   "title": "Design System: Gap Assessment",
   "extensions": {
+    "sourceOfTruth": {
+      "tokens": "GapAssessment/src/theme/tokens.ts",
+      "deckThemes": "GapAssessment/src/theme/deckThemes.ts"
+    },
     "colorMeta": {
-      "primary": {
-        "role": "primary",
-        "displayName": "Tinta Estrutural",
-        "canonical": "#1F271C",
-        "tonalRamp": ["#0E120D", "#151B13", "#1F271C", "#2C3726", "#465A31", "#627C44", "#8EA477", "#CAD4BA"]
+      "ink": { "role": "base", "displayName": "Ink", "canonical": "#2A231E" },
+      "ember": { "role": "accent", "displayName": "Ember", "canonical": "#93AD8F" },
+      "canvas": { "role": "surface", "displayName": "Canvas", "canonical": "#FAF3EA" },
+      "surface": { "role": "surface", "displayName": "Surface", "canonical": "#FFFDF8" },
+      "paperBurn": { "role": "surface", "displayName": "Paper Burn", "canonical": "#F4EEE7" },
+      "paperSinged": { "role": "surface", "displayName": "Paper Singed", "canonical": "#EDE5DA" },
+      "hairline": { "role": "border", "displayName": "Hairline", "canonical": "#E4DAD0" },
+      "successSurface": { "role": "state", "displayName": "Success Surface", "canonical": "#DDE8D8" },
+      "warningSurface": { "role": "state", "displayName": "Warning Surface", "canonical": "#F1E5D6" },
+      "warningFill": { "role": "state", "displayName": "Warning Fill", "canonical": "#B6926E" },
+      "curriculoSurface": { "role": "deck", "displayName": "Curriculo Surface", "canonical": "#F8E8DB" },
+      "curriculoSurfaceMuted": { "role": "deck", "displayName": "Curriculo Surface Muted", "canonical": "#F1D8C2" },
+      "curriculoBorder": { "role": "deck", "displayName": "Curriculo Border", "canonical": "#D8B594" },
+      "curriculoAccent": { "role": "deck", "displayName": "Curriculo Accent", "canonical": "#986245" },
+      "portfolioSurface": { "role": "deck", "displayName": "Portfolio Surface", "canonical": "#E5EBDD" },
+      "portfolioSurfaceMuted": { "role": "deck", "displayName": "Portfolio Surface Muted", "canonical": "#D7E1CF" },
+      "portfolioBorder": { "role": "deck", "displayName": "Portfolio Border", "canonical": "#B7C2AE" },
+      "portfolioAccent": { "role": "deck", "displayName": "Portfolio Accent", "canonical": "#6E806A" },
+      "linkedinSurface": { "role": "deck", "displayName": "LinkedIn Surface", "canonical": "#E2E9F1" },
+      "linkedinSurfaceMuted": { "role": "deck", "displayName": "LinkedIn Surface Muted", "canonical": "#D2DCE7" },
+      "linkedinBorder": { "role": "deck", "displayName": "LinkedIn Border", "canonical": "#B0BEC9" },
+      "linkedinAccent": { "role": "deck", "displayName": "LinkedIn Accent", "canonical": "#627487" }
+    },
+    "deckThemes": [
+      {
+        "id": "curriculo",
+        "surface": "#F8E8DB",
+        "surfaceMuted": "#F1D8C2",
+        "border": "#D8B594",
+        "accent": "#986245"
       },
-      "success-surface": {
-        "role": "secondary",
-        "displayName": "Superfície Verificada",
-        "canonical": "#E3ECD8",
-        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#627C44", "#7E9960", "#A4B792", "#CAD4BA", "#E3ECD8"]
+      {
+        "id": "portfolio",
+        "surface": "#E5EBDD",
+        "surfaceMuted": "#D7E1CF",
+        "border": "#B7C2AE",
+        "accent": "#6E806A"
       },
-      "success-fill": {
-        "role": "secondary",
-        "displayName": "Oliva de Confiança",
-        "canonical": "#7E9960",
-        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#627C44", "#7E9960", "#A4B792", "#CAD4BA", "#E3ECD8"]
-      },
-      "warning-surface": {
-        "role": "tertiary",
-        "displayName": "Superfície de Revisão",
-        "canonical": "#F2E8D2",
-        "tonalRamp": ["#3F2D15", "#5E4321", "#7A582D", "#9A7240", "#BF9150", "#D5B17F", "#E5D1AF", "#F2E8D2"]
-      },
-      "warning-fill": {
-        "role": "tertiary",
-        "displayName": "Ocre de Revisão",
-        "canonical": "#BF9150",
-        "tonalRamp": ["#3F2D15", "#5E4321", "#7A582D", "#9A7240", "#BF9150", "#D5B17F", "#E5D1AF", "#F2E8D2"]
-      },
-      "canvas": {
-        "role": "neutral",
-        "displayName": "Canvas de Papel",
-        "canonical": "#F6F8F1",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5", "#F6F8F1"]
-      },
-      "surface": {
-        "role": "neutral",
-        "displayName": "Superfície Clara",
-        "canonical": "#FCFDF8",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#F0F4E9", "#FCFDF8"]
-      },
-      "text": {
-        "role": "neutral",
-        "displayName": "Texto Principal",
-        "canonical": "#1F271C",
-        "tonalRamp": ["#0E120D", "#151B13", "#1F271C", "#2C3726", "#465A31", "#7B8471", "#CAD4BA", "#F5F4EC"]
-      },
-      "text-muted": {
-        "role": "neutral",
-        "displayName": "Texto Calmo",
-        "canonical": "#7B8471",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#656E5D", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5"]
-      },
-      "text-secondary": {
-        "role": "neutral",
-        "displayName": "Texto Secundário",
-        "canonical": "#656E5D",
-        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#535C4C", "#656E5D", "#8D9684", "#CAD4BA", "#EDF1E5"]
-      },
-      "body-slate": {
-        "role": "neutral",
-        "displayName": "Slate Instrutivo",
-        "canonical": "#535C4C",
-        "tonalRamp": ["#1F271C", "#2C3726", "#465A31", "#535C4C", "#7B8471", "#AAB29F", "#D4DDC8", "#EDF1E5"]
-      },
-      "info-surface": {
-        "role": "neutral",
-        "displayName": "Superfície de Apoio",
-        "canonical": "#F0F4E9",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#E3ECD8", "#F0F4E9"]
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Linha de Contorno",
-        "canonical": "#D4DDC8",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#D4DDC8", "#EDF1E5"]
-      },
-      "border-soft": {
-        "role": "neutral",
-        "displayName": "Borda Suave",
-        "canonical": "#D4DDC8",
-        "tonalRamp": ["#1F271C", "#353D31", "#535C4C", "#7B8471", "#AAB29F", "#CAD4BA", "#D4DDC8", "#EDF1E5"]
+      {
+        "id": "linkedin",
+        "surface": "#E2E9F1",
+        "surfaceMuted": "#D2DCE7",
+        "border": "#B0BEC9",
+        "accent": "#627487"
       }
-    },
-    "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Home title and page-level anchors." },
-      "headline": { "displayName": "Headline", "purpose": "Review headers and empty-state headings." },
-      "title": { "displayName": "Title", "purpose": "Deck titles and other primary task statements." },
-      "prompt-title": { "displayName": "Prompt Title", "purpose": "Onboarding step titles and card affirmation statements inside the swipe-card intro block." },
-      "body": { "displayName": "Body", "purpose": "Guidance, summaries, and explanatory copy." },
-      "label": { "displayName": "Label", "purpose": "Buttons, status chips, and compact UI labels." }
-    },
-    "shadows": [
-      { "name": "deck-surface", "value": "none", "purpose": "Deck cards separate through border weight and surface contrast, not drop shadow." },
-      { "name": "decision-surface", "value": "none", "purpose": "The active assessment card stays grounded and mechanical, with no floating elevation effect." },
-      { "name": "review-surface", "value": "none", "purpose": "Review items rely on outlines and spacing rather than shadow-based lift." }
     ],
-    "motion": [
-      { "name": "screen-slide", "value": "200ms ease-out", "purpose": "Native stack transition between Home, Card, and Review screens." },
-      { "name": "detail-reveal", "value": "180ms ease-out", "purpose": "Expand and collapse motion for review details and response transitions." }
-    ]
+    "typographyMeta": {
+      "screen-header-title": { "displayName": "Screen Header Title", "purpose": "Centered production screen headings." },
+      "prompt-title": { "displayName": "Prompt Title", "purpose": "Card and onboarding prompt headings." },
+      "prompt-title-compact": { "displayName": "Prompt Title Compact", "purpose": "Fallback when prompt copy runs long." },
+      "body": { "displayName": "Body", "purpose": "Guidance, summaries, and instructional copy." },
+      "label": { "displayName": "Label", "purpose": "Buttons, pills, and compact metadata." }
+    }
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "App Button Primary",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Recovery action with a bordered paper surface and soft olive emphasis.",
-      "html": "<button class=\"ds-btn-primary\">Tentar novamente</button>",
-      "css": ".ds-btn-primary { background: #EEF2E7; color: #465A31; padding: 12px 18px; border: 1px solid #627C44; border-radius: 8px; font: 700 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-btn-primary:hover { background: #E3ECD8; } .ds-btn-primary:focus-visible { outline: 2px solid #7E9960; outline-offset: 2px; } .ds-btn-primary:active { opacity: 0.9; }"
+      "refersTo": "app-button-primary",
+      "description": "Forward action. Uses success surface fill, ember border, dark ink text, and a 48px minimum hit target."
     },
     {
-      "name": "Secondary Button",
+      "name": "App Button Secondary",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Visible but deferential action used for back or cancel paths.",
-      "html": "<button class=\"ds-btn-secondary\">Voltar ao início</button>",
-      "css": ".ds-btn-secondary { background: #FCFDF8; color: #1F271C; padding: 12px 18px; border: 1px solid #273020; border-radius: 8px; font: 700 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-btn-secondary:hover { background: #F0F4E9; } .ds-btn-secondary:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-btn-secondary:active { opacity: 0.9; }"
+      "refersTo": "app-button-secondary",
+      "description": "Back, cancel, return, and neutral action. Uses surface fill and hairline border."
     },
     {
-      "name": "Decision Button Warning",
+      "name": "App Button Warning",
       "kind": "button",
-      "refersTo": "status-warning",
-      "description": "Binary answer state for items that still need work.",
-      "html": "<button class=\"ds-decision-warning\"><span>Preciso melhorar</span></button>",
-      "css": ".ds-decision-warning { display: inline-flex; align-items: center; justify-content: center; background: #F2E8D2; color: #1F271C; padding: 12px 18px; border: 1px solid #BF9150; border-radius: 8px; font: 700 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-decision-warning:hover { background: #EAD9B6; } .ds-decision-warning:focus-visible { outline: 2px solid #BF9150; outline-offset: 2px; } .ds-decision-warning:active { opacity: 0.9; }"
+      "refersTo": "app-button-warning",
+      "description": "Needs-attention or destructive confirmation action. Uses warning surface and warning border."
     },
     {
-      "name": "Decision Button Success",
+      "name": "Decision Button Yes",
       "kind": "button",
-      "refersTo": "status-success",
-      "description": "Binary answer state for items already completed.",
-      "html": "<button class=\"ds-decision-success\"><span>Já fiz</span></button>",
-      "css": ".ds-decision-success { display: inline-flex; align-items: center; justify-content: center; background: #E3ECD8; color: #1F271C; padding: 12px 18px; border: 1px solid #7E9960; border-radius: 8px; font: 700 15px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-decision-success:hover { background: #D8E4C9; } .ds-decision-success:focus-visible { outline: 2px solid #7E9960; outline-offset: 2px; } .ds-decision-success:active { opacity: 0.9; }"
+      "refersTo": "app-button-decision-yes",
+      "description": "Shared 64px binary action for completed responses."
     },
     {
-      "name": "First Answer Hint",
-      "kind": "custom",
-      "refersTo": "button-secondary",
-      "description": "Utility copy shown below detached decision buttons only before the first answer. Title plus one tap/swipe line; no per-button legend.",
-      "html": "<div class=\"ds-first-answer-hint\"><p class=\"ds-first-answer-hint-title\">How to answer</p><p class=\"ds-first-answer-hint-body\"><strong>Tap</strong> an answer to continue. Swipe the card if you prefer.</p></div>",
-      "css": ".ds-first-answer-hint { display: flex; flex-direction: column; gap: 4px; padding: 20px 0 8px 4px; text-align: left; } .ds-first-answer-hint-title { margin: 0; font: 700 13px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; letter-spacing: 0.2px; color: #2A231E; } .ds-first-answer-hint-body { margin: 0; font: 400 13px/1.54 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; color: #695D52; } .ds-first-answer-hint-body strong { color: #2A231E; font-weight: 700; }"
+      "name": "Decision Button No",
+      "kind": "button",
+      "refersTo": "app-button-decision-no",
+      "description": "Shared 64px binary action for needs-work responses."
     },
     {
-      "name": "Deck Card",
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button",
+      "description": "Shared 44px circular icon action for back and menu triggers."
+    },
+    {
+      "name": "Surface Card",
       "kind": "card",
-      "refersTo": "deck-card",
-      "description": "Home-screen container for each assessment deck and its progress state.",
-      "html": "<article class=\"ds-deck-card\"><div class=\"ds-deck-main\"><div><h3>Currículo</h3><p>4/12 verificados</p></div><span class=\"ds-arrow\">→</span></div><button class=\"ds-card-link\">Refazer</button></article>",
-      "css": ".ds-deck-card { width: 280px; background: #FCFDF8; border-radius: 8px; border: 1px solid #273020; overflow: hidden; color: #1F271C; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; } .ds-deck-main { display: flex; align-items: center; justify-content: space-between; padding: 20px; gap: 16px; } .ds-deck-card h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; font-weight: 600; } .ds-deck-card p { margin: 0; font-size: 14px; line-height: 1.43; color: #656E5D; } .ds-arrow { font-size: 20px; color: #627C44; } .ds-card-link { width: 100%; padding: 14px; border: none; border-top: 1px solid #CAD4BA; background: #EEF2E7; color: #465A31; font: 500 14px/1.43 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out; } .ds-card-link:hover { background: #E3ECD8; } .ds-card-link:focus-visible { outline: 2px solid #7E9960; outline-offset: -2px; }"
+      "refersTo": "surface-card",
+      "description": "Neutral bordered paper container used for state and support surfaces."
     },
     {
-      "name": "Review Item",
-      "kind": "custom",
-      "refersTo": "review-item",
-      "description": "Compact expandable review row with summary-at-rest behavior.",
-      "html": "<button class=\"ds-review-item\"><div class=\"ds-review-head\"><strong>Meu currículo é visualmente simples</strong><span>▼</span></div><p>Visual simples comunica profissionalismo e evita problemas com ATS.</p></button>",
-      "css": ".ds-review-item { width: 320px; text-align: left; background: #FCFDF8; color: #1F271C; border: 1px solid #273020; border-radius: 8px; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-review-item:hover { background: #F6F8F1; } .ds-review-item:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; } .ds-review-head strong { font-size: 15px; line-height: 1.33; font-weight: 600; } .ds-review-head span { font-size: 12px; color: #656E5D; } .ds-review-item p { margin: 0; font-size: 13px; line-height: 1.38; color: #656E5D; }"
-    },
-    {
-      "name": "Back Navigation",
-      "kind": "nav",
-      "refersTo": "button-primary",
-      "description": "Minimal text-led back action that frames the task without introducing a toolbar system.",
-      "html": "<button class=\"ds-back-button\">VOLTAR</button>",
-      "css": ".ds-back-button { background: #FCFDF8; color: #1F271C; border: 1px solid #273020; padding: 10px 14px; border-radius: 8px; font: 700 13px/1.4 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; letter-spacing: 0.8px; cursor: pointer; transition: background-color 180ms ease-out, opacity 180ms ease-out; } .ds-back-button:hover { background: #F0F4E9; } .ds-back-button:focus-visible { outline: 2px solid #627C44; outline-offset: 2px; } .ds-back-button:active { opacity: 0.9; }"
-    },
-    {
-      "name": "Prompt Title Block",
-      "kind": "custom",
-      "refersTo": "prompt-title-block",
-      "description": "Onboarding and card-screen prompt title with zero-gap intro spacing before the divider and 12px top padding on body copy after it.",
-      "html": "<div class=\"ds-prompt-intro\"><h2 class=\"ds-prompt-title\">Answer the way someone would evaluate your application</h2><hr class=\"ds-prompt-rule\" /><p class=\"ds-prompt-body\">In 10 to 15 minutes, you review your resume, portfolio, and LinkedIn to spot what needs to change before the next application.</p></div>",
-      "css": ".ds-prompt-intro { display: flex; flex-direction: column; gap: 0; padding-top: 0; z-index: 1; } .ds-prompt-title { margin: 0; padding: 4px 0 12px; font: 600 28px/1.33 Work Sans, system-ui, sans-serif; letter-spacing: -0.5px; color: #2A231E; text-align: left; } .ds-prompt-rule { margin: 0; border: none; border-top: 1px solid #DDD0C0; } .ds-prompt-body { margin: 0; padding-top: 12px; font: 400 15px/1.6 Work Sans, system-ui, sans-serif; color: #695D52; }"
-    },
-    {
-      "name": "Info Note",
+      "name": "Stacked Paper Card",
       "kind": "card",
-      "refersTo": "info-note",
-      "description": "Supporting privacy and context note that stays visually subordinate to the main task.",
-      "html": "<aside class=\"ds-info-note\">Este resumo fica salvo apenas neste aparelho.</aside>",
-      "css": ".ds-info-note { width: 320px; background: #F0F4E9; color: #535C4C; border-radius: 8px; border: 1px solid #D4DDC8; padding: 12px; font: 400 13px/1.38 -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif; }"
+      "refersTo": "stacked-paper-card",
+      "description": "Shared layered diagnostic shell with non-interactive paper layers and an interactive foreground surface."
+    },
+    {
+      "name": "State Card",
+      "kind": "card",
+      "refersTo": "state-card",
+      "description": "Shared empty, error, and recovery surface vocabulary."
+    },
+    {
+      "name": "Deck Summary Card",
+      "kind": "card",
+      "refersTo": "deck-summary-card",
+      "description": "Shared pressable shell for Home deck summaries. Deck-specific colors come from deckThemes.ts."
+    },
+    {
+      "name": "Review Action Card",
+      "kind": "card",
+      "refersTo": "review-action-card",
+      "description": "Shared review and focus card role for expandable review items and ritual focus cards."
+    },
+    {
+      "name": "Segmented Progress",
+      "kind": "progress",
+      "refersTo": "segmented-progress",
+      "description": "Shared segmented completion bar used by diagnostic flows."
+    },
+    {
+      "name": "Prompt Intro Block",
+      "kind": "text-block",
+      "refersTo": "prompt-intro-block",
+      "description": "Shared prompt title, divider, and body spacing contract. Body copy starts 12px below the divider."
+    },
+    {
+      "name": "Screen Header",
+      "kind": "header",
+      "refersTo": "screen-header",
+      "description": "Shared centered production header with optional icon action and secondary body copy."
     }
   ],
   "narrative": {
-    "northStar": "Instrumento de Mata Fumegante",
-    "overview": "This system should feel like a focused diagnostic utility with a faint smoked-olive atmosphere, as if the interface has absorbed a little residue from repeated review cycles. It stays direct, high-contrast, and tactile without slipping into earthy lifestyle branding or coaching-app warmth. The UI remains an instrument first, not a companion product.\n\nThe tone is severe in a useful way: pale paper canvas, near-black olive rules, off-white surfaces, and a restrained forest accent that appears only when the product needs to signal completion, confidence, or progress. Warning states stay warm and dry, more ochre than orange. Structure still carries most of the hierarchy.\n\nThis system explicitly rejects the look of a course platform, template library, AI writing assistant, coaching app, job tracker, or portfolio builder. It should never feel like an infinite product surface or a marketing page. It is a finite diagnostic instrument.",
+    "northStar": "Warm Diagnostic Stack",
+    "overview": "Gap Assessment should feel like a compact diagnostic instrument built from paper, ink, and restrained signals. The UI is warm, direct, and finite. It is not a coaching product, not a job tracker, and not an AI assistant shell. Production token values come from tokens.ts, production deck identity comes from deckThemes.ts, and shared component roles come from src/components/ui.",
     "keyCharacteristics": [
-      "Pale paper canvas with smoked olive framing",
-      "Large, assertive sans-serif hierarchy",
-      "Border-led separation instead of floating shadow depth",
-      "Restrained semantic color for completion and review states",
-      "Short, diagnostic copy with clear state changes"
+      "Warm paper canvas with dark ink structure",
+      "Shared production button and card roles instead of screen-local skins",
+      "Centralized deck identity for curriculo, portfolio, and linkedin",
+      "Checklist accordion as the production review layout",
+      "Swipe accordion as the production review motion"
     ],
     "rules": [
-      { "name": "The Accent Earns Fill Rule", "body": "Most surfaces stay paper-led. Smoked olive gets stronger fill treatment only when the system is signaling completion, confirmation, or deliberate forward motion. Warning uses warm ochre only for review states.", "section": "colors" },
-      { "name": "The One Voice Rule", "body": "One sans family does all the work. Weight changes and spacing create emphasis, not a second expressive font.", "section": "typography" },
-      { "name": "The No Floating Objects Rule", "body": "If a surface looks like it is hovering, the separation system is wrong. Bring it back to borders, spacing, or contrast.", "section": "elevation" }
+      {
+        "name": "Code Tokens Lead",
+        "body": "If documentation and code diverge, update the docs to match tokens.ts and deckThemes.ts.",
+        "section": "sourceOfTruth"
+      },
+      {
+        "name": "Named Production Roles Only",
+        "body": "Production buttons and cards must use named shared roles. New visual variants require a documented product role first.",
+        "section": "components"
+      },
+      {
+        "name": "Experiments Stay in Preview",
+        "body": "Preview routes may compare alternatives, but only checklist accordion layout and swipe accordion motion count as production review patterns.",
+        "section": "preview"
+      }
     ],
     "dos": [
-      "Do keep the canvas pale and quiet with #F6F8F1 behind bordered off-white surfaces.",
-      "Do use smoked olive fills for successful or confirmed states only when the content earns them.",
-      "Do keep warning fills warm and separate so review states remain legible at a glance.",
-      "Do keep copy short, direct, and diagnostic so the interface feels like a review tool, not a lesson.",
-      "Do let border weight, surface contrast, and spacing do more work than shadows or saturated fills."
+      "Do keep production screens on the shared UI vocabulary.",
+      "Do use deckThemes.ts for deck identity and tokens.ts for token values.",
+      "Do keep success and warning fills semantic rather than decorative.",
+      "Do keep copy concise, diagnostic, and action-oriented."
     ],
     "donts": [
-      "Don't make this feel like a course platform with stacked lesson modules, long educational panels, or tutorial chrome.",
-      "Don't make this feel like a template library with showcase tiles, ornamental resume thumbnails, or gallery-style browsing.",
-      "Don't mimic an AI writing assistant with chat bubbles, generated-copy affordances, or assistant framing.",
-      "Don't turn it into a coaching app with celebratory gradients, encouragement banners, or emotionally loaded empty states.",
-      "Don't style it like a job tracker with pipelines, kanban-style stages, dense filters, or management dashboards.",
-      "Don't make it look like a portfolio builder with case-study grids, showcase covers, or visual-brand theater.",
-      "Don't add fake progress systems, paywalls, or decorative gamification.",
-      "Don't use vague or motivational language in status text, buttons, or empty states.",
-      "Don't use colored side stripes, gradient text, or decorative glass effects. They break the instrument feel of the product.",
-      "Don't reintroduce blue accent chrome, pill buttons, hover lift, or emoji-led states from the previous system."
+      "Don't reintroduce stale legacy framing language or older canonical values.",
+      "Don't create production deck theme maps inside screens or components.",
+      "Don't add new production button or card skins without naming the role in the design system.",
+      "Don't present preview experiments as production-supported patterns."
     ]
   }
 }
