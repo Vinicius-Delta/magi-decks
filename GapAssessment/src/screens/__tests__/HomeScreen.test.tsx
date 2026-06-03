@@ -243,7 +243,7 @@ describe('HomeScreen', () => {
   });
 
   it('opens the Home drawer from the left and keeps the action order', async () => {
-    const { getByTestId, queryByTestId } = renderHomeScreen();
+    const { getByTestId, getByText, queryByTestId } = renderHomeScreen();
 
     await waitFor(() => expect(getByTestId('home-menu-trigger')).toBeTruthy());
     fireEvent.press(getByTestId('home-menu-trigger'));
@@ -254,6 +254,7 @@ describe('HomeScreen', () => {
     expect(flatPanelStyle.left).toBe(0);
     expect(getByTestId('home-menu-close-action')).toBeTruthy();
     expect(queryByTestId('home-menu-trigger')).toBeNull();
+    expect(getByText('Sua proxima resposta certa pode vir de um ajuste claro hoje.')).toBeTruthy();
 
     const expectedOrder = [
       'home-menu-tutorial-action',

@@ -1840,7 +1840,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   <>
                     <View style={styles.menuSheetBody}>
                       <View style={styles.menuSheetHeader}>
-                        <Text style={styles.menuSheetTitle}>{t('home.menu.sheetTitle')}</Text>
+                        <Text style={styles.menuSheetMessage}>{t('home.menu.supportingMessage')}</Text>
                       </View>
                       <View style={styles.menuActionStack}>
                         <View style={styles.menuSheetSectionLead}>
@@ -2201,16 +2201,18 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     paddingHorizontal: SPACING.sm,
   },
-  menuSheetTitle: {
-    color: COLORS.ink,
-    fontSize: 24,
-    lineHeight: 28,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.4,
+  menuSheetMessage: {
+    color: COLORS.bodySlate,
+    fontSize: 21,
+    lineHeight: 30,
+    width: 290,
+    letterSpacing: 0.1,
+    fontWeight: FONT_WEIGHT.regular,
+    fontFamily: FONT_FAMILIES.regular,
   },
   menuSheetSection: {
     gap: SPACING.sm,
+    paddingTop: SPACING.lg,
   },
   menuSheetSectionLead: {
     gap: SPACING.sm,
