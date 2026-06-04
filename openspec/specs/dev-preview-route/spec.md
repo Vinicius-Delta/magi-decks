@@ -1,69 +1,70 @@
 ## Purpose
 
-Development-only access to legacy UI implementations through web-only URL suffixes, hidden from production navigation.
+Define development-only web preview routes for legacy and experimental UI, hidden from production navigation.
+
 ## Requirements
-### Requirement: Legacy Improve masonry screen remains available on a web-only dev preview route
-The system SHALL keep the legacy Improve masonry implementation available on web development builds at the URL suffix `/dev/masonry-tile`. This preview route SHALL be for development comparison only and SHALL NOT replace the production Deck Catalog or Entry Ritual destinations.
 
-#### Scenario: Developer opens the legacy masonry preview on web dev
-- **WHEN** the app is running in a web development build
-- **AND** the developer opens the `/dev/masonry-tile` URL suffix
+### Requirement: Legacy Improve masonry preview stays available on web dev
+The system SHALL keep the legacy Improve masonry implementation available on web development builds at `/dev/masonry-tile`. This preview is for comparison only and SHALL NOT replace production Deck Catalog or Entry Ritual.
+
+#### Scenario: Developer opens legacy masonry preview
+- **WHEN** the app runs in a web development build
+- **AND** the developer opens `/dev/masonry-tile`
 - **THEN** the system opens the legacy Improve masonry preview
-- **AND** the preview uses the legacy masonry presentation rather than the production Entry Ritual flow
+- **AND** it uses legacy masonry presentation, not production Entry Ritual
 
-### Requirement: Legacy Improve masonry preview stays hidden from production navigation
-The system SHALL NOT expose the legacy Improve masonry preview through product navigation. The system SHALL NOT make the preview route available in production builds or native builds.
+### Requirement: Legacy masonry preview stays hidden from production navigation
+The system SHALL NOT expose the legacy masonry preview through product navigation, production builds, or native builds.
 
-#### Scenario: User navigates through the product UI
-- **WHEN** the user navigates through top-level product screens
-- **THEN** the system does not show a navigation item, menu action, or button for the legacy masonry preview
+#### Scenario: User navigates product UI
+- **WHEN** the user navigates top-level product screens
+- **THEN** the system shows no nav item, menu action, or button for legacy masonry preview
 
-#### Scenario: App runs outside web development mode
-- **WHEN** the app is running in a production build or on a native platform
-- **THEN** the `/dev/masonry-tile` preview route is not available
+#### Scenario: App runs outside web dev mode
+- **WHEN** the app runs in production or on native
+- **THEN** `/dev/masonry-tile` is unavailable
 
-### Requirement: Review layout exploration preview remains available on a web-only dev route
-The system SHALL keep the Review layout exploration hub available on web development builds at the URL suffix `/dev/review-layouts`. This preview route SHALL be for development comparison only and SHALL NOT replace the production `ReviewScreen` or expose layout variants through product navigation.
+### Requirement: Review layout exploration preview stays available on web dev
+The system SHALL keep the Review layout exploration hub available on web development builds at `/dev/review-layouts`. This preview is for comparison only and SHALL NOT replace production `ReviewScreen` or expose layout variants through product navigation.
 
-#### Scenario: Developer opens the review layout preview on web dev
-- **WHEN** the app is running in a web development build
-- **AND** the developer opens the `/dev/review-layouts` URL suffix
+#### Scenario: Developer opens review layout preview
+- **WHEN** the app runs in a web development build
+- **AND** the developer opens `/dev/review-layouts`
 - **THEN** the system opens the review layout preview hub
-- **AND** the hub allows switching between the five review layout prototypes without changing the URL
+- **AND** the hub allows switching between five review layout prototypes without changing the URL
 
 ### Requirement: Review layout preview stays hidden from production navigation
-The system SHALL NOT expose the review layout preview through product navigation. The system SHALL NOT make the preview route available in production builds or native builds.
+The system SHALL NOT expose review layout preview through product navigation, production builds, or native builds.
 
-#### Scenario: User navigates through the product UI
-- **WHEN** the user navigates through top-level product screens
-- **THEN** the system does not show a navigation item, menu action, or button for the review layout preview
+#### Scenario: User navigates product UI for review layouts
+- **WHEN** the user navigates top-level product screens
+- **THEN** the system shows no nav item, menu action, or button for review layout preview
 
-#### Scenario: App runs outside web development mode for review layouts
-- **WHEN** the app is running in a production build or on a native platform
-- **THEN** the `/dev/review-layouts` preview route is not available
+#### Scenario: App runs outside web dev mode for review layouts
+- **WHEN** the app runs in production or on native
+- **THEN** `/dev/review-layouts` is unavailable
 
-### Requirement: EntryRitual state preview route available on web dev builds
-The system SHALL provide an entry ritual state preview route at the URL pattern `/dev/entry-ritual/:state` on web development builds. This route SHALL render the production `ImprovementCollectionScreen` component with a mock snapshot corresponding to the requested state.
+### Requirement: EntryRitual state preview route stays available on web dev
+The system SHALL provide an Entry Ritual state preview at `/dev/entry-ritual/:state` on web development builds. This route SHALL render production `ImprovementCollectionScreen` with a matching mock snapshot.
 
-#### Scenario: Developer opens the entry ritual preview on web dev
-- **WHEN** the app is running in a web development build
-- **AND** the developer opens the `/dev/entry-ritual/focus` URL
-- **THEN** the system opens the entry ritual state preview
-- **AND** the preview renders the production `ImprovementCollectionScreen` component with mock data for the `focus` state
+#### Scenario: Developer opens entry ritual preview
+- **WHEN** the app runs in a web development build
+- **AND** the developer opens `/dev/entry-ritual/focus`
+- **THEN** the system opens the entry ritual preview
+- **AND** renders production `ImprovementCollectionScreen` with mock data for `focus`
 
-#### Scenario: EntryRitual preview shows all available state segments
-- **WHEN** the app is running in a web development build
-- **AND** the developer opens `/dev/entry-ritual/:state` where `:state` is one of `loading`, `error`, `locked`, `pre-reveal`, `focus`, `completion`, or `no-focus`
-- **THEN** the system renders the `ImprovementCollectionScreen` component with mock data for the requested state
+#### Scenario: EntryRitual preview supports all state segments
+- **WHEN** the app runs in a web development build
+- **AND** the developer opens `/dev/entry-ritual/:state` where state is `loading`, `error`, `locked`, `pre-reveal`, `focus`, `completion`, or `no-focus`
+- **THEN** the system renders `ImprovementCollectionScreen` with mock data for that state
 
-### Requirement: EntryRitual state preview stays hidden from production navigation
-The system SHALL NOT expose the entry ritual state preview through product navigation. The system SHALL NOT make the preview route available in production builds or native builds.
+### Requirement: EntryRitual preview stays hidden from production navigation
+The system SHALL NOT expose EntryRitual preview through product navigation, production builds, or native builds.
 
-#### Scenario: User navigates through the product UI
-- **WHEN** the user navigates through top-level product screens
-- **THEN** the system does not show a navigation item, menu action, or button for the entry ritual state preview
+#### Scenario: User navigates product UI for entry ritual preview
+- **WHEN** the user navigates top-level product screens
+- **THEN** the system shows no nav item, menu action, or button for entry ritual preview
 
-#### Scenario: App runs outside web development mode for entry ritual preview
-- **WHEN** the app is running in a production build or on a native platform
-- **THEN** the `/dev/entry-ritual/:state` preview route is not available
-
+#### Scenario: App runs outside web dev mode for entry ritual preview
+- **WHEN** the app runs in production or on native
+- **THEN** `/dev/entry-ritual/:state` is unavailable

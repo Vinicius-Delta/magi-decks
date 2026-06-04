@@ -144,181 +144,121 @@ components:
 
 # Design System: Gap Assessment
 
-## Source of truth
+## Source Truth
 
-`GapAssessment/src/theme/tokens.ts` is the source of truth for production token values.
+- Prod tokens: `GapAssessment/src/theme/tokens.ts`
+- Prod deck themes: `GapAssessment/src/theme/deckThemes.ts`
+- Docs mirror code: `DESIGN.md`, `DESIGN.json`, `docs/design-system.html`
+- If code token changes, update docs to match
 
-`GapAssessment/src/theme/deckThemes.ts` is the source of truth for production deck identity themes.
+## Design Intent
 
-This document, `DESIGN.json`, and `docs/design-system.html` describe the system and examples built from those code sources. If a token value changes in code, update the docs to match rather than preserving older language.
+- Warm paper diagnostic for resume, portfolio, and LinkedIn review
+- Not coaching surface
+- Not portfolio builder
+- Not AI assistant shell
+- Feel warm, direct, operational, compact, fix-next oriented
 
-## 1. Overview
+## Visual System
 
-Gap Assessment is a finite diagnostic tool for designers reviewing resume, portfolio, and LinkedIn materials. The interface should feel warm, direct, and operational. It is not a coaching surface, not a portfolio builder, and not an AI assistant shell.
+- Pale canvas background
+- Quiet bordered surfaces
+- One font family: Work Sans
+- Restrained motion
+- Deck-specific tints
+- Success and warning fills only when state earns them
 
-The visual system is paper-led:
+## Core Tokens
 
-- pale canvas background
-- quiet bordered surfaces
-- one sans family
-- restrained motion
-- deck-specific tints for curriculum, portfolio, and LinkedIn
-- semantic success and warning fills only when the state earns them
+- Ink: `#2A231E`
+- Canvas: `#FAF3EA`
+- Surface: `#FFFDF8`
+- Paper burn: `#F4EEE7`
+- Paper singed: `#EDE5DA`
+- Hairline: `#E4DAD0`
+- Ember: `#93AD8F`
+- Success surface: `#DDE8D8`
+- Warning surface: `#F1E5D6`
+- Warning fill: `#B6926E`
 
-The app should feel like a compact review instrument that helps users decide what to fix next.
-
-## 2. Production tokens
-
-The current production palette is the warm paper system implemented in `tokens.ts`:
-
-- structural ink: `#2A231E`
-- canvas: `#FAF3EA`
-- surface: `#FFFDF8`
-- paper burn: `#F4EEE7`
-- paper singed: `#EDE5DA`
-- hairline: `#E4DAD0`
-- ember accent: `#93AD8F`
-- success surface: `#DDE8D8`
-- warning surface: `#F1E5D6`
-- warning fill: `#B6926E`
-
-Deck identity is centralized and must never be redefined locally:
+## Deck Themes
 
 - `curriculo`: surface `#F8E8DB`, muted `#F1D8C2`, border `#D8B594`, accent `#986245`
 - `portfolio`: surface `#E5EBDD`, muted `#D7E1CF`, border `#B7C2AE`, accent `#6E806A`
 - `linkedin`: surface `#E2E9F1`, muted `#D2DCE7`, border `#B0BEC9`, accent `#627487`
+- Never redefine deck themes locally
 
-## 3. Typography
+## Typography
 
-Use Work Sans throughout the product.
+- Work Sans everywhere
+- Screen header title: `32/38` semibold
+- Prompt title: `24/30` semibold
+- Compact prompt title: `20/26`
+- Body: `14/22` regular
+- Label: `13/18` semibold
+- Prompt intro block = title -> divider -> body with `12px` top padding
+- Do not invent alternate prompt-title spacing in production screens
 
-- screen header title: 32/38 semi-bold
-- prompt title: 24/30 semi-bold
-- compact prompt title: 20/26
-- body: 14/22 regular
-- label: 13/18 semi-bold
+## Shared Production Vocabulary
 
-Prompt intro blocks have a fixed structure:
+- Buttons:
+  - `primary`: forward, retry, continue
+  - `secondary`: back, cancel, return, neutral
+  - `warning`: destructive or needs-attention confirmation
+  - `decisionYes`: binary completed response
+  - `decisionNo`: binary needs-work response
+  - `icon`: compact navigation or menu action
+- New visual button variant needs named product role first
+- Cards and surfaces:
+  - `SurfaceCard`
+  - `StackedPaperCard`
+  - `StateCard`
+  - `DiagnosticPromptCard`
+  - `DeckSummaryCard`
+  - `ReviewActionCard`
+- Progress and headers:
+  - `SegmentedProgress`
+  - `PromptIntroBlock`
+  - `ScreenHeader`
 
-- title
-- divider
-- body copy with 12px top padding
+## Screen Rules
 
-Do not invent alternate prompt-title spacing in production screens.
+- Home and Card get deck tint from `deckThemes.ts`
+- Home deck summaries use `DeckSummaryCard`
+- Card uses `ScreenHeader`, `SegmentedProgress`, `StackedPaperCard`, `DiagnosticPromptCard`, decision `AppButton`s
+- Onboarding reuses same diagnostic shell; do not recreate stacked-paper styling or button skins locally
+- Review uses `ScreenHeader`, `IconButton`, `AppButton`, `StateCard`, `ReviewChecklistAccordionItem`
+- Production review layout = checklist accordion
+- Production review expand motion = swipe accordion used by `ReviewScreen`
+- Entry Ritual keeps reveal, lock, reminder, and completion behavior local but should reuse shared primitives where they fit
 
-## 4. Shared production vocabulary
+## Preview and Experiments
 
-Production screens should compose the named shared components under `GapAssessment/src/components/ui`.
+- Preview routes exist for development comparison only
+- They do not expand production vocabulary
+- Production review layout = checklist accordion
+- Production review motion = swipe accordion
+- Any other preview variant must be labeled experiment
+- Experiments may remain in preview routes but must not imply production support
 
-### Buttons
+## Rules
 
-- `primary`: forward action, retry, continue
-- `secondary`: back, cancel, return, neutral action
-- `warning`: destructive or needs-attention confirmation
-- `decisionYes`: binary completed response
-- `decisionNo`: binary needs-work response
-- `icon`: compact navigation or menu action
+- Prefer borders, paper layers, and deck tints before heavier effects
+- Use deck accents for identity, not semantic answer state
+- Use semantic success and warning surfaces for answers and recovery actions
+- Keep copy short, diagnostic, and concrete
+- Preserve reduced motion handling on every animated screen
 
-Every production action should map to one of those roles. New visual button variants require a named product role first.
+## Do
 
-### Cards and surfaces
+- Use shared component vocabulary in production screens
+- Keep `tokens.ts` and `deckThemes.ts` authoritative
+- Keep review a scrolling tactical surface
+- Keep app warm and tactile 
 
-- `SurfaceCard`: neutral bordered paper container
-- `StackedPaperCard`: shared layered diagnostic shell
-- `StateCard`: empty, error, no-focus, or recovery state surface
-- `DiagnosticPromptCard`: prompt content block for Card and Onboarding
-- `DeckSummaryCard`: home deck summary pressable shell
-- `ReviewActionCard`: shared review and focus card surface role
+## Do Not
 
-### Progress and headers
-
-- `SegmentedProgress`: shared segmented completion bar
-- `PromptIntroBlock`: title + divider + body spacing contract
-- `ScreenHeader`: centered production header with optional icon action and secondary body copy
-
-## 5. Screen guidance
-
-### Home and Card
-
-Home and Card must obtain deck tinting from `deckThemes.ts`.
-
-Home deck summaries use `DeckSummaryCard`.
-
-Card uses:
-
-- `ScreenHeader`
-- `SegmentedProgress`
-- `StackedPaperCard`
-- `DiagnosticPromptCard`
-- decision buttons from `AppButton`
-
-### Onboarding
-
-Onboarding reuses the diagnostic shell:
-
-- `SegmentedProgress`
-- `StackedPaperCard`
-- `DiagnosticPromptCard`
-- `AppButton`
-
-Step-specific layouts may stay local, but stacked-paper styling and button skins should not be recreated in the screen.
-
-### Review
-
-Review uses:
-
-- `ScreenHeader`
-- `IconButton`
-- `AppButton`
-- `StateCard`
-- `ReviewChecklistAccordionItem` as the production review action row pattern
-
-The selected production review layout remains the checklist accordion.
-
-The selected production review expand motion remains the swipe accordion used by `ReviewScreen`.
-
-### Entry Ritual
-
-Entry Ritual keeps its ritual-specific reveal, lock, reminder, and completion behavior local.
-
-It should still reuse shared production primitives when they match:
-
-- deck theme lookup from `deckThemes.ts`
-- shared stacked paper shell
-- shared state cards
-- shared button roles
-- shared review action card role for focus cards where applicable
-
-## 6. Preview routes and experiments
-
-Preview routes exist for development comparison, not to expand the production vocabulary.
-
-- production review layout: checklist accordion
-- production review motion: swipe accordion
-- any other preview variant must be labeled as an experiment
-
-Experiments may stay in preview routes when they are still useful for implementation decisions. They must not imply that production supports every visible option.
-
-## 7. Rules
-
-- Prefer borders, paper layers, and deck tints before adding heavier effects.
-- Use deck accents to signal identity, not semantic answer state.
-- Use semantic success and warning surfaces for answers and recovery actions.
-- Keep copy short, diagnostic, and concrete.
-- Preserve reduced motion handling on every animated screen.
-
-## 8. Do and do not
-
-### Do
-
-- use the shared component vocabulary in production screens
-- keep `tokens.ts` and `deckThemes.ts` authoritative
-- keep review as a scrolling tactical surface, not fixed chrome
-- keep the app warm and tactile without decorative flourish
-
-### Do not
-
-- reintroduce stale legacy framing language
-- create screen-local deck theme maps in production files
-- add new production button or card variants without naming and documenting the role
-- present preview experiments as production-supported patterns
+- Reintroduce stale legacy framing language
+- Create screen-local deck theme maps in production files
+- Add new production button or card variants without naming and documenting the role
+- Present preview experiments as production-supported patterns

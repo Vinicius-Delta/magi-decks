@@ -1,56 +1,58 @@
 ## Purpose
 
-Document local persistence behavior for diagnostic progress and preferences.
+Define local persistence for diagnostic progress, metrics, and language.
+
 ## Requirements
-### Requirement: Responses are persisted locally
-The system SHALL persist every card response to local storage immediately upon user interaction. The persisted data SHALL include the deck identifier, card identifier, response value ("Já fiz" or "Preciso melhorar"), and timestamp.
 
-#### Scenario: App is closed and reopened mid-deck
+### Requirement: Responses persist locally
+The system SHALL save every Card response to local storage immediately after user interaction. Saved data SHALL include deck ID, card ID, response value (`Ja fiz` or `Preciso melhorar`), and timestamp.
+
+#### Scenario: App closes mid-deck
 - **WHEN** the user closes the app after answering 5 cards
-- **THEN** reopening the app resumes the deck at card 6 with previous responses intact
+- **THEN** reopening resumes at card 6 with prior responses intact
 
-#### Scenario: Device loses power during assessment
-- **WHEN** the device loses power immediately after a response is recorded
-- **THEN** the response is preserved and available upon next launch
+#### Scenario: Device loses power
+- **WHEN** power is lost immediately after a response is recorded
+- **THEN** that response is available on next launch
 
-### Requirement: Completion metrics are tracked locally
-The system SHALL record the following metrics locally: deck start events, deck completion events, and whether a user who completed one deck later starts another deck from the catalog.
+### Requirement: Completion metrics persist locally
+The system SHALL store deck start events, deck completion events, and whether a user who completed one deck later starts another deck from the catalog.
 
-#### Scenario: Completion metric is stored
+#### Scenario: Completion metric saved
 - **WHEN** a user completes a deck
-- **THEN** a completion event is recorded with the deck identifier and timestamp
+- **THEN** a completion event is stored with deck ID and timestamp
 
-#### Scenario: Return metric is stored
-- **WHEN** a user who previously completed one deck starts a different deck from the catalog
-- **THEN** a cross-deck engagement event is recorded
+#### Scenario: Cross-deck return metric saved
+- **WHEN** a user who completed one deck starts a different deck from the catalog
+- **THEN** a cross-deck engagement event is stored
 
-### Requirement: No authentication or cloud sync
-The system SHALL NOT require user login, account creation, or network connectivity to function. The system SHALL NOT synchronize data across devices or with any external service.
+### Requirement: No auth or cloud sync
+The system SHALL NOT require login, account creation, network access, or cross-device sync.
 
 #### Scenario: Offline usage
 - **WHEN** the user uses the app in airplane mode
-- **THEN** all features except OTA updates function normally
+- **THEN** all features except OTA updates work normally
 
 #### Scenario: New device install
 - **WHEN** the user installs the app on a new device
-- **THEN** no prior data is available and assessments start from scratch
+- **THEN** no prior data is available
 
-### Requirement: Local preferences persist language selection
-The system SHALL persist the user-selected app language locally and apply it on future launches before rendering primary diagnostic screens. If a supported web URL suffix locale override is provided for the current session, the system SHALL apply that override before checking saved preference. If no startup override or saved preference exists, the system SHALL resolve locale from device settings with fallback to `pt-BR`.
+### Requirement: Language preference persists locally
+The system SHALL persist the selected app language locally and apply it on future launches before primary diagnostic screens render. A supported web URL suffix override SHALL take precedence for that session only. If neither exists, locale SHALL resolve from device settings with fallback to `pt-BR`.
 
-#### Scenario: User selects English in Home submenu
-- **WHEN** the user changes language to `en` from Home submenu
-- **THEN** the app persists that preference locally
-- **AND** subsequent app launches start in English until the user changes it again or a supported web URL suffix override is provided
+#### Scenario: User selects English
+- **WHEN** the user changes language to `en` from the Home submenu
+- **THEN** the app stores that preference locally
+- **AND** future launches start in English until the user changes it or a supported web URL override is used
 
-#### Scenario: First launch without saved preference
-- **WHEN** no language preference is stored
-- **AND** no web URL suffix locale override is provided
+#### Scenario: First launch without preference
+- **WHEN** no language preference exists
+- **AND** no web URL locale override exists
 - **THEN** the app resolves language from device locale mapping
-- **AND** falls back to `pt-BR` when device locale is unsupported
+- **AND** falls back to `pt-BR` when unsupported
 
-#### Scenario: Startup override takes precedence over saved preference
-- **WHEN** saved language preference is `pt-BR`
-- **AND** the web app opens from a URL with locale suffix `en`
-- **THEN** the current session starts in English
-- **AND** the saved preference remains `pt-BR` until the user changes it in the app
+#### Scenario: Startup override beats saved preference
+- **WHEN** saved language is `pt-BR`
+- **AND** the web app opens with URL suffix `en`
+- **THEN** the session starts in English
+- **AND** saved preference stays `pt-BR` until user changes it in app
