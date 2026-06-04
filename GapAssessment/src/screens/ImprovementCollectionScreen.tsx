@@ -126,6 +126,10 @@ const ENTRY_RITUAL_MOTION = {
     content: 520,
     headerDelay: 90,
     contentDelay: 170,
+    stampDelay: 40,
+    cardDelay: 120,
+    actionDelay: 250,
+    auraDelay: 90,
   },
   stateSwap: {
     in: 280,
@@ -141,27 +145,144 @@ const ENTRY_RITUAL_MOTION = {
 
 type RitualCardStackVariant = 'full' | 'card';
 
+function AnimatedRitualStateShell({
+  children,
+  isReducedMotion,
+  testID,
+}: {
+  children: React.ReactNode;
+  isReducedMotion: boolean;
+  testID?: string;
+}) {
+  const shellProgress = useSharedValue(isReducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      shellProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      return;
+    }
+
+    shellProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      withTiming(1, {
+        duration: 420,
+        easing: ENTRY_RITUAL_EASE,
+      })
+    );
+  }, [isReducedMotion, shellProgress]);
+
+  const shellStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(shellProgress.value, [0, 1], [0.2, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(shellProgress.value, [0, 1], [26, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(shellProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+
+  return (
+    <Animated.View style={shellStyle} testID={testID}>
+      {children}
+    </Animated.View>
+  );
+}
+
+function AnimatedStateCardContent({
+  title,
+  body,
+  isReducedMotion,
+  actions,
+}: {
+  title: string;
+  body: string;
+  isReducedMotion: boolean;
+  actions?: React.ReactNode;
+}) {
+  const titleProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const bodyProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const actionsProgress = useSharedValue(isReducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      titleProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      bodyProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      actionsProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      return;
+    }
+
+    titleProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.cardDelay + 50,
+      withTiming(1, {
+        duration: 240,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+    bodyProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      withTiming(1, {
+        duration: 260,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+    actionsProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.actionDelay + 90,
+      withTiming(1, {
+        duration: 260,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+  }, [actionsProgress, bodyProgress, isReducedMotion, titleProgress]);
+
+  const titleStyle = useAnimatedStyle(() => ({
+    opacity: titleProgress.value,
+    transform: [{ translateY: interpolate(titleProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) }],
+  }));
+  const bodyStyle = useAnimatedStyle(() => ({
+    opacity: bodyProgress.value,
+    transform: [{ translateY: interpolate(bodyProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP) }],
+  }));
+  const actionsStyle = useAnimatedStyle(() => ({
+    opacity: actionsProgress.value,
+    transform: [{ translateY: interpolate(actionsProgress.value, [0, 1], [14, 0], Extrapolation.CLAMP) }],
+  }));
+
+  return (
+    <>
+      <Animated.Text style={[styles.stateTitle, titleStyle]}>{title}</Animated.Text>
+      <Animated.Text style={[styles.stateBody, bodyStyle]}>{body}</Animated.Text>
+      {actions ? <Animated.View style={actionsStyle}>{actions}</Animated.View> : null}
+    </>
+  );
+}
+
 function EmptyStateCard({
   title,
   body,
   testID,
+  isReducedMotion,
   children,
 }: {
   title: string;
   body: string;
   testID: string;
+  isReducedMotion: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <StateCard
-      actions={children}
-      body={body}
-      bodyStyle={styles.stateBody}
-      style={styles.stateCard}
-      testID={testID}
-      title={title}
-      titleStyle={styles.stateTitle}
-    />
+    <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID={testID}>
+      <StateCard
+        actions={null}
+        body={
+          <AnimatedStateCardContent
+            actions={children}
+            body={body}
+            isReducedMotion={isReducedMotion}
+            title={title}
+          />
+        }
+        style={styles.stateCard}
+        title={null}
+      />
+    </AnimatedRitualStateShell>
   );
 }
 
@@ -224,38 +345,40 @@ function CompletionStateCard({
   }));
 
   return (
-    <View style={styles.completionCard} testID={testID}>
-      <View style={styles.completionConfirmationMark}>
-        <FacedownCardSeal size="compact" />
-      </View>
-
-      <View style={styles.completionContinuationPanel}>
-        <View style={styles.completionReadout}>
-          <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
-          <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
+    <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID={testID}>
+      <View style={styles.completionCard}>
+        <View style={styles.completionConfirmationMark}>
+          <FacedownCardSeal size="compact" />
         </View>
 
-        <Animated.View
-          style={[styles.completionArchiveRow, archiveRowStyle]}
-          testID="entry-ritual-completion-archived-card"
-        >
-          <View style={styles.completionReceiptMarker} />
-          <Text style={styles.completionArchiveLabel} numberOfLines={2}>
-            {archivedItemLabel}
-          </Text>
-        </Animated.View>
+        <View style={styles.completionContinuationPanel}>
+          <View style={styles.completionReadout}>
+            <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
+            <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
+          </View>
 
-        <Animated.View style={[styles.completionActionBand, ctaStyle]}>
-          <AppButton
-            onPress={onContinue}
-            accessibilityLabel={ctaLabel}
-            label={ctaLabel}
-            style={styles.completionAction}
-            variant="primary"
-          />
-        </Animated.View>
+          <Animated.View
+            style={[styles.completionArchiveRow, archiveRowStyle]}
+            testID="entry-ritual-completion-archived-card"
+          >
+            <View style={styles.completionReceiptMarker} />
+            <Text style={styles.completionArchiveLabel} numberOfLines={2}>
+              {archivedItemLabel}
+            </Text>
+          </Animated.View>
+
+          <Animated.View style={[styles.completionActionBand, ctaStyle]}>
+            <AppButton
+              onPress={onContinue}
+              accessibilityLabel={ctaLabel}
+              label={ctaLabel}
+              style={styles.completionAction}
+              variant="primary"
+            />
+          </Animated.View>
+        </View>
       </View>
-    </View>
+    </AnimatedRitualStateShell>
   );
 }
 
@@ -263,21 +386,78 @@ function LockedRitualState({
   kicker,
   body,
   ribbonLabel,
+  isReducedMotion,
   children,
 }: {
   kicker: string;
   body: string;
   ribbonLabel: string;
+  isReducedMotion: boolean;
   children?: React.ReactNode;
 }) {
+  const stampEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const cardEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const copyEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      stampEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      cardEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      copyEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      return;
+    }
+
+    stampEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.stampDelay,
+      withTiming(1, {
+        duration: 300,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+    cardEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      withTiming(1, {
+        duration: 520,
+        easing: ENTRY_RITUAL_EASE,
+      })
+    );
+    copyEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      withTiming(1, {
+        duration: 320,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+  }, [cardEnterProgress, copyEnterProgress, isReducedMotion, stampEnterProgress]);
+
+  const stampEnterStyle = useAnimatedStyle(() => ({
+    opacity: stampEnterProgress.value,
+    transform: [
+      { translateY: interpolate(stampEnterProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(stampEnterProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const cardEnterStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(cardEnterProgress.value, [0, 1], [0.18, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(cardEnterProgress.value, [0, 1], [38, 0], Extrapolation.CLAMP) },
+      { rotateZ: `${interpolate(cardEnterProgress.value, [0, 1], [-5, 0], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(cardEnterProgress.value, [0, 1], [0.93, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const copyEnterStyle = useAnimatedStyle(() => ({
+    opacity: copyEnterProgress.value,
+    transform: [{ translateY: interpolate(copyEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
+  }));
+
   return (
     <View style={styles.lockedState} testID="entry-ritual-state-locked">
-      <View style={styles.ritualStamp}>
+      <Animated.View style={[styles.ritualStamp, stampEnterStyle]}>
         <View style={styles.ritualStampRule} />
         <Text style={styles.ritualStampText}>{kicker}</Text>
         <View style={styles.ritualStampRule} />
-      </View>
-      <View style={styles.lockedCardShell}>
+      </Animated.View>
+      <Animated.View style={[styles.lockedCardShell, cardEnterStyle]}>
         <RitualCardStack variant="card">
           <View style={styles.lockedCardFace}>
             <View style={styles.lockedRibbon} pointerEvents="none">
@@ -286,11 +466,11 @@ function LockedRitualState({
             <FacedownCardArtwork />
           </View>
         </RitualCardStack>
-      </View>
-      <View style={styles.lockedCopyBlock}>
+      </Animated.View>
+      <Animated.View style={[styles.lockedCopyBlock, copyEnterStyle]}>
         <Text style={styles.lockedBody}>{body}</Text>
         {children}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -382,6 +562,10 @@ function FacedownRitualCard({
   flipStageExitStyle: object;
 }) {
   const idleLift = useSharedValue(isReducedMotion ? 1 : 0);
+  const stampEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const cardEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const actionEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
+  const auraEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
 
   useEffect(() => {
     if (isReducedMotion) {
@@ -399,6 +583,45 @@ function FacedownRitualCard({
     );
   }, [idleLift, isReducedMotion]);
 
+  useEffect(() => {
+    if (isReducedMotion) {
+      stampEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      cardEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      actionEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      auraEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      return;
+    }
+
+    stampEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.stampDelay,
+      withTiming(1, {
+        duration: 280,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+    auraEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.auraDelay,
+      withTiming(1, {
+        duration: 520,
+        easing: ENTRY_RITUAL_EASE,
+      })
+    );
+    cardEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      withTiming(1, {
+        duration: 560,
+        easing: ENTRY_RITUAL_EASE,
+      })
+    );
+    actionEnterProgress.value = withDelay(
+      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      withTiming(1, {
+        duration: 320,
+        easing: ENTRY_RITUAL_EASE_SOFT,
+      })
+    );
+  }, [actionEnterProgress, auraEnterProgress, cardEnterProgress, isReducedMotion, stampEnterProgress]);
+
   const buttonExitProgress = useSharedValue(0);
 
   useEffect(() => {
@@ -413,21 +636,45 @@ function FacedownRitualCard({
     opacity: interpolate(buttonExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
   }));
 
+  const stampEnterStyle = useAnimatedStyle(() => ({
+    opacity: stampEnterProgress.value,
+    transform: [
+      { translateY: interpolate(stampEnterProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(stampEnterProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const auraEnterStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(auraEnterProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(auraEnterProgress.value, [0, 1], [28, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(auraEnterProgress.value, [0, 1], [0.78, 1], Extrapolation.CLAMP) },
+    ],
+  }));
   const cardIdleStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -3 * idleLift.value }],
+    opacity: interpolate(cardEnterProgress.value, [0, 1], [0.14, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(cardEnterProgress.value, [0, 1], [34, 0], Extrapolation.CLAMP) },
+      { rotateZ: `${interpolate(cardEnterProgress.value, [0, 1], [-6, 0], Extrapolation.CLAMP)}deg` },
+      { scale: interpolate(cardEnterProgress.value, [0, 1], [0.92, 1], Extrapolation.CLAMP) },
+      { translateY: -3 * idleLift.value },
+    ],
+  }));
+  const actionEnterStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(actionEnterProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(actionEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
   }));
 
   return (
     <Animated.View style={[styles.facedownStage, flipStageExitStyle]}>
-      <View style={styles.ritualStamp}>
+      <Animated.View style={[styles.ritualStamp, stampEnterStyle]}>
         <View style={styles.ritualStampRule} />
         <Text style={styles.ritualStampText}>{kicker}</Text>
         <View style={styles.ritualStampRule} />
-      </View>
+      </Animated.View>
       <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
-        <View style={styles.facedownAura} pointerEvents="none">
+        <Animated.View style={[styles.facedownAura, auraEnterStyle]} pointerEvents="none">
           <View style={styles.facedownAuraSecondary} />
-        </View>
+        </Animated.View>
         <View style={styles.flipContainer}>
           <Animated.View style={[styles.flipFaceFront, flipFrontStyle]}>
             <RitualCardStack variant="card">
@@ -460,7 +707,7 @@ function FacedownRitualCard({
           ) : null}
         </View>
       </Animated.View>
-      <Animated.View style={[styles.facedownCopyBlock, buttonExitStyle]}>
+      <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle, buttonExitStyle]}>
         <Pressable
           onPress={onPress}
           style={({ pressed }) => [styles.facedownRevealAction, pressed && styles.tilePressed]}
@@ -958,18 +1205,31 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   }, [isSchedulingReminder, locale, navigation, selectedItem, t]);
 
   const screenEntryStyle = useAnimatedStyle(() => ({
-    opacity: screenEnterProgress.value,
-    transform: [{ translateY: interpolate(screenEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
+    opacity: interpolate(screenEnterProgress.value, [0, 1], [0.82, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(screenEnterProgress.value, [0, 1], [22, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(screenEnterProgress.value, [0, 1], [0.985, 1], Extrapolation.CLAMP) },
+    ],
   }));
   const contentEntryStyle = useAnimatedStyle(() => ({
-    opacity: contentEnterProgress.value,
-    transform: [{ translateY: interpolate(contentEnterProgress.value, [0, 1], [18, 0], Extrapolation.CLAMP) }],
+    opacity: interpolate(contentEnterProgress.value, [0, 1], [0.28, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(contentEnterProgress.value, [0, 1], [30, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(contentEnterProgress.value, [0, 1], [0.972, 1], Extrapolation.CLAMP) },
+    ],
   }));
   const stateSurfaceStyle = useAnimatedStyle(() => ({
     opacity: interpolate(stateSwapProgress.value, [0, 1], [0.16, 1], Extrapolation.CLAMP),
     transform: [
-      { translateY: interpolate(stateSwapProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP) },
-      { scale: interpolate(stateSwapProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP) },
+      { translateY: interpolate(stateSwapProgress.value, [0, 1], [14, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(stateSwapProgress.value, [0, 1], [0.984, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const progressHeaderEnterStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(contentEnterProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(contentEnterProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP) },
+      { scaleX: interpolate(contentEnterProgress.value, [0, 1], [0.86, 1], Extrapolation.CLAMP) },
     ],
   }));
   const flipFrontStyle = useAnimatedStyle(() => ({
@@ -996,6 +1256,17 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       { translateY: interpolate(focusSettleProgress.value, [0, 1], [16 * (1 - wasFlipRevealSharedValue.value), 0], Extrapolation.CLAMP) },
       { scale: interpolate(focusSettleProgress.value, [0, 1], [1 - 0.018 * (1 - wasFlipRevealSharedValue.value), 1], Extrapolation.CLAMP) },
     ],
+  }));
+  const focusHeaderStyle = useAnimatedStyle(() => ({
+    opacity: focusSettleProgress.value,
+    transform: [
+      { translateY: interpolate(focusSettleProgress.value, [0, 1], [12, 0], Extrapolation.CLAMP) },
+      { scale: interpolate(focusSettleProgress.value, [0, 1], [0.985, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const focusFooterStyle = useAnimatedStyle(() => ({
+    opacity: focusSettleProgress.value,
+    transform: [{ translateY: interpolate(focusSettleProgress.value, [0, 1], [18, 0], Extrapolation.CLAMP) }],
   }));
   const collapseWrapperStyle = useAnimatedStyle(() => {
     if (collapseProgress.value === 0) return { flex: 1 };
@@ -1044,7 +1315,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   ) : null;
 
   const progressHeader = (
-    <View style={styles.progressHeader} testID="entry-ritual-progress-header">
+    <Animated.View style={[styles.progressHeader, progressHeaderEnterStyle]} testID="entry-ritual-progress-header">
       <View style={styles.progressHeaderTopRow}>
         <View style={styles.progressHeaderRailCenter} pointerEvents="none">
           <View style={styles.progressHeaderRail} accessible={false}>
@@ -1061,7 +1332,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
           </View>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 
   const ritualContent = (
@@ -1071,7 +1342,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
           style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
         >
           {remainingDailyLockMs !== null ? (
-            <View style={styles.focusHeader} testID="entry-ritual-daily-lock-countdown">
+            <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="entry-ritual-daily-lock-countdown">
               <View style={styles.dailyLockCountdownBanner}>
                 <Text style={styles.dailyLockCountdownText}>
                   {t('entryRitual.dailyLock.countdown', {
@@ -1088,7 +1359,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
                   </Text>
                 </View>
               ) : null}
-            </View>
+            </Animated.View>
           ) : null}
           <Animated.View
             style={collapseWrapperStyle}
@@ -1146,7 +1417,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               </Animated.View>
             ) : null}
           </Animated.View>
-          <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, collapseFooterStyle]}>
+          <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, focusFooterStyle, collapseFooterStyle]}>
             {ritualFocusActions}
           </Animated.View>
         </Animated.View>
@@ -1161,30 +1432,36 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
         >
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {!isLoading && hasLoadError ? (
-            <StateCard
-              actions={(
-                <View style={styles.stateActions}>
-                  <AppButton
-                    accessibilityLabel={t('common.tryAgain')}
-                    label={t('common.tryAgain')}
-                    onPress={handleRetryLoad}
-                    variant="primary"
+            <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID="entry-ritual-state-error">
+              <StateCard
+                actions={null}
+                body={
+                  <AnimatedStateCardContent
+                    title={t('entryRitual.error.title')}
+                    body={t('entryRitual.error.body')}
+                    isReducedMotion={isReducedMotion}
+                    actions={(
+                      <View style={styles.stateActions}>
+                        <AppButton
+                          accessibilityLabel={t('common.tryAgain')}
+                          label={t('common.tryAgain')}
+                          onPress={handleRetryLoad}
+                          variant="primary"
+                        />
+                        <AppButton
+                          accessibilityLabel={t('common.back')}
+                          label={t('common.back')}
+                          onPress={handleOpenDeckCatalog}
+                          variant="secondary"
+                        />
+                      </View>
+                    )}
                   />
-                  <AppButton
-                    accessibilityLabel={t('common.back')}
-                    label={t('common.back')}
-                    onPress={handleOpenDeckCatalog}
-                    variant="secondary"
-                  />
-                </View>
-              )}
-              body={t('entryRitual.error.body')}
-              bodyStyle={styles.stateBody}
-              style={styles.stateCard}
-              testID="entry-ritual-state-error"
-              title={t('entryRitual.error.title')}
-              titleStyle={styles.stateTitle}
-            />
+                }
+                style={styles.stateCard}
+                title={null}
+              />
+            </AnimatedRitualStateShell>
           ) : null}
 
           {!isLoading && snapshot?.status === 'locked' ? (
@@ -1192,6 +1469,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               kicker={t('entryRitual.locked.kicker')}
               body={t('entryRitual.locked.body')}
               ribbonLabel={t('entryRitual.locked.ribbon')}
+              isReducedMotion={isReducedMotion}
             >
               <View style={styles.lockedActionRow}>
                 <AppButton
@@ -1208,6 +1486,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
             <EmptyStateCard
               title={t('entryRitual.noFocus.title')}
               body={t('entryRitual.noFocus.body')}
+              isReducedMotion={isReducedMotion}
               testID="entry-ritual-state-no-focus"
             >
               <View style={styles.stateActions}>

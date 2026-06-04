@@ -36,11 +36,11 @@ type StackedPaperCardProps = {
 
 type StateCardProps = {
   actions?: React.ReactNode;
-  body: string;
+  body: React.ReactNode;
   bodyStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
-  title: string;
+  title: React.ReactNode;
   titleStyle?: StyleProp<TextStyle>;
 };
 
@@ -128,8 +128,8 @@ export function StateCard({
 }: StateCardProps) {
   return (
     <SurfaceCard elevated style={[styles.stateCard, style]} testID={testID}>
-      <Text style={[styles.stateTitle, titleStyle]}>{title}</Text>
-      <Text style={[styles.stateBody, bodyStyle]}>{body}</Text>
+      {typeof title === 'string' ? <Text style={[styles.stateTitle, titleStyle]}>{title}</Text> : title}
+      {typeof body === 'string' ? <Text style={[styles.stateBody, bodyStyle]}>{body}</Text> : body}
       {actions}
     </SurfaceCard>
   );
