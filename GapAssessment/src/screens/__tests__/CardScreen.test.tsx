@@ -99,7 +99,7 @@ describe('CardScreen', () => {
     await AsyncStorage.clear();
   });
 
-  it('fires answer cues at commit intent and keeps haptics after persistence', async () => {
+  it('keeps card answers silent and fires haptics after persistence', async () => {
     await initDeckState('portfolio');
     let resolveSaveResponse: ((state: DeckState) => void) | null = null;
 
@@ -115,7 +115,7 @@ describe('CardScreen', () => {
     await waitFor(() => expect(getByTestId('card-response-confirm')).toBeTruthy());
     fireEvent.press(getByTestId('card-response-confirm'));
 
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
     expect(triggerDiagnosticHaptic).not.toHaveBeenCalled();
 
     expect(resolveSaveResponse).not.toBeNull();
@@ -274,7 +274,7 @@ describe('CardScreen', () => {
     await expectCardProgress(getByTestId, '01/10');
     expect(queryByTestId('card-undo-action')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({ answers: {} });
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('lets the user undo the latest needs-work answer and return to the previous card', async () => {
@@ -294,7 +294,7 @@ describe('CardScreen', () => {
     await expectCardProgress(getByTestId, '01/10');
     expect(queryByTestId('card-undo-action')).toBeNull();
     await expect(loadDeckState('portfolio')).resolves.toMatchObject({ answers: {} });
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('keeps the current card visible when undo fails and shows the error inline', async () => {

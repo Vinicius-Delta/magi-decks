@@ -1336,10 +1336,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     const nextEnabled = !isSonicFeedbackEnabled;
     closeMenu();
 
-    const didPersist = await setSonicFeedbackEnabled(nextEnabled);
-    if (didPersist && nextEnabled) {
-      triggerSonicFeedback('sound-on');
-    }
+    await setSonicFeedbackEnabled(nextEnabled);
   }, [closeMenu, isSonicFeedbackEnabled, setSonicFeedbackEnabled]);
 
   const handleOpenEraseConfirmation = useCallback(() => {

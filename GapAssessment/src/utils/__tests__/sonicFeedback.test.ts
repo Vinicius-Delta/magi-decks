@@ -39,7 +39,6 @@ import {
   triggerSonicFeedback,
 } from '../sonicFeedback';
 import {
-  SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
   SONIC_FEEDBACK_CUE_VOLUMES,
   SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
   SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES,
@@ -75,7 +74,7 @@ describe('sonicFeedback utility', () => {
 
   it('configures audio mode and plays cues when enabled', async () => {
     configureSonicFeedbackAudioMode();
-    triggerSonicFeedback('answer-confirm');
+    triggerSonicFeedback('deck-start');
     await flushAsyncWork();
 
     expect(expoAudioMock.setAudioModeAsync).toHaveBeenCalledTimes(1);
@@ -85,9 +84,9 @@ describe('sonicFeedback utility', () => {
   });
 
   it('reuses an existing player for repeated cue playback', async () => {
-    triggerSonicFeedback('answer-flag');
+    triggerSonicFeedback('deck-start');
     await flushAsyncWork();
-    triggerSonicFeedback('answer-flag');
+    triggerSonicFeedback('deck-start');
     await flushAsyncWork();
 
     expect(expoAudioMock.createAudioPlayer).toHaveBeenCalledTimes(1);
@@ -104,22 +103,16 @@ describe('sonicFeedback utility', () => {
   });
 
   it('applies the global attenuation together with per-cue volume overrides', async () => {
-    triggerSonicFeedback('answer-confirm');
-    await flushAsyncWork();
-    triggerSonicFeedback('answer-flag');
+    triggerSonicFeedback('deck-start');
     await flushAsyncWork();
     triggerSonicFeedback('focus-complete');
     await flushAsyncWork();
 
     expect(expoAudioMock.__players[0].volume).toBeCloseTo(
-      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
+      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
       6
     );
     expect(expoAudioMock.__players[1].volume).toBeCloseTo(
-      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * SONIC_FEEDBACK_ANSWER_CUE_VOLUME_MULTIPLIER,
-      6
-    );
-    expect(expoAudioMock.__players[2].volume).toBeCloseTo(
       SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * (SONIC_FEEDBACK_CUE_VOLUMES['focus-complete'] ?? 1),
       6
     );

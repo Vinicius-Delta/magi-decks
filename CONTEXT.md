@@ -36,11 +36,11 @@ Gap Assessment is a finite, deck-based diagnostic product for evaluating job-sea
 - **Section Coverage**: set of research topics intentionally represented in a deck, even when topics are merged. Avoid: one-section-one-card rule.
 - **Merged Card**: one self-contained card combining closely related topics. Avoid: topic dump, stitched checklist.
 - **Diagnostic Prompt**: sharp yes-or-no audit statement at start of a card. Avoid: mini lesson, long-form explanation.
-- **Sonic Feedback**: restrained audio on meaningful diagnostic transitions. Avoid: sound effects, game sounds, celebration sounds.
+- **Sonic Feedback**: restrained audio on major diagnostic transitions only. Avoid: per-card sounds, sound effects, game sounds, celebration sounds.
 - **Committed State Change**: user or system transition that changes progress, navigation state, or saved review state. Avoid: hover feedback, drag feedback, decorative motion.
 - **Sonic Feedback Toggle**: user control that turns Sonic Feedback off or on. Avoid: hidden audio setting, reduced-motion setting.
-- **Confirm Cue**: cue for card response that marks evidence as present. Avoid: success sound, correct-answer sound.
-- **Flag Cue**: cue for card response that marks evidence as needing review. Avoid: failure sound, wrong-answer sound.
+- **Confirm Cue**: non-audio diagnostic feedback for card response that marks evidence as present. Avoid: success sound, correct-answer sound.
+- **Flag Cue**: non-audio diagnostic feedback for card response that marks evidence as needing review. Avoid: failure sound, wrong-answer sound.
 - **Sonic Source Asset**: raw audio file used to produce a cue without defining product meaning. Avoid: canonical cue name, user-facing cue label.
 - **Deck Admission Rule**: rule that new top-level decks must audit a distinct inspectable artifact. Avoid: generic coaching topic, behavior habit deck.
 
@@ -88,10 +88,11 @@ Gap Assessment is a finite, deck-based diagnostic product for evaluating job-sea
 - Opening live reminder returns user to locked Ritual Focus Surface.
 - When Daily Focus Lock ends, cancel any pending reminder for that lock.
 - Opening stale reminder routes to current normal Entry Ritual state and never revives expired lock.
-- Sonic Feedback supports meaningful transitions without turning product into a reward loop.
-- Sonic Feedback occurs only on Committed State Change.
+- Sonic Feedback supports major transitions without turning product into a reward loop.
+- Sonic Feedback occurs only for opening an Assessment Deck from Deck Catalog, completing an Assessment Deck, committing Ritual Reveal Action, and entering Focus Completion Screen.
+- Sonic Feedback stays silent for per-card responses, undo, onboarding step changes, onboarding completion, Review Summary auto-expansion, language changes, and Sonic Feedback Toggle changes.
 - Audio is controlled by Sonic Feedback Toggle, not reduced-motion preference.
-- Confirm Cue and Flag Cue are neutral sibling diagnostic choices, not success/failure sounds.
+- Confirm Cue and Flag Cue are neutral sibling diagnostic choices, not success/failure sounds, and are not Sonic Feedback audio cues.
 
 ## Relationships
 
@@ -160,9 +161,10 @@ Gap Assessment is a finite, deck-based diagnostic product for evaluating job-sea
 - **Section Coverage** can be broader than card count when topics are merged thoughtfully.
 - A **Merged Card** helps a **Compact Deck** preserve broad **Section Coverage**.
 - A **Card** should begin with one **Diagnostic Prompt**.
-- **Sonic Feedback** supports meaningful transitions without turning product into a game-like reward loop.
-- **Sonic Feedback** should occur only on a **Committed State Change**.
+- **Sonic Feedback** supports major transitions without turning product into a game-like reward loop.
+- **Sonic Feedback** should occur only for opening an **Assessment Deck** from **Deck Catalog**, completing an **Assessment Deck**, committing **Ritual Reveal Action**, and entering **Focus Completion Screen**.
 - **Sonic Feedback Toggle** controls whether **Sonic Feedback** plays.
-- **Confirm Cue** and **Flag Cue** are sibling diagnostic choices, not success and failure states.
+- **Sonic Feedback** should stay silent for per-card responses, undo, onboarding step changes, onboarding completion, **Review Summary** auto-expansion, language changes, and **Sonic Feedback Toggle** changes.
+- **Confirm Cue** and **Flag Cue** are sibling diagnostic choices, not success and failure states, and are not **Sonic Feedback** audio cues.
 - A **Sonic Source Asset** may be replaced without changing **Sonic Feedback** cue meaning.
 - A new **First-Class Deck** should satisfy **Deck Admission Rule**.

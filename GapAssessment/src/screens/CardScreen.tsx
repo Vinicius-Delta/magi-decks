@@ -375,7 +375,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       const { deletedAnswer, state } = await deleteResponseAndReturnState(deckId, previousCard.id);
       const previousResponse = deletedAnswer?.response;
       setAnsweredCount(Object.keys(state.answers).length);
-      triggerSonicFeedback('undo-reverse');
 
       if (isReducedMotion) {
         translateX.value = 0;
@@ -410,13 +409,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     (response: CardResponse, originX?: number) => {
       if (!currentCard || isAnimating || isUndoSubmitting) return;
       setIsAnimating(true);
-
-      const isFinalCardResponse = deck ? currentIndex === deck.cards.length - 1 : false;
-      const sonicCue = response === 'ja-fiz' ? 'answer-confirm' : 'answer-flag';
-
-      if (!isFinalCardResponse) {
-        triggerSonicFeedback(sonicCue);
-      }
 
       if (isReducedMotion) {
         setSelectedResponse(null);

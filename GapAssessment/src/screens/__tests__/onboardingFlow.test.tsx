@@ -94,12 +94,11 @@ describe('onboarding flow conformance', () => {
     fireEvent.press(getByTestId('onboarding-primary-action'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Home', { entry: 'onboarding-first-run' }));
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('answer-confirm');
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('deck-start');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
     await expect(hasSeenOnboarding()).resolves.toBe(true);
   });
 
-  it('uses undo-reverse cue when moving back a committed onboarding step', async () => {
+  it('keeps committed onboarding step changes silent', async () => {
     const navigation = {
       replace: jest.fn(),
       goBack: jest.fn(),
@@ -118,7 +117,7 @@ describe('onboarding flow conformance', () => {
     await waitFor(() => expect(getByTestId('onboarding-secondary-action')).toBeTruthy());
     fireEvent.press(getByTestId('onboarding-secondary-action'));
 
-    expect(triggerSonicFeedback).toHaveBeenCalledWith('undo-reverse');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('lets the first step skip the tutorial with "Pular tutorial"', async () => {

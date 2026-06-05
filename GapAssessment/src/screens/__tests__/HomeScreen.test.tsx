@@ -191,7 +191,7 @@ describe('HomeScreen', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('Card', { deckId: 'portfolio' });
   });
 
-  it('plays sound-on only when Sonic Feedback is enabled from the menu', async () => {
+  it('keeps enabling Sonic Feedback silent', async () => {
     const setEnabled = jest.fn(async () => true);
     (useSonicFeedback as jest.Mock).mockReturnValue({
       isEnabled: false,
@@ -206,7 +206,7 @@ describe('HomeScreen', () => {
     fireEvent.press(getByTestId('home-menu-sonic-feedback-action'));
 
     await waitFor(() => expect(setEnabled).toHaveBeenCalledWith(true));
-    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('sound-on'));
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('keeps disabling Sonic Feedback silent', async () => {
@@ -226,7 +226,7 @@ describe('HomeScreen', () => {
     fireEvent.press(getByTestId('home-menu-sonic-feedback-action'));
 
     await waitFor(() => expect(setEnabled).toHaveBeenCalledWith(false));
-    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('sound-on');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('does not play a cue on language change', async () => {
@@ -239,7 +239,7 @@ describe('HomeScreen', () => {
     fireEvent.press(getByTestId('home-menu-language-action'));
 
     await waitFor(() => expect(localeMock.setLocale).toHaveBeenCalledWith('en'));
-    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('switch-tick');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
 
   it('opens the Home drawer from the left and keeps the action order', async () => {

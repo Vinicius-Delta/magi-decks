@@ -244,7 +244,7 @@ describe('ReviewScreen', () => {
     await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 2000 });
   });
 
-  it('plays paper-unfold when the first review item starts expanding and only once per entry', async () => {
+  it('keeps review item expansion silent', async () => {
     jest.useFakeTimers();
     await seedCompletedReviewDeck('portfolio');
 
@@ -252,21 +252,21 @@ describe('ReviewScreen', () => {
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
     expect(queryByTestId('review-item-details-portfolio-1')).toBeNull();
-    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('paper-unfold');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
 
     await act(async () => {
       jest.advanceTimersByTime(600);
     });
 
-    expect(triggerSonicFeedback).not.toHaveBeenCalledWith('paper-unfold');
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
 
     await act(async () => {
       jest.advanceTimersByTime(40);
     });
 
-    await waitFor(() => expect(triggerSonicFeedback).toHaveBeenCalledWith('paper-unfold'));
+    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
 
-    (triggerSonicFeedback as jest.Mock).mockClear();
     fireEvent.press(getByTestId('review-item-portfolio-1'));
     fireEvent.press(getByTestId('review-item-portfolio-1'));
 
