@@ -1,6 +1,6 @@
 # Workflow: New Screen or Flow
 
-Add or change a production route and its screen in the Gap Assessment Expo app.
+Add or change a production route and its screen in the MAGI Decks Expo app.
 
 ## When to Use This
 

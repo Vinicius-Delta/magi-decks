@@ -1,6 +1,6 @@
-# Gap Assessment
+# MAGI Decks
 
-Gap Assessment is a finite, deck-based diagnostic product for evaluating job-search materials. This file defines the product terms and rules that shape content, navigation, and scope decisions.
+MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search materials. This file defines the product terms and rules that shape content, navigation, and scope decisions.
 
 ## Glossary
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Sonic Feedback is an optional, restrained audio layer for major product transitions in Gap Assessment. It should make a few important commitments feel tactile without making the diagnostic flow noisy, game-like, or reward-driven.
+Sonic Feedback is an optional, restrained audio layer for major product transitions in MAGI Decks. It should make a few important commitments feel tactile without making the diagnostic flow noisy, game-like, or reward-driven.
 
 The WAV files under `sound/` are Sonic Source Assets. Implementation may use processed app assets, but product behavior should stay anchored on the active cue names below.
 

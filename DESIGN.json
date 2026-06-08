@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-06-02T00:00:00.000Z",
-  "title": "Design System: Gap Assessment",
+  "title": "Design System: MAGI Decks",
   "extensions": {
     "sourceOfTruth": {
       "tokens": "GapAssessment/src/theme/tokens.ts",
@@ -150,7 +150,7 @@
   ],
   "narrative": {
     "northStar": "Warm Diagnostic Stack",
-    "overview": "Gap Assessment should feel like a compact diagnostic instrument built from paper, ink, and restrained signals. The UI is warm, direct, and finite. It is not a coaching product, not a job tracker, and not an AI assistant shell. Production token values come from tokens.ts, production deck identity comes from deckThemes.ts, and shared component roles come from src/components/ui.",
+    "overview": "MAGI Decks should feel like a compact diagnostic instrument built from paper, ink, and restrained signals. The UI is warm, direct, and finite. It is not a coaching product, not a job tracker, and not an AI assistant shell. Production token values come from tokens.ts, production deck identity comes from deckThemes.ts, and shared component roles come from src/components/ui.",
     "keyCharacteristics": [
       "Warm paper canvas with dark ink structure",
       "Shared production button and card roles instead of screen-local skins",

@@ -33,7 +33,7 @@ import { LocaleProvider } from './src/i18n/LocaleContext';
 import { SonicFeedbackProvider } from './src/sonicFeedback/SonicFeedbackContext';
 import { routeEntryRitualReminderResponse } from './src/navigation/entryRitualReminderRouting';
 
-const WEB_SCROLLBAR_STYLE_ID = 'gapassessment-web-scrollbar-reset';
+const WEB_SCROLLBAR_STYLE_ID = 'magi-decks-web-scrollbar-reset';
 
 const navigationTheme = {
   ...DefaultTheme,

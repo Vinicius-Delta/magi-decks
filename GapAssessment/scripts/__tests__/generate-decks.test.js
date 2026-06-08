@@ -31,7 +31,7 @@ describe('generateDeckData', () => {
   let outputFile;
 
   beforeEach(() => {
-    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gapassessment-decks-'));
+    tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'magi-decks-'));
     inputDir = path.join(tempRoot, 'content');
     outputFile = path.join(tempRoot, 'generated.ts');
     fs.mkdirSync(inputDir, { recursive: true });

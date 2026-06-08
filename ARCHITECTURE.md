@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Gap Assessment is an offline-first Expo React Native app (`GapAssessment/`) embedded in a documentation-and-spec repository at the repo root. The app is organized **by technical layer** under `GapAssessment/src/` (screens, components, storage, data, navigation, theme) rather than by product feature modules. There is **no global state library** (no Redux, Zustand, or MobX): screens hold local `useState`, cross-cutting concerns use React Context (`LocaleProvider`, `SonicFeedbackProvider`, `AppSessionProvider`), and persistence goes through async functions in `storage/`.
+MAGI Decks is an offline-first Expo React Native app (`GapAssessment/`) embedded in a documentation-and-spec repository at the repo root. The app is organized **by technical layer** under `GapAssessment/src/` (screens, components, storage, data, navigation, theme) rather than by product feature modules. There is **no global state library** (no Redux, Zustand, or MobX): screens hold local `useState`, cross-cutting concerns use React Context (`LocaleProvider`, `SonicFeedbackProvider`, `AppSessionProvider`), and persistence goes through async functions in `storage/`.
 
 Deck content is authored as JSON, compiled into TypeScript modules, and read at runtime from `data/decks/`. User answers and progress live in `@react-native-async-storage/async-storage` via `deckStorage.ts` and related modules. There is **no remote API** in the application source.
 

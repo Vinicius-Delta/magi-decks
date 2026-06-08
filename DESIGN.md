@@ -1,5 +1,5 @@
 ---
-name: Gap Assessment
+name: MAGI Decks
 description: Warm paper diagnostic interface for job-search material reviews
 sourceOfTruth: GapAssessment/src/theme/tokens.ts
 colors:
@@ -142,7 +142,7 @@ components:
     bodyPaddingTop: "{spacing.md}"
 ---
 
-# Design System: Gap Assessment
+# Design System: MAGI Decks
 
 ## Source Truth
 

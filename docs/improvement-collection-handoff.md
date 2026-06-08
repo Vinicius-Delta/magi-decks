@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This handoff defines the first Improvement Collection screen for Gap Assessment. The screen gives users one read-only place to review cards they have flagged for improvement across visible assessment decks.
+This handoff defines the first Improvement Collection screen for MAGI Decks. The screen gives users one read-only place to review cards they have flagged for improvement across visible assessment decks.
 
 The first visual treatment is a 3D carousel. That carousel is presentation only; the product concept is the Improvement Collection.
 
