@@ -7,6 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "capture:web:screenshots": "node ./scripts/capture-web-screenshots.mjs",
     "build:web": "expo export -p web",
     "serve:web": "expo serve",
     "generate:decks": "node ./scripts/generate-decks.cjs",
@@ -49,6 +50,7 @@
     "babel-preset-expo": "~54.0.10",
     "jest": "^29.7.0",
     "jest-expo": "~54.0.17",
+    "playwright": "^1.60.0",
     "react-test-renderer": "19.1.0",
     "typescript": "~5.9.2"
   },

@@ -1,3 +1,10 @@
 [features]
-
 default_mode_request_user_input = true
+
+[mcp_servers.filesystem]
+command = "npx"
+args = [
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    ".",
+]
