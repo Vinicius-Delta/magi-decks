@@ -1,4 +1,4 @@
-import { routeEntryRitualReminderResponse } from '../entryRitualReminderRouting';
+import { routeFocusLensReminderResponse } from '../focusLensReminderRouting';
 
 function makeResponse(data: Record<string, unknown>, identifier: string = 'response-id') {
   return {
@@ -13,44 +13,44 @@ function makeResponse(data: Record<string, unknown>, identifier: string = 'respo
   } as never;
 }
 
-describe('entryRitualReminderRouting', () => {
-  it('routes live reminder responses back into Entry Ritual', () => {
-    const openEntryRitual = jest.fn();
+describe('focusLensReminderRouting', () => {
+  it('routes live reminder responses back into Focus Lens', () => {
+    const openFocusLens = jest.fn();
 
-    const didRoute = routeEntryRitualReminderResponse({
+    const didRoute = routeFocusLensReminderResponse({
       response: makeResponse({
-        kind: 'entry-ritual-focus-reminder',
+        kind: 'focus-lens-reminder',
         dayKey: '2026-05-31',
         deckId: 'curriculo',
         cardId: 'curriculo-1',
       }),
-      openEntryRitual,
+      openFocusLens,
     });
 
     expect(didRoute).toBe(true);
-    expect(openEntryRitual).toHaveBeenCalledWith({
-      kind: 'entry-ritual-focus-reminder',
+    expect(openFocusLens).toHaveBeenCalledWith({
+      kind: 'focus-lens-reminder',
       dayKey: '2026-05-31',
       deckId: 'curriculo',
       cardId: 'curriculo-1',
     });
   });
 
-  it('routes stale reminder responses back into Entry Ritual', () => {
-    const openEntryRitual = jest.fn();
+  it('keeps routing legacy reminder payloads into Focus Lens', () => {
+    const openFocusLens = jest.fn();
 
-    const didRoute = routeEntryRitualReminderResponse({
+    const didRoute = routeFocusLensReminderResponse({
       response: makeResponse({
         kind: 'entry-ritual-focus-reminder',
         dayKey: '2026-05-30',
         deckId: 'curriculo',
         cardId: 'curriculo-1',
       }),
-      openEntryRitual,
+      openFocusLens,
     });
 
     expect(didRoute).toBe(true);
-    expect(openEntryRitual).toHaveBeenCalledWith({
+    expect(openFocusLens).toHaveBeenCalledWith({
       kind: 'entry-ritual-focus-reminder',
       dayKey: '2026-05-30',
       deckId: 'curriculo',
@@ -59,14 +59,14 @@ describe('entryRitualReminderRouting', () => {
   });
 
   it('ignores non-reminder notification responses', () => {
-    const openEntryRitual = jest.fn();
+    const openFocusLens = jest.fn();
 
-    const didRoute = routeEntryRitualReminderResponse({
+    const didRoute = routeFocusLensReminderResponse({
       response: makeResponse({ kind: 'other-kind' }),
-      openEntryRitual,
+      openFocusLens,
     });
 
     expect(didRoute).toBe(false);
-    expect(openEntryRitual).not.toHaveBeenCalled();
+    expect(openFocusLens).not.toHaveBeenCalled();
   });
 });

@@ -1372,8 +1372,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     }
   }, [isResettingUserData, requestUserDataReset, t]);
 
-  const handleOpenEntryRitual = useCallback(() => {
-    navigation.navigate('EntryRitual');
+  const handleOpenFocusLens = useCallback(() => {
+    navigation.navigate('FocusLens');
   }, [navigation]);
 
   const menuTrigger = (
@@ -1531,7 +1531,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           <Pressable
             testID="home-completed-diagnosis-helper"
             style={({ pressed }) => [styles.firstRunHelper, pressed && styles.buttonPressed]}
-            onPress={handleOpenEntryRitual}
+            onPress={handleOpenFocusLens}
             disabled={isNavigating}
             accessibilityRole="button"
             accessibilityLabel={completedDiagnosisHelperCopy.title}
@@ -1954,7 +1954,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         <GlobalNavigationOverlay
           activeRoute="Home"
           onPressDeckCatalog={undefined}
-          onPressEntryRitual={handleOpenEntryRitual}
+          onPressFocusLens={handleOpenFocusLens}
           bottomInset={insets.bottom}
           visible={isGlobalNavigationVisible}
         />

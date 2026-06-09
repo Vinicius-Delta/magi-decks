@@ -1,18 +1,18 @@
 import { getDecks } from '../data/decks';
-import { cancelFocusReminder } from '../notifications/entryRitualReminder';
+import { cancelFocusReminder } from '../notifications/focusLensReminder';
 import { clearAllMetrics } from './metricsStorage';
 import { clearDeckStorage } from './deckStorage';
 import { clearSavedLocale } from './localeStorage';
 import { resetOnboardingSeen } from './onboardingStorage';
 import { clearSonicFeedbackPreference } from './sonicFeedbackStorage';
-import { loadEntryRitualStoredState, resetEntryRitualStoredState } from './entryRitualStorage';
+import { loadFocusLensStoredState, resetFocusLensStoredState } from './focusLensStorage';
 
 export async function eraseAllUserData(): Promise<void> {
   try {
     const decks = getDecks();
-    const entryRitualState = await loadEntryRitualStoredState();
+    const focusLensState = await loadFocusLensStoredState();
 
-    await cancelFocusReminder(entryRitualState.focusReminder);
+    await cancelFocusReminder(focusLensState.focusReminder);
 
     await Promise.all(decks.map((deck) => clearDeckStorage(deck.id)));
     await Promise.all([
@@ -20,7 +20,7 @@ export async function eraseAllUserData(): Promise<void> {
       clearSavedLocale(),
       clearSonicFeedbackPreference(),
       clearAllMetrics(),
-      resetEntryRitualStoredState(),
+      resetFocusLensStoredState(),
     ]);
   } catch (error) {
     console.error('Failed to erase user data:', error);

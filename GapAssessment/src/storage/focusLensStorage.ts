@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const ENTRY_RITUAL_STATE_KEY = 'entry_ritual_state';
+const FOCUS_LENS_STATE_KEY = 'focus_lens_state';
+const LEGACY_ENTRY_RITUAL_STATE_KEY = 'entry_ritual_state';
 
-export type EntryRitualFocusItem = {
+export type FocusLensItem = {
   deckId: string;
   deckTitle: string;
   cardId: string;
@@ -11,37 +12,37 @@ export type EntryRitualFocusItem = {
   passos: string[];
 };
 
-export type EntryRitualRememberedFocus = {
+export type FocusLensRememberedFocus = {
   deckId: string;
   cardId: string;
   dayKey: string;
 };
 
-export type EntryRitualDailyFocusLock = {
+export type FocusLensDailyLock = {
   dayKey: string;
-  item: EntryRitualFocusItem;
+  item: FocusLensItem;
 };
 
-export type EntryRitualFocusReminderLock = {
+export type FocusLensReminderLock = {
   dayKey: string;
   deckId: string;
   cardId: string;
 };
 
-export type EntryRitualFocusReminder = {
+export type FocusLensReminder = {
   notificationId: string;
   scheduledFor: number;
-  lock: EntryRitualFocusReminderLock;
+  lock: FocusLensReminderLock;
 };
 
-export type EntryRitualStoredState = {
+export type FocusLensStoredState = {
   unlockedAt: number | null;
-  rememberedLastStarted: EntryRitualRememberedFocus | null;
-  dailyFocusLock: EntryRitualDailyFocusLock | null;
-  focusReminder: EntryRitualFocusReminder | null;
+  rememberedLastStarted: FocusLensRememberedFocus | null;
+  dailyFocusLock: FocusLensDailyLock | null;
+  focusReminder: FocusLensReminder | null;
 };
 
-export function createEntryRitualStoredState(): EntryRitualStoredState {
+export function createFocusLensStoredState(): FocusLensStoredState {
   return {
     unlockedAt: null,
     rememberedLastStarted: null,
@@ -70,7 +71,7 @@ function readStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string');
 }
 
-function sanitizeFocusItem(value: unknown): EntryRitualFocusItem | null {
+function sanitizeFocusLensItem(value: unknown): FocusLensItem | null {
   if (!isObject(value)) {
     return null;
   }
@@ -96,7 +97,7 @@ function sanitizeFocusItem(value: unknown): EntryRitualFocusItem | null {
   };
 }
 
-function sanitizeReminderLock(value: unknown): EntryRitualFocusReminderLock | null {
+function sanitizeReminderLock(value: unknown): FocusLensReminderLock | null {
   if (!isObject(value)) {
     return null;
   }
@@ -116,9 +117,9 @@ function sanitizeReminderLock(value: unknown): EntryRitualFocusReminderLock | nu
   };
 }
 
-function sanitizeStoredState(value: unknown): EntryRitualStoredState {
+function sanitizeStoredState(value: unknown): FocusLensStoredState {
   if (!isObject(value)) {
-    return createEntryRitualStoredState();
+    return createFocusLensStoredState();
   }
 
   const rememberedLastStarted = isObject(value.rememberedLastStarted)
@@ -131,7 +132,7 @@ function sanitizeStoredState(value: unknown): EntryRitualStoredState {
   const dailyFocusLock = isObject(value.dailyFocusLock)
     ? {
         dayKey: readString(value.dailyFocusLock.dayKey),
-        item: sanitizeFocusItem(value.dailyFocusLock.item),
+        item: sanitizeFocusLensItem(value.dailyFocusLock.item),
       }
     : null;
   const focusReminder = isObject(value.focusReminder)
@@ -181,25 +182,38 @@ export function getLocalDayKey(timestamp: number): string {
   ].join('-');
 }
 
-export async function loadEntryRitualStoredState(): Promise<EntryRitualStoredState> {
-  try {
-    const raw = await AsyncStorage.getItem(ENTRY_RITUAL_STATE_KEY);
+async function migrateLegacyState(raw: string): Promise<FocusLensStoredState> {
+  const parsed = sanitizeStoredState(JSON.parse(raw));
+  await AsyncStorage.setItem(FOCUS_LENS_STATE_KEY, JSON.stringify(parsed));
+  await AsyncStorage.removeItem(LEGACY_ENTRY_RITUAL_STATE_KEY);
+  return parsed;
+}
 
-    if (!raw) {
-      return createEntryRitualStoredState();
+export async function loadFocusLensStoredState(): Promise<FocusLensStoredState> {
+  try {
+    const raw = await AsyncStorage.getItem(FOCUS_LENS_STATE_KEY);
+
+    if (raw) {
+      return sanitizeStoredState(JSON.parse(raw));
     }
 
-    return sanitizeStoredState(JSON.parse(raw));
+    const legacyRaw = await AsyncStorage.getItem(LEGACY_ENTRY_RITUAL_STATE_KEY);
+
+    if (!legacyRaw) {
+      return createFocusLensStoredState();
+    }
+
+    return migrateLegacyState(legacyRaw);
   } catch (error) {
-    console.error('Failed to load entry ritual state:', error);
-    return createEntryRitualStoredState();
+    console.error('Failed to load focus lens state:', error);
+    return createFocusLensStoredState();
   }
 }
 
-export async function saveEntryRitualStoredState(state: EntryRitualStoredState): Promise<void> {
-  await AsyncStorage.setItem(ENTRY_RITUAL_STATE_KEY, JSON.stringify(state));
+export async function saveFocusLensStoredState(state: FocusLensStoredState): Promise<void> {
+  await AsyncStorage.setItem(FOCUS_LENS_STATE_KEY, JSON.stringify(state));
 }
 
-export async function resetEntryRitualStoredState(): Promise<void> {
-  await AsyncStorage.removeItem(ENTRY_RITUAL_STATE_KEY);
+export async function resetFocusLensStoredState(): Promise<void> {
+  await AsyncStorage.multiRemove([FOCUS_LENS_STATE_KEY, LEGACY_ENTRY_RITUAL_STATE_KEY]);
 }

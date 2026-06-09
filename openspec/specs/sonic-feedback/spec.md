@@ -1,9 +1,7 @@
 ## Purpose
 
 Define Sonic Feedback cues, preference behavior, and asset rules across core app flows.
-
 ## Requirements
-
 ### Requirement: Sonic Feedback preference is visible and persistent
 The system SHALL enable Sonic Feedback by default and expose a visible Home submenu toggle to turn it off or on. The system SHALL persist that preference across restarts. Sonic Feedback SHALL remain separate from reduced-motion preferences.
 
@@ -27,7 +25,7 @@ The system SHALL enable Sonic Feedback by default and expose a visible Home subm
 - **THEN** the app restores it on startup
 
 ### Requirement: Sonic Feedback plays only for committed state changes
-The system SHALL play Sonic Feedback only after a user action or system transition commits a change in assessment progress, navigation, settings, review, onboarding, or Entry Ritual state. The system SHALL NOT play cues during drag progress, hover, scroll, press-down alone, canceled gestures, decorative animation, or failed persistence. The system SHALL prefer one cue per committed action and SHALL NOT stack multiple cues during one transition.
+The system SHALL play Sonic Feedback only after a user action or system transition commits a change in assessment progress, navigation, settings, review, onboarding, or Focus Lens state. The system SHALL NOT play cues during drag progress, hover, scroll, press-down alone, canceled gestures, decorative animation, or failed persistence. The system SHALL prefer one cue per committed action and SHALL NOT stack multiple cues during one transition.
 
 #### Scenario: User drags without committing
 - **WHEN** the user drags a card or deck surface without crossing activation threshold
@@ -93,11 +91,11 @@ The system SHALL implement first-pass cues for Review and settings. The first re
 - **WHEN** the user changes app language
 - **THEN** the system plays one `switch-tick` cue after locale persistence succeeds
 
-### Requirement: Entry Ritual uses required cues
-The system SHALL implement first-pass cues for Entry Ritual. Revealing the ritual card SHALL use `ritual-reveal` after reveal commits. Showing Focus Completion outcome SHALL use `focus-complete` after active focus is completed or cleared. These cues SHALL stay restrained and SHALL NOT turn Entry Ritual into a reward loop.
+### Requirement: Focus Lens uses required cues
+The system SHALL implement first-pass cues for Focus Lens. Revealing the focus card SHALL use `ritual-reveal` after reveal commits. Showing Focus Completion outcome SHALL use `focus-complete` after active focus is completed or cleared. These cues SHALL stay restrained and SHALL NOT turn Focus Lens into a reward loop.
 
-#### Scenario: User reveals ritual card
-- **WHEN** the user commits Ritual Reveal Action
+#### Scenario: User reveals focus card
+- **WHEN** the user commits Focus Lens Reveal Action
 - **THEN** the system plays one `ritual-reveal` cue after reveal commits
 
 #### Scenario: User completes active focus
@@ -105,7 +103,7 @@ The system SHALL implement first-pass cues for Entry Ritual. Revealing the ritua
 - **THEN** the system plays one `focus-complete` cue when Focus Completion outcome appears
 
 #### Scenario: Saved progress clears active focus
-- **WHEN** saved progress updates outside the ritual make locked Next Focus no longer flagged-for-improvement
+- **WHEN** saved progress updates outside Focus Lens make locked Next Focus no longer flagged-for-improvement
 - **THEN** the system plays one `focus-complete` cue when Focus Completion outcome appears
 
 ### Requirement: P2 cues are reserved but optional
@@ -138,3 +136,4 @@ The system SHALL use canonical cue names in product code and docs while treating
 #### Scenario: App ships with Sonic Feedback
 - **WHEN** Sonic Feedback is included in a shippable build
 - **THEN** attribution for Tranquility by Helton Yan is available in repo notices or app credits
+

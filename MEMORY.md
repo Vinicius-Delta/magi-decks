@@ -64,9 +64,9 @@ _Last updated: 2026-06-03. Re-run the `update-memory` agent after major architec
 
 ---
 
-### Decision: Entry Ritual lives on `ImprovementCollectionScreen`
+### Decision: Focus Lens lives on `ImprovementCollectionScreen`
 
-**What:** Route name `EntryRitual` maps to `ImprovementCollectionScreen`, not a separate screen file. Preview uses `EntryRitualPreview` with injected state.
+**What:** Route name `FocusLens` maps to `ImprovementCollectionScreen`, not a separate screen file. Preview uses `FocusLensPreview` with injected state.
 
 **Evidence:** `RootNavigator.tsx`; commit history (`feat: implement Entry Ritual state management`).
 
@@ -162,7 +162,7 @@ _Last updated: 2026-06-03. Re-run the `update-memory` agent after major architec
 - AI often suggests **editing generated deck TS**. Edit **JSON + generate script** instead.
 - AI often suggests **new global navigation shell**. Per-screen headers and `GlobalNavigation` overlay are the current model; unified shell was removed.
 - AI often suggests **animating width/height/margin** for motion. Prefer **transform and opacity** (Reanimated) per project RN skills.
-- AI often conflates **Entry Ritual** with a separate tab product — it is a **gated route** (`EntryRitual`) with evidence rules in `CONTEXT.md`.
+- AI often conflates **Focus Lens** with a separate tab product — it is a **gated route** (`FocusLens`) with evidence rules in `CONTEXT.md`.
 - AI often treats **preview hubs** (`reviewLayouts`, `reviewExpandMotion`, carousel preview) as production paths — they are **dev/URL-gated** only.
 
 ---

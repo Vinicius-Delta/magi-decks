@@ -18,10 +18,10 @@ import {
   resolveReviewLayoutPreviewInitialRoute,
 } from './src/navigation/reviewLayoutPreviewRoute';
 import {
-  isEntryRitualPreviewAvailable,
-  resolveEntryRitualPreviewInitialRoute,
-  getEntryRitualPreviewStateFromPath,
-} from './src/navigation/entryRitualPreviewRoute';
+  isFocusLensPreviewAvailable,
+  resolveFocusLensPreviewInitialRoute,
+  getFocusLensPreviewStateFromPath,
+} from './src/navigation/focusLensPreviewRoute';
 import { ShaderBackground } from './src/components/ShaderBackground';
 import { StartupSplash } from './src/components/StartupSplash';
 import { AppSessionProvider } from './src/appSession/AppSessionContext';
@@ -31,7 +31,7 @@ import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_SURFACE, getWebOnlyStyle 
 import { COLORS } from './src/theme/tokens';
 import { LocaleProvider } from './src/i18n/LocaleContext';
 import { SonicFeedbackProvider } from './src/sonicFeedback/SonicFeedbackContext';
-import { routeEntryRitualReminderResponse } from './src/navigation/entryRitualReminderRouting';
+import { routeFocusLensReminderResponse } from './src/navigation/focusLensReminderRouting';
 
 const WEB_SCROLLBAR_STYLE_ID = 'magi-decks-web-scrollbar-reset';
 
@@ -88,15 +88,15 @@ export default function App() {
     | 'ImproveCarouselPreview'
     | 'ReviewLayoutPreview'
     | 'ReviewExpandMotionPreview'
-    | 'EntryRitualPreview'
+    | 'FocusLensPreview'
     | null
   >(null);
   const [splashDone, setSplashDone] = useState(false);
   const allowImproveCarouselPreview = useMemo(() => isImproveCarouselPreviewAvailable(), []);
   const allowReviewLayoutPreview = useMemo(() => isReviewLayoutPreviewAvailable(), []);
   const allowReviewExpandMotionPreview = useMemo(() => isReviewExpandMotionPreviewAvailable(), []);
-  const allowEntryRitualPreview = useMemo(() => isEntryRitualPreviewAvailable(), []);
-  const entryRitualPreviewInitialState = useMemo(() => getEntryRitualPreviewStateFromPath(), []);
+  const allowFocusLensPreview = useMemo(() => isFocusLensPreviewAvailable(), []);
+  const focusLensPreviewInitialState = useMemo(() => getFocusLensPreviewStateFromPath(), []);
   const appSession = useMemo(
     () => ({
       requestUserDataReset: async () => {
@@ -122,23 +122,23 @@ export default function App() {
   const isBootstrapReady = (fontsLoaded || !!fontError) && initialRouteName !== null;
   const handleSplashComplete = useCallback(() => setSplashDone(true), []);
 
-  const openEntryRitualFromReminder = useCallback(() => {
+  const openFocusLensFromReminder = useCallback(() => {
     if (!navigationRef.isReady()) {
       pendingReminderOpenRef.current = true;
       return;
     }
 
     pendingReminderOpenRef.current = false;
-    navigationRef.navigate('EntryRitual', { entry: 'reminder' });
+    navigationRef.navigate('FocusLens', { entry: 'reminder' });
   }, [navigationRef]);
 
   const handleReminderResponse = useCallback(
     (response: Notifications.NotificationResponse | null | undefined) => {
       const responseIdentifier = response?.notification.request.identifier ?? null;
 
-      return routeEntryRitualReminderResponse({
+      return routeFocusLensReminderResponse({
         response,
-        openEntryRitual: () => {
+        openFocusLens: () => {
           if (responseIdentifier && lastHandledReminderResponseIdRef.current === responseIdentifier) {
             return;
           }
@@ -147,11 +147,11 @@ export default function App() {
             lastHandledReminderResponseIdRef.current = responseIdentifier;
           }
 
-          openEntryRitualFromReminder();
+          openFocusLensFromReminder();
         },
       });
     },
-    [openEntryRitualFromReminder]
+    [openFocusLensFromReminder]
   );
 
   const handleNavigationReady = useCallback(() => {
@@ -159,8 +159,8 @@ export default function App() {
       return;
     }
 
-    openEntryRitualFromReminder();
-  }, [openEntryRitualFromReminder]);
+    openFocusLensFromReminder();
+  }, [openFocusLensFromReminder]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -231,7 +231,7 @@ export default function App() {
             resolveReviewExpandMotionPreviewInitialRoute() ??
             resolveReviewLayoutPreviewInitialRoute() ??
             resolveImproveCarouselPreviewInitialRoute() ??
-            resolveEntryRitualPreviewInitialRoute();
+            resolveFocusLensPreviewInitialRoute();
           setInitialRouteName(previewRoute ?? (seen ? 'Home' : 'Onboarding'));
         }
       })
@@ -241,7 +241,7 @@ export default function App() {
             resolveReviewExpandMotionPreviewInitialRoute() ??
             resolveReviewLayoutPreviewInitialRoute() ??
             resolveImproveCarouselPreviewInitialRoute() ??
-            resolveEntryRitualPreviewInitialRoute() ??
+            resolveFocusLensPreviewInitialRoute() ??
             'Onboarding'
           );
         }
@@ -288,8 +288,8 @@ export default function App() {
                         allowImproveCarouselPreview={allowImproveCarouselPreview}
                         allowReviewLayoutPreview={allowReviewLayoutPreview}
                         allowReviewExpandMotionPreview={allowReviewExpandMotionPreview}
-                        allowEntryRitualPreview={allowEntryRitualPreview}
-                        entryRitualPreviewInitialState={entryRitualPreviewInitialState ?? undefined}
+                        allowFocusLensPreview={allowFocusLensPreview}
+                        focusLensPreviewInitialState={focusLensPreviewInitialState ?? undefined}
                       />
                     </NavigationContainer>
                   </View>

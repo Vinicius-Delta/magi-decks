@@ -16,8 +16,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import type { EntryRitualPreviewScreenProps, EntryRitualScreenProps } from '../navigation/types';
-import { getEntryRitualPreviewStateFromPath } from '../navigation/entryRitualPreviewRoute';
+import type { FocusLensPreviewScreenProps, FocusLensScreenProps } from '../navigation/types';
+import { getFocusLensPreviewStateFromPath } from '../navigation/focusLensPreviewRoute';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
@@ -36,23 +36,23 @@ import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import { loadDeckStates } from '../storage/deckStorage';
 import type { DeckState } from '../types';
 import {
-  completeEntryRitualFocus,
-  loadEntryRitualSnapshot,
-  revealEntryRitualFocus,
-  scheduleEntryRitualReminder,
-  type EntryRitualSnapshot,
-  type EntryRitualRenderableStatus,
-} from './entryRitualData';
-import { getEntryRitualPreviewData } from './entryRitualPreview/entryRitualPreviewData';
-import { EntryRitualPreviewShell } from './entryRitualPreview/EntryRitualPreviewShell';
-const ENTRY_RITUAL_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+  completeFocusLens,
+  loadFocusLensSnapshot,
+  revealFocusLens,
+  scheduleFocusLensReminderForActiveLock,
+  type FocusLensSnapshot,
+  type FocusLensRenderableStatus,
+} from './focusLensData';
+import { getFocusLensPreviewData } from './focusLensPreview/focusLensPreviewData';
+import { FocusLensPreviewShell } from './focusLensPreview/FocusLensPreviewShell';
+const FOCUS_LENS_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const ARCHIVE_ROW_HEIGHT = 48;
-const ENTRY_RITUAL_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
-const ENTRY_RITUAL_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
+const FOCUS_LENS_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
+const FOCUS_LENS_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
 const FACEDOWN_CARD_WIDTH = 312;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 
-type EntryRitualDeckProgressSummary = {
+type FocusLensDeckProgressSummary = {
   deckId: string;
   confirmed: number;
   total: number;
@@ -65,7 +65,7 @@ function AnimatedProgressSegment({
   startRatio,
   isReducedMotion,
 }: {
-  item: EntryRitualDeckProgressSummary;
+  item: FocusLensDeckProgressSummary;
   startRatio: number;
   isReducedMotion: boolean;
 }) {
@@ -73,8 +73,8 @@ function AnimatedProgressSegment({
 
   useEffect(() => {
     progress.value = withTiming(item.progressRatio, {
-      duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : 420,
-      easing: ENTRY_RITUAL_EASE,
+      duration: isReducedMotion ? FOCUS_LENS_MOTION.reduced : 420,
+      easing: FOCUS_LENS_EASE,
     });
   }, [isReducedMotion, item.progressRatio, progress]);
 
@@ -90,7 +90,7 @@ function AnimatedProgressSegment({
   return (
     <View style={styles.progressHeaderSegment}>
       <Animated.View
-        testID={`entry-ritual-progress-segment-fill-${item.deckId}`}
+        testID={`focus-lens-progress-segment-fill-${item.deckId}`}
         style={[styles.progressHeaderSegmentFill, segmentFillStyle, segmentStyle]}
       />
     </View>
@@ -119,7 +119,7 @@ function formatReminderTime(timestampMs: number, locale: string): string {
   }).format(new Date(timestampMs));
 }
 
-const ENTRY_RITUAL_MOTION = {
+const FOCUS_LENS_MOTION = {
   routeEnter: {
     screen: 520,
     header: 460,
@@ -158,15 +158,15 @@ function AnimatedRitualStateShell({
 
   useEffect(() => {
     if (isReducedMotion) {
-      shellProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      shellProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
 
     shellProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      FOCUS_LENS_MOTION.routeEnter.cardDelay,
       withTiming(1, {
         duration: 420,
-        easing: ENTRY_RITUAL_EASE,
+        easing: FOCUS_LENS_EASE,
       })
     );
   }, [isReducedMotion, shellProgress]);
@@ -203,31 +203,31 @@ function AnimatedStateCardContent({
 
   useEffect(() => {
     if (isReducedMotion) {
-      titleProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      bodyProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      actionsProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      titleProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      bodyProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      actionsProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
 
     titleProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.cardDelay + 50,
+      FOCUS_LENS_MOTION.routeEnter.cardDelay + 50,
       withTiming(1, {
         duration: 240,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
     bodyProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      FOCUS_LENS_MOTION.routeEnter.actionDelay,
       withTiming(1, {
         duration: 260,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
     actionsProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.actionDelay + 90,
+      FOCUS_LENS_MOTION.routeEnter.actionDelay + 90,
       withTiming(1, {
         duration: 260,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
   }, [actionsProgress, bodyProgress, isReducedMotion, titleProgress]);
@@ -305,7 +305,7 @@ function CompletionStateCard({
   skipArchiveEntrance: boolean;
   testID: string;
 }) {
-  const ease = { easing: ENTRY_RITUAL_EASE };
+  const ease = { easing: FOCUS_LENS_EASE };
 
   const archiveProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
   const titleProgress = useSharedValue(0);
@@ -314,10 +314,10 @@ function CompletionStateCard({
 
   useEffect(() => {
     if (isReducedMotion) {
-      archiveProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      titleProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      bodyProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      ctaProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      archiveProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      titleProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      bodyProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      ctaProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
     archiveProgress.value = withDelay(skipArchiveEntrance ? 0 : 80, withTiming(1, { duration: 220, ...ease }));
@@ -359,7 +359,7 @@ function CompletionStateCard({
 
           <Animated.View
             style={[styles.completionArchiveRow, archiveRowStyle]}
-            testID="entry-ritual-completion-archived-card"
+            testID="focus-lens-completion-archived-card"
           >
             <View style={styles.completionReceiptMarker} />
             <Text style={styles.completionArchiveLabel} numberOfLines={2}>
@@ -401,31 +401,31 @@ function LockedRitualState({
 
   useEffect(() => {
     if (isReducedMotion) {
-      stampEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      cardEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      copyEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      stampEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      cardEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      copyEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
 
     stampEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.stampDelay,
+      FOCUS_LENS_MOTION.routeEnter.stampDelay,
       withTiming(1, {
         duration: 300,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
     cardEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      FOCUS_LENS_MOTION.routeEnter.cardDelay,
       withTiming(1, {
         duration: 520,
-        easing: ENTRY_RITUAL_EASE,
+        easing: FOCUS_LENS_EASE,
       })
     );
     copyEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      FOCUS_LENS_MOTION.routeEnter.actionDelay,
       withTiming(1, {
         duration: 320,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
   }, [cardEnterProgress, copyEnterProgress, isReducedMotion, stampEnterProgress]);
@@ -451,7 +451,7 @@ function LockedRitualState({
   }));
 
   return (
-    <View style={styles.lockedState} testID="entry-ritual-state-locked">
+    <View style={styles.lockedState} testID="focus-lens-state-locked">
       <Animated.View style={[styles.ritualStamp, stampEnterStyle]}>
         <View style={styles.ritualStampRule} />
         <Text style={styles.ritualStampText}>{kicker}</Text>
@@ -497,8 +497,8 @@ function RitualCardStack({
         backSecondaryStyle={isCardVariant ? styles.decorativeCardBackCard : undefined}
         containerStyle={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard]}
         testIDs={{
-          backSecondary: 'entry-ritual-stack-back',
-          backPrimary: 'entry-ritual-stack-front',
+          backSecondary: 'focus-lens-stack-back',
+          backPrimary: 'focus-lens-stack-front',
         }}
         renderForeground={(stackedSurfaceStyle) => (
           <View style={[styles.cardStackForeground, stackedSurfaceStyle]}>{children}</View>
@@ -558,7 +558,7 @@ function FacedownRitualCard({
   isFlipping: boolean;
   flipFrontStyle: object;
   flipBackStyle: object;
-  flipRevealedItem: EntryRitualSnapshot['selectedItem'] | null;
+  flipRevealedItem: FocusLensSnapshot['selectedItem'] | null;
   flipStageExitStyle: object;
 }) {
   const idleLift = useSharedValue(isReducedMotion ? 1 : 0);
@@ -575,7 +575,7 @@ function FacedownRitualCard({
 
     idleLift.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 1400, easing: ENTRY_RITUAL_EASE }),
+        withTiming(1, { duration: 1400, easing: FOCUS_LENS_EASE }),
         withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })
       ),
       -1,
@@ -585,39 +585,39 @@ function FacedownRitualCard({
 
   useEffect(() => {
     if (isReducedMotion) {
-      stampEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      cardEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      actionEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-      auraEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+      stampEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      cardEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      actionEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+      auraEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
 
     stampEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.stampDelay,
+      FOCUS_LENS_MOTION.routeEnter.stampDelay,
       withTiming(1, {
         duration: 280,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
     auraEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.auraDelay,
+      FOCUS_LENS_MOTION.routeEnter.auraDelay,
       withTiming(1, {
         duration: 520,
-        easing: ENTRY_RITUAL_EASE,
+        easing: FOCUS_LENS_EASE,
       })
     );
     cardEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.cardDelay,
+      FOCUS_LENS_MOTION.routeEnter.cardDelay,
       withTiming(1, {
         duration: 560,
-        easing: ENTRY_RITUAL_EASE,
+        easing: FOCUS_LENS_EASE,
       })
     );
     actionEnterProgress.value = withDelay(
-      ENTRY_RITUAL_MOTION.routeEnter.actionDelay,
+      FOCUS_LENS_MOTION.routeEnter.actionDelay,
       withTiming(1, {
         duration: 320,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        easing: FOCUS_LENS_EASE_SOFT,
       })
     );
   }, [actionEnterProgress, auraEnterProgress, cardEnterProgress, isReducedMotion, stampEnterProgress]);
@@ -627,8 +627,8 @@ function FacedownRitualCard({
   useEffect(() => {
     if (isFlipping) {
       cancelAnimation(idleLift);
-      idleLift.value = withTiming(0, { duration: 200, easing: ENTRY_RITUAL_EASE });
-      buttonExitProgress.value = withTiming(1, { duration: 220, easing: ENTRY_RITUAL_FLIP_EASE });
+      idleLift.value = withTiming(0, { duration: 200, easing: FOCUS_LENS_EASE });
+      buttonExitProgress.value = withTiming(1, { duration: 220, easing: FOCUS_LENS_FLIP_EASE });
     }
   }, [isFlipping, idleLift, buttonExitProgress]);
 
@@ -683,7 +683,7 @@ function FacedownRitualCard({
                 style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
                 accessibilityRole="button"
                 accessibilityLabel={tapHint}
-                testID="entry-ritual-pre-reveal"
+                testID="focus-lens-pre-reveal"
               >
                 <View style={[styles.lockedCardFace, styles.facedownCardFace]}>
                   <FacedownCardArtwork />
@@ -699,7 +699,7 @@ function FacedownRitualCard({
                   tituloAcao={flipRevealedItem.tituloAcao}
                   dica={flipRevealedItem.dica}
                   passos={flipRevealedItem.passos}
-                  testID="entry-ritual-flip-back"
+                  testID="focus-lens-flip-back"
                   variant="ritual"
                 />
               </RitualCardStack>
@@ -713,7 +713,7 @@ function FacedownRitualCard({
           style={({ pressed }) => [styles.facedownRevealAction, pressed && styles.tilePressed]}
           accessibilityRole="button"
           accessibilityLabel={tapHint}
-          testID="entry-ritual-pre-reveal-action"
+          testID="focus-lens-pre-reveal-action"
         >
           <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
         </Pressable>
@@ -722,16 +722,16 @@ function FacedownRitualCard({
   );
 }
 
-export function ImprovementCollectionScreen({ navigation, route }: EntryRitualScreenProps | EntryRitualPreviewScreenProps) {
+export function ImprovementCollectionScreen({ navigation, route }: FocusLensScreenProps | FocusLensPreviewScreenProps) {
   const { t, locale } = useLocale();
-  const isPreview = route.name === 'EntryRitualPreview';
+  const isPreview = route.name === 'FocusLensPreview';
   const previewState = isPreview && route.params && 'state' in route.params
     ? route.params.state
     : isPreview
-      ? getEntryRitualPreviewStateFromPath()
+      ? getFocusLensPreviewStateFromPath()
       : undefined;
   const decks = useMemo(() => getDecks(locale), [locale]);
-  const emptyDeckProgress = useMemo<EntryRitualDeckProgressSummary[]>(
+  const emptyDeckProgress = useMemo<FocusLensDeckProgressSummary[]>(
     () =>
       decks.map((deck) => ({
         deckId: deck.id,
@@ -757,8 +757,8 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     isVisible: isGlobalNavigationVisible,
     handleScroll: handleGlobalNavigationScroll,
   } = useGlobalNavigationVisibility();
-  const [snapshot, setSnapshot] = useState<EntryRitualSnapshot | null>(null);
-  const [headerDeckProgress, setHeaderDeckProgress] = useState<EntryRitualDeckProgressSummary[]>(emptyDeckProgress);
+  const [snapshot, setSnapshot] = useState<FocusLensSnapshot | null>(null);
+  const [headerDeckProgress, setHeaderDeckProgress] = useState<FocusLensDeckProgressSummary[]>(emptyDeckProgress);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [remainingDailyLockMs, setRemainingDailyLockMs] = useState<number | null>(null);
@@ -769,11 +769,11 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   } = useReminderToast(reminderFailureToast, isReducedMotion);
   const [isSchedulingReminder, setIsSchedulingReminder] = useState(false);
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
-  const [flipRevealedItem, setFlipRevealedItem] = useState<EntryRitualSnapshot['selectedItem'] | null>(null);
+  const [flipRevealedItem, setFlipRevealedItem] = useState<FocusLensSnapshot['selectedItem'] | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasCinematicRevealRef = useRef(false);
-  const previousSnapshotStatusRef = useRef<EntryRitualSnapshot['status'] | null>(null);
-  const previousRenderableStatusRef = useRef<EntryRitualRenderableStatus | null>(null);
+  const previousSnapshotStatusRef = useRef<FocusLensSnapshot['status'] | null>(null);
+  const previousRenderableStatusRef = useRef<FocusLensRenderableStatus | null>(null);
   const snapshotRef = useRef(snapshot);
   snapshotRef.current = snapshot;
   const screenEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
@@ -789,7 +789,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   const focusScrollHeight = useSharedValue(0);
   const completionWasCollapsedRef = useRef(false);
   const headerDeckProgressRef = useRef(headerDeckProgress);
-  const completionProgressStartRef = useRef<EntryRitualDeckProgressSummary[] | null>(null);
+  const completionProgressStartRef = useRef<FocusLensDeckProgressSummary[] | null>(null);
 
   const buildHeaderDeckProgress = useCallback(
     (deckStates: Record<string, DeckState>) =>
@@ -824,7 +824,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       return;
     }
 
-    const mockData = getEntryRitualPreviewData(previewState);
+    const mockData = getFocusLensPreviewData(previewState);
 
     if (previewState === 'loading') {
       setIsLoading(true);
@@ -856,7 +856,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
     try {
       const [nextSnapshot, deckStates] = await Promise.all([
-        loadEntryRitualSnapshot(locale),
+        loadFocusLensSnapshot(locale),
         loadDeckStates(decks.map((deck) => deck.id)),
       ]);
       setSnapshot(nextSnapshot);
@@ -951,18 +951,18 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       contentEnterProgress.value = 0;
 
       if (isReducedMotion) {
-        screenEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
-        contentEnterProgress.value = withTiming(1, { duration: ENTRY_RITUAL_MOTION.reduced });
+        screenEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
+        contentEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       } else {
         screenEnterProgress.value = withTiming(1, {
-          duration: ENTRY_RITUAL_MOTION.routeEnter.screen,
-          easing: ENTRY_RITUAL_EASE,
+          duration: FOCUS_LENS_MOTION.routeEnter.screen,
+          easing: FOCUS_LENS_EASE,
         });
         contentEnterProgress.value = withDelay(
-          ENTRY_RITUAL_MOTION.routeEnter.contentDelay,
+          FOCUS_LENS_MOTION.routeEnter.contentDelay,
           withTiming(1, {
-            duration: ENTRY_RITUAL_MOTION.routeEnter.content,
-            easing: ENTRY_RITUAL_EASE,
+            duration: FOCUS_LENS_MOTION.routeEnter.content,
+            easing: FOCUS_LENS_EASE,
           })
         );
       }
@@ -985,7 +985,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
   const selectedItem = snapshot?.selectedItem ?? null;
   const renderedDeckProgress = headerDeckProgress.length > 0 ? headerDeckProgress : emptyDeckProgress;
-  const renderableStatus: EntryRitualRenderableStatus = isLoading
+  const renderableStatus: FocusLensRenderableStatus = isLoading
     ? 'loading'
     : hasLoadError
       ? 'error'
@@ -1007,8 +1007,8 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     } else {
       stateSwapProgress.value = 0;
       stateSwapProgress.value = withTiming(1, {
-        duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.stateSwap.in,
-        easing: ENTRY_RITUAL_EASE_SOFT,
+        duration: isReducedMotion ? FOCUS_LENS_MOTION.reduced : FOCUS_LENS_MOTION.stateSwap.in,
+        easing: FOCUS_LENS_EASE_SOFT,
       });
     }
   }, [isReducedMotion, renderableStatus, stateSwapProgress]);
@@ -1029,8 +1029,8 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       wasCinematicRevealRef.current = false;
       wasFlipRevealSharedValue.value = 1;
       focusSettleProgress.value = withTiming(1, {
-        duration: ENTRY_RITUAL_MOTION.reveal.flipExit,
-        easing: ENTRY_RITUAL_FLIP_EASE,
+        duration: FOCUS_LENS_MOTION.reveal.flipExit,
+        easing: FOCUS_LENS_FLIP_EASE,
       });
       return;
     }
@@ -1038,8 +1038,8 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     focusSettleProgress.value = withDelay(
       isReducedMotion ? 0 : 36,
       withTiming(1, {
-        duration: isReducedMotion ? ENTRY_RITUAL_MOTION.reduced : ENTRY_RITUAL_MOTION.focusSettle,
-        easing: ENTRY_RITUAL_EASE,
+        duration: isReducedMotion ? FOCUS_LENS_MOTION.reduced : FOCUS_LENS_MOTION.focusSettle,
+        easing: FOCUS_LENS_EASE,
       })
     );
   }, [focusSettleProgress, isReducedMotion, renderableStatus, wasFlipRevealSharedValue]);
@@ -1048,7 +1048,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     setIsLoading(true);
 
     try {
-      const nextSnapshot = await revealEntryRitualFocus(locale);
+      const nextSnapshot = await revealFocusLens(locale);
       setSnapshot(nextSnapshot);
       setHasLoadError(false);
     } catch {
@@ -1075,21 +1075,21 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     setIsCinematicRevealActive(true);
     revealFlipProgress.value = 0;
     revealFlipProgress.value = withTiming(1, {
-      duration: ENTRY_RITUAL_MOTION.reveal.flip,
-      easing: ENTRY_RITUAL_FLIP_EASE,
+      duration: FOCUS_LENS_MOTION.reveal.flip,
+      easing: FOCUS_LENS_FLIP_EASE,
     });
 
     const minDelay = new Promise<void>((resolve) => {
       revealTimerRef.current = setTimeout(() => {
         revealTimerRef.current = null;
         resolve();
-      }, ENTRY_RITUAL_MOTION.reveal.flip);
+      }, FOCUS_LENS_MOTION.reveal.flip);
     });
 
     void (async () => {
       try {
         const [nextSnapshot] = await Promise.all([
-          revealEntryRitualFocus(locale).then((snap) => {
+          revealFocusLens(locale).then((snap) => {
             setFlipRevealedItem(snap.selectedItem ?? null);
             return snap;
           }),
@@ -1097,10 +1097,10 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
         ]);
         // Flip done — fade the pre-reveal stage out before swapping
         stageExitProgress.value = withTiming(1, {
-          duration: ENTRY_RITUAL_MOTION.reveal.flipExit,
+          duration: FOCUS_LENS_MOTION.reveal.flipExit,
           easing: Easing.in(Easing.quad),
         });
-        await new Promise<void>((resolve) => setTimeout(resolve, ENTRY_RITUAL_MOTION.reveal.flipExit));
+        await new Promise<void>((resolve) => setTimeout(resolve, FOCUS_LENS_MOTION.reveal.flipExit));
         // Stage fully transparent — now mount the focus surface
         wasCinematicRevealRef.current = true;
         setSnapshot(nextSnapshot);
@@ -1128,7 +1128,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
     setIsLoading(true);
 
     try {
-      const nextSnapshot = await completeEntryRitualFocus(selectedItem, locale);
+      const nextSnapshot = await completeFocusLens(selectedItem, locale);
       const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
       completionProgressStartRef.current = headerDeckProgressRef.current;
       setSnapshot(nextSnapshot);
@@ -1151,7 +1151,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   const handleCompletePress = useCallback(() => {
     if (focusScrollHeight.value > 0 && !isReducedMotion) {
       setIsCollapsingFocus(true);
-      collapseProgress.value = withTiming(1, { duration: 360, easing: ENTRY_RITUAL_EASE }, (finished) => {
+      collapseProgress.value = withTiming(1, { duration: 360, easing: FOCUS_LENS_EASE }, (finished) => {
         if (finished) {
           runOnJS(fireCompleteAfterCollapse)();
         }
@@ -1172,12 +1172,12 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
     void (async () => {
       try {
-        const result = await scheduleEntryRitualReminder(locale);
+        const result = await scheduleFocusLensReminderForActiveLock(locale);
 
         if (result.status === 'scheduled') {
           navigation.replace('Home', {
             reminderToast: {
-              message: t('entryRitual.reminder.successToast', {
+              message: t('focusLens.reminder.successToast', {
                 time: result.localTimeLabel,
               }),
             },
@@ -1186,18 +1186,18 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
         }
 
         if (result.status === 'denied') {
-          setReminderFailureToast(t('entryRitual.reminder.failure.denied'));
+          setReminderFailureToast(t('focusLens.reminder.failure.denied'));
           return;
         }
 
         if (result.status === 'unsupported') {
-          setReminderFailureToast(t('entryRitual.reminder.failure.unsupported'));
+          setReminderFailureToast(t('focusLens.reminder.failure.unsupported'));
           return;
         }
 
-        setReminderFailureToast(t('entryRitual.reminder.failure.noTimeLeft'));
+        setReminderFailureToast(t('focusLens.reminder.failure.noTimeLeft'));
       } catch {
-        setReminderFailureToast(t('entryRitual.error.body'));
+        setReminderFailureToast(t('focusLens.error.body'));
       } finally {
         setIsSchedulingReminder(false);
       }
@@ -1297,25 +1297,25 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
       <AppButton
         onPress={handleRemindLaterPress}
         disabled={isSchedulingReminder}
-        accessibilityLabel={t('entryRitual.remindLater')}
-        label={t('entryRitual.remindLater')}
+        accessibilityLabel={t('focusLens.remindLater')}
+        label={t('focusLens.remindLater')}
         style={styles.ritualFocusButton}
-        testID="entry-ritual-remind-later"
+        testID="focus-lens-remind-later"
         variant="secondary"
       />
       <AppButton
         onPress={handleCompletePress}
-        accessibilityLabel={t('entryRitual.completed')}
-        label={t('entryRitual.completed')}
+        accessibilityLabel={t('focusLens.completed')}
+        label={t('focusLens.completed')}
         style={styles.ritualFocusButton}
-        testID="entry-ritual-completed"
+        testID="focus-lens-completed"
         variant="primary"
       />
     </View>
   ) : null;
 
   const progressHeader = (
-    <Animated.View style={[styles.progressHeader, progressHeaderEnterStyle]} testID="entry-ritual-progress-header">
+    <Animated.View style={[styles.progressHeader, progressHeaderEnterStyle]} testID="focus-lens-progress-header">
       <View style={styles.progressHeaderTopRow}>
         <View style={styles.progressHeaderRailCenter} pointerEvents="none">
           <View style={styles.progressHeaderRail} accessible={false}>
@@ -1336,24 +1336,24 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
   );
 
   const ritualContent = (
-    <Animated.View style={[styles.screen, screenEntryStyle]} testID="entry-ritual-screen">
+    <Animated.View style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
       {isFocusActive ? (
         <Animated.View
           style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
         >
           {remainingDailyLockMs !== null ? (
-            <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="entry-ritual-daily-lock-countdown">
+            <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="focus-lens-daily-lock-countdown">
               <View style={styles.dailyLockCountdownBanner}>
                 <Text style={styles.dailyLockCountdownText}>
-                  {t('entryRitual.dailyLock.countdown', {
+                  {t('focusLens.dailyLock.countdown', {
                     remaining: formatRemainingDailyLockTime(remainingDailyLockMs),
                   })}
                 </Text>
               </View>
               {snapshot?.activeReminder ? (
-                <View style={styles.focusReminderHint} testID="entry-ritual-focus-reminder-hint">
+                <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
                   <Text style={styles.focusReminderHintText}>
-                    {t('entryRitual.reminder.hint', {
+                    {t('focusLens.reminder.hint', {
                       time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
                     })}
                   </Text>
@@ -1375,11 +1375,11 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
               showsVerticalScrollIndicator={false}
               onScroll={handleGlobalNavigationScroll}
               scrollEventThrottle={16}
-              testID="entry-ritual-scroll-view"
+              testID="focus-lens-scroll-view"
             >
               <Animated.View
                 style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle, collapseCardOpacityStyle]}
-                testID="entry-ritual-focus-surface"
+                testID="focus-lens-focus-surface"
               >
                 <RitualCardStack>
                   <ReviewFocusCard
@@ -1387,7 +1387,7 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
                     tituloAcao={selectedItem.tituloAcao}
                     dica={selectedItem.dica}
                     passos={selectedItem.passos}
-                    testID={`entry-ritual-focus-${selectedItem.cardId}`}
+                    testID={`focus-lens-focus-${selectedItem.cardId}`}
                     variant="ritual"
                   />
                 </RitualCardStack>
@@ -1428,17 +1428,17 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
           showsVerticalScrollIndicator={false}
           onScroll={handleGlobalNavigationScroll}
           scrollEventThrottle={16}
-          testID="entry-ritual-scroll-view"
+          testID="focus-lens-scroll-view"
         >
           <Animated.View style={[styles.stateMotionSurface, contentEntryStyle, stateSurfaceStyle]}>
           {!isLoading && hasLoadError ? (
-            <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID="entry-ritual-state-error">
+            <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID="focus-lens-state-error">
               <StateCard
                 actions={null}
                 body={
                   <AnimatedStateCardContent
-                    title={t('entryRitual.error.title')}
-                    body={t('entryRitual.error.body')}
+                    title={t('focusLens.error.title')}
+                    body={t('focusLens.error.body')}
                     isReducedMotion={isReducedMotion}
                     actions={(
                       <View style={styles.stateActions}>
@@ -1466,16 +1466,16 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
           {!isLoading && snapshot?.status === 'locked' ? (
             <LockedRitualState
-              kicker={t('entryRitual.locked.kicker')}
-              body={t('entryRitual.locked.body')}
-              ribbonLabel={t('entryRitual.locked.ribbon')}
+              kicker={t('focusLens.locked.kicker')}
+              body={t('focusLens.locked.body')}
+              ribbonLabel={t('focusLens.locked.ribbon')}
               isReducedMotion={isReducedMotion}
             >
               <View style={styles.lockedActionRow}>
                 <AppButton
                   onPress={handleOpenDeckCatalog}
                   accessibilityLabel={t('common.back')}
-                  label={t('entryRitual.continue')}
+                  label={t('focusLens.continue')}
                   variant="secondary"
                 />
               </View>
@@ -1484,10 +1484,10 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
           {!isLoading && snapshot?.status === 'no-focus' ? (
             <EmptyStateCard
-              title={t('entryRitual.noFocus.title')}
-              body={t('entryRitual.noFocus.body')}
+              title={t('focusLens.noFocus.title')}
+              body={t('focusLens.noFocus.body')}
               isReducedMotion={isReducedMotion}
-              testID="entry-ritual-state-no-focus"
+              testID="focus-lens-state-no-focus"
             >
               <View style={styles.stateActions}>
                 <AppButton
@@ -1502,22 +1502,22 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
           {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
             <CompletionStateCard
-              title={t('entryRitual.completion.title')}
-              body={t('entryRitual.completion.body')}
+              title={t('focusLens.completion.title')}
+              body={t('focusLens.completion.body')}
               archivedItemLabel={selectedItem.tituloAcao}
               ctaLabel={t('common.back')}
               onContinue={handleOpenDeckCatalog}
               isReducedMotion={isReducedMotion}
               skipArchiveEntrance={completionWasCollapsedRef.current}
-              testID="entry-ritual-state-completion"
+              testID="focus-lens-state-completion"
             />
           ) : null}
 
           {shouldRenderPreReveal ? (
             <View style={styles.ritualSection}>
               <FacedownRitualCard
-                kicker={t('entryRitual.preReveal.kicker')}
-                tapHint={t('entryRitual.preReveal.tapHint')}
+                kicker={t('focusLens.preReveal.kicker')}
+                tapHint={t('focusLens.preReveal.tapHint')}
                 onPress={handleRevealPress}
                 isReducedMotion={isReducedMotion}
                 isFlipping={isCinematicRevealActive}
@@ -1547,13 +1547,13 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
           message={reminderFailureToastMessage}
           bottomInset={insets.bottom}
           animatedStyle={reminderFailureToastAnimatedStyle}
-          testID="entry-ritual-reminder-failure-toast"
+          testID="focus-lens-reminder-failure-toast"
         />
       ) : null}
       <GlobalNavigationOverlay
-        activeRoute="EntryRitual"
+        activeRoute="FocusLens"
         onPressDeckCatalog={handleOpenDeckCatalog}
-        onPressEntryRitual={undefined}
+        onPressFocusLens={undefined}
         bottomInset={insets.bottom}
         visible={isGlobalNavigationVisible}
       />
@@ -1562,14 +1562,14 @@ export function ImprovementCollectionScreen({ navigation, route }: EntryRitualSc
 
   if (isPreview && previewState) {
     return (
-      <EntryRitualPreviewShell
+      <FocusLensPreviewShell
         activeState={previewState}
         onSelectState={(nextState) =>
-          navigation.replace('EntryRitualPreview', { state: nextState })
+          navigation.replace('FocusLensPreview', { state: nextState })
         }
       >
         {ritualContent}
-      </EntryRitualPreviewShell>
+      </FocusLensPreviewShell>
     );
   }
 

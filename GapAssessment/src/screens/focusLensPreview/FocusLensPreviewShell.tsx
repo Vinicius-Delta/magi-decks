@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlpha } from '../../theme/tokens';
-import type { EntryRitualRenderableStatus } from '../entryRitualData';
+import type { FocusLensRenderableStatus } from '../focusLensData';
 
-const ALL_STATES: EntryRitualRenderableStatus[] = [
+const ALL_STATES: FocusLensRenderableStatus[] = [
   'loading',
   'error',
   'locked',
@@ -13,7 +13,7 @@ const ALL_STATES: EntryRitualRenderableStatus[] = [
   'no-focus',
 ];
 
-const STATE_LABELS: Record<EntryRitualRenderableStatus, string> = {
+const STATE_LABELS: Record<FocusLensRenderableStatus, string> = {
   'loading': 'Loading',
   'error': 'Error',
   'locked': 'Locked',
@@ -23,17 +23,17 @@ const STATE_LABELS: Record<EntryRitualRenderableStatus, string> = {
   'no-focus': 'No Focus',
 };
 
-type EntryRitualPreviewShellProps = {
-  activeState: EntryRitualRenderableStatus;
-  onSelectState: (state: EntryRitualRenderableStatus) => void;
+type FocusLensPreviewShellProps = {
+  activeState: FocusLensRenderableStatus;
+  onSelectState: (state: FocusLensRenderableStatus) => void;
   children: React.ReactNode;
 };
 
-export function EntryRitualPreviewShell({
+export function FocusLensPreviewShell({
   activeState,
   onSelectState,
   children,
-}: EntryRitualPreviewShellProps) {
+}: FocusLensPreviewShellProps) {
   return (
     <View style={styles.shell}>
       <View style={styles.chrome}>
@@ -41,7 +41,7 @@ export function EntryRitualPreviewShell({
           <View style={styles.devBadge}>
             <Text style={styles.devBadgeText}>DEV</Text>
           </View>
-          <Text style={styles.chromeTitle}>Entry Ritual Preview</Text>
+          <Text style={styles.chromeTitle}>Focus Lens Preview</Text>
         </View>
         <ScrollView
           horizontal

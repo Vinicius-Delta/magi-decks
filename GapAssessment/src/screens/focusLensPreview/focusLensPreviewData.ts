@@ -1,7 +1,7 @@
-import type { EntryRitualSnapshot } from '../entryRitualData';
-import type { EntryRitualRenderableStatus } from '../entryRitualData';
+import type { FocusLensSnapshot } from '../focusLensData';
+import type { FocusLensRenderableStatus } from '../focusLensData';
 
-export type EntryRitualDeckProgressSummary = {
+export type FocusLensDeckProgressSummary = {
   deckId: string;
   confirmed: number;
   total: number;
@@ -10,8 +10,8 @@ export type EntryRitualDeckProgressSummary = {
 };
 
 type MockSnapshotSet = {
-  snapshot: EntryRitualSnapshot;
-  headerDeckProgress: EntryRitualDeckProgressSummary[];
+  snapshot: FocusLensSnapshot;
+  headerDeckProgress: FocusLensDeckProgressSummary[];
 };
 
 const FOCUS_ITEM = {
@@ -28,31 +28,31 @@ const FOCUS_ITEM = {
   ],
 };
 
-const DEFAULT_DECK_PROGRESS: EntryRitualDeckProgressSummary[] = [
+const DEFAULT_DECK_PROGRESS: FocusLensDeckProgressSummary[] = [
   { deckId: 'curriculo', confirmed: 3, total: 12, progressRatio: 0.25, isFullyConfirmed: false },
   { deckId: 'portfolio', confirmed: 5, total: 10, progressRatio: 0.5, isFullyConfirmed: false },
   { deckId: 'linkedin', confirmed: 8, total: 11, progressRatio: 0.73, isFullyConfirmed: false },
 ];
 
-const COMPLETION_DECK_PROGRESS: EntryRitualDeckProgressSummary[] = [
+const COMPLETION_DECK_PROGRESS: FocusLensDeckProgressSummary[] = [
   { deckId: 'curriculo', confirmed: 4, total: 12, progressRatio: 0.33, isFullyConfirmed: false },
   { deckId: 'portfolio', confirmed: 5, total: 10, progressRatio: 0.5, isFullyConfirmed: false },
   { deckId: 'linkedin', confirmed: 8, total: 11, progressRatio: 0.73, isFullyConfirmed: false },
 ];
 
-const FOCUS_DECK_PROGRESS: EntryRitualDeckProgressSummary[] = [
+const FOCUS_DECK_PROGRESS: FocusLensDeckProgressSummary[] = [
   { deckId: 'curriculo', confirmed: 3, total: 12, progressRatio: 0.25, isFullyConfirmed: false },
   { deckId: 'portfolio', confirmed: 5, total: 10, progressRatio: 0.5, isFullyConfirmed: false },
   { deckId: 'linkedin', confirmed: 8, total: 11, progressRatio: 0.73, isFullyConfirmed: false },
 ];
 
-const ALL_PROGRESS_COMPLETE: EntryRitualDeckProgressSummary[] = [
+const ALL_PROGRESS_COMPLETE: FocusLensDeckProgressSummary[] = [
   { deckId: 'curriculo', confirmed: 12, total: 12, progressRatio: 1, isFullyConfirmed: true },
   { deckId: 'portfolio', confirmed: 10, total: 10, progressRatio: 1, isFullyConfirmed: true },
   { deckId: 'linkedin', confirmed: 11, total: 11, progressRatio: 1, isFullyConfirmed: true },
 ];
 
-const mockData: Record<EntryRitualRenderableStatus, MockSnapshotSet> = {
+const mockData: Record<FocusLensRenderableStatus, MockSnapshotSet> = {
   'loading': {
     snapshot: {
       status: 'pre-reveal',
@@ -125,8 +125,8 @@ const mockData: Record<EntryRitualRenderableStatus, MockSnapshotSet> = {
   },
 };
 
-export function getEntryRitualPreviewData(
-  state: EntryRitualRenderableStatus
+export function getFocusLensPreviewData(
+  state: FocusLensRenderableStatus
 ): MockSnapshotSet {
   return mockData[state] ?? mockData['pre-reveal'];
 }

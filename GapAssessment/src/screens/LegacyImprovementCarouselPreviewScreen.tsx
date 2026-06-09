@@ -76,8 +76,8 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
-  const handleOpenEntryRitual = useCallback(() => {
-    navigation.replace('EntryRitual');
+  const handleOpenFocusLens = useCallback(() => {
+    navigation.replace('FocusLens');
   }, [navigation]);
 
   const reloadCollection = useCallback(async () => {
@@ -252,7 +252,7 @@ export function LegacyImprovementCarouselPreviewScreen({ navigation }: ImproveCa
       <GlobalNavigationOverlay
         activeRoute="Home"
         onPressDeckCatalog={handleOpenDeckCatalog}
-        onPressEntryRitual={handleOpenEntryRitual}
+        onPressFocusLens={handleOpenFocusLens}
         bottomInset={insets.bottom}
         visible={isGlobalNavigationVisible}
       />

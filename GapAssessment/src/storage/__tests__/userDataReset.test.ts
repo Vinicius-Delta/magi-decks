@@ -6,10 +6,10 @@ import { markOnboardingSeen, hasSeenOnboarding } from '../../storage/onboardingS
 import { saveLocale, loadSavedLocale } from '../../storage/localeStorage';
 import { saveSonicFeedbackPreference, loadSonicFeedbackPreference } from '../../storage/sonicFeedbackStorage';
 import { recordDeckEntry, loadMetrics } from '../../storage/metricsStorage';
-import { saveEntryRitualStoredState, loadEntryRitualStoredState } from '../../storage/entryRitualStorage';
-import { cancelFocusReminder } from '../../notifications/entryRitualReminder';
+import { saveFocusLensStoredState, loadFocusLensStoredState } from '../../storage/focusLensStorage';
+import { cancelFocusReminder } from '../../notifications/focusLensReminder';
 
-jest.mock('../../notifications/entryRitualReminder', () => ({
+jest.mock('../../notifications/focusLensReminder', () => ({
   cancelFocusReminder: jest.fn(async () => {}),
 }));
 
@@ -34,7 +34,7 @@ describe('eraseAllUserData', () => {
     await saveLocale('en');
     await saveSonicFeedbackPreference(false);
     await recordDeckEntry(deck.id, true);
-    await saveEntryRitualStoredState({
+    await saveFocusLensStoredState({
       unlockedAt: 123,
       rememberedLastStarted: {
         deckId: deck.id,
@@ -84,7 +84,7 @@ describe('eraseAllUserData', () => {
       deckCompletions: {},
       crossDeckEngagements: 0,
     });
-    await expect(loadEntryRitualStoredState()).resolves.toEqual({
+    await expect(loadFocusLensStoredState()).resolves.toEqual({
       unlockedAt: null,
       rememberedLastStarted: null,
       dailyFocusLock: null,

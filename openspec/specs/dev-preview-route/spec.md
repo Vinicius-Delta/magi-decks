@@ -1,17 +1,15 @@
 ## Purpose
 
 Define development-only web preview routes for legacy and experimental UI, hidden from production navigation.
-
 ## Requirements
-
 ### Requirement: Legacy Improve masonry preview stays available on web dev
-The system SHALL keep the legacy Improve masonry implementation available on web development builds at `/dev/masonry-tile`. This preview is for comparison only and SHALL NOT replace production Deck Catalog or Entry Ritual.
+The system SHALL keep the legacy Improve masonry implementation available on web development builds at `/dev/masonry-tile`. This preview is for comparison only and SHALL NOT replace production Deck Catalog or Focus Lens.
 
 #### Scenario: Developer opens legacy masonry preview
 - **WHEN** the app runs in a web development build
 - **AND** the developer opens `/dev/masonry-tile`
 - **THEN** the system opens the legacy Improve masonry preview
-- **AND** it uses legacy masonry presentation, not production Entry Ritual
+- **AND** it uses legacy masonry presentation, not production Focus Lens
 
 ### Requirement: Legacy masonry preview stays hidden from production navigation
 The system SHALL NOT expose the legacy masonry preview through product navigation, production builds, or native builds.
@@ -44,30 +42,30 @@ The system SHALL NOT expose review layout preview through product navigation, pr
 - **WHEN** the app runs in production or on native
 - **THEN** `/dev/review-layouts` is unavailable
 
-### Requirement: EntryRitual state preview route stays available on web dev
-The system SHALL provide an Entry Ritual state preview at `/dev/entry-ritual/:state` on web development builds. This route SHALL render production `ImprovementCollectionScreen` with a matching mock snapshot.
+### Requirement: Focus Lens state preview route stays available on web dev
+The system SHALL provide a Focus Lens state preview at `/dev/focus-lens/:state` on web development builds. This route SHALL render production `ImprovementCollectionScreen` with a matching mock snapshot.
 
-#### Scenario: Developer opens entry ritual preview
+#### Scenario: Developer opens focus lens preview
 - **WHEN** the app runs in a web development build
-- **AND** the developer opens `/dev/entry-ritual/focus`
-- **THEN** the system opens the entry ritual preview
+- **AND** the developer opens `/dev/focus-lens/focus`
+- **THEN** the system opens the Focus Lens preview
 - **AND** renders production `ImprovementCollectionScreen` with mock data for `focus`
 
-#### Scenario: EntryRitual preview supports all state segments
+#### Scenario: Focus Lens preview supports all state segments
 - **WHEN** the app runs in a web development build
-- **AND** the developer opens `/dev/entry-ritual/:state` where state is `loading`, `error`, `locked`, `pre-reveal`, `focus`, `completion`, or `no-focus`
+- **AND** the developer opens `/dev/focus-lens/:state` where state is `loading`, `error`, `locked`, `pre-reveal`, `focus`, `completion`, or `no-focus`
 - **THEN** the system renders `ImprovementCollectionScreen` with mock data for that state
 
-### Requirement: EntryRitual preview stays hidden from production navigation
-The system SHALL NOT expose EntryRitual preview through product navigation, production builds, or native builds.
+### Requirement: Focus Lens preview stays hidden from production navigation
+The system SHALL NOT expose Focus Lens preview through product navigation, production builds, or native builds.
 
-#### Scenario: User navigates product UI for entry ritual preview
+#### Scenario: User navigates product UI for focus lens preview
 - **WHEN** the user navigates top-level product screens
-- **THEN** the system shows no nav item, menu action, or button for entry ritual preview
+- **THEN** the system shows no nav item, menu action, or button for Focus Lens preview
 
-#### Scenario: App runs outside web dev mode for entry ritual preview
+#### Scenario: App runs outside web dev mode for focus lens preview
 - **WHEN** the app runs in production or on native
-- **THEN** `/dev/entry-ritual/:state` is unavailable
+- **THEN** `/dev/focus-lens/:state` is unavailable
 
 ### Requirement: Preview routes distinguish experiments from production components
 The system SHALL label or structure development-only preview routes so that experimental layout and motion variants are clearly separate from the production component vocabulary. Preview-only variants SHALL NOT be treated as supported production card or button variants.
@@ -84,3 +82,4 @@ The system SHALL remove stale preview variants that are no longer useful for imp
 - **WHEN** stale review layout or motion variants are found
 - **THEN** they are either removed or kept under an explicit experiment boundary
 - **AND** production Review behavior remains the selected checklist accordion pattern unless a newer production decision is documented
+

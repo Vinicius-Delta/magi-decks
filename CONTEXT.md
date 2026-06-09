@@ -9,25 +9,25 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - **Card ID**: stable card identity across saved progress and deck content changes. Avoid: card position, carousel index, prompt text.
 - **Review Summary**: post-completion view with only flagged-for-improvement cards. Avoid: results page, report, feedback feed.
 - **Global Navigation**: persistent navigation shown on top-level screens only. Avoid: deck controls, card actions, review summary links.
-- **Entry Ritual**: top-level immersive cross-deck next-step experience. Avoid: magic trick, Improve tab, decorative mini-game.
-- **Ritual Evidence Gate**: one-time ritual unlock after latest saved progress has at least 3 flagged-for-improvement cards. Avoid: always-on ritual, random unlock, decorative tab.
-- **Ritual Locked State**: visible-but-unavailable ritual state shown before first unlock. Avoid: hidden tab, blank screen, unexplained disable state.
-- **Ritual Recovery Action**: single action from Ritual Locked State back to Deck Catalog. Avoid: multi-action hub, dead-end lock screen, hidden route out.
+- **Focus Lens**: top-level immersive cross-deck next-step experience. Avoid: magic trick, Improve tab, decorative mini-game.
+- **Focus Lens Evidence Gate**: one-time Focus Lens unlock after latest saved progress has at least 1 flagged-for-improvement card and 1 completed deck. Avoid: always-on focus lens, random unlock, decorative tab.
+- **Focus Lens Locked State**: visible-but-unavailable Focus Lens state shown before first unlock. Avoid: hidden tab, blank screen, unexplained disable state.
+- **Focus Lens Recovery Action**: single action from Focus Lens Locked State back to Deck Catalog. Avoid: multi-action hub, dead-end lock screen, hidden route out.
 - **Cross-Deck Reading**: ritual logic that interprets flagged cards across decks. Avoid: single-deck reading, per-deck ritual mode, isolated deck result.
 - **Next Focus**: exactly one flagged-for-improvement card the ritual recommends next. Avoid: personality truth, abstract diagnosis, vague priority, grouped results.
-- **Pre-Reveal Ritual State**: facedown state before ritual computes and reveals Next Focus. Avoid: precomputed recommendation, hidden reveal step, alternate recommendation chooser, reshuffle action.
+- **Pre-Reveal Focus Lens State**: facedown state before Focus Lens computes and reveals Next Focus. Avoid: precomputed recommendation, hidden reveal step, alternate recommendation chooser, reshuffle action.
 - **Focus Repetition Guard**: rule that avoids repeating same Next Focus when other eligible flagged cards exist. Avoid: same-card loop, random reshuffle, permanent exclusion.
 - **Daily Focus Lock**: same-day lock that keeps revealed Next Focus until next local day boundary. Avoid: permanent recommendation, multi-day memory, deck-level lock.
 - **Focus Reminder Action**: one-tap same-day reminder scheduler for current Daily Focus Lock. Avoid: notification toggle, global notification setting, reminder center.
 - **Focus Reminder**: pending same-day reminder tied to one Daily Focus Lock. Avoid: notification preference, recurring alert, inbox item.
 - **Focus Reminder Toast**: Deck Catalog confirmation after scheduling or replacing reminder, using local time text such as `Reminder set for 3:15 PM.`. Avoid: system notification, persistent banner, completion celebration.
-- **Focus Reminder Denied Toast**: ritual-surface message shown when permission is denied: `Reminders are off for this app.`. Avoid: silent failure, persistent warning, system notification.
-- **Focus Reminder Unsupported Toast**: ritual-surface message shown when platform does not support reminders: `Reminders aren't available`. Avoid: silent failure, persistent warning, system notification.
-- **Focus Reminder Hint**: passive ritual-surface text showing reminder already active for current lock. Avoid: primary action, reminder history, persistent toast.
+- **Focus Reminder Denied Toast**: Focus Lens message shown when permission is denied: `Reminders are off for this app.`. Avoid: silent failure, persistent warning, system notification.
+- **Focus Reminder Unsupported Toast**: Focus Lens message shown when platform does not support reminders: `Reminders aren't available`. Avoid: silent failure, persistent warning, system notification.
+- **Focus Reminder Hint**: passive Focus Lens text showing reminder already active for current lock. Avoid: primary action, reminder history, persistent toast.
 - **Focus Completion Screen**: congratulation screen shown when locked Next Focus is no longer flagged-for-improvement. Avoid: silent unlock, generic success toast, automatic next recommendation.
 - **No-Focus State**: unlocked ritual state shown when no eligible flagged-for-improvement cards remain and no Daily Focus Lock is active. Avoid: celebration replay, locked ritual, hidden destination.
-- **Ritual Reveal Action**: main reveal action that computes and shows current Next Focus. Avoid: hidden reveal step, alternate recommendation chooser, reshuffle action.
-- **Ritual Focus Surface**: revealed one-card ritual screen that keeps current Next Focus visible. Avoid: full deck flow, grouped results screen, generic evidence page.
+- **Focus Lens Reveal Action**: main reveal action that computes and shows current Next Focus. Avoid: hidden reveal step, alternate recommendation chooser, reshuffle action.
+- **Focus Lens Surface**: revealed one-card Focus Lens screen that keeps current Next Focus visible. Avoid: full deck flow, grouped results screen, generic evidence page.
 - **LinkedIn Deck**: assessment deck for LinkedIn profile itself. Avoid: networking deck, social content module.
 - **Deck Catalog**: top-level collection of available assessment decks. Avoid: feed, course library, playlist.
 - **First-Class Deck**: visible, directly launchable catalog deck. Avoid: hidden deck, draft deck.
@@ -52,12 +52,12 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - Keep decks compact and high-signal. Preserve broad coverage through merged cards.
 - Cards start with a Diagnostic Prompt. Teaching stays in guidance.
 - Saved answers match cards by **Card ID**, never by position or prompt text.
-- v1 cross-deck next-step experience is **Entry Ritual**. Old cross-deck Improve surface is out of scope.
+- v1 cross-deck next-step experience is **Focus Lens**. Old cross-deck Improve surface is out of scope.
 - Global Navigation appears only on top-level screens.
-- Permanent top-level destinations are **Deck Catalog** and **Entry Ritual**.
-- Ritual unlocks once latest saved progress has at least 3 flagged-for-improvement cards.
-- Before unlock, show Ritual Locked State instead of hiding ritual.
-- After unlock, ritual never relocks even if evidence drops later.
+- Permanent top-level destinations are **Deck Catalog** and **Focus Lens**.
+- Focus Lens unlocks once latest saved progress has at least 1 flagged-for-improvement card and at least 1 completed deck.
+- Before unlock, show Focus Lens Locked State instead of hiding Focus Lens.
+- After unlock, Focus Lens never relocks even if evidence drops later.
 - Cross-Deck Reading uses latest saved progress from currently visible decks only.
 - Cross-Deck Reading considers only flagged cards that are still openable.
 - Ritual chooses exactly one Next Focus directly. No pattern categories. No multi-choice outcome cards.

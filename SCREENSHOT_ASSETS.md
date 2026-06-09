@@ -39,7 +39,7 @@ Expected filenames:
 - `03-portfolio.png`
 - `04-card-flow.png`
 - `05-review-summary.png`
-- `06-entry-ritual.png`
+- `06-focus-lens.png`
 - `07-offline.png`
 
 ## Suggested capture mapping
@@ -49,5 +49,5 @@ Expected filenames:
 - `03-portfolio.png`: portfolio assessment deck
 - `04-card-flow.png`: one representative card flow screen
 - `05-review-summary.png`: Review Summary
-- `06-entry-ritual.png`: Entry Ritual / next focus surface
+- `06-focus-lens.png`: Focus Lens / next focus surface
 - `07-offline.png`: onboarding step 1 privacy/on-device persistence screen

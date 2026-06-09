@@ -2,28 +2,29 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import type { Locale } from '../i18n/types';
 import type {
-  EntryRitualFocusReminder,
-  EntryRitualFocusReminderLock,
-} from '../storage/entryRitualStorage';
+  FocusLensReminder,
+  FocusLensReminderLock,
+} from '../storage/focusLensStorage';
 
 const SAME_DAY_FALLBACK_DELAYS_MS = [3 * 60 * 60 * 1000, 60 * 60 * 1000, 30 * 60 * 1000, 15 * 60 * 1000, 5 * 60 * 1000] as const;
-const ENTRY_RITUAL_REMINDER_CHANNEL_ID = 'entry-ritual-reminders';
-const ENTRY_RITUAL_REMINDER_CHANNEL_NAME = 'Entry Ritual Focus Reminders';
-export const ENTRY_RITUAL_REMINDER_KIND = 'entry-ritual-focus-reminder';
+const FOCUS_LENS_REMINDER_CHANNEL_ID = 'focus-lens-reminders';
+const FOCUS_LENS_REMINDER_CHANNEL_NAME = 'Focus Lens Reminders';
+export const FOCUS_LENS_REMINDER_KIND = 'focus-lens-reminder';
+export const LEGACY_ENTRY_RITUAL_REMINDER_KIND = 'entry-ritual-focus-reminder';
 
 type SupportedLocale = 'pt-BR' | 'en-US';
 
-export type EntryRitualReminderPayload = {
-  kind: typeof ENTRY_RITUAL_REMINDER_KIND;
+export type FocusLensReminderPayload = {
+  kind: typeof FOCUS_LENS_REMINDER_KIND | typeof LEGACY_ENTRY_RITUAL_REMINDER_KIND;
   dayKey: string;
   deckId: string;
   cardId: string;
 };
 
-export type EntryRitualReminderScheduleResult =
+export type FocusLensReminderScheduleResult =
   | {
       status: 'scheduled';
-      reminder: EntryRitualFocusReminder;
+      reminder: FocusLensReminder;
       localTimeLabel: string;
       replacedExisting: boolean;
     }
@@ -72,8 +73,8 @@ async function ensureReminderChannelConfigured(): Promise<void> {
     return;
   }
 
-  await Notifications.setNotificationChannelAsync(ENTRY_RITUAL_REMINDER_CHANNEL_ID, {
-    name: ENTRY_RITUAL_REMINDER_CHANNEL_NAME,
+  await Notifications.setNotificationChannelAsync(FOCUS_LENS_REMINDER_CHANNEL_ID, {
+    name: FOCUS_LENS_REMINDER_CHANNEL_NAME,
     importance: Notifications.AndroidImportance.DEFAULT,
     vibrationPattern: [0, 250, 250, 250],
     lightColor: '#E06C4B',
@@ -94,7 +95,7 @@ export function selectLongestSameDayReminderTarget(nowMs: number): number | null
   return null;
 }
 
-export function lockMatchesReminder(lock: EntryRitualFocusReminderLock, reminder: EntryRitualFocusReminder): boolean {
+export function lockMatchesReminder(lock: FocusLensReminderLock, reminder: FocusLensReminder): boolean {
   return (
     lock.dayKey === reminder.lock.dayKey &&
     lock.deckId === reminder.lock.deckId &&
@@ -102,7 +103,7 @@ export function lockMatchesReminder(lock: EntryRitualFocusReminderLock, reminder
   );
 }
 
-export async function cancelFocusReminder(reminder: EntryRitualFocusReminder | null): Promise<void> {
+export async function cancelFocusReminder(reminder: FocusLensReminder | null): Promise<void> {
   if (!reminder?.notificationId) {
     return;
   }
@@ -114,17 +115,17 @@ export async function cancelFocusReminder(reminder: EntryRitualFocusReminder | n
   }
 }
 
-export async function scheduleEntryRitualFocusReminder({
+export async function scheduleFocusLensReminder({
   lock,
   locale,
   now,
   existingReminder,
 }: {
-  lock: EntryRitualFocusReminderLock;
+  lock: FocusLensReminderLock;
   locale: Locale;
   now: number;
-  existingReminder: EntryRitualFocusReminder | null;
-}): Promise<EntryRitualReminderScheduleResult> {
+  existingReminder: FocusLensReminder | null;
+}): Promise<FocusLensReminderScheduleResult> {
   if (Platform.OS === 'web') {
     return { status: 'unsupported' };
   }
@@ -155,7 +156,7 @@ export async function scheduleEntryRitualFocusReminder({
   };
 
   if (Platform.OS === 'android') {
-    trigger.channelId = ENTRY_RITUAL_REMINDER_CHANNEL_ID;
+    trigger.channelId = FOCUS_LENS_REMINDER_CHANNEL_ID;
   }
 
   const notificationId = await Notifications.scheduleNotificationAsync({
@@ -163,7 +164,7 @@ export async function scheduleEntryRitualFocusReminder({
       title: 'Focus reminder',
       body: 'Your locked focus is ready for another pass.',
       data: {
-        kind: ENTRY_RITUAL_REMINDER_KIND,
+        kind: FOCUS_LENS_REMINDER_KIND,
         dayKey: lock.dayKey,
         deckId: lock.deckId,
         cardId: lock.cardId,
@@ -184,7 +185,7 @@ export async function scheduleEntryRitualFocusReminder({
   };
 }
 
-export function parseEntryRitualReminderPayload(data: unknown): EntryRitualReminderPayload | null {
+export function parseFocusLensReminderPayload(data: unknown): FocusLensReminderPayload | null {
   if (!isObject(data)) {
     return null;
   }
@@ -194,7 +195,10 @@ export function parseEntryRitualReminderPayload(data: unknown): EntryRitualRemin
   const deckId = readString(data.deckId);
   const cardId = readString(data.cardId);
 
-  if (kind !== ENTRY_RITUAL_REMINDER_KIND || !dayKey || !deckId || !cardId) {
+  const isKnownKind =
+    kind === FOCUS_LENS_REMINDER_KIND || kind === LEGACY_ENTRY_RITUAL_REMINDER_KIND;
+
+  if (!isKnownKind || !dayKey || !deckId || !cardId) {
     return null;
   }
 
@@ -206,12 +210,12 @@ export function parseEntryRitualReminderPayload(data: unknown): EntryRitualRemin
   };
 }
 
-export function parseEntryRitualReminderResponse(
+export function parseFocusLensReminderResponse(
   response: Notifications.NotificationResponse | null | undefined
-): EntryRitualReminderPayload | null {
+): FocusLensReminderPayload | null {
   if (!response) {
     return null;
   }
 
-  return parseEntryRitualReminderPayload(response.notification.request.content.data);
+  return parseFocusLensReminderPayload(response.notification.request.content.data);
 }

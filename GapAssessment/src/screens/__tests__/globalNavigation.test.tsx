@@ -27,7 +27,7 @@ jest.mock('../../appSession/AppSessionContext', () => ({
 
 type TestRoute =
   | { name: 'Home'; params?: { entry?: 'onboarding-first-run' } }
-  | { name: 'EntryRitual' }
+  | { name: 'FocusLens' }
   | { name: 'Card'; params: { deckId: string } }
   | { name: 'Review'; params: { deckId: string } };
 
@@ -76,8 +76,8 @@ function FlowHarness() {
     name: TestRoute['name'],
     params?: { entry?: 'onboarding-first-run' } | { deckId: string }
   ) => {
-    if (name === 'EntryRitual') {
-      setRoute({ name: 'EntryRitual' });
+    if (name === 'FocusLens') {
+      setRoute({ name: 'FocusLens' });
       return;
     }
 
@@ -103,11 +103,11 @@ function FlowHarness() {
     canGoBack: () => route.name !== 'Home',
   };
 
-  if (route.name === 'EntryRitual') {
+  if (route.name === 'FocusLens') {
     return (
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
   }
@@ -149,7 +149,7 @@ describe('global navigation', () => {
     await AsyncStorage.clear();
   });
 
-  it('shows localized Portuguese labels on Home and keeps Entry Ritual visible without a badge', async () => {
+  it('shows localized Portuguese labels on Home and keeps Focus Lens visible without a badge', async () => {
     const { getByTestId, getByText, queryByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
@@ -163,8 +163,8 @@ describe('global navigation', () => {
     });
     expectOverlayVisible(getByTestId);
     expect(getByText(translations['pt-BR']['globalNav.deckCatalog'])).toBeTruthy();
-    expect(getByText(translations['pt-BR']['globalNav.entryRitual'])).toBeTruthy();
-    expect(queryByTestId('global-navigation-entry-ritual-badge')).toBeNull();
+    expect(getByText(translations['pt-BR']['globalNav.focusLens'])).toBeTruthy();
+    expect(queryByTestId('global-navigation-focus-lens-badge')).toBeNull();
   });
 
   it('shows localized English labels on Home', async () => {
@@ -174,10 +174,10 @@ describe('global navigation', () => {
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
     expect(getByText('Evaluate')).toBeTruthy();
-    expect(getByText('Act')).toBeTruthy();
+    expect(getByText('Focus Lens')).toBeTruthy();
   });
 
-  it('opens Entry Ritual from Home and keeps global navigation visible', async () => {
+  it('opens Focus Lens from Home and keeps global navigation visible', async () => {
     await initDeckState('curriculo');
     await initDeckState('portfolio');
     await initDeckState('linkedin');
@@ -188,9 +188,9 @@ describe('global navigation', () => {
     const { getByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
+    fireEvent.press(getByTestId('global-navigation-focus-lens'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-screen')).toBeTruthy());
     expect(getByTestId('global-navigation')).toBeTruthy();
     expect(getOverlayStyle(getByTestId)).toMatchObject({
       position: 'absolute',
@@ -200,10 +200,10 @@ describe('global navigation', () => {
       bottom: SPACING.lg,
     });
     expect(getByTestId('global-navigation-home')).toBeTruthy();
-    expect(getByTestId('global-navigation-entry-ritual')).toBeTruthy();
+    expect(getByTestId('global-navigation-focus-lens')).toBeTruthy();
   });
 
-  it('returns to Home from Entry Ritual through the floating navigation', async () => {
+  it('returns to Home from Focus Lens through the floating navigation', async () => {
     await initDeckState('curriculo');
     await initDeckState('portfolio');
     await initDeckState('linkedin');
@@ -214,9 +214,9 @@ describe('global navigation', () => {
     const { getByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
+    fireEvent.press(getByTestId('global-navigation-focus-lens'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-screen')).toBeTruthy());
     fireEvent.press(getByTestId('global-navigation-home'));
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
@@ -247,7 +247,7 @@ describe('global navigation', () => {
     await waitFor(() => expectOverlayVisible(getByTestId));
   });
 
-  it('hides the floating navigation on Entry Ritual when scrolling down and shows it when scrolling up', async () => {
+  it('hides the floating navigation on Focus Lens when scrolling down and shows it when scrolling up', async () => {
     await initDeckState('curriculo');
     await initDeckState('portfolio');
     await initDeckState('linkedin');
@@ -258,17 +258,17 @@ describe('global navigation', () => {
     const { getByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
+    fireEvent.press(getByTestId('global-navigation-focus-lens'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-screen')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-screen')).toBeTruthy());
     expectOverlayVisible(getByTestId);
 
-    fireEvent.scroll(getByTestId('entry-ritual-scroll-view'), {
+    fireEvent.scroll(getByTestId('focus-lens-scroll-view'), {
       nativeEvent: { contentOffset: { y: 80 } },
     });
     await waitFor(() => expectOverlayHidden(getByTestId));
 
-    fireEvent.scroll(getByTestId('entry-ritual-scroll-view'), {
+    fireEvent.scroll(getByTestId('focus-lens-scroll-view'), {
       nativeEvent: { contentOffset: { y: 12 } },
     });
     await waitFor(() => expectOverlayVisible(getByTestId));
@@ -306,13 +306,13 @@ describe('global navigation', () => {
     await waitFor(() => expectOverlayVisible(getByTestId));
   });
 
-  it('opens the locked Entry Ritual state instead of showing a toast before first unlock', async () => {
+  it('opens the locked Focus Lens state instead of showing a toast before first unlock', async () => {
     const { getByTestId, queryByTestId } = render(<FlowHarness />);
 
     await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
-    fireEvent.press(getByTestId('global-navigation-entry-ritual'));
+    fireEvent.press(getByTestId('global-navigation-focus-lens'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-state-locked')).toBeTruthy());
     expect(queryByTestId('home-improvement-blocked-toast')).toBeNull();
   });
 

@@ -230,7 +230,7 @@ components:
 - Review uses `ScreenHeader`, `IconButton`, `AppButton`, `StateCard`, `ReviewChecklistAccordionItem`
 - Production review layout = checklist accordion
 - Production review expand motion = swipe accordion used by `ReviewScreen`
-- Entry Ritual keeps reveal, lock, reminder, and completion behavior local but should reuse shared primitives where they fit
+- Focus Lens keeps reveal, lock, reminder, and completion behavior local but should reuse shared primitives where they fit
 
 ## Preview and Experiments
 

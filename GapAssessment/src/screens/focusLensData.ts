@@ -3,35 +3,35 @@ import type { Locale } from '../i18n/types';
 import { loadDeckStates } from '../storage/deckStorage';
 import {
   getLocalDayKey,
-  loadEntryRitualStoredState,
-  saveEntryRitualStoredState,
-  type EntryRitualDailyFocusLock,
-  type EntryRitualFocusReminder,
-  type EntryRitualFocusReminderLock,
-  type EntryRitualFocusItem,
-  type EntryRitualStoredState,
-} from '../storage/entryRitualStorage';
+  loadFocusLensStoredState,
+  saveFocusLensStoredState,
+  type FocusLensDailyLock,
+  type FocusLensReminder,
+  type FocusLensReminderLock,
+  type FocusLensItem,
+  type FocusLensStoredState,
+} from '../storage/focusLensStorage';
 import { saveResponse } from '../storage/deckStorage';
 import type { Deck, DeckState } from '../types';
 import {
   cancelFocusReminder,
   lockMatchesReminder,
-  scheduleEntryRitualFocusReminder,
-} from '../notifications/entryRitualReminder';
+  scheduleFocusLensReminder,
+} from '../notifications/focusLensReminder';
 
-export const ENTRY_RITUAL_UNLOCK_THRESHOLD = 1;
+export const FOCUS_LENS_UNLOCK_THRESHOLD = 1;
 
-export type EntryRitualSnapshot = {
+export type FocusLensSnapshot = {
   status: 'locked' | 'pre-reveal' | 'focus' | 'completion' | 'no-focus';
   hasUnlocked: boolean;
   eligibleCount: number;
-  selectedItem: EntryRitualFocusItem | null;
+  selectedItem: FocusLensItem | null;
   activeReminder: { scheduledFor: number } | null;
 };
 
-export type EntryRitualRenderableStatus = EntryRitualSnapshot['status'] | 'loading' | 'error';
+export type FocusLensRenderableStatus = FocusLensSnapshot['status'] | 'loading' | 'error';
 
-export type EntryRitualScheduleReminderResult =
+export type FocusLensScheduleReminderResult =
   | {
       status: 'scheduled';
       localTimeLabel: string;
@@ -41,9 +41,9 @@ export type EntryRitualScheduleReminderResult =
   | { status: 'unsupported' }
   | { status: 'no-time-left' };
 
-type EntryRitualResolution = {
-  snapshot: EntryRitualSnapshot;
-  storedState: EntryRitualStoredState;
+type FocusLensResolution = {
+  snapshot: FocusLensSnapshot;
+  storedState: FocusLensStoredState;
 };
 
 function hasDeckSavedAnswers(state: DeckState | undefined): boolean {
@@ -61,7 +61,7 @@ function hasCompletedVisibleDeck(decks: Deck[], deckStates: Record<string, DeckS
   });
 }
 
-function toFocusItem(deck: Deck, cardIndex: number): EntryRitualFocusItem {
+function toFocusItem(deck: Deck, cardIndex: number): FocusLensItem {
   const card = deck.cards[cardIndex];
 
   return {
@@ -74,7 +74,7 @@ function toFocusItem(deck: Deck, cardIndex: number): EntryRitualFocusItem {
   };
 }
 
-function focusMatches(item: EntryRitualFocusItem, focus: { deckId: string; cardId: string } | null): boolean {
+function focusMatches(item: FocusLensItem, focus: { deckId: string; cardId: string } | null): boolean {
   if (!focus) {
     return false;
   }
@@ -82,7 +82,7 @@ function focusMatches(item: EntryRitualFocusItem, focus: { deckId: string; cardI
   return item.deckId === focus.deckId && item.cardId === focus.cardId;
 }
 
-function refreshFocusItem(decks: Deck[], item: EntryRitualFocusItem): EntryRitualFocusItem | null {
+function refreshFocusItem(decks: Deck[], item: FocusLensItem): FocusLensItem | null {
   const deck = decks.find((candidateDeck) => candidateDeck.id === item.deckId);
 
   if (!deck) {
@@ -98,7 +98,7 @@ function refreshFocusItem(decks: Deck[], item: EntryRitualFocusItem): EntryRitua
   return toFocusItem(deck, cardIndex);
 }
 
-function toReminderLock(lock: EntryRitualDailyFocusLock): EntryRitualFocusReminderLock {
+function toReminderLock(lock: FocusLensDailyLock): FocusLensReminderLock {
   return {
     dayKey: lock.dayKey,
     deckId: lock.item.deckId,
@@ -111,8 +111,8 @@ function getActiveReminderForLock({
   lock,
   now,
 }: {
-  reminder: EntryRitualFocusReminder | null;
-  lock: EntryRitualDailyFocusLock;
+  reminder: FocusLensReminder | null;
+  lock: FocusLensDailyLock;
   now: number;
 }): { scheduledFor: number } | null {
   if (!reminder || reminder.scheduledFor <= now || !lockMatchesReminder(toReminderLock(lock), reminder)) {
@@ -128,8 +128,8 @@ async function cancelRemovedReminder({
   previousState,
   nextState,
 }: {
-  previousState: EntryRitualStoredState;
-  nextState: EntryRitualStoredState;
+  previousState: FocusLensStoredState;
+  nextState: FocusLensStoredState;
 }): Promise<void> {
   const previousReminder = previousState.focusReminder;
   const nextReminder = nextState.focusReminder;
@@ -145,11 +145,11 @@ async function cancelRemovedReminder({
   await cancelFocusReminder(previousReminder);
 }
 
-export function buildEntryRitualEligibleItems(
+export function buildFocusLensEligibleItems(
   decks: Deck[],
   deckStates: Record<string, DeckState>
-): { hasSavedAnswers: boolean; items: EntryRitualFocusItem[] } {
-  const items: EntryRitualFocusItem[] = [];
+): { hasSavedAnswers: boolean; items: FocusLensItem[] } {
+  const items: FocusLensItem[] = [];
   let hasSavedAnswers = false;
 
   for (const deck of decks) {
@@ -179,9 +179,9 @@ export function buildEntryRitualEligibleItems(
 }
 
 export function selectNextFocus(
-  eligibleItems: EntryRitualFocusItem[],
+  eligibleItems: FocusLensItem[],
   rememberedLastStarted: { deckId: string; cardId: string } | null
-): EntryRitualFocusItem | null {
+): FocusLensItem | null {
   if (eligibleItems.length === 0) {
     return null;
   }
@@ -195,7 +195,7 @@ export function selectNextFocus(
   return eligibleItems.find((item) => !focusMatches(item, rememberedLastStarted)) ?? firstEligible;
 }
 
-export function resolveEntryRitualSnapshot({
+export function resolveFocusLensSnapshot({
   decks,
   deckStates,
   storedState,
@@ -203,11 +203,11 @@ export function resolveEntryRitualSnapshot({
 }: {
   decks: Deck[];
   deckStates: Record<string, DeckState>;
-  storedState: EntryRitualStoredState;
+  storedState: FocusLensStoredState;
   now: number;
-}): EntryRitualResolution {
+}): FocusLensResolution {
   const currentDayKey = getLocalDayKey(now);
-  const nextStoredState: EntryRitualStoredState = {
+  const nextStoredState: FocusLensStoredState = {
     unlockedAt: storedState.unlockedAt,
     rememberedLastStarted:
       storedState.rememberedLastStarted?.dayKey === currentDayKey ? storedState.rememberedLastStarted : null,
@@ -219,10 +219,10 @@ export function resolveEntryRitualSnapshot({
     nextStoredState.focusReminder = null;
   }
 
-  const { items } = buildEntryRitualEligibleItems(decks, deckStates);
+  const { items } = buildFocusLensEligibleItems(decks, deckStates);
   const hasCompletedDeck = hasCompletedVisibleDeck(decks, deckStates);
 
-  if (!nextStoredState.unlockedAt && hasCompletedDeck && items.length >= ENTRY_RITUAL_UNLOCK_THRESHOLD) {
+  if (!nextStoredState.unlockedAt && hasCompletedDeck && items.length >= FOCUS_LENS_UNLOCK_THRESHOLD) {
     nextStoredState.unlockedAt = now;
   }
 
@@ -338,7 +338,7 @@ export function resolveEntryRitualSnapshot({
   };
 }
 
-export function resolveEntryRitualReveal({
+export function resolveFocusLensReveal({
   decks,
   deckStates,
   storedState,
@@ -346,10 +346,10 @@ export function resolveEntryRitualReveal({
 }: {
   decks: Deck[];
   deckStates: Record<string, DeckState>;
-  storedState: EntryRitualStoredState;
+  storedState: FocusLensStoredState;
   now: number;
-}): EntryRitualResolution {
-  const baseResolution = resolveEntryRitualSnapshot({
+}): FocusLensResolution {
+  const baseResolution = resolveFocusLensSnapshot({
     decks,
     deckStates,
     storedState,
@@ -361,7 +361,7 @@ export function resolveEntryRitualReveal({
   }
 
   const currentDayKey = getLocalDayKey(now);
-  const { items } = buildEntryRitualEligibleItems(decks, deckStates);
+  const { items } = buildFocusLensEligibleItems(decks, deckStates);
   const nextFocus = selectNextFocus(items, baseResolution.storedState.rememberedLastStarted);
 
   if (!nextFocus) {
@@ -401,8 +401,8 @@ export function resolveEntryRitualReveal({
   };
 }
 
-export async function loadEntryRitualSnapshot(locale: Locale, now: number = Date.now()): Promise<EntryRitualSnapshot> {
-  const storedState = await loadEntryRitualStoredState();
+export async function loadFocusLensSnapshot(locale: Locale, now: number = Date.now()): Promise<FocusLensSnapshot> {
+  const storedState = await loadFocusLensStoredState();
   const decks = getDecks(locale);
   const deckIds = decks.map((deck) => deck.id);
 
@@ -411,50 +411,50 @@ export async function loadEntryRitualSnapshot(locale: Locale, now: number = Date
   }
 
   const deckStates = await loadDeckStates(deckIds);
-  const resolution = resolveEntryRitualSnapshot({ decks, deckStates, storedState, now });
+  const resolution = resolveFocusLensSnapshot({ decks, deckStates, storedState, now });
 
   if (JSON.stringify(resolution.storedState) !== JSON.stringify(storedState)) {
     await cancelRemovedReminder({
       previousState: storedState,
       nextState: resolution.storedState,
     });
-    await saveEntryRitualStoredState(resolution.storedState);
+    await saveFocusLensStoredState(resolution.storedState);
   }
 
   return resolution.snapshot;
 }
 
-export async function revealEntryRitualFocus(locale: Locale, now: number = Date.now()): Promise<EntryRitualSnapshot> {
-  const storedState = await loadEntryRitualStoredState();
+export async function revealFocusLens(locale: Locale, now: number = Date.now()): Promise<FocusLensSnapshot> {
+  const storedState = await loadFocusLensStoredState();
   const decks = getDecks(locale);
   const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
-  const resolution = resolveEntryRitualReveal({ decks, deckStates, storedState, now });
+  const resolution = resolveFocusLensReveal({ decks, deckStates, storedState, now });
 
   if (JSON.stringify(resolution.storedState) !== JSON.stringify(storedState)) {
     await cancelRemovedReminder({
       previousState: storedState,
       nextState: resolution.storedState,
     });
-    await saveEntryRitualStoredState(resolution.storedState);
+    await saveFocusLensStoredState(resolution.storedState);
   }
 
   return resolution.snapshot;
 }
 
-export async function completeEntryRitualFocus(
-  item: EntryRitualFocusItem,
+export async function completeFocusLens(
+  item: FocusLensItem,
   locale: Locale,
   now: number = Date.now()
-): Promise<EntryRitualSnapshot> {
+): Promise<FocusLensSnapshot> {
   await saveResponse(item.deckId, item.cardId, 'ja-fiz');
-  return loadEntryRitualSnapshot(locale, now);
+  return loadFocusLensSnapshot(locale, now);
 }
 
-export async function scheduleEntryRitualReminder(
+export async function scheduleFocusLensReminderForActiveLock(
   locale: Locale,
   now: number = Date.now()
-): Promise<EntryRitualScheduleReminderResult> {
-  const storedState = await loadEntryRitualStoredState();
+): Promise<FocusLensScheduleReminderResult> {
+  const storedState = await loadFocusLensStoredState();
   const currentDayKey = getLocalDayKey(now);
   const activeLock = storedState.dailyFocusLock?.dayKey === currentDayKey ? storedState.dailyFocusLock : null;
 
@@ -465,7 +465,7 @@ export async function scheduleEntryRitualReminder(
   const activeReminder =
     storedState.focusReminder?.lock.dayKey === currentDayKey ? storedState.focusReminder : null;
   const lock = toReminderLock(activeLock);
-  const schedulingResult = await scheduleEntryRitualFocusReminder({
+  const schedulingResult = await scheduleFocusLensReminder({
     lock,
     locale,
     now,
@@ -476,7 +476,7 @@ export async function scheduleEntryRitualReminder(
     return schedulingResult;
   }
 
-  await saveEntryRitualStoredState({
+  await saveFocusLensStoredState({
     ...storedState,
     focusReminder: schedulingResult.reminder,
   });

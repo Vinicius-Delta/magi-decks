@@ -246,7 +246,7 @@ async function captureOnboardingTrust(browser, locale) {
   }
 }
 
-async function captureEntryRitualPreview(
+async function captureFocusLensPreview(
   browser,
   locale,
   state,
@@ -256,7 +256,7 @@ async function captureEntryRitualPreview(
 ) {
   const { context, page } = await newContext(browser, locale, { useSavedLocale: true });
   try {
-    await page.goto(`${BASE_URL}/dev/entry-ritual/${state}`, {
+    await page.goto(`${BASE_URL}/dev/focus-lens/${state}`, {
       waitUntil: "domcontentloaded",
     });
     await page.getByTestId(readyTestId).waitFor();
@@ -280,13 +280,13 @@ async function captureLocale(browser, locale) {
     await context.close();
   }
 
-  await captureEntryRitualPreview(
+  await captureFocusLensPreview(
     browser,
     locale,
     "focus",
-    "06-entry-ritual.png",
-    "entry-ritual-focus-surface",
-    "entry-ritual-screen"
+    "06-focus-lens.png",
+    "focus-lens-focus-surface",
+    "focus-lens-screen"
   );
 
   await captureOnboardingTrust(browser, locale);

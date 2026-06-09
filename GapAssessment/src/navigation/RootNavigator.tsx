@@ -8,7 +8,7 @@ import { ReviewExpandMotionPreviewHub } from '../screens/reviewExpandMotion/Revi
 import { ReviewLayoutPreviewHub } from '../screens/reviewLayouts/ReviewLayoutPreviewHub';
 import { CardScreen } from '../screens/CardScreen';
 import { ReviewScreen } from '../screens/ReviewScreen';
-import type { EntryRitualRenderableStatus } from '../screens/entryRitualData';
+import type { FocusLensRenderableStatus } from '../screens/focusLensData';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -28,8 +28,8 @@ type RootNavigatorProps = {
   allowImproveCarouselPreview?: boolean;
   allowReviewLayoutPreview?: boolean;
   allowReviewExpandMotionPreview?: boolean;
-  allowEntryRitualPreview?: boolean;
-  entryRitualPreviewInitialState?: EntryRitualRenderableStatus;
+  allowFocusLensPreview?: boolean;
+  focusLensPreviewInitialState?: FocusLensRenderableStatus;
 };
 
 export function RootNavigator({
@@ -37,8 +37,8 @@ export function RootNavigator({
   allowImproveCarouselPreview = false,
   allowReviewLayoutPreview = false,
   allowReviewExpandMotionPreview = false,
-  allowEntryRitualPreview = false,
-  entryRitualPreviewInitialState,
+  allowFocusLensPreview = false,
+  focusLensPreviewInitialState,
 }: RootNavigatorProps) {
   return (
     <Stack.Navigator
@@ -61,19 +61,19 @@ export function RootNavigator({
         })}
       />
       <Stack.Screen
-        name="EntryRitual"
+        name="FocusLens"
         component={ImprovementCollectionScreen}
         options={{
           animation: 'fade',
         }}
       />
-      {allowEntryRitualPreview ? (
+      {allowFocusLensPreview ? (
         <Stack.Screen
-          name="EntryRitualPreview"
+          name="FocusLensPreview"
           component={ImprovementCollectionScreen}
           initialParams={
-            entryRitualPreviewInitialState
-              ? { state: entryRitualPreviewInitialState }
+            focusLensPreviewInitialState
+              ? { state: focusLensPreviewInitialState }
               : undefined
           }
           options={{

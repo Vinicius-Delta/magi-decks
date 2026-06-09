@@ -57,14 +57,14 @@ Expected screenshot paths:
 - `public/screenshots/android/phone/en/03-portfolio.png`
 - `public/screenshots/android/phone/en/04-card-flow.png`
 - `public/screenshots/android/phone/en/05-review-summary.png`
-- `public/screenshots/android/phone/en/06-entry-ritual.png`
+- `public/screenshots/android/phone/en/06-focus-lens.png`
 - `public/screenshots/android/phone/en/07-offline.png`
 - `public/screenshots/android/phone/pt-BR/01-home.png`
 - `public/screenshots/android/phone/pt-BR/02-curriculo.png`
 - `public/screenshots/android/phone/pt-BR/03-portfolio.png`
 - `public/screenshots/android/phone/pt-BR/04-card-flow.png`
 - `public/screenshots/android/phone/pt-BR/05-review-summary.png`
-- `public/screenshots/android/phone/pt-BR/06-entry-ritual.png`
+- `public/screenshots/android/phone/pt-BR/06-focus-lens.png`
 - `public/screenshots/android/phone/pt-BR/07-offline.png`
 
 ## Notes

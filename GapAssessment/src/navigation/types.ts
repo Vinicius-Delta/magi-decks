@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { EntryRitualRenderableStatus } from '../screens/entryRitualData';
+import type { FocusLensRenderableStatus } from '../screens/focusLensData';
 
 export type RootStackParamList = {
   Onboarding: { mode?: 'first-run' | 'review' } | undefined;
@@ -11,12 +11,12 @@ export type RootStackParamList = {
         };
       }
     | undefined;
-  EntryRitual:
+  FocusLens:
     | {
         entry?: 'reminder';
       }
     | undefined;
-  EntryRitualPreview: { state: EntryRitualRenderableStatus };
+  FocusLensPreview: { state: FocusLensRenderableStatus };
   ImproveCarouselPreview: undefined;
   ReviewLayoutPreview: undefined;
   ReviewExpandMotionPreview: undefined;
@@ -26,8 +26,8 @@ export type RootStackParamList = {
 
 export type OnboardingScreenProps = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 export type HomeScreenProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
-export type EntryRitualScreenProps = NativeStackScreenProps<RootStackParamList, 'EntryRitual'>;
-export type EntryRitualPreviewScreenProps = NativeStackScreenProps<RootStackParamList, 'EntryRitualPreview'>;
+export type FocusLensScreenProps = NativeStackScreenProps<RootStackParamList, 'FocusLens'>;
+export type FocusLensPreviewScreenProps = NativeStackScreenProps<RootStackParamList, 'FocusLensPreview'>;
 export type ImproveCarouselPreviewScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'ImproveCarouselPreview'

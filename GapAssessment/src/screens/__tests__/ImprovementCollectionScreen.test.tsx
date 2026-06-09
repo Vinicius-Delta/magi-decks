@@ -8,11 +8,11 @@ import { getDeckById } from '../../data/decks';
 import * as LocaleContextModule from '../../i18n/LocaleContext';
 import { DEFAULT_LOCALE, type Locale } from '../../i18n/types';
 import { translations } from '../../i18n/translations';
-import * as EntryRitualDataModule from '../entryRitualData';
+import * as FocusLensDataModule from '../focusLensData';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 import { triggerSonicFeedback } from '../../utils/sonicFeedback';
 import { initDeckState, loadDeckState, markDeckCompleted, saveResponse } from '../../storage/deckStorage';
-import { getLocalDayKey, saveEntryRitualStoredState } from '../../storage/entryRitualStorage';
+import { getLocalDayKey, saveFocusLensStoredState } from '../../storage/focusLensStorage';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -64,13 +64,13 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, queryByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-locked')).toBeTruthy());
-    expect(queryByTestId('entry-ritual-progress-header')).toBeNull();
-    expect(getByText(translations['pt-BR']['entryRitual.locked.body'])).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-state-locked')).toBeTruthy());
+    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+    expect(getByText(translations['pt-BR']['focusLens.locked.body'])).toBeTruthy();
   });
 
   it('renders the progress rail with correct fills during pre-reveal', async () => {
@@ -95,31 +95,31 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
 
-    const scrollView = getByTestId('entry-ritual-scroll-view');
+    const scrollView = getByTestId('focus-lens-scroll-view');
     const orderedTestIds = scrollView
       .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
       .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
 
-    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThanOrEqual(0);
-    expect(orderedTestIds.indexOf('entry-ritual-progress-header')).toBeGreaterThan(
-      orderedTestIds.indexOf('entry-ritual-pre-reveal')
+    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeGreaterThanOrEqual(0);
+    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeGreaterThan(
+      orderedTestIds.indexOf('focus-lens-pre-reveal')
     );
 
     const curriculoFillStyle = StyleSheet.flatten(
-      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+      getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
     );
     const portfolioFillStyle = StyleSheet.flatten(
-      getByTestId('entry-ritual-progress-segment-fill-portfolio').props.style
+      getByTestId('focus-lens-progress-segment-fill-portfolio').props.style
     );
     const linkedinFillStyle = StyleSheet.flatten(
-      getByTestId('entry-ritual-progress-segment-fill-linkedin').props.style
+      getByTestId('focus-lens-progress-segment-fill-linkedin').props.style
     );
 
     expect(curriculoFillStyle.width).toBe('0%');
@@ -147,20 +147,20 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    expect(getByTestId('entry-ritual-stack-back')).toBeTruthy();
-    expect(getByTestId('entry-ritual-stack-front')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
+    expect(getByTestId('focus-lens-stack-front')).toBeTruthy();
 
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
     expect(triggerSonicFeedback).toHaveBeenCalledWith('ritual-reveal');
-    expect(getByTestId('entry-ritual-stack-back')).toBeTruthy();
-    expect(getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
+    expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
+    expect(getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
   });
@@ -185,14 +185,14 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
 
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
   });
 
   it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
@@ -213,17 +213,17 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText, queryByText, unmount } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
-    expect(getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
-    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+    fireEvent.press(getByTestId('focus-lens-remind-later'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
     expect(navigation.replace).toHaveBeenCalledWith(
@@ -241,20 +241,20 @@ describe('ImprovementCollectionScreen', () => {
     const resumed = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(resumed.getByTestId('entry-ritual-focus-surface')).toBeTruthy());
-    expect(resumed.getByTestId('entry-ritual-daily-lock-countdown')).toBeTruthy();
-    expect(resumed.getByTestId('entry-ritual-focus-reminder-hint')).toBeTruthy();
-    expect(resumed.getByTestId(`entry-ritual-focus-${curriculo.cards[0].id}`)).toBeTruthy();
+    await waitFor(() => expect(resumed.getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    expect(resumed.getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
+    expect(resumed.getByTestId('focus-lens-focus-reminder-hint')).toBeTruthy();
+    expect(resumed.getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
   });
 
   it('passes a time-specific reminder success toast to Deck Catalog after scheduling', async () => {
-    jest.spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder').mockResolvedValue({
+    jest.spyOn(FocusLensDataModule, 'scheduleFocusLensReminderForActiveLock').mockResolvedValue({
       status: 'scheduled',
       localTimeLabel: '3:30 PM',
       replacedExisting: false,
@@ -277,15 +277,15 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
 
-    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+    fireEvent.press(getByTestId('focus-lens-remind-later'));
 
     await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
     expect(navigation.replace).toHaveBeenCalledWith(
@@ -299,7 +299,7 @@ describe('ImprovementCollectionScreen', () => {
   });
 
   it('stays on focus and shows the permission denied reminder toast', async () => {
-    jest.spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder').mockResolvedValue({ status: 'denied' });
+    jest.spyOn(FocusLensDataModule, 'scheduleFocusLensReminderForActiveLock').mockResolvedValue({ status: 'denied' });
 
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
@@ -318,25 +318,25 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, queryByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
 
-    fireEvent.press(getByTestId('entry-ritual-remind-later'));
+    fireEvent.press(getByTestId('focus-lens-remind-later'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-reminder-failure-toast')).toBeTruthy());
-    expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.denied'])).toBeTruthy();
-    expect(queryByTestId('entry-ritual-focus-surface')).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-reminder-failure-toast')).toBeTruthy());
+    expect(getByText(translations['pt-BR']['focusLens.reminder.failure.denied'])).toBeTruthy();
+    expect(queryByTestId('focus-lens-focus-surface')).toBeTruthy();
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
   it('shows unsupported and no-time-left reminder toasts without exiting focus', async () => {
     jest
-      .spyOn(EntryRitualDataModule, 'scheduleEntryRitualReminder')
+      .spyOn(FocusLensDataModule, 'scheduleFocusLensReminderForActiveLock')
       .mockResolvedValueOnce({ status: 'unsupported' })
       .mockResolvedValueOnce({ status: 'no-time-left' });
 
@@ -357,25 +357,25 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
 
-    fireEvent.press(getByTestId('entry-ritual-remind-later'));
-    await waitFor(() => expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.unsupported'])).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-remind-later'));
+    await waitFor(() => expect(getByText(translations['pt-BR']['focusLens.reminder.failure.unsupported'])).toBeTruthy());
     expect(navigation.replace).not.toHaveBeenCalled();
 
-    fireEvent.press(getByTestId('entry-ritual-remind-later'));
-    await waitFor(() => expect(getByText(translations['pt-BR']['entryRitual.reminder.failure.noTimeLeft'])).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-remind-later'));
+    await waitFor(() => expect(getByText(translations['pt-BR']['focusLens.reminder.failure.noTimeLeft'])).toBeTruthy());
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
   it('shows the no-focus state after unlock when no eligible recommendation remains', async () => {
-    await saveEntryRitualStoredState({
+    await saveFocusLensStoredState({
       unlockedAt: 1,
       rememberedLastStarted: null,
       dailyFocusLock: null,
@@ -385,12 +385,12 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-no-focus')).toBeTruthy());
-    expect(getByText(translations['pt-BR']['entryRitual.noFocus.body'])).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-state-no-focus')).toBeTruthy());
+    expect(getByText(translations['pt-BR']['focusLens.noFocus.body'])).toBeTruthy();
   });
 
   it('shows the completion state when saved progress clears the locked focus', async () => {
@@ -404,7 +404,7 @@ describe('ImprovementCollectionScreen', () => {
     await saveResponse('curriculo', deck.cards[0].id, 'ja-fiz');
 
     const dayKey = getLocalDayKey(Date.now());
-    await saveEntryRitualStoredState({
+    await saveFocusLensStoredState({
       unlockedAt: 1,
       rememberedLastStarted: {
         deckId: 'curriculo',
@@ -436,18 +436,18 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
-    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
-    expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
-    expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+    expect(getByTestId('focus-lens-completion-archived-card')).toBeTruthy();
+    expect(getByText(translations['pt-BR']['focusLens.completion.body'])).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
 
     const curriculoFillStyle = StyleSheet.flatten(
-      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+      getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
     );
     expect(Number.parseFloat(curriculoFillStyle.width)).toBeCloseTo((1 / deck.cards.length) * 100, 4);
   });
@@ -470,28 +470,28 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
-    fireEvent.press(getByTestId('entry-ritual-pre-reveal'));
-    await waitFor(() => expect(getByTestId('entry-ritual-focus-surface')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 
-    fireEvent.press(getByTestId('entry-ritual-completed'));
+    fireEvent.press(getByTestId('focus-lens-completed'));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-completion')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
     expect(triggerSonicFeedback).toHaveBeenCalledWith('focus-complete');
-    expect(getByTestId('entry-ritual-progress-header')).toBeTruthy();
-    expect(getByTestId('entry-ritual-completion-archived-card')).toBeTruthy();
-    expect(getByText(translations['pt-BR']['entryRitual.completion.body'])).toBeTruthy();
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+    expect(getByTestId('focus-lens-completion-archived-card')).toBeTruthy();
+    expect(getByText(translations['pt-BR']['focusLens.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
     expect(navigation.replace).not.toHaveBeenCalled();
 
     const curriculoFillStyle = StyleSheet.flatten(
-      getByTestId('entry-ritual-progress-segment-fill-curriculo').props.style
+      getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
     );
     expect(Number.parseFloat(curriculoFillStyle.width)).toBeCloseTo((1 / curriculo.cards.length) * 100, 4);
 
@@ -507,7 +507,7 @@ describe('ImprovementCollectionScreen', () => {
     }
 
     jest
-      .spyOn(EntryRitualDataModule, 'loadEntryRitualSnapshot')
+      .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
       .mockRejectedValueOnce(new Error('load failed'))
       .mockResolvedValueOnce({
         status: 'pre-reveal',
@@ -520,14 +520,14 @@ describe('ImprovementCollectionScreen', () => {
     const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
-        route={{ key: 'EntryRitual', name: 'EntryRitual' } as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
       />
     );
 
-    await waitFor(() => expect(getByTestId('entry-ritual-state-error')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-state-error')).toBeTruthy());
 
     fireEvent.press(getByText(translations['pt-BR']['common.tryAgain']));
 
-    await waitFor(() => expect(getByTestId('entry-ritual-pre-reveal')).toBeTruthy());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
   });
 });

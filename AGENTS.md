@@ -39,7 +39,7 @@ For this repository, default to Caveman **lite** style in Codex/Cursor unless th
 - Follow layer import rules and existing patterns: screen-local state, storage modules for persistence, `components/ui/` primitives.
 - Use `workflows/` for step-by-step procedures.
 - Record major new architectural decisions in `MEMORY.md`.
-- Use canonical product terms from `CONTEXT.md`, especially `Assessment Deck`, `Card ID`, `Review Summary`, and `Entry Ritual`.
+- Use canonical product terms from `CONTEXT.md`, especially `Assessment Deck`, `Card ID`, `Review Summary`, and `Focus Lens`.
 - No Redux or Zustand.
 - No AsyncStorage calls inside screens.
 - No hand-editing generated deck files such as `generated.ts` and `generatedEn.ts`.
@@ -47,7 +47,7 @@ For this repository, default to Caveman **lite** style in Codex/Cursor unless th
 
 ## Agent Roles
 
-- `Screen Implementer`: build and wire production screens/navigation for deck and ritual flows. Scope: `GapAssessment/src/screens/`, `GapAssessment/src/navigation/`, screen tests. Output routes, navigator registration, screens, i18n, tests. Use `components/ui/` and storage modules. Do not add backend APIs, global store, inline AsyncStorage, or duplicate deck theme maps in screens.
+- `Screen Implementer`: build and wire production screens/navigation for deck and Focus Lens flows. Scope: `GapAssessment/src/screens/`, `GapAssessment/src/navigation/`, screen tests. Output routes, navigator registration, screens, i18n, tests. Use `components/ui/` and storage modules. Do not add backend APIs, global store, inline AsyncStorage, or duplicate deck theme maps in screens.
 - `UI Primitive Author`: create or extend shared UI in `GapAssessment/src/components/ui/` and theme tokens. Output component, barrel export, tests, optional single-screen migration. Use Pressable and theme tokens; pass deck colors via props or `deckThemes`. Do not add routes, storage logic, or unrelated refactors.
 - `Storage and Data Author`: own persistence modules and deck content pipeline in storage/content/data/scripts areas. Output storage functions and tests, or deck JSON plus regenerated catalogs. Never hand-edit generated deck files. Do not build screen UI, change navigation, or add network sync.
 - `Test Author`: add or repair Jest tests under `GapAssessment/**/__tests__/`. Mirror existing harness and mocks. Use `@testing-library/react-native`, `testID`, `AsyncStorage.clear` in storage tests, and screen-test mocks for `useReducedMotionPreference` and `useAppSession`. Run `npm run typecheck` and relevant tests when possible. Do not change production code unless fixing a proven bug.

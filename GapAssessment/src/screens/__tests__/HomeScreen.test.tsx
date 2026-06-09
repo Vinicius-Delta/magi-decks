@@ -480,7 +480,7 @@ describe('HomeScreen', () => {
 
     await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
     expect(getByText('Agora transforme os pontos críticos em ação.')).toBeTruthy();
-    expect(getByText('Você ainda tem itens marcados como preciso melhorar. Abra Agir para avançar no próximo foco.')).toBeTruthy();
+    expect(getByText(translations['pt-BR']['home.completedHelper.actionable.body'])).toBeTruthy();
   });
 
   it('shows calm completed-helper copy when no needs-work answers remain', async () => {
@@ -492,10 +492,10 @@ describe('HomeScreen', () => {
 
     await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
     expect(getByText('Tudo certo por enquanto.')).toBeTruthy();
-    expect(getByText('Você concluiu todos os decks e não há pontos críticos pendentes nesta rodada. Abra Agir quando quiser revisar o próximo passo.')).toBeTruthy();
+    expect(getByText(translations['pt-BR']['home.completedHelper.calm.body'])).toBeTruthy();
   });
 
-  it('opens Entry Ritual when tapping the completed-diagnosis helper', async () => {
+  it('opens Focus Lens when tapping the completed-diagnosis helper', async () => {
     await completeDeck('curriculo', 'preciso-melhorar');
     await completeDeck('portfolio', 'ja-fiz');
     await completeDeck('linkedin', 'ja-fiz');
@@ -505,7 +505,7 @@ describe('HomeScreen', () => {
     await waitFor(() => expect(getByTestId('home-completed-diagnosis-helper')).toBeTruthy());
     fireEvent.press(getByTestId('home-completed-diagnosis-helper'));
 
-    expect(navigation.navigate).toHaveBeenCalledWith('EntryRitual');
+    expect(navigation.navigate).toHaveBeenCalledWith('FocusLens');
   });
 });
 type TestNodeWithId = {

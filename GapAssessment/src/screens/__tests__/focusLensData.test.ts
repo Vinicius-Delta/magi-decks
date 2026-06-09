@@ -1,14 +1,14 @@
 import type { Deck, DeckState } from '../../types';
 import {
-  ENTRY_RITUAL_UNLOCK_THRESHOLD,
-  buildEntryRitualEligibleItems,
-  resolveEntryRitualReveal,
-  resolveEntryRitualSnapshot,
+  FOCUS_LENS_UNLOCK_THRESHOLD,
+  buildFocusLensEligibleItems,
+  resolveFocusLensReveal,
+  resolveFocusLensSnapshot,
   selectNextFocus,
-} from '../entryRitualData';
-import { createEntryRitualStoredState, getLocalDayKey } from '../../storage/entryRitualStorage';
+} from '../focusLensData';
+import { createFocusLensStoredState, getLocalDayKey } from '../../storage/focusLensStorage';
 
-describe('entryRitualData', () => {
+describe('focusLensData', () => {
   const baseDecks: Deck[] = [
     {
       id: 'deck-b',
@@ -60,7 +60,7 @@ describe('entryRitualData', () => {
       },
     };
 
-    expect(buildEntryRitualEligibleItems(baseDecks, deckStates).items.map((item) => item.cardId)).toEqual([
+    expect(buildFocusLensEligibleItems(baseDecks, deckStates).items.map((item) => item.cardId)).toEqual([
       'b-2',
       'a-1',
       'a-2',
@@ -92,7 +92,7 @@ describe('entryRitualData', () => {
   });
 
   it('keeps the ritual locked before the first unlock threshold', () => {
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -105,17 +105,17 @@ describe('entryRitualData', () => {
           archivedAt: null,
         },
       },
-      storedState: createEntryRitualStoredState(),
+      storedState: createFocusLensStoredState(),
       now: 1,
     });
 
-    expect(ENTRY_RITUAL_UNLOCK_THRESHOLD).toBe(1);
+    expect(FOCUS_LENS_UNLOCK_THRESHOLD).toBe(1);
     expect(result.snapshot.status).toBe('pre-reveal');
     expect(result.snapshot.hasUnlocked).toBe(true);
   });
 
   it('keeps the ritual locked when no finished deck exists yet', () => {
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -128,7 +128,7 @@ describe('entryRitualData', () => {
           archivedAt: null,
         },
       },
-      storedState: createEntryRitualStoredState(),
+      storedState: createFocusLensStoredState(),
       now: 1,
     });
 
@@ -137,7 +137,7 @@ describe('entryRitualData', () => {
   });
 
   it('unlocks into the pre-reveal ritual state when one finished deck and one flagged card exist', () => {
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -150,7 +150,7 @@ describe('entryRitualData', () => {
           archivedAt: null,
         },
       },
-      storedState: createEntryRitualStoredState(),
+      storedState: createFocusLensStoredState(),
       now: 100,
     });
 
@@ -161,7 +161,7 @@ describe('entryRitualData', () => {
   });
 
   it('computes and locks the next focus only when the ritual is revealed', () => {
-    const result = resolveEntryRitualReveal({
+    const result = resolveFocusLensReveal({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -184,7 +184,7 @@ describe('entryRitualData', () => {
           archivedAt: null,
         },
       },
-      storedState: createEntryRitualStoredState(),
+      storedState: createFocusLensStoredState(),
       now: 100,
     });
 
@@ -202,7 +202,7 @@ describe('entryRitualData', () => {
     const now = new Date('2026-05-28T12:00:00.000Z').getTime();
     const previousDayKey = getLocalDayKey(new Date('2026-05-27T12:00:00.000Z').getTime());
 
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -253,7 +253,7 @@ describe('entryRitualData', () => {
       passos: ['step'],
     };
 
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         hidden: {
@@ -283,7 +283,7 @@ describe('entryRitualData', () => {
     const now = Date.now();
     const dayKey = getLocalDayKey(now);
 
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -331,7 +331,7 @@ describe('entryRitualData', () => {
     const now = new Date('2026-05-28T12:00:00.000Z').getTime();
     const previousDayKey = getLocalDayKey(new Date('2026-05-27T12:00:00.000Z').getTime());
 
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {},
       storedState: {
@@ -368,7 +368,7 @@ describe('entryRitualData', () => {
 
   it('shows completion when the locked card is no longer flagged', () => {
     const dayKey = getLocalDayKey(Date.now());
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: baseDecks,
       deckStates: {
         'deck-b': {
@@ -415,7 +415,7 @@ describe('entryRitualData', () => {
 
   it('invalidates the lock when the visible source deck no longer contains the card', () => {
     const dayKey = getLocalDayKey(Date.now());
-    const result = resolveEntryRitualSnapshot({
+    const result = resolveFocusLensSnapshot({
       decks: [
         {
           id: 'deck-b',

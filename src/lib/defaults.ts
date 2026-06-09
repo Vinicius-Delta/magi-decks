@@ -57,12 +57,12 @@ function magiAndroidSlides(): Slide[] {
     {
       id: "magi-android-05",
       layout: "device-bottom",
-      label: t("ENTRY RITUAL", "ENTRY RITUAL"),
+      label: t("FOCUS LENS", "FOCUS LENS"),
       headline: t(
         "Turn flagged cards\ninto one clear next focus.",
         "Transforme cards sinalizados\nem um pr\u00f3ximo foco claro."
       ),
-      screenshot: "/screenshots/android/phone/{locale}/06-entry-ritual.png",
+      screenshot: "/screenshots/android/phone/{locale}/06-focus-lens.png",
     },
     {
       id: "magi-android-06",

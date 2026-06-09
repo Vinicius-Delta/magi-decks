@@ -1,18 +1,18 @@
-# Entry Ritual — Estados
+# Focus Lens — Estados
 
-/dev/entry-ritual/pre-reveal — Default, facedown card com animação de respiração
-/dev/entry-ritual/focus — ReviewFocusCard com dados reais do deck
-/dev/entry-ritual/completion — CompletionStateCard com item arquivado
-/dev/entry-ritual/loading — Card de loading (skeleton)
-/dev/entry-ritual/error — Card de erro com "Tentar novamente"
-/dev/entry-ritual/locked — LockedRitualState com ribbon
-/dev/entry-ritual/no-focus — EmptyStateCard
-/dev/entry-ritual/invalid — Redireciona para pre-reveal
-/dev/entry-ritual — Redireciona para pre-reveal
+/dev/focus-lens/pre-reveal — Default, facedown card com animação de respiração
+/dev/focus-lens/focus — ReviewFocusCard com dados reais do deck
+/dev/focus-lens/completion — CompletionStateCard com item arquivado
+/dev/focus-lens/loading — Card de loading (skeleton)
+/dev/focus-lens/error — Card de erro com "Tentar novamente"
+/dev/focus-lens/locked — LockedRitualState com ribbon
+/dev/focus-lens/no-focus — EmptyStateCard
+/dev/focus-lens/invalid — Redireciona para pre-reveal
+/dev/focus-lens — Redireciona para pre-reveal
 
 ## Estados do Snapshot (dados do servidor/storage)
 
-Definidos no tipo `EntryRitualSnapshot` em `GapAssessment/src/screens/entryRitualData.ts`:
+Definidos no tipo `FocusLensSnapshot` em `GapAssessment/src/screens/focusLensData.ts`:
 
 | Estado | Significado |
 |---|---|

@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import {
-  scheduleEntryRitualFocusReminder,
+  scheduleFocusLensReminder,
   selectLongestSameDayReminderTarget,
-} from '../entryRitualReminder';
+} from '../focusLensReminder';
 
 const lock = {
   dayKey: '2026-05-31',
@@ -11,7 +11,7 @@ const lock = {
   cardId: 'curriculo-1',
 };
 
-describe('entryRitualReminder', () => {
+describe('focusLensReminder', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     jest.clearAllMocks();
@@ -35,7 +35,7 @@ describe('entryRitualReminder', () => {
   it('replaces existing reminder for the same lock without stacking', async () => {
     (Notifications.cancelScheduledNotificationAsync as jest.Mock).mockResolvedValue(undefined);
 
-    const result = await scheduleEntryRitualFocusReminder({
+    const result = await scheduleFocusLensReminder({
       lock,
       locale: 'en',
       now: new Date('2026-05-31T12:00:00.000').getTime(),
@@ -56,7 +56,7 @@ describe('entryRitualReminder', () => {
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
     (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
 
-    const result = await scheduleEntryRitualFocusReminder({
+    const result = await scheduleFocusLensReminder({
       lock,
       locale: 'en',
       now: new Date('2026-05-31T12:00:00.000').getTime(),
@@ -70,7 +70,7 @@ describe('entryRitualReminder', () => {
   it('returns unsupported on web', async () => {
     (Platform as { OS: string }).OS = 'web';
 
-    const result = await scheduleEntryRitualFocusReminder({
+    const result = await scheduleFocusLensReminder({
       lock,
       locale: 'en',
       now: new Date('2026-05-31T12:00:00.000').getTime(),
@@ -81,7 +81,7 @@ describe('entryRitualReminder', () => {
   });
 
   it('returns no-time-left when no fallback fits before day boundary', async () => {
-    const result = await scheduleEntryRitualFocusReminder({
+    const result = await scheduleFocusLensReminder({
       lock,
       locale: 'en',
       now: new Date('2026-05-31T23:56:00.000').getTime(),

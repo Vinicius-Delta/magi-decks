@@ -52,7 +52,7 @@ GapAssessment/src/
 ├── screens/            # route-level screens and motion/layout preview hubs
 │   ├── reviewExpandMotion/
 │   ├── reviewLayouts/
-│   └── entryRitualPreview/
+│   └── focusLensPreview/
 ├── sonicFeedback/      # SonicFeedbackContext — optional sound feedback
 ├── storage/            # AsyncStorage persistence (decks, onboarding, metrics, locale)
 ├── theme/              # tokens, layout, deckThemes, design-doc helpers
@@ -110,7 +110,7 @@ data/decks/generated.ts | generatedEn.ts
 3. `deckStorage` updates `DeckState.answers` and writes JSON to AsyncStorage.
 4. Screen updates local index/count state from returned `DeckState`.
 
-**Metrics and onboarding** follow the same storage-module pattern (`metricsStorage.ts`, `onboardingStorage.ts`, `entryRitualStorage.ts`, `localeStorage.ts`).
+**Metrics and onboarding** follow the same storage-module pattern (`metricsStorage.ts`, `onboardingStorage.ts`, `focusLensStorage.ts`, `localeStorage.ts`).
 
 ---
 
@@ -151,7 +151,7 @@ await saveResponseAndReturnState(deckId, cardId, response);
 | `onboardingStorage.ts` | First-run onboarding flag |
 | `metricsStorage.ts` | `AppMetrics` (starts, completions, cross-deck engagement) |
 | `localeStorage.ts` | Saved locale |
-| `entryRitualStorage.ts` | Entry ritual unlock / evidence |
+| `focusLensStorage.ts` | Focus Lens unlock / evidence |
 | `sonicFeedbackStorage.ts` | Sound feedback toggle |
 | `userDataReset.ts` | `eraseAllUserData()` — clears user keys for session reset |
 
@@ -173,7 +173,7 @@ await saveResponseAndReturnState(deckId, cardId, response);
 
 **Configuration:**
 
-- `App.tsx` — `NavigationContainer`, theme, deep-link/preview initial route resolution, notification → `routeEntryRitualReminderResponse`
+- `App.tsx` — `NavigationContainer`, theme, deep-link/preview initial route resolution, notification → `routeFocusLensReminderResponse`
 - `navigation/RootNavigator.tsx` — stack screens and conditional dev/preview routes
 - `navigation/types.ts` — `RootStackParamList` and typed `*ScreenProps`
 
@@ -183,11 +183,11 @@ await saveResponseAndReturnState(deckId, cardId, response);
 |-------|------------------|--------|
 | `Onboarding` | `OnboardingScreen` | `{ mode?: 'first-run' \| 'review' }` |
 | `Home` | `HomeScreen` | `entry`, `reminderToast` |
-| `EntryRitual` | `ImprovementCollectionScreen` | `entry?: 'reminder'` |
+| `FocusLens` | `ImprovementCollectionScreen` | `entry?: 'reminder'` |
 | `Card` | `CardScreen` | `{ deckId: string }` |
 | `Review` | `ReviewScreen` | `{ deckId: string }` |
 
-**Preview-only routes** (gated by env/URL helpers in `navigation/*PreviewRoute.ts`): `EntryRitualPreview`, `ImproveCarouselPreview`, `ReviewLayoutPreview`, `ReviewExpandMotionPreview`.
+**Preview-only routes** (gated by env/URL helpers in `navigation/*PreviewRoute.ts`): `FocusLensPreview`, `ImproveCarouselPreview`, `ReviewLayoutPreview`, `ReviewExpandMotionPreview`.
 
 **Navigation calls:** screens use `navigation.navigate('Card', { deckId })`, `navigation.goBack()`, etc., with props typed from `navigation/types.ts`.
 

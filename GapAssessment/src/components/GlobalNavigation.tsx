@@ -14,9 +14,9 @@ const GLOBAL_NAV_SHOW_ANIMATION_DURATION_MS = 220;
 const GLOBAL_NAV_HIDE_ANIMATION_DURATION_MS = 280;
 
 type GlobalNavigationProps = {
-  activeRoute: 'Home' | 'EntryRitual';
+  activeRoute: 'Home' | 'FocusLens';
   onPressDeckCatalog?: () => void;
-  onPressEntryRitual?: () => void;
+  onPressFocusLens?: () => void;
 };
 
 type GlobalNavigationOverlayProps = GlobalNavigationProps & {
@@ -88,7 +88,7 @@ export function useGlobalNavigationVisibility() {
   };
 }
 
-export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntryRitual }: GlobalNavigationProps) {
+export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressFocusLens }: GlobalNavigationProps) {
   const { t } = useLocale();
 
   return (
@@ -100,10 +100,10 @@ export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntry
         testID="global-navigation-home"
       />
       <DestinationButton
-        active={activeRoute === 'EntryRitual'}
-        label={t('globalNav.entryRitual')}
-        onPress={onPressEntryRitual}
-        testID="global-navigation-entry-ritual"
+        active={activeRoute === 'FocusLens'}
+        label={t('globalNav.focusLens')}
+        onPress={onPressFocusLens}
+        testID="global-navigation-focus-lens"
       />
     </View>
   );
@@ -112,7 +112,7 @@ export function GlobalNavigation({ activeRoute, onPressDeckCatalog, onPressEntry
 export function GlobalNavigationOverlay({
   activeRoute,
   onPressDeckCatalog,
-  onPressEntryRitual,
+  onPressFocusLens,
   bottomInset,
   visible,
 }: GlobalNavigationOverlayProps) {
@@ -152,7 +152,7 @@ export function GlobalNavigationOverlay({
       <GlobalNavigation
         activeRoute={activeRoute}
         onPressDeckCatalog={onPressDeckCatalog}
-        onPressEntryRitual={onPressEntryRitual}
+        onPressFocusLens={onPressFocusLens}
       />
     </Animated.View>
   );
