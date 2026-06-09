@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Pressable, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Animated, {
@@ -71,6 +71,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const isReducedMotion = useReducedMotionPreference() === true;
   const [isAnimatingStep, setIsAnimatingStep] = useState(false);
+  const [isReverseSwipeHintVisible, setIsReverseSwipeHintVisible] = useState(false);
   const mode = route.params?.mode ?? 'first-run';
   const step = steps[stepIndex];
   const totalSteps = steps.length;
@@ -96,11 +97,29 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const screenTranslateY = useSharedValue(0);
   const screenScale = useSharedValue(1);
   const firstScreenEnterProgress = useSharedValue(1);
+  const reverseSwipeHintOpacity = useSharedValue(0);
   const cardOpacity = useSharedValue(1);
   const cardTranslateX = useSharedValue(0);
   const cardTranslateY = useSharedValue(0);
   const cardScale = useSharedValue(1);
   const swipeTranslateX = useSharedValue(0);
+  const reverseSwipeHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reverseSwipeHintFadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearReverseSwipeHintTimers = React.useCallback(() => {
+    if (reverseSwipeHintTimerRef.current) {
+      clearTimeout(reverseSwipeHintTimerRef.current);
+      reverseSwipeHintTimerRef.current = null;
+    }
+    if (reverseSwipeHintFadeTimerRef.current) {
+      clearTimeout(reverseSwipeHintFadeTimerRef.current);
+      reverseSwipeHintFadeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => {
+    clearReverseSwipeHintTimers();
+  }, [clearReverseSwipeHintTimers]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -253,6 +272,36 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     }
   }, [cardOpacity, cardTranslateX, changeStepAndFadeIn, foregroundWidth, isAnimatingStep, isReducedMotion, isSaving, stepIndex, swipeTranslateX]);
 
+  const showReverseSwipeHint = React.useCallback(() => {
+    clearReverseSwipeHintTimers();
+    setIsReverseSwipeHintVisible(true);
+
+    if (isReducedMotion) {
+      reverseSwipeHintOpacity.value = 0.35;
+      reverseSwipeHintTimerRef.current = setTimeout(() => {
+        setIsReverseSwipeHintVisible(false);
+      }, 2500);
+      return;
+    }
+
+    reverseSwipeHintOpacity.value = 0;
+    reverseSwipeHintOpacity.value = withTiming(0.35, {
+      duration: 180,
+      easing: Easing.out(Easing.quad),
+    });
+
+    reverseSwipeHintFadeTimerRef.current = setTimeout(() => {
+      reverseSwipeHintOpacity.value = withTiming(0, {
+        duration: 180,
+        easing: Easing.out(Easing.quad),
+      });
+    }, 2320);
+
+    reverseSwipeHintTimerRef.current = setTimeout(() => {
+      setIsReverseSwipeHintVisible(false);
+    }, 2500);
+  }, [clearReverseSwipeHintTimers, isReducedMotion, reverseSwipeHintOpacity]);
+
   const completeOnboarding = React.useCallback(async () => {
     let shouldReleaseSaving = true;
 
@@ -368,6 +417,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         runOnJS(handleSwipeDirection)('right');
       } else if (e.translationX < -swipeThreshold && !prevDisabled) {
         runOnJS(handleSwipeDirection)('left');
+      } else if (e.translationX < -swipeThreshold && !canGoBack && !isAnimatingStep && !isSaving) {
+        runOnJS(showReverseSwipeHint)();
       }
       swipeTranslateX.value = withSpring(0, {
         stiffness: 300,
@@ -500,12 +551,16 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const backLabelStyle = useAnimatedStyle(() => ({
     opacity: canGoBack
       ? interpolate(
-          swipeTranslateX.value,
-          [-swipeThreshold, 0],
-          [1, 0],
-          Extrapolation.CLAMP
-        )
+        swipeTranslateX.value,
+        [-swipeThreshold, 0],
+        [1, 0],
+        Extrapolation.CLAMP
+      )
       : 0,
+  }));
+
+  const reverseSwipeHintStyle = useAnimatedStyle(() => ({
+    opacity: reverseSwipeHintOpacity.value,
   }));
 
   return (
@@ -531,7 +586,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             frontSurfaceStyle={{ minHeight: cardStackHeight, maxHeight: cardStackHeight }}
             renderForeground={(stackedSurfaceStyle) => (
               <GestureDetector gesture={panGesture}>
-                <Animated.View style={[stackedSurfaceStyle, cardTransitionStyle]}>
+                <Animated.View testID="onboarding-swipe-surface" style={[stackedSurfaceStyle, cardTransitionStyle]}>
                   <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
                     <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
                   </Animated.View>
@@ -545,6 +600,15 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                     </Text>
                   </Animated.View>
                   <View style={styles.cardBody}>
+                    {isReverseSwipeHintVisible ? (
+                      <Animated.Text
+                        pointerEvents="none"
+                        style={[styles.reverseSwipeHint, reverseSwipeHintStyle]}
+                        testID="onboarding-reverse-swipe-hint"
+                      >
+                        {t('onboarding.reverseSwipeHint')}
+                      </Animated.Text>
+                    ) : null}
                     <ScrollView
                       style={styles.cardContent}
                       showsVerticalScrollIndicator={false}
@@ -754,10 +818,25 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: 'hidden',
   },
+  reverseSwipeHint: {
+    position: 'absolute',
+    right: SPACING.xxl,
+    bottom: SPACING.xxl,
+    left: SPACING.xxl,
+    color: COLORS.ink,
+    fontSize: TYPE_SCALE.base,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
+    letterSpacing: 0.2,
+    textAlign: 'right',
+    zIndex: 0,
+  },
   cardContent: {
     paddingTop: SPACING.xxl,
     paddingHorizontal: SPACING.xxl,
     paddingBottom: SPACING.xxl,
+    zIndex: 1,
   },
   cardIntroBlock: {
     zIndex: 1,

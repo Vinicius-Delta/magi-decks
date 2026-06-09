@@ -1,6 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { OnboardingScreen } from '../OnboardingScreen';
@@ -118,6 +118,40 @@ describe('onboarding flow conformance', () => {
     fireEvent.press(getByTestId('onboarding-secondary-action'));
 
     expect(triggerSonicFeedback).not.toHaveBeenCalled();
+  });
+
+  it('shows a ghost hint when the first step is reverse-swiped with nowhere to go back', () => {
+    jest.useFakeTimers();
+
+    const navigation = {
+      replace: jest.fn(),
+      goBack: jest.fn(),
+      navigate: jest.fn(),
+      canGoBack: () => false,
+    };
+
+    const { getByTestId, getByText, queryByTestId } = render(
+      <OnboardingScreen
+        navigation={navigation as never}
+        route={{ key: 'Onboarding', name: 'Onboarding', params: { mode: 'first-run' } } as never}
+      />
+    );
+
+    fireEvent(getByTestId('onboarding-swipe-surface'), 'onGestureEnd', {
+      translationX: -500,
+      translationY: 0,
+    });
+
+    expect(getByTestId('onboarding-reverse-swipe-hint')).toBeTruthy();
+    expect(getByText('sem atalhos. comece pelo começo.')).toBeTruthy();
+    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+
+    expect(queryByTestId('onboarding-reverse-swipe-hint')).toBeNull();
+    jest.useRealTimers();
   });
 
   it('lets the first step skip the tutorial with "Pular tutorial"', async () => {

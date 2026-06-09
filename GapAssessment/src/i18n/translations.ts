@@ -1,4 +1,4 @@
-﻿import type { Locale } from './types';
+import type { Locale } from './types';
 
 export type TranslationKey = keyof typeof translations['pt-BR'];
 
@@ -123,6 +123,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.swipe.next': 'PRÓXIMO',
     'onboarding.swipe.open': 'ABRIR DIAGNÓSTICO',
     'onboarding.swipe.returnToReview': 'VOLTAR À REVISÃO',
+    'onboarding.reverseSwipeHint': 'sem atalhos. comece pelo começo.',
     'onboarding.error.save': 'Não conseguimos abrir o diagnóstico agora. Tente de novo.',
 
     // Card
@@ -329,6 +330,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'onboarding.swipe.next': 'NEXT',
     'onboarding.swipe.open': 'OPEN DIAGNOSTIC',
     'onboarding.swipe.returnToReview': 'BACK TO REVIEW',
+    'onboarding.reverseSwipeHint': 'no shortcuts. start from the start.',
     'onboarding.error.save': "Couldn't open the diagnostic right now. Try again.",
 
     // Card
@@ -380,7 +382,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.retake.actionA11y': 'Retake deck',
     'review.retake.actionHint': 'Archives this result and restarts the deck after confirmation.',
     'review.retake.confirmTitle': 'Retake deck?',
-    
+
     // Improvement collection
     'improvement.title': 'Improve',
     'improvement.subtitle': 'Review every point that still needs work in one place.',
