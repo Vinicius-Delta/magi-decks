@@ -1,7 +1,7 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StyleSheet } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { ImprovementCollectionScreen } from '../ImprovementCollectionScreen';
 import { getDeckById } from '../../data/decks';
@@ -52,6 +52,7 @@ describe('ImprovementCollectionScreen', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
+    jest.useRealTimers();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
     mockLocale('pt-BR');
     (triggerSonicFeedback as jest.Mock).mockClear();
@@ -251,6 +252,69 @@ describe('ImprovementCollectionScreen', () => {
     expect(resumed.getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+  });
+
+  it('shows an em dash at the midnight boundary before transitioning to the next state', async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-06-09T23:59:59.500-03:00'));
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+
+    if (!curriculo) {
+      throw new Error('Expected curriculo deck to exist for midnight transition test.');
+    }
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const dayKey = getLocalDayKey(Date.now());
+    await saveFocusLensStoredState({
+      unlockedAt: 1,
+      rememberedLastStarted: {
+        deckId: 'curriculo',
+        cardId: curriculo.cards[0].id,
+        dayKey,
+      },
+      dailyFocusLock: {
+        dayKey,
+        item: {
+          deckId: 'curriculo',
+          deckTitle: curriculo.title,
+          cardId: curriculo.cards[0].id,
+          tituloAcao: curriculo.cards[0].tituloAcao,
+          dica: curriculo.cards[0].dica,
+          passos: curriculo.cards[0].passos,
+        },
+      },
+      focusReminder: null,
+    });
+
+    const { getByTestId, getByText, queryByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
+
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+
+    expect(getByTestId('focus-lens-focus-surface')).toBeTruthy();
+    expect(getByText('Você ainda tem — para avançar no seu foco')).toBeTruthy();
+
+    await act(async () => {
+      jest.advanceTimersByTime(800);
+    });
+
+    await waitFor(() => expect(queryByTestId('focus-lens-focus-surface')).toBeNull());
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+
+    jest.useRealTimers();
   });
 
   it('passes a time-specific reminder success toast to Deck Catalog after scheduling', async () => {
