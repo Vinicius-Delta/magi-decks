@@ -281,6 +281,11 @@ outline
 
 **Status:** Created `docs/magi-decks-case-study-outline.md`.
 
+**User requested:**  
+proceed to slides
+
+**Status:** Created `docs/magi-decks-case-study-slides.md`.
+
 **User answer:**  
 accept
 
