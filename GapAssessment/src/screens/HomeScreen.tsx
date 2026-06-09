@@ -409,6 +409,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     onDismiss: () => setReminderToastMessage(null),
   });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuVisible, setIsMenuVisible] = useState(false);
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
   const decks = useMemo(() => getDecks(locale), [locale]);
   const deckProgress = useMemo(() => {
@@ -487,6 +488,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const titleEnterProgress = useSharedValue(0);
   const menuEnterProgress = useSharedValue(0);
   const menuDrawerTranslateX = useSharedValue(0);
+  const menuDrawerWidth = useMemo(
+    () => Math.min(Math.round(windowWidth * HOME_DRAWER_WIDTH_RATIO), HOME_DRAWER_MAX_WIDTH),
+    [windowWidth]
+  );
   const ruleEnterProgress = useSharedValue(0);
   const hasLoadedOnce = useRef(false);
   const hasConsumedFirstRunEntry = useRef(false);
@@ -562,16 +567,55 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     };
   }, [completedCounterSparkleProgress, isReducedMotion]);
 
+  const finalizeMenuClose = useCallback(() => {
+    setIsMenuOpen(false);
+    setIsMenuVisible(false);
+    setIsEraseConfirmationOpen(false);
+    setEraseErrorMessage(null);
+  }, []);
   const closeMenu = useCallback(() => {
+    if (!isMenuVisible) {
+      return;
+    }
+
     setIsMenuOpen(false);
     setIsEraseConfirmationOpen(false);
     setEraseErrorMessage(null);
-  }, []);
+
+    if (isReducedMotion) {
+      menuDrawerTranslateX.value = -menuDrawerWidth;
+      setIsMenuVisible(false);
+      return;
+    }
+
+    cancelAnimation(menuDrawerTranslateX);
+    menuDrawerTranslateX.value = withTiming(
+      -menuDrawerWidth,
+      { duration: 190, easing: BREATH_EASE },
+      (finished) => {
+        if (finished) {
+          runOnJS(finalizeMenuClose)();
+        }
+      }
+    );
+  }, [
+    finalizeMenuClose,
+    isMenuVisible,
+    isReducedMotion,
+    menuDrawerTranslateX,
+    menuDrawerWidth,
+  ]);
   const toggleMenu = useCallback(() => {
-    setIsMenuOpen((current) => !current);
+    if (isMenuVisible) {
+      closeMenu();
+      return;
+    }
+
+    setIsMenuVisible(true);
+    setIsMenuOpen(true);
     setIsEraseConfirmationOpen(false);
     setEraseErrorMessage(null);
-  }, []);
+  }, [closeMenu, isMenuVisible]);
 
   const loadAllStates = useCallback(async () => {
     setIsLoading(true);
@@ -791,10 +835,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     isVisible: isGlobalNavigationVisible,
     handleScroll: handleGlobalNavigationScroll,
   } = useGlobalNavigationVisibility();
-  const menuDrawerWidth = useMemo(
-    () => Math.min(Math.round(windowWidth * HOME_DRAWER_WIDTH_RATIO), HOME_DRAWER_MAX_WIDTH),
-    [windowWidth]
-  );
   const handleOverflowDeckPress = useCallback((deckId: string, absoluteIndex: number) => {
     startDeckPress(deckId, absoluteIndex);
   }, [startDeckPress]);
@@ -816,15 +856,19 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   );
 
   useEffect(() => {
-    if (!isMenuOpen) {
+    if (!isMenuVisible) {
       menuDrawerTranslateX.value = -menuDrawerWidth;
+      return;
+    }
+
+    if (!isMenuOpen) {
       return;
     }
 
     menuDrawerTranslateX.value = isReducedMotion
       ? withTiming(0, { duration: 140, easing: Easing.out(Easing.quad) })
       : withTiming(0, { duration: 230, easing: Easing.out(Easing.cubic) });
-  }, [isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]);
+  }, [isMenuOpen, isMenuVisible, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]);
 
   useEffect(() => {
     if (!isLoading && !loadError && !hasLoadedOnce.current) {
@@ -1252,7 +1296,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
           if (shouldClose) {
             if (isReducedMotion) {
-              runOnJS(closeMenu)();
+              runOnJS(finalizeMenuClose)();
               return;
             }
 
@@ -1261,7 +1305,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               { duration: 170, easing: BREATH_EASE },
               (finished) => {
                 if (finished) {
-                  runOnJS(closeMenu)();
+                  runOnJS(finalizeMenuClose)();
                 }
               }
             );
@@ -1272,7 +1316,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             ? 0
             : withTiming(0, { duration: 160, easing: BREATH_EASE });
         }),
-    [closeMenu, isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]
+    [finalizeMenuClose, isMenuOpen, isReducedMotion, menuDrawerTranslateX, menuDrawerWidth]
   );
 
   useFocusEffect(
@@ -1298,6 +1342,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       card3DragMoved.value = 0;
       resetNavigatingState();
       setIsMenuOpen(false);
+      setIsMenuVisible(false);
     }, [
       card1DragActive,
       card1DragX,
@@ -1509,8 +1554,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       {!showCardAnimationDebug ? (
         <Animated.View style={[styles.header, WEB_APP_FOREGROUND_FRAME, headerTransitionStyle]}>
           <View style={styles.headerTopRow}>
-            <Animated.View style={[styles.menuWrap, isMenuOpen && styles.menuWrapOpen, menuTransitionStyle]}>
-              {isMenuOpen ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
+            <Animated.View
+              style={[styles.menuWrap, isMenuVisible && styles.menuWrapOpen, menuTransitionStyle]}
+            >
+              {isMenuVisible ? <View style={styles.menuTriggerPlaceholder} /> : menuTrigger}
             </Animated.View>
             <Animated.View style={styles.titleScreenCenter} pointerEvents="none">
               <Animated.Text style={[styles.title, titleTransitionStyle]}>{t('home.title')}</Animated.Text>
@@ -1768,7 +1815,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           testID="home-reminder-success-toast"
         />
       ) : null}
-      {isMenuOpen && !showCardAnimationDebug ? (
+      {isMenuVisible && !showCardAnimationDebug ? (
         <View style={[styles.menuOverlay, styles.boxNonePointerEvents]}>
           <Animated.View style={[styles.menuDismissLayerWrap, menuBackdropTransitionStyle]}>
             <Pressable
