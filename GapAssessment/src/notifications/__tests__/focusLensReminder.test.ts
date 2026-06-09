@@ -64,7 +64,26 @@ describe('focusLensReminder', () => {
       expect.objectContaining({
         content: expect.objectContaining({
           title: 'Foco de hoje',
-          body: 'Volte ao Foco para avançar no próximo ajuste.',
+          body: 'Retorne para dar continuidade ao foco do dia.',
+        }),
+      })
+    );
+
+    jest.clearAllMocks();
+    (Notifications.scheduleNotificationAsync as jest.Mock).mockResolvedValue('new-notification-id');
+
+    await scheduleFocusLensReminder({
+      lock,
+      locale: 'en',
+      now: new Date('2026-05-31T12:00:00.000').getTime(),
+      existingReminder: null,
+    });
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          title: "Today's focus",
+          body: "Return to continue today's focus.",
         }),
       })
     );
