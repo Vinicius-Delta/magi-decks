@@ -52,6 +52,24 @@ describe('focusLensReminder', () => {
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
   });
 
+  it('uses localized user-facing notification copy', async () => {
+    await scheduleFocusLensReminder({
+      lock,
+      locale: 'pt-BR',
+      now: new Date('2026-05-31T12:00:00.000').getTime(),
+      existingReminder: null,
+    });
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          title: 'Foco de hoje',
+          body: 'Volte ao Foco para avançar no próximo ajuste.',
+        }),
+      })
+    );
+  });
+
   it('returns denied when permissions are not granted', async () => {
     (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
     (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });

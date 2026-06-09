@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { translations } from '../i18n/translations';
+import { DEFAULT_LOCALE } from '../i18n/types';
 import type { Locale } from '../i18n/types';
 import type {
   FocusLensReminder,
@@ -47,6 +49,20 @@ function formatReminderTimeLabel(targetTimeMs: number, locale: Locale): string {
     hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(targetTimeMs));
+}
+
+function getFocusLensReminderNotificationContent(locale: Locale): Notifications.NotificationContentInput {
+  const localizedTranslations = translations[locale] ?? translations[DEFAULT_LOCALE];
+  const fallbackTranslations = translations[DEFAULT_LOCALE];
+
+  return {
+    title:
+      localizedTranslations['focusLens.reminder.notification.title'] ??
+      fallbackTranslations['focusLens.reminder.notification.title'],
+    body:
+      localizedTranslations['focusLens.reminder.notification.body'] ??
+      fallbackTranslations['focusLens.reminder.notification.body'],
+  };
 }
 
 function readString(value: unknown): string | null {
@@ -161,8 +177,7 @@ export async function scheduleFocusLensReminder({
 
   const notificationId = await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Focus reminder',
-      body: 'Your locked focus is ready for another pass.',
+      ...getFocusLensReminderNotificationContent(locale),
       data: {
         kind: FOCUS_LENS_REMINDER_KIND,
         dayKey: lock.dayKey,
