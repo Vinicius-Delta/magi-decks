@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+.vercel/
+.idea/
+android/
+ios/
+dist/
+web-build/
+web-dist-debug/
+*.tsbuildinfo
+tsc-card-output.txt
