@@ -28,8 +28,12 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - **No-Focus State**: unlocked ritual state shown when no eligible flagged-for-improvement cards remain and no Daily Focus Lock is active. Avoid: celebration replay, locked ritual, hidden destination.
 - **Focus Lens Reveal Action**: main reveal action that computes and shows current Next Focus. Avoid: hidden reveal step, alternate recommendation chooser, reshuffle action.
 - **Focus Lens Surface**: revealed one-card Focus Lens screen that keeps current Next Focus visible. Avoid: full deck flow, grouped results screen, generic evidence page.
+- **Demo Focus Lens Reveal**: Demo Web Experience reveal moment that presents the appropriate CTA after the demo diagnostic path. Avoid: repeated flagged card, production Next Focus selection, decorative interstitial.
 - **LinkedIn Deck**: assessment deck for LinkedIn profile itself. Avoid: networking deck, social content module.
 - **Deck Catalog**: top-level collection of available assessment decks. Avoid: feed, course library, playlist.
+- **Demo Web Experience**: separate public web version of MAGI Decks for a shortened diagnostic experience. Avoid: dev preview, screenshot editor, production mobile replacement.
+- **Demo Deck**: demo-only Assessment Deck with a small fixed Card set for the Demo Web Experience. Avoid: truncated production deck, sample slideshow, tutorial.
+- **Job-Search Materials Snapshot**: combined demo artifact representing resume, portfolio, LinkedIn, and next-application readiness in one short diagnostic pass. Avoid: production deck category, coaching topic, generic career audit.
 - **First-Class Deck**: visible, directly launchable catalog deck. Avoid: hidden deck, draft deck.
 - **Compact Deck**: intentionally short, high-signal deck. Avoid: exhaustive checklist, full course.
 - **Self-Contained Card**: card answerable by inspecting the deck's own artifact only. Avoid: cross-check, multi-artifact audit.
@@ -49,6 +53,32 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - Use glossary terms above. Avoid slide/module/results page/magic trick language.
 - New top-level deck only for a distinct inspectable artifact. No generic coaching or habit decks.
 - LinkedIn Deck audits profile itself. No networking behavior. No CV comparison.
+- Demo Web Experience is separate from dev preview routes and the Play Store screenshot editor.
+- Demo Deck content follows Assessment Deck rules while staying short enough for a demo path.
+- Demo Deck may diagnose one Job-Search Materials Snapshot only inside Demo Web Experience and must not become a First-Class Deck in the mobile Deck Catalog.
+- Demo Deck contains 6 Cards: 2 for resume, 2 for portfolio, and 2 for LinkedIn.
+- Demo Web Experience uses session-only progress and resets on refresh or reopen.
+- Demo Web Experience supports English and Brazilian Portuguese from day one, with English as the default.
+- Demo Web Experience ends after Focus Lens reveal with a primary full-mobile-app CTA and a secondary restart action.
+- Demo Web Experience flagged-path CTA screen uses: `You found what needs work.`, body `This quick scan surfaced gaps worth improving. The full app checks your resume, portfolio, and LinkedIn in deeper, separate Assessment Decks.`, primary CTA `Get the full mobile app`, and secondary CTA `Restart demo`.
+- Demo Web Experience allows a no-gap path when every Demo Deck Card is answered as already done.
+- Demo Web Experience shows a no-gap ending that invites deeper review in the full mobile app.
+- Demo Web Experience uses a distinct no-gap CTA instead of reusing the flagged-path full-app CTA.
+- Demo Web Experience uses `Run the full audit` as the no-gap CTA.
+- Demo Web Experience no-gap CTA screen uses: `No obvious gaps in the quick scan.`, body `That means the six demo checks passed. The full app goes deeper across separate resume, portfolio, and LinkedIn Assessment Decks before your next application.`, primary CTA `Run the full audit`, and secondary CTA `Restart demo`.
+- Demo Web Experience primary CTAs may share the same configurable full-app URL while keeping distinct labels.
+- Demo Web Experience uses Demo Focus Lens Reveal on both flagged and no-gap paths.
+- Demo Focus Lens Reveal reveals the appropriate CTA screen instead of selecting or repeating a Card.
+- Demo Focus Lens Reveal uses a facedown card and `Reveal next step` action before showing CTA copy.
+- Demo Focus Lens Reveal pre-reveal copy is title `Focus Lens`, body `Reveal the next step from this quick scan.`, and action `Reveal next step`.
+- Demo Focus Lens Reveal replaces the facedown card in place with the revealed CTA copy.
+- Demo Focus Lens Reveal does not use Daily Focus Lock, Focus Reminder, countdown, or production Next Focus selection.
+- Demo Web Experience flagged path is `Intro -> 6 Cards -> Sorting your answers... -> Review Summary -> Demo Focus Lens Reveal -> CTA`.
+- Demo Web Experience no-gap path is `Intro -> 6 Cards -> Sorting your answers... -> Demo Focus Lens Reveal -> CTA`.
+- Demo Web Experience Review Summary shows flagged Cards with full-app-style expandable steps.
+- Demo Web Experience Review Summary uses `Open Focus Lens` as the action into Demo Focus Lens Reveal.
+- Demo Web Experience uses a brief post-card transition with only `Sorting your answers...` before choosing the flagged or no-gap result path.
+- Demo Deck Cards use stricter hiring-reality checks while staying non-judgmental.
 - Keep decks compact and high-signal. Preserve broad coverage through merged cards.
 - Cards start with a Diagnostic Prompt. Teaching stays in guidance.
 - Saved answers match cards by **Card ID**, never by position or prompt text.
@@ -152,6 +182,13 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - **Ritual Reveal Action** opens **Ritual Focus Surface**.
 - **LinkedIn Deck** is one type of **Assessment Deck**.
 - **Deck Catalog** contains many **Assessment Decks**.
+- A **Demo Web Experience** presents a shortened MAGI Decks diagnostic experience.
+- A **Demo Web Experience** uses one **Demo Deck**.
+- A **Demo Deck** contains exactly 6 **Cards**.
+- A **Demo Deck** diagnoses one **Job-Search Materials Snapshot**.
+- A **Job-Search Materials Snapshot** combines multiple inspectable job-search artifacts for demo purposes only.
+- A **Demo Web Experience** can end with a no-gap ending when no **Cards** are flagged for improvement.
+- A **Demo Web Experience** uses **Demo Focus Lens Reveal** to present the final CTA on both flagged and no-gap paths.
 - A **First-Class Deck** appears inside **Deck Catalog**.
 - **LinkedIn Deck** is a **First-Class Deck**.
 - A **Compact Deck** favors signal over coverage.

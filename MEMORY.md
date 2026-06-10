@@ -84,6 +84,16 @@ _Last updated: 2026-06-03. Re-run the `update-memory` agent after major architec
 
 ---
 
+### Decision: Separate Next.js demo web app
+
+**What:** The public Demo Web Experience lives in a separate `DemoWeb/` Next.js app instead of a `/demo` route inside `GapAssessment/`.
+
+**Evidence:** `docs/adr/0001-separate-next-demo-web-app.md`; resolved during grill-with-docs session.
+
+**What to avoid:** Coupling the shortened public demo to production Expo navigation, `AsyncStorage` deck state, or dev-only Focus Lens preview routes.
+
+---
+
 ### Decision: Restricted AI exploration paths
 
 **What:** Do not read `openspec/changes/archive/` or `legacy_documentation/` unless the user explicitly asks.
