@@ -24,6 +24,44 @@ The system SHALL render one demo-only Demo Deck for a Job-Search Materials Snaps
 - **THEN** demo UI copy and all Demo Deck Card content render in Brazilian Portuguese
 - **AND** Card IDs and answer state remain stable for the current session
 
+### Requirement: Demo matches full app visual UI and interaction feel
+The system SHALL match the full app visual UI and interaction feel for demo-equivalent surfaces, using the production MAGI design system as the reference. The demo SHALL use the same warm paper canvas, Work Sans typography, token values, deck tints, stacked paper treatment, decision button semantics, Review Summary accordion behavior, Focus Lens facedown-card treatment, and compact diagnostic pacing.
+
+#### Scenario: User compares demo with full app
+- **WHEN** the Demo Web Experience is compared with the production app's web-rendered Home, Card, Review Summary, and Focus Lens surfaces
+- **THEN** the demo uses matching colors, typography, spacing, border treatment, paper layering, button roles, deck tint treatment, and card proportions
+- **AND** the demo feels like MAGI Decks rather than a separate marketing site
+
+#### Scenario: User interacts with demo controls
+- **WHEN** the user answers Cards, expands Review Summary items, opens Focus Lens, reveals the next step, changes language, or restarts the demo
+- **THEN** the controls use the same tactile button and card behavior expected from the full app
+- **AND** semantic success and warning styling matches full-app answer states
+
+### Requirement: Demo matches full app animation and reduced-motion behavior
+The system SHALL port full-app-equivalent animation behavior to the Demo Web Experience for Card transitions, Review Summary expansion, sorting transition, and Demo Focus Lens Reveal. The demo SHALL provide reduced-motion-safe behavior for every animated surface.
+
+#### Scenario: User moves through animated demo states
+- **WHEN** the user advances Cards, completes the last Card, expands a Review Summary item, or reveals the Demo Focus Lens CTA
+- **THEN** the motion uses restrained full-app-like timing, easing, transform, and opacity behavior
+- **AND** motion does not introduce decorative effects outside the MAGI design language
+
+#### Scenario: User prefers reduced motion
+- **WHEN** reduced motion is enabled in the browser environment
+- **THEN** Demo Web animation is reduced or replaced with static state changes
+- **AND** all content and actions remain available
+
+### Requirement: Demo matches full app Sonic Feedback rules
+The system SHALL port full-app Sonic Feedback behavior to matching Demo Web committed transitions, using the active cue names and restraint rules from the full app. The demo SHALL stay silent for per-card answers, Review Summary expansion, language changes, and restart.
+
+#### Scenario: User commits major demo transitions with sound enabled
+- **WHEN** the user starts the Demo Deck, completes the Demo Deck, or commits Demo Focus Lens Reveal
+- **THEN** the demo plays the equivalent restrained Sonic Feedback cue for that transition
+- **AND** at most one sound plays for a single transition
+
+#### Scenario: User performs silent demo actions
+- **WHEN** the user answers an individual Card, expands a Review Summary item, changes language, or restarts the demo
+- **THEN** the demo does not play Sonic Feedback
+
 ### Requirement: Demo progress is session-only
 The system SHALL keep Demo Web Experience progress in current-session UI state only and SHALL reset the demo on refresh or reopen.
 

@@ -5,6 +5,7 @@ MAGI Decks needs a public web demo that communicates the product loop quickly wi
 ## What Changes
 
 - Add a separate `DemoWeb/` Next.js app for the public Demo Web Experience.
+- Port the full app visual UI, animation, Sonic Feedback, and interaction feel into the demo so it feels like the same MAGI Decks experience, not a separate marketing site.
 - Provide a bilingual demo experience in English and Brazilian Portuguese, defaulting to English.
 - Use one demo-only 6-Card Demo Deck for a Job-Search Materials Snapshot: 2 resume checks, 2 portfolio checks, and 2 LinkedIn checks.
 - Keep demo progress and locale session-only; refresh or reopen starts clean.
@@ -27,6 +28,7 @@ MAGI Decks needs a public web demo that communicates the product loop quickly wi
 
 - New app area: `DemoWeb/`.
 - Likely files during implementation: `DemoWeb/package.json`, `DemoWeb/next.config.*`, `DemoWeb/tsconfig.json`, `DemoWeb/src/app/**`, `DemoWeb/src/components/**`, `DemoWeb/src/content/**`, and `DemoWeb/src/lib/**`.
+- Full-app parity references: `DESIGN.md`, `DESIGN.json`, `GapAssessment/src/theme/tokens.ts`, `GapAssessment/src/theme/deckThemes.ts`, `GapAssessment/src/components/ui/`, production `GapAssessment` screens, `docs/sonic-feedback-handoff.md`, and active sound assets.
 - Existing production app boundary: `GapAssessment/` remains unchanged except for possible documentation references; the demo must not use production `AsyncStorage`, production navigation, or dev-only preview routes.
 - Existing root screenshot-editor boundary: root Next.js screenshot editor remains separate and must not become the demo app.
 - Product constraints: local-only behavior, no backend, no auth, no cloud sync, no global store, no fake AI/backend analysis, and no coaching/course positioning.
