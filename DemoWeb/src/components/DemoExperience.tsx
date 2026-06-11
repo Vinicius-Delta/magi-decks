@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEMO_CARD_COUNT, type DemoCardId, getDemoDeck } from '@/content/demoDeck';
 import { DEMO_COPY } from '@/content/demoCopy';
 import { AppButton } from '@/components/AppButton';
@@ -18,8 +18,14 @@ const SORTING_TRANSITION_MS = 840;
 const REVIEW_AUTO_EXPAND_MS = 180;
 const FOCUS_REVEAL_MS = 720;
 const PREVIEW_THEME_IDS = ['curriculo', 'portfolio', 'linkedin'] as const;
+const CARD_DRAG_THRESHOLD_RATIO = 0.3;
 
 type CardStage = 'idle' | 'enter' | 'exit-confirm' | 'exit-flag';
+type DragStatus = 'idle' | 'dragging' | 'returning' | 'committing';
+type ResponseWaveFeedback = {
+  originX: number;
+  response: DemoResponse;
+};
 
 function createInitialAnswers() {
   return {} as Partial<Record<DemoCardId, DemoResponse>>;
@@ -27,6 +33,20 @@ function createInitialAnswers() {
 
 function createProgressLabel(index: number, total: number) {
   return `${String(index).padStart(2, '0')}/${String(total).padStart(2, '0')}`;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function isInteractiveSurfaceTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return Boolean(
+    target.closest('button, a, input, textarea, select, [role="button"], [data-demo-interactive="true"]')
+  );
 }
 
 export function DemoExperience() {
@@ -37,6 +57,13 @@ export function DemoExperience() {
   const [expandedCardId, setExpandedCardId] = useState<DemoCardId | null>(null);
   const [cardStage, setCardStage] = useState<CardStage>('enter');
   const [isFocusRevealAnimating, setIsFocusRevealAnimating] = useState(false);
+  const [activePointerId, setActivePointerId] = useState<number | null>(null);
+  const [dragOriginX, setDragOriginX] = useState<number | null>(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [dragStatus, setDragStatus] = useState<DragStatus>('idle');
+  const [dragSurfaceWidth, setDragSurfaceWidth] = useState(0);
+  const [selectedDragResponse, setSelectedDragResponse] = useState<DemoResponse | null>(null);
+  const [selectedResponseFeedback, setSelectedResponseFeedback] = useState<ResponseWaveFeedback | null>(null);
   const isReducedMotion = useReducedMotionPreference();
   const { playCue } = useSonicFeedback();
   const fullAppUrl = getFullAppUrl();
@@ -54,6 +81,13 @@ export function DemoExperience() {
   const sortingTimerRef = useRef<number | null>(null);
   const reviewExpandTimerRef = useRef<number | null>(null);
   const focusRevealTimerRef = useRef<number | null>(null);
+  const dragReturnTimerRef = useRef<number | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
+  const dragOriginXRef = useRef<number | null>(null);
+  const dragOffsetXRef = useRef(0);
+  const dragStatusRef = useRef<DragStatus>('idle');
+  const dragSurfaceWidthRef = useRef(0);
+  const cardSurfaceRef = useRef<HTMLDivElement | null>(null);
 
   const clearPendingTimers = useCallback(() => {
     if (transitionTimerRef.current) {
@@ -72,7 +106,115 @@ export function DemoExperience() {
       window.clearTimeout(focusRevealTimerRef.current);
       focusRevealTimerRef.current = null;
     }
+    if (dragReturnTimerRef.current) {
+      window.clearTimeout(dragReturnTimerRef.current);
+      dragReturnTimerRef.current = null;
+    }
   }, []);
+
+  const resetDragState = useCallback(
+    (options?: {
+      keepOffset?: boolean;
+      nextStatus?: DragStatus;
+      nextResponse?: DemoResponse | null;
+      nextWidth?: number;
+    }) => {
+      if (dragReturnTimerRef.current) {
+        window.clearTimeout(dragReturnTimerRef.current);
+        dragReturnTimerRef.current = null;
+      }
+
+      activePointerIdRef.current = null;
+      dragOriginXRef.current = null;
+      setActivePointerId(null);
+      setDragOriginX(null);
+
+      if (!options?.keepOffset) {
+        dragOffsetXRef.current = 0;
+        setDragOffsetX(0);
+      }
+
+      if (typeof options?.nextWidth === 'number') {
+        dragSurfaceWidthRef.current = options.nextWidth;
+        setDragSurfaceWidth(options.nextWidth);
+      } else if (!options?.keepOffset) {
+        dragSurfaceWidthRef.current = 0;
+        setDragSurfaceWidth(0);
+      }
+
+      dragStatusRef.current = options?.nextStatus ?? 'idle';
+      setDragStatus(dragStatusRef.current);
+      setSelectedDragResponse(options?.nextResponse ?? null);
+    },
+    []
+  );
+
+  const setDragVisualOffset = useCallback((nextOffset: number) => {
+    dragOffsetXRef.current = nextOffset;
+    setDragOffsetX(nextOffset);
+    setSelectedDragResponse(
+      nextOffset === 0 ? null : nextOffset > 0 ? 'ja-fiz' : 'preciso-melhorar'
+    );
+  }, []);
+
+  const measureCardSurfaceWidth = useCallback((surface?: HTMLDivElement | null) => {
+    const width = Math.max(0, Math.round(surface?.getBoundingClientRect().width ?? 0));
+    dragSurfaceWidthRef.current = width;
+    setDragSurfaceWidth(width);
+    return width;
+  }, []);
+
+  const getCardCommitThreshold = useCallback(
+    (surface?: HTMLDivElement | null) => {
+      const measuredWidth =
+        measureCardSurfaceWidth(surface ?? cardSurfaceRef.current) || dragSurfaceWidthRef.current || 1;
+
+      return Math.max(1, Math.round(measuredWidth * CARD_DRAG_THRESHOLD_RATIO));
+    },
+    [measureCardSurfaceWidth]
+  );
+
+  const animateCardBackToRest = useCallback(
+    (nextWidth?: number) => {
+      activePointerIdRef.current = null;
+      dragOriginXRef.current = null;
+      setActivePointerId(null);
+      setDragOriginX(null);
+      setSelectedDragResponse(null);
+
+      if (isReducedMotion) {
+        dragOffsetXRef.current = 0;
+        setDragOffsetX(0);
+        dragStatusRef.current = 'idle';
+        setDragStatus('idle');
+        if (typeof nextWidth === 'number') {
+          dragSurfaceWidthRef.current = nextWidth;
+          setDragSurfaceWidth(nextWidth);
+        }
+        return;
+      }
+
+      dragOffsetXRef.current = 0;
+      setDragOffsetX(0);
+      dragStatusRef.current = 'returning';
+      setDragStatus('returning');
+      if (typeof nextWidth === 'number') {
+        dragSurfaceWidthRef.current = nextWidth;
+        setDragSurfaceWidth(nextWidth);
+      }
+
+      if (dragReturnTimerRef.current) {
+        window.clearTimeout(dragReturnTimerRef.current);
+      }
+
+      dragReturnTimerRef.current = window.setTimeout(() => {
+        dragStatusRef.current = 'idle';
+        setDragStatus('idle');
+        dragReturnTimerRef.current = null;
+      }, CARD_TRANSITION_MS);
+    },
+    [isReducedMotion]
+  );
 
   useEffect(() => clearPendingTimers, [clearPendingTimers]);
 
@@ -138,6 +280,16 @@ export function DemoExperience() {
     };
   }, [flaggedCards, isReducedMotion, phase]);
 
+  useEffect(() => {
+    if (phase !== 'cards') {
+      resetDragState();
+      setSelectedResponseFeedback(null);
+      return;
+    }
+
+    measureCardSurfaceWidth(cardSurfaceRef.current);
+  }, [currentCard?.id, measureCardSurfaceWidth, phase, resetDragState]);
+
   const resetDemo = useCallback(() => {
     clearPendingTimers();
     setLocale('en');
@@ -147,7 +299,9 @@ export function DemoExperience() {
     setExpandedCardId(null);
     setCardStage('enter');
     setIsFocusRevealAnimating(false);
-  }, [clearPendingTimers]);
+    resetDragState();
+    setSelectedResponseFeedback(null);
+  }, [clearPendingTimers, resetDragState]);
 
   const handleLocaleChange = useCallback((nextLocale: DemoLocale) => {
     setLocale(nextLocale);
@@ -164,6 +318,8 @@ export function DemoExperience() {
   const handleAdvanceAfterAnswer = useCallback(
     (response: DemoResponse) => {
       const isFinalCard = currentIndex >= DEMO_CARD_COUNT - 1;
+      resetDragState();
+      setSelectedResponseFeedback(null);
 
       if (isFinalCard) {
         setPhase('sorting');
@@ -177,36 +333,173 @@ export function DemoExperience() {
         setExpandedCardId(null);
       }
     },
-    [currentIndex]
+    [currentIndex, resetDragState]
   );
 
   const handleAnswer = useCallback(
-    (response: DemoResponse) => {
-      if (!currentCard || phase !== 'cards') {
+    (
+      response: DemoResponse,
+      options?: {
+        fromDrag?: boolean;
+        originX?: number;
+      }
+    ) => {
+      if (!currentCard || phase !== 'cards' || cardStage === 'exit-confirm' || cardStage === 'exit-flag') {
         return;
       }
 
       const isFinalCard = currentIndex >= DEMO_CARD_COUNT - 1;
+      const measuredWidth = dragSurfaceWidthRef.current || cardSurfaceRef.current?.getBoundingClientRect().width || 320;
       setAnswers((currentAnswers) => ({
         ...currentAnswers,
         [currentCard.id]: response,
       }));
+
+      if (!options?.fromDrag) {
+        resetDragState({ nextWidth: Math.round(measuredWidth) });
+      }
 
       if (isFinalCard) {
         playCue('deck-complete');
       }
 
       if (isReducedMotion) {
+        setSelectedResponseFeedback(null);
         handleAdvanceAfterAnswer(response);
         return;
       }
 
+      setSelectedResponseFeedback({
+        response,
+        originX:
+          options?.originX ??
+          (response === 'ja-fiz' ? measuredWidth * 0.8 : measuredWidth * 0.2),
+      });
       setCardStage(response === 'ja-fiz' ? 'exit-confirm' : 'exit-flag');
       transitionTimerRef.current = window.setTimeout(() => {
         handleAdvanceAfterAnswer(response);
       }, CARD_TRANSITION_MS);
     },
-    [currentCard, currentIndex, handleAdvanceAfterAnswer, isReducedMotion, phase, playCue]
+    [cardStage, currentCard, currentIndex, handleAdvanceAfterAnswer, isReducedMotion, phase, playCue, resetDragState]
+  );
+
+  const handleCardPointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (
+        phase !== 'cards' ||
+        !currentCard ||
+        cardStage === 'exit-confirm' ||
+        cardStage === 'exit-flag' ||
+        dragStatusRef.current === 'returning' ||
+        dragStatusRef.current === 'committing' ||
+        event.button !== 0 ||
+        isInteractiveSurfaceTarget(event.target)
+      ) {
+        return;
+      }
+
+      if (dragReturnTimerRef.current) {
+        window.clearTimeout(dragReturnTimerRef.current);
+        dragReturnTimerRef.current = null;
+      }
+
+      const nextWidth = measureCardSurfaceWidth(event.currentTarget);
+      activePointerIdRef.current = event.pointerId;
+      dragOriginXRef.current = event.clientX - dragOffsetXRef.current;
+      dragStatusRef.current = 'dragging';
+      setActivePointerId(event.pointerId);
+      setDragOriginX(dragOriginXRef.current);
+      setDragStatus('dragging');
+      setDragSurfaceWidth(nextWidth);
+      event.currentTarget.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    },
+    [cardStage, currentCard, measureCardSurfaceWidth, phase]
+  );
+
+  const handleCardPointerMove = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== event.pointerId || dragStatusRef.current !== 'dragging') {
+        return;
+      }
+
+      const nextOffset = event.clientX - (dragOriginXRef.current ?? event.clientX);
+      event.preventDefault();
+      setDragVisualOffset(nextOffset);
+    },
+    [setDragVisualOffset]
+  );
+
+  const handleCardPointerUp = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== event.pointerId || dragStatusRef.current !== 'dragging') {
+        return;
+      }
+
+      const surfaceWidth = measureCardSurfaceWidth(event.currentTarget);
+      const threshold = getCardCommitThreshold(event.currentTarget);
+      const nextOffset = dragOffsetXRef.current;
+      const originX = clamp(event.clientX - event.currentTarget.getBoundingClientRect().left, 0, surfaceWidth || 1);
+
+      if (nextOffset >= threshold) {
+        if (isReducedMotion) {
+          resetDragState({ nextWidth: surfaceWidth });
+        } else {
+          activePointerIdRef.current = null;
+          dragOriginXRef.current = null;
+          dragStatusRef.current = 'committing';
+          setActivePointerId(null);
+          setDragOriginX(null);
+          setDragStatus('committing');
+          setDragSurfaceWidth(surfaceWidth);
+        }
+
+        handleAnswer('ja-fiz', { fromDrag: true, originX });
+        return;
+      }
+
+      if (nextOffset <= -threshold) {
+        if (isReducedMotion) {
+          resetDragState({ nextWidth: surfaceWidth });
+        } else {
+          activePointerIdRef.current = null;
+          dragOriginXRef.current = null;
+          dragStatusRef.current = 'committing';
+          setActivePointerId(null);
+          setDragOriginX(null);
+          setDragStatus('committing');
+          setDragSurfaceWidth(surfaceWidth);
+        }
+
+        handleAnswer('preciso-melhorar', { fromDrag: true, originX });
+        return;
+      }
+
+      animateCardBackToRest(surfaceWidth);
+    },
+    [animateCardBackToRest, getCardCommitThreshold, handleAnswer, isReducedMotion, measureCardSurfaceWidth, resetDragState]
+  );
+
+  const handleCardPointerCancel = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== event.pointerId || dragStatusRef.current !== 'dragging') {
+        return;
+      }
+
+      animateCardBackToRest(measureCardSurfaceWidth(event.currentTarget));
+    },
+    [animateCardBackToRest, measureCardSurfaceWidth]
+  );
+
+  const handleCardLostPointerCapture = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (activePointerIdRef.current !== event.pointerId || dragStatusRef.current !== 'dragging') {
+        return;
+      }
+
+      animateCardBackToRest(measureCardSurfaceWidth(event.currentTarget));
+    },
+    [animateCardBackToRest, measureCardSurfaceWidth]
   );
 
   const handleReviewToggle = useCallback((cardId: DemoCardId) => {
@@ -272,6 +565,22 @@ export function DemoExperience() {
       </button>
     </div>
   );
+
+  const isCardExiting = cardStage === 'exit-confirm' || cardStage === 'exit-flag';
+  const isCardBusy = isCardExiting || dragStatus === 'committing' || dragStatus === 'returning';
+  const dragThreshold = Math.max(1, Math.round((dragSurfaceWidth || 1) * CARD_DRAG_THRESHOLD_RATIO));
+  const dragProgress = clamp(Math.abs(dragOffsetX) / dragThreshold, 0, 1);
+  const dragProgressRight = dragOffsetX > 0 ? dragProgress : 0;
+  const dragProgressLeft = dragOffsetX < 0 ? dragProgress : 0;
+  const dragSurfaceStyle = {
+    '--card-drag-x': `${dragOffsetX}px`,
+    '--card-drag-progress': dragProgress.toFixed(3),
+    '--card-drag-progress-right': dragProgressRight.toFixed(3),
+    '--card-drag-progress-left': dragProgressLeft.toFixed(3),
+    '--card-wave-origin-x': `${
+      selectedResponseFeedback?.originX ?? (dragSurfaceWidth > 0 ? dragSurfaceWidth / 2 : 160)
+    }px`,
+  } as CSSProperties;
 
   return (
     <section className="demo-shell" lang={locale}>
@@ -341,11 +650,56 @@ export function DemoExperience() {
                 cardStage === 'exit-confirm' && 'card-stage--exit-confirm',
                 cardStage === 'exit-flag' && 'card-stage--exit-flag'
               )}
-              frontClassName="card-surface"
+              frontClassName={cx(
+                'card-surface',
+                dragStatus === 'dragging' && 'is-dragging',
+                dragStatus === 'returning' && 'is-returning',
+                dragStatus === 'committing' && 'is-committing'
+              )}
+              frontProps={{
+                'aria-label': currentCard.affirmacao,
+                'data-active-pointer': activePointerId !== null ? 'true' : undefined,
+                'data-drag-origin': dragOriginX === null ? undefined : String(dragOriginX),
+                'data-drag-response': selectedDragResponse ?? undefined,
+                'data-drag-status': dragStatus,
+                onDragStart: (event) => event.preventDefault(),
+                onLostPointerCapture: handleCardLostPointerCapture,
+                onPointerCancel: handleCardPointerCancel,
+                onPointerDown: handleCardPointerDown,
+                onPointerMove: handleCardPointerMove,
+                onPointerUp: handleCardPointerUp,
+                style: dragSurfaceStyle,
+              }}
+              frontRef={cardSurfaceRef}
               key={`${currentCard.id}-${cardStage}`}
               themeId={currentCard.themeId}
               tone="deck"
             >
+              {!isReducedMotion && selectedResponseFeedback ? (
+                <div
+                  aria-hidden="true"
+                  className={cx(
+                    'card-surface__response-wave',
+                    selectedResponseFeedback.response === 'ja-fiz'
+                      ? 'card-surface__response-wave--confirm'
+                      : 'card-surface__response-wave--flag'
+                  )}
+                />
+              ) : null}
+              <div aria-hidden="true" className="card-surface__feedback card-surface__feedback--confirm" />
+              <div aria-hidden="true" className="card-surface__feedback card-surface__feedback--flag" />
+              <div
+                aria-hidden="true"
+                className="card-surface__swipe-label card-surface__swipe-label--confirm"
+              >
+                {copy.decisionYes}
+              </div>
+              <div
+                aria-hidden="true"
+                className="card-surface__swipe-label card-surface__swipe-label--flag"
+              >
+                {copy.decisionNo}
+              </div>
               <div className="card-surface__top-row">
                 <span className="section-chip" style={getDeckCssVars(currentCard.themeId)}>
                   {copy.sectionLabels[currentCard.themeId]}
@@ -356,27 +710,27 @@ export function DemoExperience() {
                 <h2 className="card-surface__prompt">{currentCard.affirmacao}</h2>
                 <p className="card-surface__tip">{currentCard.dica}</p>
               </div>
-              <div className="decision-row">
-                <AppButton
-                  aria-pressed={currentCardAnswer === 'preciso-melhorar'}
-                  className="decision-row__button"
-                  disabled={cardStage === 'exit-confirm' || cardStage === 'exit-flag'}
-                  onClick={() => handleAnswer('preciso-melhorar')}
-                  variant="decisionNo"
-                >
-                  {copy.decisionNo}
-                </AppButton>
-                <AppButton
-                  aria-pressed={currentCardAnswer === 'ja-fiz'}
-                  className="decision-row__button"
-                  disabled={cardStage === 'exit-confirm' || cardStage === 'exit-flag'}
-                  onClick={() => handleAnswer('ja-fiz')}
-                  variant="decisionYes"
-                >
-                  {copy.decisionYes}
-                </AppButton>
-              </div>
             </PaperStack>
+            <div className="decision-row">
+              <AppButton
+                aria-pressed={currentCardAnswer === 'preciso-melhorar'}
+                className="decision-row__button"
+                disabled={isCardBusy}
+                onClick={() => handleAnswer('preciso-melhorar')}
+                variant="decisionNo"
+              >
+                {copy.decisionNo}
+              </AppButton>
+              <AppButton
+                aria-pressed={currentCardAnswer === 'ja-fiz'}
+                className="decision-row__button"
+                disabled={isCardBusy}
+                onClick={() => handleAnswer('ja-fiz')}
+                variant="decisionYes"
+              >
+                {copy.decisionYes}
+              </AppButton>
+            </div>
           </>
         ) : null}
 

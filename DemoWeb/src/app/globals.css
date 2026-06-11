@@ -150,7 +150,8 @@ a {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-start;
+  justify-content: flex-start;
+  align-items: center;
   padding: 2px 0 0;
 }
 
@@ -396,10 +397,13 @@ a {
   background:
     linear-gradient(180deg, rgba(255, 253, 248, 0.46), rgba(255, 253, 248, 0.14)),
     var(--deck-surface);
-  padding: 14px;
+  padding: 20px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  height: 96px;
 }
 
 .intro-deck-row__eyebrow {
@@ -475,12 +479,137 @@ a {
 }
 
 .card-surface {
-  min-height: 432px;
+  --card-drag-x: 0px;
+  --card-drag-progress: 0;
+  --card-drag-progress-right: 0;
+  --card-drag-progress-left: 0;
+  --card-wave-origin-x: 160px;
+  position: relative;
+  isolation: isolate;
+  min-height: 400px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
+  transform: translateX(var(--card-drag-x));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+
+.card-surface.is-dragging,
+.card-surface.is-committing {
+  cursor: grabbing;
+}
+
+.card-surface.is-dragging {
+  transition: none;
+}
+
+.card-surface[data-active-pointer='true'],
+.card-surface.is-committing {
+  box-shadow: 0 18px 36px rgba(42, 35, 30, 0.14);
+}
+
+.card-surface__feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.card-surface__feedback--confirm {
+  background:
+    radial-gradient(circle at top right, rgba(255, 253, 248, 0.22), transparent 34%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.3), rgba(255, 253, 248, 0.08)),
+    var(--success-surface);
+  opacity: calc(var(--card-drag-progress-right) * 0.92);
+}
+
+.card-surface__feedback--flag {
+  background:
+    radial-gradient(circle at top left, rgba(255, 253, 248, 0.18), transparent 34%),
+    linear-gradient(180deg, rgba(255, 253, 248, 0.24), rgba(255, 253, 248, 0.06)),
+    var(--warning-surface);
+  opacity: calc(var(--card-drag-progress-left) * 0.92);
+}
+
+.card-stage--exit-confirm .card-surface__feedback--confirm,
+.card-surface.is-committing[data-drag-response='ja-fiz'] .card-surface__feedback--confirm {
+  opacity: 0.96;
+}
+
+.card-stage--exit-flag .card-surface__feedback--flag,
+.card-surface.is-committing[data-drag-response='preciso-melhorar'] .card-surface__feedback--flag {
+  opacity: 0.96;
+}
+
+.card-surface__response-wave {
+  position: absolute;
+  left: calc(var(--card-wave-origin-x) - 260px);
+  bottom: -170px;
+  z-index: 1;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  animation: card-response-wave 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-surface__response-wave--confirm {
+  background: var(--success-surface);
+}
+
+.card-surface__response-wave--flag {
+  background: var(--warning-surface);
+}
+
+.card-surface__swipe-label {
+  position: absolute;
+  bottom: 24px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(228, 218, 208, 0.96);
+  background: rgba(255, 253, 248, 0.92);
+  box-shadow: 0 10px 24px rgba(42, 35, 30, 0.08);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  letter-spacing: 0.28px;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.card-surface__swipe-label--confirm {
+  left: 24px;
+  border-color: var(--ember);
+  opacity: var(--card-drag-progress-right);
+  transform: translateY(calc((1 - var(--card-drag-progress-right)) * 8px));
+}
+
+.card-surface__swipe-label--flag {
+  right: 24px;
+  border-color: var(--warning-fill);
+  opacity: var(--card-drag-progress-left);
+  transform: translateY(calc((1 - var(--card-drag-progress-left)) * 8px));
+}
+
+.card-surface__top-row,
+.card-surface__body {
+  position: relative;
+  z-index: 2;
 }
 
 .card-surface__top-row {
@@ -491,8 +620,12 @@ a {
 }
 
 .card-surface__body {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  margin-top: 20px;
   gap: 12px;
 }
 
@@ -514,13 +647,14 @@ a {
 }
 
 .decision-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 12px;
+  margin-top: 4px;
 }
 
 .decision-row__button {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 
 .app-button {
@@ -926,6 +1060,20 @@ a {
   }
 }
 
+@keyframes card-response-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.18);
+  }
+  28% {
+    opacity: 0.34;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
 @keyframes sorting-pulse {
   0%,
   100% {
@@ -992,16 +1140,15 @@ a {
   }
 
   .intro-deck-row {
-    padding: 12px;
+    padding: 20px 12px;
   }
 
-  .card-surface,
   .focus-card {
     min-height: 0;
   }
 
   .decision-row {
-    grid-template-columns: 1fr;
+    flex-direction: row;
   }
 
   .review-item__details-inner {

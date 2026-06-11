@@ -54,6 +54,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - New top-level deck only for a distinct inspectable artifact. No generic coaching or habit decks.
 - LinkedIn Deck audits profile itself. No networking behavior. No CV comparison.
 - Demo Web Experience is separate from dev preview routes and the Play Store screenshot editor.
+- Demo Web Experience must match the full app visual UI, animation, Sonic Feedback, and interaction feel as closely as possible while remaining a separate public web app.
 - Demo Deck content follows Assessment Deck rules while staying short enough for a demo path.
 - Demo Deck may diagnose one Job-Search Materials Snapshot only inside Demo Web Experience and must not become a First-Class Deck in the mobile Deck Catalog.
 - Demo Deck contains 6 Cards: 2 for resume, 2 for portfolio, and 2 for LinkedIn.

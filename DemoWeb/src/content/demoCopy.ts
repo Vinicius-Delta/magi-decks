@@ -32,7 +32,7 @@ type DemoCopy = {
 
 export const DEMO_COPY: Record<DemoLocale, DemoCopy> = {
   en: {
-    appName: 'MAGI Decks',
+    appName: 'MAGI Decks Demo',
     introTitle: 'Find what to fix before the next application',
     introBody:
       'Run six fast checks across your resume, portfolio, and LinkedIn, then leave with one clear next step.',
@@ -43,7 +43,7 @@ export const DEMO_COPY: Record<DemoLocale, DemoCopy> = {
       portfolio: ['Project context', 'Relevance'],
       linkedin: ['Positioning', 'Visible proof'],
     },
-    deckTitle: 'Job-Search Materials Snapshot',
+    deckTitle: 'MAGI Decks Demo',
     cardsLabel: '6 cards',
     languageLabel: 'Language',
     sorting: 'Sorting your answers...',
@@ -73,7 +73,7 @@ export const DEMO_COPY: Record<DemoLocale, DemoCopy> = {
     },
   },
   'pt-BR': {
-    appName: 'MAGI Decks',
+    appName: 'MAGI Decks Demo',
     introTitle: 'Veja o que ajustar antes da proxima candidatura',
     introBody:
       'Passe por seis verificacoes rapidas de curriculo, portfolio e LinkedIn, depois saia com um proximo passo claro.',
