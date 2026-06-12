@@ -17,9 +17,8 @@ type DemoCopy = {
   reviewMainTitle: (count: number) => string;
   reviewSubtitle: string;
   openFocusLens: string;
-  focusLensTitle: string;
-  focusLensBody: string;
-  focusLensAction: string;
+  preRevealKicker: string;
+  preRevealTapHint: string;
   restart: string;
   flaggedCtaTitle: string;
   flaggedCtaBody: string;
@@ -54,17 +53,16 @@ export const DEMO_COPY: Record<DemoLocale, DemoCopy> = {
       count === 1 ? '1 flagged card to fix next' : `${count} flagged cards to fix next`,
     reviewSubtitle: 'Open a flagged card to see the repair steps.',
     openFocusLens: 'Open Focus Lens',
-    focusLensTitle: 'Focus Lens',
-    focusLensBody: 'Reveal the next step from this scan.',
-    focusLensAction: 'Reveal next step',
+    preRevealKicker: 'NEXT STEP',
+    preRevealTapHint: 'Tap to reveal',
     restart: 'Restart demo',
-    flaggedCtaTitle: 'You found the next fix.',
+    flaggedCtaTitle: 'You found what needs work.',
     flaggedCtaBody:
-      'The full app goes deeper with separate resume, portfolio, and LinkedIn Assessment Decks.',
+      'This quick scan surfaced gaps worth improving. The full app checks your resume, portfolio, and LinkedIn in deeper, separate Assessment Decks.',
     flaggedCtaPrimary: 'Get the full mobile app',
-    noGapCtaTitle: 'No obvious gaps in this quick scan.',
+    noGapCtaTitle: 'No obvious gaps in the quick scan.',
     noGapCtaBody:
-      'The full app goes deeper with separate resume, portfolio, and LinkedIn Assessment Decks.',
+      'That means the six demo checks passed. The full app goes deeper across separate resume, portfolio, and LinkedIn Assessment Decks before your next application.',
     noGapCtaPrimary: 'Run the full audit',
     sectionLabels: {
       curriculo: 'Resume',
@@ -95,17 +93,16 @@ export const DEMO_COPY: Record<DemoLocale, DemoCopy> = {
       count === 1 ? '1 card sinalizado para ajustar agora' : `${count} cards sinalizados para ajustar agora`,
     reviewSubtitle: 'Abra um card sinalizado para ver os passos de ajuste.',
     openFocusLens: 'Abrir Focus Lens',
-    focusLensTitle: 'Focus Lens',
-    focusLensBody: 'Revele o proximo passo desta leitura.',
-    focusLensAction: 'Revelar proximo passo',
+    preRevealKicker: 'PRÓXIMO PASSO',
+    preRevealTapHint: 'Toque para revelar',
     restart: 'Reiniciar demo',
-    flaggedCtaTitle: 'Voce encontrou o proximo ajuste.',
+    flaggedCtaTitle: 'Voce encontrou o que precisa de ajuste.',
     flaggedCtaBody:
-      'O app completo vai mais fundo com decks separados de curriculo, portfolio e LinkedIn.',
+      'Esta leitura rapida mostrou lacunas que valem melhorar. O app completo analisa curriculo, portfolio e LinkedIn em Assessment Decks separados e mais profundos.',
     flaggedCtaPrimary: 'Baixar o app completo',
-    noGapCtaTitle: 'Nenhuma lacuna obvia nesta demo.',
+    noGapCtaTitle: 'Nenhuma lacuna obvia nesta leitura rapida.',
     noGapCtaBody:
-      'O app completo vai mais fundo com decks separados de curriculo, portfolio e LinkedIn.',
+      'Isso significa que as seis verificacoes da demo passaram. O app completo vai mais fundo em decks separados de curriculo, portfolio e LinkedIn antes da sua proxima candidatura.',
     noGapCtaPrimary: 'Fazer a auditoria completa',
     sectionLabels: {
       curriculo: 'Curriculo',

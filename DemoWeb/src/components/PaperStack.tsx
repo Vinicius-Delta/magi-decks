@@ -9,6 +9,7 @@ type PaperStackProps = PropsWithChildren<{
   frontRef?: Ref<HTMLDivElement>;
   themeId?: DemoThemeId;
   tone?: 'deck' | 'neutral' | 'focus';
+  variant?: 'default' | 'ritual-card';
 }>;
 
 export function PaperStack({
@@ -19,6 +20,7 @@ export function PaperStack({
   frontRef,
   themeId,
   tone = 'neutral',
+  variant = 'default',
 }: PaperStackProps) {
   const { className: frontPropsClassName, ...restFrontProps } = frontProps ?? {};
   const toneClassName =
@@ -27,14 +29,29 @@ export function PaperStack({
       : tone === 'focus'
         ? 'paper-stack__front--focus'
         : 'paper-stack__front--neutral';
+  const isRitualCard = variant === 'ritual-card';
 
   return (
     <div
-      className={cx('paper-stack', className)}
+      className={cx('paper-stack', isRitualCard && 'paper-stack--ritual-card', className)}
       style={themeId ? getDeckCssVars(themeId) : undefined}
     >
-      <div aria-hidden="true" className="paper-stack__back paper-stack__back--secondary" />
-      <div aria-hidden="true" className="paper-stack__back paper-stack__back--primary" />
+      <div
+        aria-hidden="true"
+        className={cx(
+          'paper-stack__back',
+          'paper-stack__back--secondary',
+          isRitualCard && 'paper-stack__back--ritual-secondary'
+        )}
+      />
+      <div
+        aria-hidden="true"
+        className={cx(
+          'paper-stack__back',
+          'paper-stack__back--primary',
+          isRitualCard && 'paper-stack__back--ritual-primary'
+        )}
+      />
       <div
         {...restFrontProps}
         className={cx('paper-stack__front', toneClassName, frontClassName, frontPropsClassName)}

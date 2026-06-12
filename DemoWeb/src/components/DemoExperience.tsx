@@ -4,6 +4,7 @@ import { type CSSProperties, type PointerEvent, useCallback, useEffect, useMemo,
 import { DEMO_CARD_COUNT, type DemoCardId, getDemoDeck } from '@/content/demoDeck';
 import { DEMO_COPY } from '@/content/demoCopy';
 import { AppButton } from '@/components/AppButton';
+import { FocusLensReveal } from '@/components/FocusLensReveal';
 import { PaperStack } from '@/components/PaperStack';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedProgress } from '@/components/SegmentedProgress';
@@ -14,9 +15,9 @@ import { useReducedMotionPreference } from '@/lib/useReducedMotionPreference';
 import { useSonicFeedback } from '@/lib/useSonicFeedback';
 
 const CARD_TRANSITION_MS = 220;
-const SORTING_TRANSITION_MS = 840;
+const SORTING_TRANSITION_MS = 1500;
 const REVIEW_AUTO_EXPAND_MS = 180;
-const FOCUS_REVEAL_MS = 720;
+const FOCUS_REVEAL_MS = 800;
 const PREVIEW_THEME_IDS = ['curriculo', 'portfolio', 'linkedin'] as const;
 const CARD_DRAG_THRESHOLD_RATIO = 0.3;
 
@@ -546,6 +547,22 @@ export function DemoExperience() {
       <p className="revealed-card__body">{revealCopy.body}</p>
     </div>
   );
+  const revealedActionsBlock = (
+    <div className="revealed-card__actions">
+      <AppButton className="revealed-card__secondary" onClick={resetDemo} variant="secondary">
+        {copy.restart}
+      </AppButton>
+      <AppButton
+        className="revealed-card__primary"
+        href={fullAppUrl}
+        rel="noreferrer"
+        target="_blank"
+        variant="primary"
+      >
+        {revealCopy.primary}
+      </AppButton>
+    </div>
+  );
 
   const headerTrailing = (
     <div className="language-toggle" aria-label={copy.languageLabel}>
@@ -602,17 +619,23 @@ export function DemoExperience() {
 
               <div className="intro-panel__preview">
                 <div className="intro-deck-list" aria-label={copy.introDeckPreviewTitle}>
-                  {PREVIEW_THEME_IDS.map((themeId) => (
-                    <div key={themeId} className="intro-deck-row" style={getDeckCssVars(themeId)}>
-                      <div className="intro-deck-row__eyebrow">
-                        <span className="intro-deck-row__name">{copy.sectionLabels[themeId]}</span>
-                      </div>
-                      <div className="intro-deck-row__checks">
-                        {copy.introDeckPreview[themeId].map((item) => (
-                          <span key={item} className="intro-deck-row__check">
-                            {item}
-                          </span>
-                        ))}
+                  {PREVIEW_THEME_IDS.map((themeId, index) => (
+                    <div
+                      key={themeId}
+                      className="intro-deck-card"
+                      style={getDeckCssVars(themeId)}
+                    >
+                      <div className="intro-deck-card__gradient" aria-hidden="true" />
+                      <div className="intro-deck-card__glow" aria-hidden="true" />
+                      <div className="intro-deck-card__sweep" aria-hidden="true" />
+                      <span className="intro-deck-card__ghost" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div className="intro-deck-card__body">
+                        <h2 className="intro-deck-card__title">{copy.sectionLabels[themeId]}</h2>
+                        <p className="intro-deck-card__subtitle">
+                          {copy.introDeckPreview[themeId].join(' / ')}
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -671,7 +694,7 @@ export function DemoExperience() {
                 style: dragSurfaceStyle,
               }}
               frontRef={cardSurfaceRef}
-              key={`${currentCard.id}-${cardStage}`}
+              key={currentCard.id}
               themeId={currentCard.themeId}
               tone="deck"
             >
@@ -798,58 +821,17 @@ export function DemoExperience() {
           </>
         ) : null}
 
-        {(phase === 'focus-prereveal' || phase === 'focus-revealed') ? (
-          <>
-            <PaperStack className="focus-stack" frontClassName="focus-card" tone="focus">
-              {phase === 'focus-prereveal' ? (
-                <div className={cx('focus-flip-shell', isFocusRevealAnimating && 'is-flipping')}>
-                  <div className="focus-flip-shell__inner">
-                    <div className="focus-flip-shell__face focus-flip-shell__face--front">
-                      <div className="focus-card__artwork" aria-hidden="true">
-                        <div className="focus-card__seal">
-                          <div className="focus-card__seal-outer">
-                            <div className="focus-card__seal-inner" />
-                          </div>
-                        </div>
-                      </div>
-                      <div className="focus-card__copy">
-                        <h2 className="focus-card__title">{copy.focusLensTitle}</h2>
-                        <p className="focus-card__body">{copy.focusLensBody}</p>
-                        <AppButton
-                          className="focus-card__action"
-                          onClick={handleRevealFocusLens}
-                          variant="secondary"
-                        >
-                          {copy.focusLensAction}
-                        </AppButton>
-                      </div>
-                    </div>
-                    <div className="focus-flip-shell__face focus-flip-shell__face--back" aria-hidden="true">
-                      {revealedCopyBlock}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="revealed-card">
-                  {revealedCopyBlock}
-                  <div className="revealed-card__actions">
-                    <AppButton
-                      className="revealed-card__primary"
-                      href={fullAppUrl}
-                      rel="noreferrer"
-                      target="_blank"
-                      variant="primary"
-                    >
-                      {revealCopy.primary}
-                    </AppButton>
-                    <AppButton className="revealed-card__secondary" onClick={resetDemo} variant="secondary">
-                      {copy.restart}
-                    </AppButton>
-                  </div>
-                </div>
-              )}
-            </PaperStack>
-          </>
+        {phase === 'focus-prereveal' || phase === 'focus-revealed' ? (
+          <FocusLensReveal
+            isFlipping={isFocusRevealAnimating}
+            isReducedMotion={isReducedMotion}
+            isRevealed={phase === 'focus-revealed'}
+            kicker={copy.preRevealKicker}
+            onReveal={handleRevealFocusLens}
+            revealedActions={revealedActionsBlock}
+            revealedCopy={revealedCopyBlock}
+            tapHint={copy.preRevealTapHint}
+          />
         ) : null}
       </div>
     </section>
