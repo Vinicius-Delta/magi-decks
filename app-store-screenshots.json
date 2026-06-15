@@ -22,10 +22,20 @@
           "pt-BR": "DECKS DIAGNÓSTICOS"
         },
         "headline": {
-          "en": "Find what to fix\nbefore your next application.",
+          "en": "Review resume, portfolio, and LinkedIn in one app.",
           "pt-BR": "Descubra o que ajustar\nantes da sua próxima candidatura."
         },
-        "screenshot": "/screenshots/android/phone/{locale}/01-home.png"
+        "screenshot": "/screenshots/android/phone/{locale}/01-home.png",
+        "transforms": {
+          "device": {
+            "x": 171.70778985029548,
+            "y": 700.9150026703662,
+            "width": 708,
+            "height": 1535,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        }
       },
       {
         "id": "magi-android-02",
@@ -35,11 +45,11 @@
           "pt-BR": "TRÊS MATERIAIS"
         },
         "headline": {
-          "en": "Review resume, portfolio,\nand LinkedIn in one app.",
+          "en": "Find what to fix\n\n\n",
           "pt-BR": "Revise currículo, portfólio\ne LinkedIn em um só app."
         },
-        "screenshot": "/screenshots/android/phone/{locale}/02-curriculo.png",
-        "screenshotSecondary": "/screenshots/android/phone/{locale}/03-portfolio.png",
+        "screenshot": "/screenshots/uploaded/23b61e0007d92d7b.png",
+        "screenshotSecondary": "/screenshots/uploaded/08e4eccd037efc2a.png",
         "transforms": {
           "deviceSecondary": {
             "x": -64.79999999999995,
@@ -48,6 +58,22 @@
             "height": 1470.266282420749,
             "rotation": 0,
             "zIndex": 2
+          },
+          "caption": {
+            "x": 86.39999272155774,
+            "y": 153.60000478299457,
+            "width": 907,
+            "height": 492,
+            "rotation": 0,
+            "zIndex": 4
+          },
+          "device": {
+            "x": 534.0740057636885,
+            "y": 558.360345821326,
+            "width": 610.7259942363112,
+            "height": 1323.239654178674,
+            "rotation": 0,
+            "zIndex": 3
           }
         }
       },
@@ -55,54 +81,86 @@
         "id": "magi-android-03",
         "layout": "device-bottom",
         "label": {
-          "en": "10 TO 15 MIN",
+          "en": "DIRECT QUESTIONS",
           "pt-BR": "10 A 15 MIN"
         },
         "headline": {
-          "en": "Answer direct prompts.\nFinish in 10 to 15 minutes.",
+          "en": "Complete in 15 min",
           "pt-BR": "Responda perguntas diretas.\nTermine em 10 a 15 minutos."
         },
-        "screenshot": "/screenshots/android/phone/{locale}/04-card-flow.png"
-      },
-      {
-        "id": "magi-android-04",
-        "layout": "device-top",
-        "label": {
-          "en": "REVIEW SUMMARY",
-          "pt-BR": "REVIEW SUMMARY"
-        },
-        "headline": {
-          "en": "See only the points\nflagged for improvement.",
-          "pt-BR": "Veja apenas os pontos\nsinalizados para melhoria."
-        },
-        "screenshot": "/screenshots/android/phone/{locale}/05-review-summary.png",
-        "inverted": true
-      },
-      {
-        "id": "magi-android-05",
-        "layout": "device-bottom",
-        "label": {
-          "en": "ENTRY RITUAL",
-          "pt-BR": "ENTRY RITUAL"
-        },
-        "headline": {
-          "en": "Turn flagged cards\ninto one clear next focus.",
-          "pt-BR": "Transforme cards sinalizados\nem um próximo foco claro."
-        },
-        "screenshot": "/screenshots/android/phone/{locale}/06-entry-ritual.png"
+        "screenshot": "/screenshots/android/phone/{locale}/04-card-flow.png",
+        "transforms": {
+          "device": {
+            "x": 200.70778097982657,
+            "y": 411.33371757925113,
+            "width": 678.5844380403457,
+            "height": 1470.266282420749,
+            "rotation": 0,
+            "zIndex": 3
+          },
+          "caption": {
+            "x": 86.40000000000009,
+            "y": 153.6,
+            "width": 907.1999999999999,
+            "height": 537.6,
+            "rotation": 0,
+            "zIndex": 4
+          }
+        }
       },
       {
         "id": "magi-android-06",
         "layout": "device-top",
         "label": {
-          "en": "PRIVATE BY DEFAULT",
+          "en": "REVIEW SUMMARY",
           "pt-BR": "PRIVADO POR PADRÃO"
         },
         "headline": {
-          "en": "Progress stays on this device.\nWorks offline when you need it.",
+          "en": "See only the points\nflagged for improvement.",
           "pt-BR": "Seu progresso fica neste dispositivo.\nFunciona offline quando você precisar."
         },
-        "screenshot": "/screenshots/android/phone/{locale}/07-offline.png"
+        "screenshot": "/screenshots/uploaded/ae777b36339ba9f2.png",
+        "transforms": {
+          "device": {
+            "x": 203.098814603738,
+            "y": -141.78829389788274,
+            "width": 678.5844380403457,
+            "height": 1470.266282420749,
+            "rotation": 0,
+            "zIndex": 3
+          },
+          "caption": {
+            "x": 86.39987065124478,
+            "y": 1414.9999761041004,
+            "width": 907,
+            "height": 371,
+            "rotation": 0,
+            "zIndex": 4
+          }
+        }
+      },
+      {
+        "id": "s_mqfjphmp_2",
+        "layout": "device-bottom",
+        "label": {
+          "en": "NEW",
+          "pt-BR": "NOVO"
+        },
+        "headline": {
+          "en": "Edit this\nheadline.",
+          "pt-BR": "Edite esta\nheadline."
+        },
+        "screenshot": "",
+        "transforms": {
+          "device": {
+            "x": 203.098814603738,
+            "y": 497.4109280400236,
+            "width": 678.5844380403457,
+            "height": 1470.266282420749,
+            "rotation": 0,
+            "zIndex": 3
+          }
+        }
       }
     ],
     "ipad": [],
