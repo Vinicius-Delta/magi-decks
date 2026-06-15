@@ -9,3 +9,4 @@ next-env.d.ts
 .next-dev.err.log
 npm-debug.log*
 .caveman-upstream
+.env

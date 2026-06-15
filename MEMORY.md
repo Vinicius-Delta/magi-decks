@@ -16,6 +16,18 @@ _Last updated: 2026-06-03. Re-run the `update-memory` agent after major architec
 
 ---
 
+### Decision: PostHog product analytics (core funnel, optional)
+
+**What:** Product analytics uses PostHog via `GapAssessment/src/analytics/`. Screens call `useAnalytics().track()` on committed state changes (deck start/answer/complete, Focus Lens unlock/reveal/complete, onboarding, user data reset). Screen views use manual React Navigation tracking in `App.tsx`. Autocapture for touches is off.
+
+**Evidence:** `posthog-react-native` in `package.json`; `PostHogProvider` in `App.tsx`; `src/analytics/` module.
+
+**What to avoid:** Sending card copy, resume text, or other PII in event properties. Do not call `capture` from `storage/` modules. Do not instrument preview routes as production funnel events.
+
+**Constraint documented in:** `ARCHITECTURE.md` (analytics layer); `.env.example` for `EXPO_PUBLIC_POSTHOG_*`
+
+---
+
 ### Decision: Screen-local state, not a global store
 
 **What:** Screens use `useState`/`useCallback`; cross-cutting state uses small React Contexts (`LocaleContext`, `SonicFeedbackContext`, `AppSessionContext`). Deck progress is loaded from `storage/`, not held in a global store.
