@@ -34,6 +34,8 @@ import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_IN
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
 import { loadDeckStates } from '../storage/deckStorage';
+import { loadFocusLensStoredState } from '../storage/focusLensStorage';
+import { useAnalytics } from '../analytics';
 import type { DeckState } from '../types';
 import {
   completeFocusLens,
@@ -348,27 +350,23 @@ function CompletionStateCard({
   return (
     <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID={testID}>
       <View style={styles.completionCard}>
-        <View style={styles.completionConfirmationMark}>
-          <FacedownCardSeal size="compact" />
-        </View>
-
         <View style={styles.completionContinuationPanel}>
-          <View style={styles.completionReadout}>
+          <View style={styles.completionConfirmationMark}>
+            <FacedownCardSeal size="compact" />
             <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
+            <Animated.View
+              style={[styles.completionArchiveRow, archiveRowStyle]}
+              testID="focus-lens-completion-archived-card"
+            >
+              <View style={styles.completionReceiptMarker} />
+              <Text style={styles.completionArchiveLabel} numberOfLines={2}>
+                {archivedItemLabel}
+              </Text>
+            </Animated.View>
             <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
           </View>
 
-          <Animated.View
-            style={[styles.completionArchiveRow, archiveRowStyle]}
-            testID="focus-lens-completion-archived-card"
-          >
-            <View style={styles.completionReceiptMarker} />
-            <Text style={styles.completionArchiveLabel} numberOfLines={2}>
-              {archivedItemLabel}
-            </Text>
-          </Animated.View>
-
-          <Animated.View style={[styles.completionActionBand, ctaStyle]}>
+          <Animated.View style={ctaStyle}>
             <AppButton
               onPress={onContinue}
               accessibilityLabel={ctaLabel}
@@ -725,6 +723,7 @@ function FacedownRitualCard({
 
 export function ImprovementCollectionScreen({ navigation, route }: FocusLensScreenProps | FocusLensPreviewScreenProps) {
   const { t, locale } = useLocale();
+  const { track } = useAnalytics();
   const isPreview = route.name === 'FocusLensPreview';
   const previewState = isPreview && route.params && 'state' in route.params
     ? route.params.state
@@ -749,7 +748,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     () => getScreenFrameStyle(insets, { bottom: SPACING.xl + GLOBAL_NAV_SCROLL_CLEARANCE }),
     [insets]
   );
-  const focusScreenFrameStyle = useMemo(() => getScreenFrameStyle(insets, { bottom: 0 }), [insets]);
+  const focusScreenFrameStyle = useMemo(
+    () => getScreenFrameStyle(insets, { bottom: 0, top: SPACING.section }),
+    [insets]
+  );
   const focusFooterInsetStyle = useMemo(
     () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.md }),
     [insets.bottom]
@@ -860,10 +862,29 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
 
     try {
+      const previousStoredState = isPreview ? null : await loadFocusLensStoredState();
       const [nextSnapshot, deckStates] = await Promise.all([
         loadFocusLensSnapshot(locale),
         loadDeckStates(decks.map((deck) => deck.id)),
       ]);
+
+      if (!isPreview && previousStoredState && !previousStoredState.unlockedAt && nextSnapshot.hasUnlocked) {
+        track('focus_lens_unlocked', { eligible_count: nextSnapshot.eligibleCount });
+      }
+
+      if (!isPreview) {
+        const entry =
+          route.name === 'FocusLens' && route.params && 'entry' in route.params
+            ? route.params.entry
+            : undefined;
+
+        track('focus_lens_viewed', {
+          status: nextSnapshot.status,
+          eligible_count: nextSnapshot.eligibleCount,
+          ...(entry ? { entry } : {}),
+        });
+      }
+
       setSnapshot(nextSnapshot);
       setHeaderDeckProgress(buildHeaderDeckProgress(deckStates));
       setHasLoadError(false);
@@ -874,7 +895,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     } finally {
       setIsLoading(false);
     }
-  }, [buildHeaderDeckProgress, decks, emptyDeckProgress, locale]);
+  }, [buildHeaderDeckProgress, decks, emptyDeckProgress, isPreview, locale, route.name, route.params, track]);
 
   const clearMidnightTransitionTimer = useCallback(() => {
     if (midnightTransitionTimerRef.current) {
@@ -1123,6 +1144,12 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
     try {
       const nextSnapshot = await revealFocusLens(locale);
+      if (nextSnapshot.selectedItem) {
+        track('focus_lens_revealed', {
+          deck_id: nextSnapshot.selectedItem.deckId,
+          card_id: nextSnapshot.selectedItem.cardId,
+        });
+      }
       setSnapshot(nextSnapshot);
       setHasLoadError(false);
     } catch {
@@ -1132,7 +1159,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       setIsLoading(false);
       setIsCinematicRevealActive(false);
     }
-  }, [locale]);
+  }, [locale, track]);
 
   const handleRevealPress = useCallback(() => {
     if (isCinematicRevealActive) {
@@ -1177,6 +1204,12 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         await new Promise<void>((resolve) => setTimeout(resolve, FOCUS_LENS_MOTION.reveal.flipExit));
         // Stage fully transparent — now mount the focus surface
         wasCinematicRevealRef.current = true;
+        if (nextSnapshot.selectedItem) {
+          track('focus_lens_revealed', {
+            deck_id: nextSnapshot.selectedItem.deckId,
+            card_id: nextSnapshot.selectedItem.cardId,
+          });
+        }
         setSnapshot(nextSnapshot);
         setHasLoadError(false);
       } catch {
@@ -1190,7 +1223,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         stageExitProgress.value = 0;
       }
     })();
-  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress, stageExitProgress]);
+  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress, stageExitProgress, track]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
@@ -1203,6 +1236,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
     try {
       const nextSnapshot = await completeFocusLens(selectedItem, locale);
+      track('focus_lens_completed', {
+        deck_id: selectedItem.deckId,
+        card_id: selectedItem.cardId,
+      });
       const deckStates = await loadDeckStates(decks.map((deck) => deck.id));
       completionProgressStartRef.current = headerDeckProgressRef.current;
       setSnapshot(nextSnapshot);
@@ -1215,7 +1252,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     } finally {
       setIsLoading(false);
     }
-  }, [buildHeaderDeckProgress, collapseProgress, decks, emptyDeckProgress, locale, selectedItem]);
+  }, [buildHeaderDeckProgress, collapseProgress, decks, emptyDeckProgress, locale, selectedItem, track]);
 
   const fireCompleteAfterCollapse = useCallback(() => {
     completionWasCollapsedRef.current = true;
@@ -1249,6 +1286,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         const result = await scheduleFocusLensReminderForActiveLock(locale);
 
         if (result.status === 'scheduled') {
+          track('focus_lens_reminder_scheduled', {
+            deck_id: selectedItem.deckId,
+            card_id: selectedItem.cardId,
+            replaced_existing: result.replacedExisting,
+          });
           navigation.replace('Home', {
             reminderToast: {
               message: t('focusLens.reminder.successToast', {
@@ -1276,7 +1318,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         setIsSchedulingReminder(false);
       }
     })();
-  }, [isSchedulingReminder, locale, navigation, selectedItem, t]);
+  }, [isSchedulingReminder, locale, navigation, selectedItem, t, track]);
 
   const screenEntryStyle = useAnimatedStyle(() => ({
     opacity: interpolate(screenEnterProgress.value, [0, 1], [0.82, 1], Extrapolation.CLAMP),
@@ -1579,6 +1621,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   onPress={handleOpenDeckCatalog}
                   accessibilityLabel={t('common.back')}
                   label={t('common.back')}
+                  style={styles.stateActionButton}
                   variant="secondary"
                 />
               </View>
@@ -1736,7 +1779,7 @@ const styles = StyleSheet.create({
   },
   focusHeader: {
     alignItems: 'center',
-    paddingBottom: SPACING.xs,
+    paddingBottom: SPACING.xl,
     gap: SPACING.xs,
   },
   dailyLockCountdownBanner: {
@@ -1782,7 +1825,9 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   stateCard: {
-    padding: SPACING.xl,
+    paddingHorizontal: SPACING.xl,
+    paddingTop: SPACING.section,
+    paddingBottom: SPACING.xl,
     borderRadius: RADII.softCard,
     backgroundColor: withAlpha(COLORS.surface, 0.94),
     borderWidth: 1,
@@ -2151,7 +2196,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SPACING.md,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.xl,
+  },
+  stateActionButton: {
+    marginTop: SPACING.sm,
   },
   ritualFocusActions: {
     flexDirection: 'row',
@@ -2182,17 +2230,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   completionConfirmationMark: {
-    width: 64,
-    height: 64,
+    width: '100%',
+    flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: -SPACING.xl,
+    justifyContent: 'flex-start',
+    gap: SPACING.sm,
+    marginBottom: SPACING.sm,
     zIndex: 2,
   },
   completionArchiveRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.sm,
     paddingVertical: SPACING.compact,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.md,
@@ -2227,10 +2278,8 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.medium,
     lineHeight: 18,
   },
-  completionReadout: {
-    gap: SPACING.sm,
-  },
   completionTitle: {
+    alignSelf: 'center',
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontSize: TYPE_SCALE.section,
@@ -2246,16 +2295,13 @@ const styles = StyleSheet.create({
   completionContinuationPanel: {
     alignSelf: 'stretch',
     gap: SPACING.lg,
-    paddingTop: SPACING.xxxl,
+    paddingTop: SPACING.xl,
     paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.lg,
+    paddingBottom: SPACING.xl,
     borderRadius: RADII.xl,
     backgroundColor: withAlpha(COLORS.surface, 0.96),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.9),
-  },
-  completionActionBand: {
-    paddingTop: SPACING.xs,
   },
   completionAction: {
     width: '100%',

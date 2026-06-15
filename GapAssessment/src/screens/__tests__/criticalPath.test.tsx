@@ -14,6 +14,7 @@ import { translations } from '../../i18n/translations';
 import { getArchivedResult, loadDeckState } from '../../storage/deckStorage';
 import { loadMetrics } from '../../storage/metricsStorage';
 import { useAppSession } from '../../appSession/AppSessionContext';
+import { mockPostHogCapture, resetMockPostHog } from '../../analytics/testing/mockPostHog';
 
 jest.setTimeout(20000);
 
@@ -142,6 +143,7 @@ describe('critical app flow', () => {
 
   beforeEach(async () => {
     jest.restoreAllMocks();
+    resetMockPostHog();
     (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
     (useAppSession as jest.Mock).mockReturnValue({
       requestUserDataReset: jest.fn(async () => {}),
@@ -199,6 +201,18 @@ describe('critical app flow', () => {
       deckCompletions: { portfolio: 1 },
       crossDeckEngagements: 0,
     });
+
+    expect(mockPostHogCapture).toHaveBeenCalledWith(
+      'deck_started',
+      expect.objectContaining({ deck_id: 'portfolio', has_completed_other_deck: false })
+    );
+    expect(mockPostHogCapture).toHaveBeenCalledWith(
+      'deck_completed',
+      expect.objectContaining({ deck_id: 'portfolio', flagged_count: 10 })
+    );
+    expect(
+      mockPostHogCapture.mock.calls.filter(([eventName]) => eventName === 'card_answered')
+    ).toHaveLength(10);
   });
 
   it('resumes an in-progress deck from the first unanswered card after tapping the header area', async () => {

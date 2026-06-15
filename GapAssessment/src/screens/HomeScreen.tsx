@@ -35,6 +35,7 @@ import { getDecks } from '../data/decks';
 import type { DeckState } from '../types';
 import { loadDeckStates, markDeckStarted } from '../storage/deckStorage';
 import { recordDeckEntry } from '../storage/metricsStorage';
+import { useAnalytics } from '../analytics';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { WEB_APP_FOREGROUND_FRAME, WEB_SHRINK_FLEX_CHILD, WEB_STRETCH_CARD, getScreenFrameStyle } from '../theme/layout';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
@@ -386,6 +387,7 @@ const HOME_CARD_VARIANTS = [
 export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const { t, locale, setLocale } = useLocale();
   const { requestUserDataReset } = useAppSession();
+  const { track, reset: resetAnalytics } = useAnalytics();
   const { isEnabled: isSonicFeedbackEnabled, setEnabled: setSonicFeedbackEnabled } = useSonicFeedback();
   const showCardAnimationDebug =
     Platform.OS === 'web' &&
@@ -769,6 +771,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           (summary) => summary.deck.id !== deckId && summary.completed
         );
         await recordDeckEntry(deckId, hasCompletedOtherDeck);
+        track('deck_started', {
+          deck_id: deckId,
+          has_completed_other_deck: hasCompletedOtherDeck,
+        });
         await triggerDiagnosticHaptic('deck-start');
         triggerSonicFeedback('deck-start');
         navigation.navigate('Card', { deckId });
@@ -785,7 +791,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         resetNavigatingState();
       }
     },
-    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, navigation, resetNavigatingState, t]
+    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, navigation, resetNavigatingState, t, track]
   );
 
   const startDeckPress = useCallback(
@@ -803,6 +809,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
       const deckSummary = deckSummaryByIdRef.current[deckId];
       if (deckSummary?.completed) {
+        track('review_summary_opened', {
+          deck_id: deckId,
+          entry: 'home_completed_deck',
+        });
         navigation.navigate('Review', { deckId });
         resetNavigatingState();
         return;
@@ -824,7 +834,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         }
       );
     },
-    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, handleDeckPress, isReducedMotion, navigation, resetNavigatingState]
+    [card1PressOpacity, card1PressScale, card2PressOpacity, card2PressScale, card3PressOpacity, card3PressScale, handleDeckPress, isReducedMotion, navigation, resetNavigatingState, track]
   );
 
   const scrollContentStyle = React.useMemo(
@@ -1406,6 +1416,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
     try {
       await requestUserDataReset();
+      track('user_data_reset', {});
+      resetAnalytics();
       resetCompleted = true;
     } catch (error) {
       console.error('Failed to erase user data from home menu:', error);
@@ -1415,7 +1427,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         setIsResettingUserData(false);
       }
     }
-  }, [isResettingUserData, requestUserDataReset, t]);
+  }, [isResettingUserData, requestUserDataReset, resetAnalytics, t, track]);
 
   const handleOpenFocusLens = useCallback(() => {
     navigation.navigate('FocusLens');

@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   reviewActionCardRitual: {
-    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.section,
   },
   reviewActionCardArchived: {
     paddingTop: SPACING.xl,

@@ -30,6 +30,7 @@ import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useLocale } from '../i18n/LocaleContext';
 import type { CardResponse } from '../types';
 import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState } from '../storage/deckStorage';
+import { useAnalytics } from '../analytics';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
@@ -61,6 +62,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t, locale } = useLocale();
+  const { track } = useAnalytics();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { deckId } = route.params;
   const deck = getDeckById(deckId, locale);
@@ -337,7 +339,17 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       try {
         setActionError(null);
         const nextState = await saveResponseAndReturnState(deckId, currentCard.id, response);
-        const isFinalCardResponse = deck ? Object.keys(nextState.answers).length >= deck.cards.length : false;
+        const answeredCountAfterSave = Object.keys(nextState.answers).length;
+        const isFinalCardResponse = deck ? answeredCountAfterSave >= deck.cards.length : false;
+
+        track('card_answered', {
+          deck_id: deckId,
+          card_id: currentCard.id,
+          response,
+          answered_count: answeredCountAfterSave,
+          total_cards: deck?.cards.length ?? 0,
+          is_final_card: isFinalCardResponse,
+        });
 
         if (isFinalCardResponse) {
           await triggerDiagnosticHaptic('deck-complete');
@@ -355,7 +367,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         setActionError(t('card.error.loadFailed'));
       }
     },
-    [currentCard, deck, deckId, goToNext, waveProgress]
+    [currentCard, deck, deckId, goToNext, track, waveProgress]
   );
 
   const handleUndoResponse = useCallback(async () => {

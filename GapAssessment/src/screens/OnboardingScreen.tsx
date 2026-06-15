@@ -19,6 +19,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
+import { useAnalytics } from '../analytics';
 import { AppButton, DiagnosticPromptCard, SegmentedProgress, StackedPaperCard } from '../components/ui';
 import {
   COLORS,
@@ -45,6 +46,7 @@ type OnboardingStep = {
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t } = useLocale();
+  const { track } = useAnalytics();
   const isWeb = Platform.OS === 'web';
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
@@ -309,6 +311,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     setIsSaving(true);
     try {
       await markOnboardingSeen();
+      track('onboarding_completed', { mode });
       if (mode === 'review') {
         navigation.goBack();
       } else {
@@ -370,6 +373,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     screenScale,
     screenTranslateY,
     setIsSaving,
+    track,
   ]);
 
   const handleNext = React.useCallback(() => {

@@ -29,6 +29,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import type { Card, CardAnswer } from '../types';
 import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
 import { recordCompletion } from '../storage/metricsStorage';
+import { useAnalytics } from '../analytics';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
 import { AppButton, IconButton, ScreenHeader, StateCard, SurfaceCard } from '../components/ui';
@@ -166,6 +167,7 @@ function ReviewListSeparator() {
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t, locale } = useLocale();
+  const { track } = useAnalytics();
   const { deckId } = route.params;
   const deck = getDeckById(deckId, locale);
   const reviewSurfaceLabel = t('review.surface.' + deckId) || t('review.surface.default');
@@ -341,6 +343,13 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       if (!state.completedAt) {
         await markDeckCompleted(deckId);
         await recordCompletion(deckId);
+        const flaggedCount = deck.cards.filter(
+          (card: Card) => state.answers[card.id]?.response === 'preciso-melhorar'
+        ).length;
+        track('deck_completed', {
+          deck_id: deckId,
+          flagged_count: flaggedCount,
+        });
       }
 
       // Filter cards marked "preciso melhorar"
@@ -374,7 +383,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion]);
+  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion, track]);
 
   useEffect(() => {
     loadReview();

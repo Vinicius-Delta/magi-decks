@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { PostHogProvider } from 'posthog-react-native';
 import { StatusBar } from 'expo-status-bar';
 import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, WorkSans_400Regular, WorkSans_500Medium, WorkSans_600SemiBold, WorkSans_700Bold } from '@expo-google-fonts/work-sans';
 import * as Notifications from 'expo-notifications';
+import { PostHogBootstrap, posthog, trackScreenChange } from './src/analytics';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import type { RootStackParamList } from './src/navigation/types';
 import { isImproveCarouselPreviewAvailable, resolveImproveCarouselPreviewInitialRoute } from './src/navigation/improveCarouselPreviewRoute';
@@ -79,6 +81,7 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, AppError
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const routeNameRef = useRef<string | undefined>(undefined);
   const pendingReminderOpenRef = useRef(false);
   const lastHandledReminderResponseIdRef = useRef<string | null>(null);
   const [appSessionKey, setAppSessionKey] = useState(0);
@@ -155,12 +158,23 @@ export default function App() {
   );
 
   const handleNavigationReady = useCallback(() => {
+    routeNameRef.current = navigationRef.getCurrentRoute()?.name;
+
     if (!pendingReminderOpenRef.current) {
       return;
     }
 
     openFocusLensFromReminder();
-  }, [openFocusLensFromReminder]);
+  }, [navigationRef, openFocusLensFromReminder]);
+
+  const handleNavigationStateChange = useCallback(() => {
+    const previousRouteName = routeNameRef.current;
+    const currentRoute = navigationRef.getCurrentRoute();
+    const currentRouteName = currentRoute?.name;
+
+    trackScreenChange(posthog, previousRouteName, currentRouteName, currentRoute?.params);
+    routeNameRef.current = currentRouteName;
+  }, [navigationRef]);
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') {
@@ -255,8 +269,16 @@ export default function App() {
   const showSplash = !splashDone || initialRouteName === null;
 
   return (
+    <PostHogProvider
+      client={posthog}
+      autocapture={{
+        captureScreens: false,
+        captureTouches: false,
+      }}
+    >
     <AppSessionProvider value={appSession}>
       <LocaleProvider key={appSessionKey}>
+        <PostHogBootstrap />
         <SonicFeedbackProvider key={appSessionKey}>
           <AppErrorBoundary>
             <SafeAreaProvider>
@@ -279,6 +301,7 @@ export default function App() {
                     <NavigationContainer
                       ref={navigationRef}
                       onReady={handleNavigationReady}
+                      onStateChange={handleNavigationStateChange}
                       theme={navigationTheme}
                     >
                       <StatusBar style="dark" />
@@ -300,6 +323,7 @@ export default function App() {
         </SonicFeedbackProvider>
       </LocaleProvider>
     </AppSessionProvider>
+    </PostHogProvider>
   );
 }
 

@@ -418,3 +418,21 @@ jest.mock('./src/sonicFeedback/SonicFeedbackContext', () => ({
     setEnabled: jest.fn(async () => true),
   }),
 }));
+
+jest.mock('posthog-react-native', () =>
+  require('./src/analytics/testing/mockPostHog').createMockPostHogModule()
+);
+
+jest.mock('./src/analytics/posthogClient', () => {
+  const mocks = require('./src/analytics/testing/mockPostHog');
+
+  return {
+    isPostHogEnabled: true,
+    posthog: {
+      capture: mocks.mockPostHogCapture,
+      screen: mocks.mockPostHogScreen,
+      reset: mocks.mockPostHogReset,
+      register: mocks.mockPostHogRegister,
+    },
+  };
+});
