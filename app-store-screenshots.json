@@ -22,8 +22,8 @@
           "pt-BR": "DECKS DIAGNÓSTICOS"
         },
         "headline": {
-          "en": "Review resume, portfolio, and LinkedIn in one app.",
-          "pt-BR": "Descubra o que ajustar\nantes da sua próxima candidatura."
+          "en": "Review resume, portfolio, and LinkedIn. \nAll in one app",
+          "pt-BR": "Revise seu currículo, portfólio e LinkedIn em um só app"
         },
         "screenshot": "/screenshots/android/phone/{locale}/01-home.png",
         "transforms": {
@@ -34,6 +34,14 @@
             "height": 1535,
             "rotation": 0,
             "zIndex": 3
+          },
+          "caption": {
+            "x": 86.4,
+            "y": 172.8,
+            "width": 907.1999999999999,
+            "height": 537.6,
+            "rotation": 0,
+            "zIndex": 4
           }
         }
       },
@@ -45,15 +53,15 @@
           "pt-BR": "TRÊS MATERIAIS"
         },
         "headline": {
-          "en": "Find what to fix\n\n\n",
-          "pt-BR": "Revise currículo, portfólio\ne LinkedIn em um só app."
+          "en": "Find what you need to fix\n\n\n",
+          "pt-BR": "Descubra o que ajustar"
         },
         "screenshot": "/screenshots/uploaded/23b61e0007d92d7b.png",
         "screenshotSecondary": "/screenshots/uploaded/08e4eccd037efc2a.png",
         "transforms": {
           "deviceSecondary": {
-            "x": -64.79999999999995,
-            "y": 353.7337175792511,
+            "x": -40.889663760897065,
+            "y": 461.3302306552167,
             "width": 678.5844380403457,
             "height": 1470.266282420749,
             "rotation": 0,
@@ -68,8 +76,8 @@
             "zIndex": 4
           },
           "device": {
-            "x": 534.0740057636885,
-            "y": 558.360345821326,
+            "x": 495.8174677811244,
+            "y": 732.9058003667786,
             "width": 610.7259942363112,
             "height": 1323.239654178674,
             "rotation": 0,
@@ -82,11 +90,11 @@
         "layout": "device-bottom",
         "label": {
           "en": "DIRECT QUESTIONS",
-          "pt-BR": "10 A 15 MIN"
+          "pt-BR": "PERGUNTAS DIRETAS"
         },
         "headline": {
           "en": "Complete in 15 min",
-          "pt-BR": "Responda perguntas diretas.\nTermine em 10 a 15 minutos."
+          "pt-BR": "Termine em 15min"
         },
         "screenshot": "/screenshots/android/phone/{locale}/04-card-flow.png",
         "transforms": {
@@ -113,27 +121,27 @@
         "layout": "device-top",
         "label": {
           "en": "REVIEW SUMMARY",
-          "pt-BR": "PRIVADO POR PADRÃO"
+          "pt-BR": "RESUMO DA ANÁLISE"
         },
         "headline": {
           "en": "See only the points\nflagged for improvement.",
-          "pt-BR": "Seu progresso fica neste dispositivo.\nFunciona offline quando você precisar."
+          "pt-BR": "Veja os pontos\nque precisam ser melhorados"
         },
         "screenshot": "/screenshots/uploaded/ae777b36339ba9f2.png",
         "transforms": {
           "device": {
             "x": 203.098814603738,
-            "y": -141.78829389788274,
+            "y": -91.5765877957657,
             "width": 678.5844380403457,
             "height": 1470.266282420749,
             "rotation": 0,
             "zIndex": 3
           },
           "caption": {
-            "x": 86.39987065124478,
-            "y": 1414.9999761041004,
+            "x": 86.39984630726849,
+            "y": 1513.0885093726288,
             "width": 907,
-            "height": 371,
+            "height": 364,
             "rotation": 0,
             "zIndex": 4
           }
@@ -143,22 +151,30 @@
         "id": "s_mqfjphmp_2",
         "layout": "device-bottom",
         "label": {
-          "en": "NEW",
-          "pt-BR": "NOVO"
+          "en": "FOCUS LENS",
+          "pt-BR": "MODO FOCO"
         },
         "headline": {
-          "en": "Edit this\nheadline.",
-          "pt-BR": "Edite esta\nheadline."
+          "en": "Find out what to do next , without distractions",
+          "pt-BR": "Saiba o que fazer a seguir, sem distrações"
         },
-        "screenshot": "",
+        "screenshot": "/screenshots/uploaded/41007cd6ab5c3983.png",
         "transforms": {
           "device": {
-            "x": 203.098814603738,
-            "y": 497.4109280400236,
+            "x": 200.70778097982748,
+            "y": 619.3536428594493,
             "width": 678.5844380403457,
             "height": 1470.266282420749,
             "rotation": 0,
             "zIndex": 3
+          },
+          "caption": {
+            "x": 7.40001813507115,
+            "y": 182.68853379154206,
+            "width": 1067,
+            "height": 538,
+            "rotation": 0,
+            "zIndex": 4
           }
         }
       }
