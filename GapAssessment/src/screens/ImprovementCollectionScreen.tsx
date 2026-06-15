@@ -13,6 +13,7 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -55,6 +56,135 @@ const FACEDOWN_CARD_WIDTH = 312;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 const DAILY_LOCK_MIDNIGHT_MARKER_MS = 800;
 
+const CELEBRATE_DURATION_MS = 440;
+
+const SPARK_CONFIGS: { angle: number; distance: number; w: number; h: number }[] = [
+  { angle: 0,   distance: 72, w: 5, h: 3 },
+  { angle: 40,  distance: 60, w: 4, h: 3 },
+  { angle: 78,  distance: 80, w: 6, h: 3 },
+  { angle: 115, distance: 55, w: 4, h: 4 },
+  { angle: 150, distance: 68, w: 5, h: 3 },
+  { angle: 190, distance: 75, w: 4, h: 3 },
+  { angle: 230, distance: 58, w: 6, h: 3 },
+  { angle: 268, distance: 82, w: 5, h: 3 },
+  { angle: 305, distance: 64, w: 4, h: 3 },
+  { angle: 342, distance: 70, w: 5, h: 4 },
+  { angle: 20,  distance: 48, w: 3, h: 3 },
+  { angle: 195, distance: 50, w: 3, h: 3 },
+];
+
+function AnimatedSpark({
+  progress,
+  angle,
+  distance,
+  w,
+  h,
+  color,
+}: {
+  progress: SharedValue<number>;
+  angle: number;
+  distance: number;
+  w: number;
+  h: number;
+  color: string;
+}) {
+  const radians = (angle * Math.PI) / 180;
+  const tx = Math.cos(radians) * distance;
+  const ty = Math.sin(radians) * distance;
+
+  const sparkStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    return {
+      opacity: interpolate(p, [0, 0.12, 0.65, 1], [0, 0.92, 0.72, 0], Extrapolation.CLAMP),
+      transform: [
+        { translateX: interpolate(p, [0, 1], [0, tx], Extrapolation.CLAMP) },
+        { translateY: interpolate(p, [0, 1], [0, ty], Extrapolation.CLAMP) },
+        { scale: interpolate(p, [0, 0.22, 1], [0.3, 1.0, 0.15], Extrapolation.CLAMP) },
+        { rotate: `${angle}deg` },
+      ],
+    };
+  });
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: 'absolute',
+          left: ('50%' as DimensionValue),
+          top: ('50%' as DimensionValue),
+          marginLeft: -w / 2,
+          marginTop: -h / 2,
+          width: w,
+          height: h,
+          borderRadius: Math.min(w, h) * 0.5,
+          backgroundColor: color,
+        },
+        sparkStyle,
+      ]}
+    />
+  );
+}
+
+function PaperSparks({
+  progress,
+  accentColor,
+  isReducedMotion,
+  distanceScale = 1,
+}: {
+  progress: SharedValue<number>;
+  accentColor: string;
+  isReducedMotion: boolean;
+  distanceScale?: number;
+}) {
+  if (isReducedMotion) {
+    return null;
+  }
+
+  const sparkColors = [
+    withAlpha(accentColor, 0.88),
+    withAlpha(COLORS.ember, 0.82),
+    withAlpha(COLORS.singed, 0.92),
+    withAlpha(COLORS.paperBurn, 0.82),
+    withAlpha(accentColor, 0.72),
+    withAlpha(COLORS.ember, 0.68),
+  ];
+
+  return (
+    <View style={styles.sparksContainer} pointerEvents="none">
+      {SPARK_CONFIGS.map((spark, i) => (
+        <AnimatedSpark
+          key={i}
+          progress={progress}
+          angle={spark.angle}
+          distance={spark.distance * distanceScale}
+          w={spark.w}
+          h={spark.h}
+          color={sparkColors[i % sparkColors.length]}
+        />
+      ))}
+    </View>
+  );
+}
+
+function CompletionCheckDisc() {
+  return (
+    <View style={styles.facedownSealCompact}>
+      <View style={styles.facedownSealOuterCompact}>
+        <Svg width={20} height={20} viewBox="0 0 20 20" fill="none">
+          <Path
+            d="M4 10.5 L8.2 14.4 L16.5 6.1"
+            stroke={COLORS.inverseText}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </View>
+    </View>
+  );
+}
+
 type FocusLensDeckProgressSummary = {
   deckId: string;
   confirmed: number;
@@ -67,12 +197,15 @@ function AnimatedProgressSegment({
   item,
   startRatio,
   isReducedMotion,
+  didAdvance,
 }: {
   item: FocusLensDeckProgressSummary;
   startRatio: number;
   isReducedMotion: boolean;
+  didAdvance: boolean;
 }) {
   const progress = useSharedValue(isReducedMotion ? item.progressRatio : startRatio);
+  const pulseProgress = useSharedValue(0);
 
   useEffect(() => {
     progress.value = withTiming(item.progressRatio, {
@@ -81,8 +214,26 @@ function AnimatedProgressSegment({
     });
   }, [isReducedMotion, item.progressRatio, progress]);
 
+  useEffect(() => {
+    if (!didAdvance || isReducedMotion) {
+      pulseProgress.value = 0;
+      return;
+    }
+    pulseProgress.value = withDelay(
+      460,
+      withTiming(1, { duration: 500, easing: FOCUS_LENS_EASE_SOFT }),
+    );
+    return () => {
+      cancelAnimation(pulseProgress);
+    };
+  }, [didAdvance, isReducedMotion, pulseProgress]);
+
   const segmentStyle = useAnimatedStyle(() => ({
     width: `${progress.value * 100}%`,
+  }));
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(pulseProgress.value, [0, 0.3, 1], [0, 0.65, 0], Extrapolation.CLAMP),
   }));
 
   const deckTheme = getDeckTheme(item.deckId);
@@ -96,6 +247,16 @@ function AnimatedProgressSegment({
         testID={`focus-lens-progress-segment-fill-${item.deckId}`}
         style={[styles.progressHeaderSegmentFill, segmentFillStyle, segmentStyle]}
       />
+      {didAdvance && !isReducedMotion ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.progressHeaderSegmentPulse,
+            { backgroundColor: withAlpha(deckTheme.accent, 0.55) },
+            pulseStyle,
+          ]}
+        />
+      ) : null}
     </View>
   );
 }
@@ -296,6 +457,7 @@ function CompletionStateCard({
   onContinue,
   isReducedMotion,
   skipArchiveEntrance,
+  accentColor,
   testID,
 }: {
   title: string;
@@ -304,6 +466,7 @@ function CompletionStateCard({
   onContinue: () => void;
   isReducedMotion: boolean;
   skipArchiveEntrance: boolean;
+  accentColor: string;
   testID: string;
 }) {
   const ease = { easing: FOCUS_LENS_EASE };
@@ -311,6 +474,7 @@ function CompletionStateCard({
   const archiveProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
   const titleProgress = useSharedValue(0);
   const ctaProgress = useSharedValue(0);
+  const archiveSparkProgress = useSharedValue(0);
 
   useEffect(() => {
     if (isReducedMotion) {
@@ -322,6 +486,9 @@ function CompletionStateCard({
     archiveProgress.value = withDelay(skipArchiveEntrance ? 0 : 80, withTiming(1, { duration: 220, ...ease }));
     titleProgress.value = withTiming(1, { duration: 240, ...ease });
     ctaProgress.value = withDelay(180, withTiming(1, { duration: 220, ...ease }));
+    if (!skipArchiveEntrance) {
+      archiveSparkProgress.value = withDelay(200, withTiming(1, { duration: 480, easing: FOCUS_LENS_EASE_SOFT }));
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -343,7 +510,7 @@ function CompletionStateCard({
       <View style={styles.completionCard}>
         <View style={styles.completionContinuationPanel}>
           <View style={styles.completionConfirmationMark}>
-            <FacedownCardSeal size="compact" />
+            <CompletionCheckDisc />
             <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
             <Animated.View
               style={[styles.completionArchiveRow, archiveRowStyle]}
@@ -354,6 +521,14 @@ function CompletionStateCard({
                 {archivedItemLabel}
               </Text>
             </Animated.View>
+            {!skipArchiveEntrance ? (
+              <PaperSparks
+                progress={archiveSparkProgress}
+                accentColor={accentColor}
+                isReducedMotion={isReducedMotion}
+                distanceScale={0.75}
+              />
+            ) : null}
           </View>
 
           <Animated.View style={ctaStyle}>
@@ -692,6 +867,9 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const collapseProgress = useSharedValue(0);
   const focusScrollHeight = useSharedValue(0);
   const completionWasCollapsedRef = useRef(false);
+  const celebrateProgress = useSharedValue(0);
+  const [isCelebratingFocus, setIsCelebratingFocus] = useState(false);
+  const sonicFiredOnPressRef = useRef(false);
   const headerDeckProgressRef = useRef(headerDeckProgress);
   const completionProgressStartRef = useRef<FocusLensDeckProgressSummary[] | null>(null);
 
@@ -892,7 +1070,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
 
     if (snapshot.status === 'completion' && previousSnapshotStatusRef.current !== 'completion') {
-      triggerSonicFeedback('focus-complete');
+      if (!sonicFiredOnPressRef.current) {
+        triggerSonicFeedback('focus-complete');
+      }
+      sonicFiredOnPressRef.current = false;
     }
 
     previousSnapshotStatusRef.current = snapshot.status;
@@ -934,6 +1115,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       collapseProgress.value = 0;
       focusScrollHeight.value = 0;
       setIsCollapsingFocus(false);
+      cancelAnimation(celebrateProgress);
+      celebrateProgress.value = 0;
+      setIsCelebratingFocus(false);
+      sonicFiredOnPressRef.current = false;
       completionWasCollapsedRef.current = false;
       completionProgressStartRef.current = null;
 
@@ -961,6 +1146,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         void reloadCollection({ keepPreviousContent: snapshotRef.current != null });
       }
     }, [
+      celebrateProgress,
       collapseProgress,
       clearMidnightTransitionTimer,
       contentEnterProgress,
@@ -1129,6 +1315,9 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
     setIsCollapsingFocus(false);
     collapseProgress.value = 0;
+    cancelAnimation(celebrateProgress);
+    celebrateProgress.value = 0;
+    setIsCelebratingFocus(false);
     setIsLoading(true);
 
     try {
@@ -1149,26 +1338,39 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     } finally {
       setIsLoading(false);
     }
-  }, [buildHeaderDeckProgress, collapseProgress, decks, emptyDeckProgress, locale, selectedItem, track]);
+  }, [buildHeaderDeckProgress, celebrateProgress, collapseProgress, decks, emptyDeckProgress, locale, selectedItem, track]);
 
   const fireCompleteAfterCollapse = useCallback(() => {
     completionWasCollapsedRef.current = true;
     void handleComplete();
   }, [handleComplete]);
 
+  const handleCelebrationComplete = useCallback(() => {
+    setIsCelebratingFocus(false);
+    setIsCollapsingFocus(true);
+    collapseProgress.value = withTiming(1, { duration: 360, easing: FOCUS_LENS_EASE }, (finished) => {
+      if (finished) {
+        runOnJS(fireCompleteAfterCollapse)();
+      }
+    });
+  }, [collapseProgress, fireCompleteAfterCollapse]);
+
   const handleCompletePress = useCallback(() => {
     if (focusScrollHeight.value > 0 && !isReducedMotion) {
-      setIsCollapsingFocus(true);
-      collapseProgress.value = withTiming(1, { duration: 360, easing: FOCUS_LENS_EASE }, (finished) => {
+      sonicFiredOnPressRef.current = true;
+      triggerSonicFeedback('focus-complete');
+      celebrateProgress.value = 0;
+      setIsCelebratingFocus(true);
+      celebrateProgress.value = withTiming(1, { duration: CELEBRATE_DURATION_MS, easing: FOCUS_LENS_EASE }, (finished) => {
         if (finished) {
-          runOnJS(fireCompleteAfterCollapse)();
+          runOnJS(handleCelebrationComplete)();
         }
       });
     } else {
       completionWasCollapsedRef.current = false;
       void handleComplete();
     }
-  }, [collapseProgress, fireCompleteAfterCollapse, focusScrollHeight, handleComplete, isReducedMotion]);
+  }, [celebrateProgress, focusScrollHeight, handleCelebrationComplete, handleComplete, isReducedMotion]);
 
   const handleRemindLaterPress = useCallback(() => {
     if (!selectedItem || isSchedulingReminder) {
@@ -1289,7 +1491,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     ],
   }));
   const collapseWrapperStyle = useAnimatedStyle(() => {
-    if (collapseProgress.value === 0) return { flex: 1 };
+    if (collapseProgress.value === 0) return {};
     const h = focusScrollHeight.value;
     return {
       height: interpolate(collapseProgress.value, [0, 1], [h, ARCHIVE_ROW_HEIGHT], Extrapolation.CLAMP),
@@ -1305,6 +1507,15 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const collapseFooterStyle = useAnimatedStyle(() => ({
     opacity: interpolate(collapseProgress.value, [0, 0.4], [1, 0], Extrapolation.CLAMP),
   }));
+  const celebrateCardStyle = useAnimatedStyle(() => {
+    const p = celebrateProgress.value;
+    return {
+      transform: [
+        { scale: interpolate(p, [0, 0.22, 0.55, 1], [1, 1.036, 1.014, 1], Extrapolation.CLAMP) },
+        { translateY: interpolate(p, [0, 0.22, 0.65, 1], [0, -7, -2, 0], Extrapolation.CLAMP) },
+      ],
+    };
+  });
   const isFocusActive = !isLoading && snapshot?.status === 'focus' && selectedItem !== null;
   const completionProgressStartByDeckId = new Map(
     snapshot?.status === 'completion' && completionProgressStartRef.current
@@ -1340,12 +1551,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         <View style={styles.progressHeaderRailCenter} pointerEvents="none">
           <View style={styles.progressHeaderRail} accessible={false}>
             {renderedDeckProgress.map((item) => {
+              const startRatio = completionProgressStartByDeckId.get(item.deckId) ?? item.progressRatio;
               return (
                 <AnimatedProgressSegment
                   key={item.deckId}
                   item={item}
-                  startRatio={completionProgressStartByDeckId.get(item.deckId) ?? item.progressRatio}
+                  startRatio={startRatio}
                   isReducedMotion={isReducedMotion}
+                  didAdvance={startRatio < item.progressRatio}
                 />
               );
             })}
@@ -1359,49 +1572,49 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     <Animated.View style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
       {isFocusActive ? (
         <Animated.View
-          style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, focusScreenFrameStyle, contentEntryStyle]}
+          style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME, contentEntryStyle]}
         >
-          <Animated.View style={midnightFocusExitStyle}>
-            {remainingDailyLockMs !== null ? (
-              <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="focus-lens-daily-lock-countdown">
-                <View style={styles.dailyLockCountdownBanner}>
-                  <Text style={styles.dailyLockCountdownText}>
-                    {t('focusLens.dailyLock.countdown', {
-                      remaining: midnightTransitionPhase === 'idle'
-                        ? formatRemainingDailyLockTime(remainingDailyLockMs)
-                        : '—',
-                    })}
-                  </Text>
-                </View>
-                {snapshot?.activeReminder ? (
-                  <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
-                    <Text style={styles.focusReminderHintText}>
-                      {t('focusLens.reminder.hint', {
-                        time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
+          <Animated.View style={[styles.focusContainer, midnightFocusExitStyle]}>
+            <ScrollView
+              style={styles.focusScroll}
+              contentContainerStyle={[styles.focusScrollContent, focusScreenFrameStyle, focusFooterInsetStyle]}
+              showsVerticalScrollIndicator={false}
+              onScroll={handleGlobalNavigationScroll}
+              scrollEventThrottle={16}
+              testID="focus-lens-scroll-view"
+            >
+              {remainingDailyLockMs !== null ? (
+                <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="focus-lens-daily-lock-countdown">
+                  <View style={styles.dailyLockCountdownBanner}>
+                    <Text style={styles.dailyLockCountdownText}>
+                      {t('focusLens.dailyLock.countdown', {
+                        remaining: midnightTransitionPhase === 'idle'
+                          ? formatRemainingDailyLockTime(remainingDailyLockMs)
+                          : '—',
                       })}
                     </Text>
                   </View>
-                ) : null}
-              </Animated.View>
-            ) : null}
-            <Animated.View
-              style={collapseWrapperStyle}
-              onLayout={(e) => {
-                if (focusScrollHeight.value === 0) {
-                  focusScrollHeight.value = e.nativeEvent.layout.height;
-                }
-              }}
-            >
-              <ScrollView
-                style={styles.focusScroll}
-                contentContainerStyle={styles.focusScrollContent}
-                showsVerticalScrollIndicator={false}
-                onScroll={handleGlobalNavigationScroll}
-                scrollEventThrottle={16}
-                testID="focus-lens-scroll-view"
+                  {snapshot?.activeReminder ? (
+                    <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
+                      <Text style={styles.focusReminderHintText}>
+                        {t('focusLens.reminder.hint', {
+                          time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
+                        })}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Animated.View>
+              ) : null}
+              <Animated.View
+                style={collapseWrapperStyle}
+                onLayout={(e) => {
+                  if (focusScrollHeight.value === 0) {
+                    focusScrollHeight.value = e.nativeEvent.layout.height;
+                  }
+                }}
               >
                 <Animated.View
-                  style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle, collapseCardOpacityStyle]}
+                  style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle, collapseCardOpacityStyle, celebrateCardStyle]}
                   testID="focus-lens-focus-surface"
                 >
                   <RitualCardStack>
@@ -1415,34 +1628,43 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                     />
                   </RitualCardStack>
                 </Animated.View>
-              </ScrollView>
-              {isCollapsingFocus ? (
-                <Animated.View
-                  style={[styles.completionArchiveOverlayContainer, collapseArchiveOverlayStyle]}
-                  pointerEvents="none"
-                >
-                  <View style={styles.completionArchiveRow}>
-                    <View style={styles.completionArchiveSeal}>
-                      <Svg width={18} height={18} viewBox="0 0 20 20" fill="none">
-                        <Path
-                          d="M4 10.5 L8.2 14.4 L16.5 6.1"
-                          stroke={COLORS.ember}
-                          strokeWidth={1.8}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </Svg>
+                {isCollapsingFocus ? (
+                  <Animated.View
+                    style={[styles.completionArchiveOverlayContainer, collapseArchiveOverlayStyle]}
+                    pointerEvents="none"
+                  >
+                    <View style={styles.completionArchiveRow}>
+                      <View style={styles.completionArchiveSeal}>
+                        <Svg width={18} height={18} viewBox="0 0 20 20" fill="none">
+                          <Path
+                            d="M4 10.5 L8.2 14.4 L16.5 6.1"
+                            stroke={COLORS.ember}
+                            strokeWidth={1.8}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </Svg>
+                      </View>
+                      <Text style={styles.completionArchiveLabel} numberOfLines={1}>
+                        {selectedItem.tituloAcao}
+                      </Text>
                     </View>
-                    <Text style={styles.completionArchiveLabel} numberOfLines={1}>
-                      {selectedItem.tituloAcao}
-                    </Text>
-                  </View>
-                </Animated.View>
-              ) : null}
-            </Animated.View>
-            <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, focusFooterStyle, collapseFooterStyle]}>
-              {ritualFocusActions}
-            </Animated.View>
+                  </Animated.View>
+                ) : null}
+              </Animated.View>
+              <Animated.View style={[styles.focusFooter, focusFooterStyle, collapseFooterStyle]}>
+                {ritualFocusActions}
+              </Animated.View>
+            </ScrollView>
+            {isCelebratingFocus ? (
+              <View style={styles.focusCelebrateSparksOverlay} pointerEvents="none">
+                <PaperSparks
+                  progress={celebrateProgress}
+                  accentColor={getDeckTheme(selectedItem.deckId).accent}
+                  isReducedMotion={isReducedMotion}
+                />
+              </View>
+            ) : null}
           </Animated.View>
         </Animated.View>
       ) : (
@@ -1534,6 +1756,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
               onContinue={handleOpenDeckCatalog}
               isReducedMotion={isReducedMotion}
               skipArchiveEntrance={completionWasCollapsedRef.current}
+              accentColor={getDeckTheme(selectedItem.deckId).accent}
               testID="focus-lens-state-completion"
             />
           ) : null}
@@ -1675,6 +1898,9 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: SPACING.md,
   },
+  focusContainer: {
+    flex: 1,
+  },
   focusHeader: {
     alignItems: 'center',
     paddingBottom: SPACING.xl,
@@ -1710,7 +1936,7 @@ const styles = StyleSheet.create({
     minHeight: 0,
   },
   focusScrollContent: {
-    flexGrow: 1,
+    gap: SPACING.md,
     paddingBottom: SPACING.lg,
   },
   focusCardSection: {
@@ -1718,7 +1944,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   focusFooter: {
-    minHeight: 160,
     paddingTop: SPACING.md,
     gap: SPACING.sm,
   },
@@ -1737,6 +1962,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     fontSize: TYPE_SCALE.section,
     fontWeight: FONT_WEIGHT.semibold,
+    textAlign: 'center',
   },
   stateBody: {
     color: COLORS.textSecondary,
@@ -2151,5 +2377,29 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
+  },
+  sparksContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: 'visible',
+  },
+  focusCelebrateSparksOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+  },
+  progressHeaderSegmentPulse: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: RADII.pill,
   },
 });

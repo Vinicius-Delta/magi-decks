@@ -165,6 +165,14 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+
+    const focusScrollView = getByTestId('focus-lens-scroll-view');
+    const focusScrollTestIds = focusScrollView
+      .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
+      .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
+    expect(focusScrollTestIds).toContain('focus-lens-focus-surface');
+    expect(focusScrollTestIds).toContain('focus-lens-remind-later');
+    expect(focusScrollTestIds).toContain('focus-lens-completed');
   });
 
   it('keeps flow intact with cinematic reveal when reduced motion is disabled', async () => {
@@ -194,7 +202,8 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
 
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // Cinematic reveal waits 800ms (flip) + 150ms (flipExit) before transitioning state.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 3000 });
   });
 
   it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
