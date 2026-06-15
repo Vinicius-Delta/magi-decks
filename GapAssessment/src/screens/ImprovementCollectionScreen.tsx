@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Animated, {
   cancelAnimation,
@@ -291,7 +291,6 @@ function EmptyStateCard({
 
 function CompletionStateCard({
   title,
-  body,
   archivedItemLabel,
   ctaLabel,
   onContinue,
@@ -300,7 +299,6 @@ function CompletionStateCard({
   testID,
 }: {
   title: string;
-  body: string;
   archivedItemLabel: string;
   ctaLabel: string;
   onContinue: () => void;
@@ -312,20 +310,17 @@ function CompletionStateCard({
 
   const archiveProgress = useSharedValue(skipArchiveEntrance ? 1 : 0);
   const titleProgress = useSharedValue(0);
-  const bodyProgress = useSharedValue(0);
   const ctaProgress = useSharedValue(0);
 
   useEffect(() => {
     if (isReducedMotion) {
       archiveProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       titleProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
-      bodyProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       ctaProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
       return;
     }
     archiveProgress.value = withDelay(skipArchiveEntrance ? 0 : 80, withTiming(1, { duration: 220, ...ease }));
     titleProgress.value = withTiming(1, { duration: 240, ...ease });
-    bodyProgress.value = withDelay(90, withTiming(1, { duration: 220, ...ease }));
     ctaProgress.value = withDelay(180, withTiming(1, { duration: 220, ...ease }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -337,10 +332,6 @@ function CompletionStateCard({
   const titleStyle = useAnimatedStyle(() => ({
     opacity: titleProgress.value,
     transform: [{ translateY: interpolate(titleProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) }],
-  }));
-  const bodyStyle = useAnimatedStyle(() => ({
-    opacity: bodyProgress.value,
-    transform: [{ translateY: interpolate(bodyProgress.value, [0, 1], [6, 0], Extrapolation.CLAMP) }],
   }));
   const ctaStyle = useAnimatedStyle(() => ({
     opacity: ctaProgress.value,
@@ -363,7 +354,6 @@ function CompletionStateCard({
                 {archivedItemLabel}
               </Text>
             </Animated.View>
-            <Animated.Text style={[styles.completionBody, bodyStyle]}>{body}</Animated.Text>
           </View>
 
           <Animated.View style={ctaStyle}>
@@ -378,99 +368,6 @@ function CompletionStateCard({
         </View>
       </View>
     </AnimatedRitualStateShell>
-  );
-}
-
-function LockedRitualState({
-  kicker,
-  body,
-  ribbonLabel,
-  isReducedMotion,
-  children,
-}: {
-  kicker: string;
-  body: string;
-  ribbonLabel: string;
-  isReducedMotion: boolean;
-  children?: React.ReactNode;
-}) {
-  const stampEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
-  const cardEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
-  const copyEnterProgress = useSharedValue(isReducedMotion ? 1 : 0);
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      stampEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
-      cardEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
-      copyEnterProgress.value = withTiming(1, { duration: FOCUS_LENS_MOTION.reduced });
-      return;
-    }
-
-    stampEnterProgress.value = withDelay(
-      FOCUS_LENS_MOTION.routeEnter.stampDelay,
-      withTiming(1, {
-        duration: 300,
-        easing: FOCUS_LENS_EASE_SOFT,
-      })
-    );
-    cardEnterProgress.value = withDelay(
-      FOCUS_LENS_MOTION.routeEnter.cardDelay,
-      withTiming(1, {
-        duration: 520,
-        easing: FOCUS_LENS_EASE,
-      })
-    );
-    copyEnterProgress.value = withDelay(
-      FOCUS_LENS_MOTION.routeEnter.actionDelay,
-      withTiming(1, {
-        duration: 320,
-        easing: FOCUS_LENS_EASE_SOFT,
-      })
-    );
-  }, [cardEnterProgress, copyEnterProgress, isReducedMotion, stampEnterProgress]);
-
-  const stampEnterStyle = useAnimatedStyle(() => ({
-    opacity: stampEnterProgress.value,
-    transform: [
-      { translateY: interpolate(stampEnterProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) },
-      { scale: interpolate(stampEnterProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-  const cardEnterStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(cardEnterProgress.value, [0, 1], [0.18, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(cardEnterProgress.value, [0, 1], [38, 0], Extrapolation.CLAMP) },
-      { rotateZ: `${interpolate(cardEnterProgress.value, [0, 1], [-5, 0], Extrapolation.CLAMP)}deg` },
-      { scale: interpolate(cardEnterProgress.value, [0, 1], [0.93, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-  const copyEnterStyle = useAnimatedStyle(() => ({
-    opacity: copyEnterProgress.value,
-    transform: [{ translateY: interpolate(copyEnterProgress.value, [0, 1], [16, 0], Extrapolation.CLAMP) }],
-  }));
-
-  return (
-    <View style={styles.lockedState} testID="focus-lens-state-locked">
-      <Animated.View style={[styles.ritualStamp, stampEnterStyle]}>
-        <View style={styles.ritualStampRule} />
-        <Text style={styles.ritualStampText}>{kicker}</Text>
-        <View style={styles.ritualStampRule} />
-      </Animated.View>
-      <Animated.View style={[styles.lockedCardShell, cardEnterStyle]}>
-        <RitualCardStack variant="card">
-          <View style={styles.lockedCardFace}>
-            <View style={styles.lockedRibbon} pointerEvents="none">
-              <Text style={styles.lockedRibbonText}>{ribbonLabel}</Text>
-            </View>
-            <FacedownCardArtwork />
-          </View>
-        </RitualCardStack>
-      </Animated.View>
-      <Animated.View style={[styles.lockedCopyBlock, copyEnterStyle]}>
-        <Text style={styles.lockedBody}>{body}</Text>
-        {children}
-      </Animated.View>
-    </View>
   );
 }
 
@@ -1592,21 +1489,22 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           ) : null}
 
           {!isLoading && snapshot?.status === 'locked' ? (
-            <LockedRitualState
-              kicker={t('focusLens.locked.kicker')}
+            <EmptyStateCard
+              title={t('focusLens.locked.title')}
               body={t('focusLens.locked.body')}
-              ribbonLabel={t('focusLens.locked.ribbon')}
               isReducedMotion={isReducedMotion}
+              testID="focus-lens-state-locked"
             >
-              <View style={styles.lockedActionRow}>
+              <View style={styles.stateActions}>
                 <AppButton
                   onPress={handleOpenDeckCatalog}
                   accessibilityLabel={t('common.back')}
-                  label={t('focusLens.continue')}
+                  label={t('common.back')}
+                  style={styles.stateActionButton}
                   variant="secondary"
                 />
               </View>
-            </LockedRitualState>
+            </EmptyStateCard>
           ) : null}
 
           {!isLoading && snapshot?.status === 'no-focus' ? (
@@ -1631,7 +1529,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           {!isLoading && snapshot?.status === 'completion' && selectedItem ? (
             <CompletionStateCard
               title={t('focusLens.completion.title')}
-              body={t('focusLens.completion.body')}
               archivedItemLabel={selectedItem.tituloAcao}
               ctaLabel={t('common.back')}
               onContinue={handleOpenDeckCatalog}
@@ -1769,6 +1666,7 @@ const styles = StyleSheet.create({
   stateMotionSurface: {
     flexGrow: 1,
     width: '100%',
+    height: 'fit-content' as DimensionValue,
     justifyContent: 'center',
     gap: SPACING.lg,
   },
@@ -1827,7 +1725,7 @@ const styles = StyleSheet.create({
   stateCard: {
     paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.section,
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.section,
     borderRadius: RADII.softCard,
     backgroundColor: withAlpha(COLORS.surface, 0.94),
     borderWidth: 1,
@@ -1845,11 +1743,13 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
     fontSize: TYPE_SCALE.body,
     lineHeight: 24,
+    textAlign: 'center',
   },
   ritualSection: {
     gap: SPACING.md,
     alignSelf: 'stretch',
     width: '100%',
+    height: 'fit-content' as DimensionValue,
   },
   cardStackContainer: {
     position: 'relative',
@@ -1983,16 +1883,6 @@ const styles = StyleSheet.create({
   facedownCardFace: {
     minHeight: 380,
   },
-  lockedState: {
-    alignItems: 'center',
-    gap: SPACING.xl,
-    paddingTop: SPACING.lg,
-    paddingBottom: SPACING.sm,
-  },
-  lockedCardShell: {
-    width: '100%',
-    alignItems: 'center',
-  },
   lockedCardFace: {
     aspectRatio: 0.86,
     minHeight: 0,
@@ -2005,50 +1895,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-  },
-  lockedRibbon: {
-    position: 'absolute',
-    top: 16,
-    right: -46,
-    width: 164,
-    height: 32,
-    paddingHorizontal: SPACING.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.2),
-    transform: [{ rotate: '34deg' }],
-    zIndex: 5,
-  },
-  lockedRibbonText: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.xs,
-    fontWeight: FONT_WEIGHT.semibold,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginLeft: -6,
-  },
-  lockedCopyBlock: {
-    width: '100%',
-    maxWidth: 332,
-    alignItems: 'center',
-    gap: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    marginTop: -SPACING.xs,
-  },
-  lockedActionRow: {
-    width: '100%',
-    alignItems: 'center',
-    paddingTop: SPACING.sm,
-  },
-  lockedBody: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-    textAlign: 'center',
   },
   facedownArtwork: {
     position: 'absolute',
@@ -2286,18 +2132,12 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'center',
   },
-  completionBody: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 24,
-  },
   completionContinuationPanel: {
     alignSelf: 'stretch',
     gap: SPACING.lg,
-    paddingTop: SPACING.xl,
+    paddingTop: SPACING.section,
     paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.section,
     borderRadius: RADII.xl,
     backgroundColor: withAlpha(COLORS.surface, 0.96),
     borderWidth: 1,

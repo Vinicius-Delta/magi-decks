@@ -71,6 +71,7 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-state-locked')).toBeTruthy());
     expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+    expect(getByText(translations['pt-BR']['focusLens.locked.title'])).toBeTruthy();
     expect(getByText(translations['pt-BR']['focusLens.locked.body'])).toBeTruthy();
   });
 
@@ -507,7 +508,6 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
     expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
     expect(getByTestId('focus-lens-completion-archived-card')).toBeTruthy();
-    expect(getByText(translations['pt-BR']['focusLens.completion.body'])).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
 
     const curriculoFillStyle = StyleSheet.flatten(
@@ -550,7 +550,6 @@ describe('ImprovementCollectionScreen', () => {
     expect(triggerSonicFeedback).toHaveBeenCalledWith('focus-complete');
     expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
     expect(getByTestId('focus-lens-completion-archived-card')).toBeTruthy();
-    expect(getByText(translations['pt-BR']['focusLens.completion.body'])).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
     expect(navigation.replace).not.toHaveBeenCalled();
 
