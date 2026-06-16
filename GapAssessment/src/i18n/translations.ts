@@ -76,7 +76,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.subtitle.linkedin': 'Ajuste o seu LinkedIn para facilitar que te encontrem',
     'home.card.badge.startHere': 'RECOMENDADO',
     'home.card.swipe.idle': 'Deslize',
-    'home.card.swipe.armed': 'Solte',
+    'home.card.swipe.armed': 'Começar',
     'home.firstRun.eyebrow': 'Vamos por partes',
     'home.firstRun.title': 'Vamos escolher seu primeiro deck.',
     'home.firstRun.body':
@@ -282,7 +282,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'home.card.subtitle.linkedin': 'Tune your LinkedIn so people can find you faster',
     'home.card.badge.startHere': 'RECOMMENDED',
     'home.card.swipe.idle': 'Swipe',
-    'home.card.swipe.armed': 'Release',
+    'home.card.swipe.armed': 'Start',
     'home.firstRun.eyebrow': 'One step at a time',
     'home.firstRun.title': "Let's choose your first deck.",
     'home.firstRun.body':
