@@ -571,6 +571,91 @@ describe('ImprovementCollectionScreen', () => {
     expect(deckState?.answers[curriculo.cards[0].id]?.response).toBe('ja-fiz');
   });
 
+  it('keeps focus visible during handoff and lands on completion without ritual-only flash', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+
+    if (!curriculo) {
+      throw new Error('Expected curriculo deck to exist for handoff overlap test.');
+    }
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const dayKey = getLocalDayKey(Date.now());
+    await saveFocusLensStoredState({
+      unlockedAt: 1,
+      rememberedLastStarted: {
+        deckId: 'curriculo',
+        cardId: curriculo.cards[0].id,
+        dayKey,
+      },
+      dailyFocusLock: {
+        dayKey,
+        item: {
+          deckId: 'curriculo',
+          deckTitle: curriculo.title,
+          cardId: curriculo.cards[0].id,
+          tituloAcao: curriculo.cards[0].tituloAcao,
+          dica: curriculo.cards[0].dica,
+          passos: curriculo.cards[0].passos,
+        },
+      },
+      focusReminder: null,
+    });
+
+    let resolveComplete!: (value: FocusLensDataModule.FocusLensSnapshot) => void;
+    const completeDeferred = new Promise<FocusLensDataModule.FocusLensSnapshot>((resolve) => {
+      resolveComplete = resolve;
+    });
+    jest.spyOn(FocusLensDataModule, 'completeFocusLens').mockReturnValue(completeDeferred);
+
+    const { getByTestId, queryByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+
+    fireEvent.press(getByTestId('focus-lens-completed'));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(queryByTestId('focus-lens-state-completion')).toBeNull();
+    expect(getByTestId('focus-lens-focus-surface')).toBeTruthy();
+    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+
+    const completionSnapshot: FocusLensDataModule.FocusLensSnapshot = {
+      status: 'completion',
+      hasUnlocked: true,
+      eligibleCount: 1,
+      selectedItem: {
+        deckId: 'curriculo',
+        deckTitle: curriculo.title,
+        cardId: curriculo.cards[0].id,
+        tituloAcao: curriculo.cards[0].tituloAcao,
+        dica: curriculo.cards[0].dica,
+        passos: curriculo.cards[0].passos,
+      },
+      activeReminder: null,
+    };
+
+    await act(async () => {
+      resolveComplete(completionSnapshot);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+    await waitFor(() => expect(queryByTestId('focus-lens-focus-surface')).toBeNull(), { timeout: 3000 });
+  });
+
   it('renders a recoverable error state and retries successfully', async () => {
     const deck = getDeckById('curriculo', 'pt-BR');
 

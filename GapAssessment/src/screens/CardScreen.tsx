@@ -602,7 +602,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
     transform: [{ translateX: screenTranslateX.value }],
   }));
 
-  const canUndoResponse = currentIndex > 0 && answeredCount >= currentIndex && !isAnimating && !isUndoSubmitting;
+  const showUndoButton = currentIndex > 0 && answeredCount >= currentIndex;
 
   if (isLoading) {
     return <View style={styles.container} />;
@@ -816,11 +816,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
         </Animated.View>
       ) : null}
 
-      {canUndoResponse ? (
+      {showUndoButton ? (
         <AppButton
           accessibilityHint={t('card.a11y.undoHint')}
-          accessibilityLabel={t('card.a11y.undoLabel')}
-          disabled={isUndoSubmitting}
+          accessibilityLabel={isAnimating || isUndoSubmitting ? undefined : t('card.a11y.undoLabel')}
+          disabled={isUndoSubmitting || isAnimating}
           label={isUndoSubmitting ? t('card.undoing') : t('card.undo')}
           loading={isUndoSubmitting}
           onPress={handleUndoResponse}
