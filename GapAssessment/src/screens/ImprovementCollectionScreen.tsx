@@ -55,117 +55,6 @@ const FACEDOWN_CARD_WIDTH = 312;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 const DAILY_LOCK_MIDNIGHT_MARKER_MS = 800;
 
-const CELEBRATE_DURATION_MS = 440;
-
-const SPARK_CONFIGS: { angle: number; distance: number; w: number; h: number }[] = [
-  { angle: 0,   distance: 72, w: 5, h: 3 },
-  { angle: 40,  distance: 60, w: 4, h: 3 },
-  { angle: 78,  distance: 80, w: 6, h: 3 },
-  { angle: 115, distance: 55, w: 4, h: 4 },
-  { angle: 150, distance: 68, w: 5, h: 3 },
-  { angle: 190, distance: 75, w: 4, h: 3 },
-  { angle: 230, distance: 58, w: 6, h: 3 },
-  { angle: 268, distance: 82, w: 5, h: 3 },
-  { angle: 305, distance: 64, w: 4, h: 3 },
-  { angle: 342, distance: 70, w: 5, h: 4 },
-  { angle: 20,  distance: 48, w: 3, h: 3 },
-  { angle: 195, distance: 50, w: 3, h: 3 },
-];
-
-function AnimatedSpark({
-  progress,
-  angle,
-  distance,
-  w,
-  h,
-  color,
-}: {
-  progress: SharedValue<number>;
-  angle: number;
-  distance: number;
-  w: number;
-  h: number;
-  color: string;
-}) {
-  const radians = (angle * Math.PI) / 180;
-  const tx = Math.cos(radians) * distance;
-  const ty = Math.sin(radians) * distance;
-
-  const sparkStyle = useAnimatedStyle(() => {
-    const p = progress.value;
-    return {
-      opacity: interpolate(p, [0, 0.12, 0.65, 1], [0, 0.92, 0.72, 0], Extrapolation.CLAMP),
-      transform: [
-        { translateX: interpolate(p, [0, 1], [0, tx], Extrapolation.CLAMP) },
-        { translateY: interpolate(p, [0, 1], [0, ty], Extrapolation.CLAMP) },
-        { scale: interpolate(p, [0, 0.22, 1], [0.3, 1.0, 0.15], Extrapolation.CLAMP) },
-        { rotate: `${angle}deg` },
-      ],
-    };
-  });
-
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[
-        {
-          position: 'absolute',
-          left: ('50%' as DimensionValue),
-          top: ('50%' as DimensionValue),
-          marginLeft: -w / 2,
-          marginTop: -h / 2,
-          width: w,
-          height: h,
-          borderRadius: Math.min(w, h) * 0.5,
-          backgroundColor: color,
-        },
-        sparkStyle,
-      ]}
-    />
-  );
-}
-
-function PaperSparks({
-  progress,
-  accentColor,
-  isReducedMotion,
-  distanceScale = 1,
-}: {
-  progress: SharedValue<number>;
-  accentColor: string;
-  isReducedMotion: boolean;
-  distanceScale?: number;
-}) {
-  if (isReducedMotion) {
-    return null;
-  }
-
-  const sparkColors = [
-    withAlpha(accentColor, 0.88),
-    withAlpha(COLORS.ember, 0.82),
-    withAlpha(COLORS.singed, 0.92),
-    withAlpha(COLORS.paperBurn, 0.82),
-    withAlpha(accentColor, 0.72),
-    withAlpha(COLORS.ember, 0.68),
-  ];
-
-  return (
-    <View style={styles.sparksContainer} pointerEvents="none">
-      {SPARK_CONFIGS.map((spark, i) => (
-        <AnimatedSpark
-          key={i}
-          progress={progress}
-          angle={spark.angle}
-          distance={spark.distance * distanceScale}
-          w={spark.w}
-          h={spark.h}
-          color={sparkColors[i % sparkColors.length]}
-        />
-      ))}
-    </View>
-  );
-}
-
 function CompletionCheckDisc() {
   return (
     <View style={styles.facedownSealCompact}>
@@ -532,7 +421,6 @@ function CompletionStateCard({
   isReducedMotion,
   skipArchiveEntrance = false,
   skipEntrance = false,
-  accentColor,
   testID,
 }: {
   title: string;
@@ -540,14 +428,12 @@ function CompletionStateCard({
   isReducedMotion: boolean;
   skipArchiveEntrance?: boolean;
   skipEntrance?: boolean;
-  accentColor: string;
   testID: string;
 }) {
   const ease = { easing: FOCUS_LENS_EASE };
 
   const archiveProgress = useSharedValue(skipEntrance ? 1 : 0);
   const titleProgress = useSharedValue(skipEntrance ? 1 : 0);
-  const archiveSparkProgress = useSharedValue(0);
 
   useEffect(() => {
     if (isReducedMotion || skipEntrance) {
@@ -559,9 +445,6 @@ function CompletionStateCard({
       archiveProgress.value = withDelay(80, withTiming(1, { duration: 220, ...ease }));
     }
     titleProgress.value = withTiming(1, { duration: 240, ...ease });
-    if (!skipArchiveEntrance) {
-      archiveSparkProgress.value = withDelay(200, withTiming(1, { duration: 480, easing: FOCUS_LENS_EASE_SOFT }));
-    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -600,14 +483,6 @@ function CompletionStateCard({
                 {archivedItemLabel}
               </Text>
             </Animated.View>
-            {!skipArchiveEntrance ? (
-              <PaperSparks
-                progress={archiveSparkProgress}
-                accentColor={accentColor}
-                isReducedMotion={isReducedMotion}
-                distanceScale={0.75}
-              />
-            ) : null}
           </View>
         </View>
       </View>
@@ -937,9 +812,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const stageExitProgress = useSharedValue(0);
   const wasFlipRevealSharedValue = useSharedValue(0);
 
-  const focusScrollHeight = useSharedValue(0);
-  const celebrateProgress = useSharedValue(0);
-  const [isCelebratingFocus, setIsCelebratingFocus] = useState(false);
   const sonicFiredOnPressRef = useRef(false);
   const headerDeckProgressRef = useRef(headerDeckProgress);
   const completionProgressStartRef = useRef<FocusLensDeckProgressSummary[] | null>(null);
@@ -1222,10 +1094,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       setIsActionPending(false);
       setActionHandoff('none');
       focusSettleProgress.value = 0;
-      focusScrollHeight.value = 0;
-      cancelAnimation(celebrateProgress);
-      celebrateProgress.value = 0;
-      setIsCelebratingFocus(false);
       sonicFiredOnPressRef.current = false;
       completionProgressStartRef.current = null;
 
@@ -1254,12 +1122,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       }
     }, [
       actionHandoffProgress,
-      celebrateProgress,
       clearMidnightTransitionTimer,
       contentEnterProgress,
       errorExitProgress,
       focusSettleProgress,
-      focusScrollHeight,
       isReducedMotion,
       isPreview,
       midnightExitProgress,
@@ -1468,14 +1334,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       setIsActionPending(false);
       isHandoffCrossfade.value = 0;
       setActionHandoff('none');
-      cancelAnimation(celebrateProgress);
-      celebrateProgress.value = 0;
-      setIsCelebratingFocus(false);
     }
   }, [
     actionHandoffProgress,
     buildHeaderDeckProgress,
-    celebrateProgress,
     decks,
     emptyDeckProgress,
     isReducedMotion,
@@ -1484,26 +1346,13 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     track,
   ]);
 
-  const handleCelebrationComplete = useCallback(() => {
-    setIsCelebratingFocus(false);
-    void handleComplete();
-  }, [handleComplete]);
-
   const handleCompletePress = useCallback(() => {
-    if (focusScrollHeight.value > 0 && !isReducedMotion) {
+    if (!isReducedMotion) {
       sonicFiredOnPressRef.current = true;
       triggerSonicFeedback('focus-complete');
-      celebrateProgress.value = 0;
-      setIsCelebratingFocus(true);
-      celebrateProgress.value = withTiming(1, { duration: CELEBRATE_DURATION_MS, easing: FOCUS_LENS_EASE }, (finished) => {
-        if (finished) {
-          runOnJS(handleCelebrationComplete)();
-        }
-      });
-    } else {
-      void handleComplete();
     }
-  }, [celebrateProgress, focusScrollHeight, handleCelebrationComplete, handleComplete, isReducedMotion]);
+    void handleComplete();
+  }, [handleComplete, isReducedMotion]);
 
   const handleRemindLaterPress = useCallback(() => {
     if (!selectedItem || isSchedulingReminder) {
@@ -1595,9 +1444,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const flipStageExitStyle = useAnimatedStyle(() => ({
     opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
   }));
-  const progressExitStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
-  }));
   const focusSurfaceStyle = useAnimatedStyle(() => ({
     opacity: focusSettleProgress.value,
     transform: [
@@ -1656,20 +1502,16 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       { scale: interpolate(errorExitProgress.value, [0, 1], [1, 0.984], Extrapolation.CLAMP) },
     ],
   }));
-  const celebrateCardStyle = useAnimatedStyle(() => {
-    const p = celebrateProgress.value;
-    return {
-      transform: [
-        { scale: interpolate(p, [0, 0.22, 0.55, 1], [1, 1.036, 1.014, 1], Extrapolation.CLAMP) },
-        { translateY: interpolate(p, [0, 0.22, 0.65, 1], [0, -7, -2, 0], Extrapolation.CLAMP) },
-      ],
-    };
-  });
   const snapshotFocusActive = !hasLoadError && snapshot?.status === 'focus' && selectedItem !== null;
   const isFocusHandoffActive = actionHandoff === 'focus-to-ritual';
   const showFocusShell = snapshotFocusActive || isFocusHandoffActive;
   const showRitualShell =
     !snapshotFocusActive || (isFocusHandoffActive && snapshot?.status !== 'focus');
+
+  const shouldShowProgressHeader =
+    (!isLoading || isActionPending)
+    && !hasLoadError
+    && (snapshot?.status === 'completion' || snapshot?.status === 'no-focus');
 
   const completionProgressStartByDeckId = new Map(
     snapshot?.status === 'completion' && completionProgressStartRef.current
@@ -1700,7 +1542,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   ) : null;
 
   const progressHeader = (
-    <Animated.View style={[styles.progressHeader, progressHeaderEnterStyle]} testID="focus-lens-progress-header">
+    <Animated.View
+      style={[
+        styles.progressHeader,
+        styles.progressHeaderPinnedTop,
+        progressHeaderEnterStyle,
+      ]}
+      testID="focus-lens-progress-header"
+    >
       <View style={styles.progressHeaderTopRow}>
         <View style={styles.progressHeaderRailCenter} pointerEvents="none">
           <View style={styles.progressHeaderRail} accessible={false}>
@@ -1741,6 +1590,8 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 isFocusHandoffActive ? ritualHandoffEnterStyle : stateSurfaceStyle,
               ]}
             >
+          {shouldShowProgressHeader ? progressHeader : null}
+
           {(!isLoading || isActionPending) && hasLoadError ? (
             <Animated.View style={errorShellExitStyle}>
             <AnimatedRitualStateShell isReducedMotion={isReducedMotion} testID="focus-lens-state-error">
@@ -1820,7 +1671,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
               archivedItemLabel={selectedItem.tituloAcao}
               isReducedMotion={isReducedMotion}
               skipEntrance={isFocusHandoffActive}
-              accentColor={getDeckTheme(selectedItem.deckId).accent}
               testID="focus-lens-state-completion"
             />
           ) : null}
@@ -1839,16 +1689,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 flipStageExitStyle={flipStageExitStyle}
               />
             </View>
-          ) : null}
-
-          {(!isLoading || isActionPending) && !hasLoadError && snapshot?.status !== 'locked' ? (
-            isCinematicRevealActive ? (
-              <Animated.View style={progressExitStyle}>
-                {progressHeader}
-              </Animated.View>
-            ) : (
-              progressHeader
-            )
           ) : null}
 
         </Animated.View>
@@ -1903,41 +1743,24 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   </Animated.View>
                 ) : null}
                 <Animated.View
-                  onLayout={(e) => {
-                    if (focusScrollHeight.value === 0) {
-                      focusScrollHeight.value = e.nativeEvent.layout.height;
-                    }
-                  }}
+                  style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle]}
+                  testID="focus-lens-focus-surface"
                 >
-                  <Animated.View
-                    style={[styles.focusCardSection, focusSurfaceStyle, stateSurfaceStyle, celebrateCardStyle]}
-                    testID="focus-lens-focus-surface"
-                  >
-                    <RitualCardStack>
-                      <ReviewFocusCard
-                        deckId={selectedItem.deckId}
-                        tituloAcao={selectedItem.tituloAcao}
-                        dica={selectedItem.dica}
-                        passos={selectedItem.passos}
-                        testID={`focus-lens-focus-${selectedItem.cardId}`}
-                        variant="ritual"
-                      />
-                    </RitualCardStack>
-                  </Animated.View>
+                  <RitualCardStack>
+                    <ReviewFocusCard
+                      deckId={selectedItem.deckId}
+                      tituloAcao={selectedItem.tituloAcao}
+                      dica={selectedItem.dica}
+                      passos={selectedItem.passos}
+                      testID={`focus-lens-focus-${selectedItem.cardId}`}
+                      variant="ritual"
+                    />
+                  </RitualCardStack>
                 </Animated.View>
                 <Animated.View style={[styles.focusFooter, focusFooterStyle]}>
                   {ritualFocusActions}
                 </Animated.View>
               </ScrollView>
-              {isCelebratingFocus ? (
-                <View style={styles.focusCelebrateSparksOverlay} pointerEvents="none">
-                  <PaperSparks
-                    progress={celebrateProgress}
-                    accentColor={getDeckTheme(selectedItem.deckId).accent}
-                    isReducedMotion={isReducedMotion}
-                  />
-                </View>
-              ) : null}
             </Animated.View>
           </Animated.View>
         ) : null}
@@ -2009,6 +1832,10 @@ const styles = StyleSheet.create({
     gap: SPACING.xs,
     alignItems: 'center',
     justifyContent: 'flex-start',
+  },
+  progressHeaderPinnedTop: {
+    alignSelf: 'stretch',
+    marginBottom: SPACING.lg,
   },
   progressHeaderTopRow: {
     position: 'relative',
@@ -2478,7 +2305,7 @@ const styles = StyleSheet.create({
   completionArchiveRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
+    gap: SPACING.md,
     marginTop: SPACING.sm,
     marginBottom: SPACING.sm,
     paddingVertical: SPACING.compact,
@@ -2498,9 +2325,9 @@ const styles = StyleSheet.create({
   completionArchiveLabel: {
     flex: 1,
     color: COLORS.bodySlate,
-    fontFamily: FONT_FAMILIES.medium,
+    fontFamily: FONT_FAMILIES.regular,
     fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
+    fontWeight: FONT_WEIGHT.regular,
     lineHeight: 18,
   },
   completionTitle: {
@@ -2521,22 +2348,6 @@ const styles = StyleSheet.create({
     backgroundColor: withAlpha(COLORS.surface, 0.96),
     borderWidth: 1,
     borderColor: withAlpha(COLORS.hairline, 0.9),
-  },
-  sparksContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    overflow: 'visible',
-  },
-  focusCelebrateSparksOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 20,
   },
   progressHeaderSegmentPulse: {
     position: 'absolute',

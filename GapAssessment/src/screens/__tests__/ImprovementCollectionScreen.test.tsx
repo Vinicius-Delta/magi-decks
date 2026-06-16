@@ -75,7 +75,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByText(translations['pt-BR']['focusLens.locked.body'])).toBeTruthy();
   });
 
-  it('renders the progress rail with correct fills during pre-reveal', async () => {
+  it('hides the progress rail during pre-reveal', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -94,7 +94,7 @@ describe('ImprovementCollectionScreen', () => {
     }
     await markDeckCompleted('curriculo');
 
-    const { getByTestId } = render(
+    const { getByTestId, queryByTestId } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'FocusLens', name: 'FocusLens' } as never}
@@ -102,33 +102,7 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
-    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
-
-    const scrollView = getByTestId('focus-lens-scroll-view');
-    const orderedTestIds = scrollView
-      .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
-      .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
-
-    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeGreaterThanOrEqual(0);
-    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeGreaterThan(
-      orderedTestIds.indexOf('focus-lens-pre-reveal')
-    );
-
-    const curriculoFillStyle = StyleSheet.flatten(
-      getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
-    );
-    const portfolioFillStyle = StyleSheet.flatten(
-      getByTestId('focus-lens-progress-segment-fill-portfolio').props.style
-    );
-    const linkedinFillStyle = StyleSheet.flatten(
-      getByTestId('focus-lens-progress-segment-fill-linkedin').props.style
-    );
-
-    expect(curriculoFillStyle.width).toBe('0%');
-    expect(Number.parseFloat(portfolioFillStyle.width)).toBeCloseTo((1 / portfolio.cards.length) * 100, 4);
-    expect(Number.parseFloat(portfolioFillStyle.width)).toBeGreaterThan(0);
-    expect(Number.parseFloat(portfolioFillStyle.width)).toBeLessThan(100);
-    expect(linkedinFillStyle.width).toBe('100%');
+    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
   });
 
   it('shows a facedown ritual card after unlock and reveals one next focus on tap', async () => {
@@ -465,6 +439,15 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-state-no-focus')).toBeTruthy());
     expect(getByText(translations['pt-BR']['focusLens.noFocus.body'])).toBeTruthy();
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+
+    const scrollView = getByTestId('focus-lens-scroll-view');
+    const orderedTestIds = scrollView
+      .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
+      .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
+    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeLessThan(
+      orderedTestIds.indexOf('focus-lens-state-no-focus')
+    );
   });
 
   it('shows the completion state when saved progress clears the locked focus', async () => {
@@ -518,6 +501,14 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
     expect(getByTestId('focus-lens-completion-archived-card')).toBeTruthy();
     expect(queryByText(deck.cards[0].affirmacao)).toBeNull();
+
+    const scrollView = getByTestId('focus-lens-scroll-view');
+    const orderedTestIds = scrollView
+      .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
+      .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
+    expect(orderedTestIds.indexOf('focus-lens-progress-header')).toBeLessThan(
+      orderedTestIds.indexOf('focus-lens-state-completion')
+    );
 
     const curriculoFillStyle = StyleSheet.flatten(
       getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
