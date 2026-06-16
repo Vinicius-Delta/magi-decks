@@ -15,6 +15,11 @@ import { translations } from '../../i18n/translations';
 import * as DecksModule from '../../data/decks';
 import { getDeckById } from '../../data/decks';
 import { initDeckState, loadDeckState, saveResponse } from '../../storage/deckStorage';
+import {
+  getHomeDeckPendingCount,
+  getHomeDeckRestTiltDeg,
+  HOME_DECK_REST_TILT_MAX_DEG,
+} from '../homeScreenMotion';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -506,6 +511,78 @@ describe('HomeScreen', () => {
     fireEvent.press(getByTestId('home-completed-diagnosis-helper'));
 
     expect(navigation.navigate).toHaveBeenCalledWith('FocusLens');
+  });
+
+  describe('home deck resting tilt', () => {
+    it('uses maximum tilt on untouched hero decks', async () => {
+      const curriculo = getDeckById('curriculo');
+      const portfolio = getDeckById('portfolio');
+
+      if (!curriculo || !portfolio) {
+        throw new Error('Expected default hero decks for resting tilt test.');
+      }
+
+      const { getByTestId } = renderHomeScreen();
+
+      await waitFor(() => expect(getByTestId('home-card-curriculo')).toBeTruthy());
+
+      expect(
+        getHomeDeckRestTiltDeg({
+          pendingCount: getHomeDeckPendingCount([], curriculo.cards.length),
+          totalCount: curriculo.cards.length,
+          catalogIndex: 0,
+        })
+      ).toBeCloseTo(HOME_DECK_REST_TILT_MAX_DEG);
+      expect(
+        getHomeDeckRestTiltDeg({
+          pendingCount: getHomeDeckPendingCount([], portfolio.cards.length),
+          totalCount: portfolio.cards.length,
+          catalogIndex: 1,
+        })
+      ).toBeCloseTo(-HOME_DECK_REST_TILT_MAX_DEG);
+    });
+
+    it('reduces tilt after partial ja-fiz progress', async () => {
+      const portfolio = getDeckById('portfolio');
+
+      if (!portfolio) {
+        throw new Error('Expected portfolio deck for resting tilt test.');
+      }
+
+      await answerDeckCards('portfolio', 1, 'ja-fiz');
+      const state = await loadDeckState('portfolio');
+      const answers = Object.values(state?.answers ?? {});
+      const pendingCount = getHomeDeckPendingCount(answers, portfolio.cards.length);
+
+      expect(
+        getHomeDeckRestTiltDeg({
+          pendingCount,
+          totalCount: portfolio.cards.length,
+          catalogIndex: 1,
+        })
+      ).toBeCloseTo(-HOME_DECK_REST_TILT_MAX_DEG * (pendingCount / portfolio.cards.length));
+    });
+
+    it('flattens tilt when every card is ja-fiz', async () => {
+      const portfolio = getDeckById('portfolio');
+
+      if (!portfolio) {
+        throw new Error('Expected portfolio deck for resting tilt test.');
+      }
+
+      await completeDeck('portfolio', 'ja-fiz');
+      const state = await loadDeckState('portfolio');
+      const answers = Object.values(state?.answers ?? {});
+
+      expect(getHomeDeckPendingCount(answers, portfolio.cards.length)).toBe(0);
+      expect(
+        getHomeDeckRestTiltDeg({
+          pendingCount: 0,
+          totalCount: portfolio.cards.length,
+          catalogIndex: 1,
+        })
+      ).toBe(0);
+    });
   });
 });
 type TestNodeWithId = {

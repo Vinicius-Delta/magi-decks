@@ -53,6 +53,8 @@ import {
 import {
   clampHomeCardDrag,
   getHomeCardDragRotation,
+  getHomeDeckRestTiltDeg,
+  getHomeDeckPendingCount,
   getHomeCardSwipeThreshold,
   HOME_CARD_DRAG_LIMITS,
   HOME_CARD_NATIVE_GESTURE_LIMITS,
@@ -184,6 +186,51 @@ function HomeOverflowDeckSeparator() {
   return <View style={styles.overflowDeckSeparator} />;
 }
 
+type HomeDeckRestTiltSummary = {
+  pendingCount: number;
+  total: number;
+  catalogIndex: number;
+};
+
+function HomeOverflowDeckTiltWrap({
+  summary,
+  listTransitionStyle,
+  children,
+}: {
+  summary: HomeDeckRestTiltSummary;
+  listTransitionStyle: ReturnType<typeof useAnimatedStyle>;
+  children: React.ReactNode;
+}) {
+  const isReducedMotion = useReducedMotionPreference() === true;
+  const restTilt = useSharedValue(0);
+
+  useEffect(() => {
+    const target = getHomeDeckRestTiltDeg({
+      pendingCount: summary.pendingCount,
+      totalCount: summary.total,
+      catalogIndex: summary.catalogIndex,
+    });
+
+    if (isReducedMotion) {
+      restTilt.value = target;
+      return;
+    }
+
+    cancelAnimation(restTilt);
+    restTilt.value = withSpring(target, { stiffness: 200, damping: 22 });
+  }, [isReducedMotion, restTilt, summary.catalogIndex, summary.pendingCount, summary.total]);
+
+  const restingTiltStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${restTilt.value}deg` }],
+  }));
+
+  return (
+    <Animated.View style={[listTransitionStyle, restingTiltStyle]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 function getHomeCardGradientRecipe(deckId: string) {
   const theme = getDeckTheme(deckId);
 
@@ -268,9 +315,7 @@ function getHomeCardGradientRecipe(deckId: string) {
 
 const HOME_CARD_VARIANTS = [
   {
-    shell: {
-      transform: [{ rotate: '-1.2deg' }],
-    },
+    shell: {},
     main: {
       paddingTop: SPACING.xxl,
       gap: SPACING.xl,
@@ -292,7 +337,7 @@ const HOME_CARD_VARIANTS = [
   },
   {
     shell: {
-      transform: [{ translateY: 2 }, { rotate: '0.6deg' }],
+      transform: [{ translateY: 4 }],
     },
     main: {
       paddingHorizontal: SPACING.xl,
@@ -314,7 +359,7 @@ const HOME_CARD_VARIANTS = [
   },
   {
     shell: {
-      transform: [{ translateY: 4 }, { rotate: '-0.2deg' }],
+      transform: [{ translateY: 4 }],
     },
     main: {
       paddingBottom: SPACING.xxl,
@@ -418,10 +463,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     let answeredTotal = 0;
     let completedCount = 0;
 
-    const deckSummaries = decks.map((deck) => {
+    const deckSummaries = decks.map((deck, catalogIndex) => {
       const answers = Object.values(deckStates[deck.id]?.answers ?? {});
       const answered = answers.length;
       const total = deck.cards.length;
+      const pendingCount = getHomeDeckPendingCount(answers, total);
+      const precisoMelhorarCount = answers.filter((answer) => answer.response === 'preciso-melhorar').length;
+      const unansweredCount = Math.max(0, total - answered);
       const completed = answered >= total;
 
       answeredTotal += answered;
@@ -431,9 +479,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
 
       return {
         deck,
+        catalogIndex,
         answered,
         total,
         completed,
+        unansweredCount,
+        precisoMelhorarCount,
+        pendingCount,
       };
     });
 
@@ -522,6 +574,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const card3DragY = useSharedValue(0);
   const card3DragActive = useSharedValue(0);
   const card3DragMoved = useSharedValue(0);
+  const card1RestTilt = useSharedValue(0);
+  const card2RestTilt = useSharedValue(0);
+  const card3RestTilt = useSharedValue(0);
   const completedCounterSparkleProgress = useSharedValue(0);
   const [card1SwipeStage, setCard1SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
   const [card2SwipeStage, setCard2SwipeStage] = useState<'idle' | 'dragging' | 'armed'>('idle');
@@ -545,6 +600,33 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   useEffect(() => {
     deckSummaryByIdRef.current = deckSummaryById;
   }, [deckSummaryById]);
+
+  useEffect(() => {
+    const restTiltSharedValues = [card1RestTilt, card2RestTilt, card3RestTilt];
+
+    restTiltSharedValues.forEach((sharedValue, index) => {
+      const summary = heroDeckSummaries[index];
+
+      if (!summary) {
+        sharedValue.value = 0;
+        return;
+      }
+
+      const target = getHomeDeckRestTiltDeg({
+        pendingCount: summary.pendingCount,
+        totalCount: summary.total,
+        catalogIndex: summary.catalogIndex,
+      });
+
+      if (isReducedMotion) {
+        sharedValue.value = target;
+        return;
+      }
+
+      cancelAnimation(sharedValue);
+      sharedValue.value = withSpring(target, { stiffness: 200, damping: 22 });
+    });
+  }, [card1RestTilt, card2RestTilt, card3RestTilt, heroDeckSummaries, isReducedMotion]);
 
   useEffect(() => {
     cancelAnimation(completedCounterSparkleProgress);
@@ -958,6 +1040,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   ]);
 
   const card1Style = useAnimatedStyle(() => {
+    const rest = card1RestTilt.value;
+    const enterFrom = rest === 0 ? 0.4 : rest * 1.15;
     const dragRotate = getHomeCardDragRotation(card1DragX.value);
 
     return {
@@ -965,7 +1049,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       transform: [
         { translateX: interpolate(cardEnterProgress.value, [0, 0.32], [-18, 0], Extrapolation.CLAMP) },
         { translateY: interpolate(cardEnterProgress.value, [0, 0.32], [24, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [-1.8, 0], Extrapolation.CLAMP)}deg` },
+        { rotate: `${interpolate(cardEnterProgress.value, [0, 0.32], [enterFrom, rest], Extrapolation.CLAMP)}deg` },
         { translateX: card1DragX.value },
         { translateY: card1DragY.value },
         { rotate: `${dragRotate}deg` },
@@ -975,6 +1059,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   });
 
   const card2Style = useAnimatedStyle(() => {
+    const rest = card2RestTilt.value;
+    const enterFrom = rest === 0 ? -0.4 : rest * 1.15;
     const dragRotate = getHomeCardDragRotation(card2DragX.value);
 
     return {
@@ -982,7 +1068,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       transform: [
         { translateX: interpolate(cardEnterProgress.value, [0.24, 0.64], [14, 0], Extrapolation.CLAMP) },
         { translateY: interpolate(cardEnterProgress.value, [0.24, 0.64], [20, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [1.2, 0], Extrapolation.CLAMP)}deg` },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.24, 0.64], [enterFrom, rest], Extrapolation.CLAMP)}deg` },
         { translateX: card2DragX.value },
         { translateY: card2DragY.value },
         { rotate: `${dragRotate}deg` },
@@ -992,6 +1078,8 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   });
 
   const card3Style = useAnimatedStyle(() => {
+    const rest = card3RestTilt.value;
+    const enterFrom = rest === 0 ? 0.4 : rest * 1.15;
     const dragRotate = getHomeCardDragRotation(card3DragX.value);
 
     return {
@@ -999,7 +1087,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       transform: [
         { translateX: interpolate(cardEnterProgress.value, [0.44, 0.88], [20, 0], Extrapolation.CLAMP) },
         { translateY: interpolate(cardEnterProgress.value, [0.44, 0.88], [12, 0], Extrapolation.CLAMP) },
-        { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [-0.9, 0], Extrapolation.CLAMP)}deg` },
+        { rotate: `${interpolate(cardEnterProgress.value, [0.44, 0.88], [enterFrom, rest], Extrapolation.CLAMP)}deg` },
         { translateX: card3DragX.value },
         { translateY: card3DragY.value },
         { rotate: `${dragRotate}deg` },
@@ -1522,7 +1610,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       const cardSubtitle = t('home.card.subtitle.' + deck.id);
 
       return (
-        <Animated.View style={deckListTransitionStyle}>
+        <HomeOverflowDeckTiltWrap summary={summary} listTransitionStyle={deckListTransitionStyle}>
           <DeckSummaryCard
             testID={`home-card-${deck.id}`}
             style={[
@@ -1555,7 +1643,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             <Text style={styles.overflowDeckTitle}>{deck.title}</Text>
             <Text style={styles.overflowDeckSubtitle}>{cardSubtitle}</Text>
           </DeckSummaryCard>
-        </Animated.View>
+        </HomeOverflowDeckTiltWrap>
       );
     },
     [deckListTransitionStyle, handleOverflowDeckPress, isNavigating, renderDeckCountPill, t]

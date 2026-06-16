@@ -1,3 +1,41 @@
+export const HOME_DECK_REST_TILT_MAX_DEG = 1.2;
+
+export type HomeDeckRestTiltInput = {
+  pendingCount: number;
+  totalCount: number;
+  catalogIndex: number;
+  maxTiltDeg?: number;
+};
+
+export function getHomeDeckRestTiltDeg({
+  pendingCount,
+  totalCount,
+  catalogIndex,
+  maxTiltDeg = HOME_DECK_REST_TILT_MAX_DEG,
+}: HomeDeckRestTiltInput): number {
+  if (totalCount <= 0 || pendingCount <= 0) {
+    return 0;
+  }
+
+  const clampedPending = Math.max(0, Math.min(pendingCount, totalCount));
+  const ratio = clampedPending / totalCount;
+  const magnitude = maxTiltDeg * ratio;
+  const sign = catalogIndex % 2 === 0 ? 1 : -1;
+
+  return sign * magnitude;
+}
+
+export function getHomeDeckPendingCount(
+  answers: ReadonlyArray<{ response: string }>,
+  totalCount: number
+): number {
+  const answered = answers.length;
+  const precisoMelhorarCount = answers.filter((answer) => answer.response === 'preciso-melhorar').length;
+  const unansweredCount = Math.max(0, totalCount - answered);
+
+  return unansweredCount + precisoMelhorarCount;
+}
+
 export const HOME_CARD_DRAG_LIMITS = {
   x: 120,
   y: 16,

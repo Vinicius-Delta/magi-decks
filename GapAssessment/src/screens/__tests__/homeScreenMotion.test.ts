@@ -1,9 +1,11 @@
 import {
   clampHomeCardDrag,
   getHomeCardDragRotation,
+  getHomeDeckRestTiltDeg,
   getHomeCardSwipeProgress,
   getHomeCardSwipeThreshold,
   HOME_CARD_DRAG_LIMITS,
+  HOME_DECK_REST_TILT_MAX_DEG,
   isHomeCardSwipeArmed,
   isHomeCardRightSwipe,
 } from '../homeScreenMotion';
@@ -52,5 +54,40 @@ describe('home screen motion helpers', () => {
     expect(isHomeCardSwipeArmed(threshold - 1, threshold)).toBe(false);
     expect(isHomeCardSwipeArmed(threshold, threshold)).toBe(true);
     expect(isHomeCardSwipeArmed(threshold + 1, threshold)).toBe(true);
+  });
+
+  it('tilts even catalog indexes positive and odd indexes negative at full pending work', () => {
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 12, totalCount: 12, catalogIndex: 0 })
+    ).toBeCloseTo(HOME_DECK_REST_TILT_MAX_DEG);
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 12, totalCount: 12, catalogIndex: 1 })
+    ).toBeCloseTo(-HOME_DECK_REST_TILT_MAX_DEG);
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 12, totalCount: 12, catalogIndex: 2 })
+    ).toBeCloseTo(HOME_DECK_REST_TILT_MAX_DEG);
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 12, totalCount: 12, catalogIndex: 3 })
+    ).toBeCloseTo(-HOME_DECK_REST_TILT_MAX_DEG);
+  });
+
+  it('scales resting tilt proportionally to pending work', () => {
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 6, totalCount: 12, catalogIndex: 1 })
+    ).toBeCloseTo(-HOME_DECK_REST_TILT_MAX_DEG / 2);
+  });
+
+  it('returns flat resting tilt when every card is confirmed', () => {
+    expect(getHomeDeckRestTiltDeg({ pendingCount: 0, totalCount: 12, catalogIndex: 0 })).toBe(0);
+  });
+
+  it('keeps partial tilt for completed decks with flagged cards only', () => {
+    expect(
+      getHomeDeckRestTiltDeg({ pendingCount: 4, totalCount: 12, catalogIndex: 2 })
+    ).toBeCloseTo(HOME_DECK_REST_TILT_MAX_DEG / 3);
+  });
+
+  it('guards zero-total decks', () => {
+    expect(getHomeDeckRestTiltDeg({ pendingCount: 3, totalCount: 0, catalogIndex: 0 })).toBe(0);
   });
 });
