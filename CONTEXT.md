@@ -24,7 +24,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - **Focus Reminder Denied Toast**: Focus Lens message shown when permission is denied: `Reminders are off for this app.`. Avoid: silent failure, persistent warning, system notification.
 - **Focus Reminder Unsupported Toast**: Focus Lens message shown when platform does not support reminders: `Reminders aren't available`. Avoid: silent failure, persistent warning, system notification.
 - **Focus Reminder Hint**: passive Focus Lens text showing reminder already active for current lock. Avoid: primary action, reminder history, persistent toast.
-- **Focus Completion Screen**: congratulation screen shown when locked Next Focus is no longer flagged-for-improvement. Avoid: silent unlock, generic success toast, automatic next recommendation.
+- **Focus Completion Screen**: congratulation screen shown when locked Next Focus is no longer flagged-for-improvement; after celebration dwell, Focus Lens re-resolves the next ritual state in place. Avoid: silent unlock, generic success toast, automatic next recommendation during celebration.
 - **No-Focus State**: unlocked ritual state shown when no eligible flagged-for-improvement cards remain and no Daily Focus Lock is active. Avoid: celebration replay, locked ritual, hidden destination.
 - **Focus Lens Reveal Action**: main reveal action that computes and shows current Next Focus. Avoid: hidden reveal step, alternate recommendation chooser, reshuffle action.
 - **Focus Lens Surface**: revealed one-card Focus Lens screen that keeps current Next Focus visible. Avoid: full deck flow, grouped results screen, generic evidence page.
@@ -102,7 +102,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - If source deck of locked Next Focus becomes hidden later that day, keep same Next Focus for rest of day.
 - If locked Next Focus is no longer openable, end Daily Focus Lock and return ritual to normal unlocked start state.
 - If locked Next Focus is no longer flagged-for-improvement, end Daily Focus Lock and show Focus Completion Screen immediately.
-- Focus Completion Screen celebrates only, offers no new Next Focus, then returns user to Deck Catalog.
+- Focus Completion Screen celebrates only, offers no new Next Focus during celebration, then re-resolves the next Focus Lens state in place (`pre-reveal` or `no-focus`).
 - After ritual has been unlocked, if no eligible flagged cards remain and no Daily Focus Lock is active, show No-Focus State.
 - No-Focus State includes one continue action back to Deck Catalog with no highlighted deck or card.
 - Focus Reminder Action schedules one same-day reminder for current lock using longest fallback from `3h -> 1h -> 30m -> 15m -> 5m`.
@@ -173,7 +173,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - If locked **Next Focus** is no longer an openable **Card**, **Daily Focus Lock** ends and **Entry Ritual** returns to normal unlocked starting state.
 - When saved progress updates make locked **Next Focus** no longer flagged-for-improvement, **Focus Completion Screen** appears immediately.
 - When locked **Next Focus** is no longer flagged-for-improvement, **Daily Focus Lock** ends and **Focus Completion Screen** appears.
-- **Focus Completion Screen** stops at celebration, offers no new **Next Focus**, and returns user to **Deck Catalog**.
+- **Focus Completion Screen** stops at celebration, offers no new **Next Focus** during celebration, then re-resolves the next Focus Lens state in place (`pre-reveal` or `no-focus`).
 - After **Entry Ritual** has been unlocked, if no eligible flagged-for-improvement **Cards** remain and no **Daily Focus Lock** is active, **No-Focus State** appears.
 - **No-Focus State** includes one continue action that returns user to **Deck Catalog**.
 - Returning to **Deck Catalog** from **Entry Ritual** does not highlight deck or card.

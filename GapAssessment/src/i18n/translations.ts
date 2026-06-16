@@ -15,7 +15,7 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Focus Lens
     'focusLens.locked.kicker': 'FOCO',
-    'focusLens.locked.title': 'Foco ainda bloqueado.',
+    'focusLens.locked.title': 'Foco ainda bloqueado',
     'focusLens.locked.body': 'Conclua um deck e marque um card como preciso melhorar para abrir o Foco.',
     'focusLens.locked.ribbon': 'Bloqueado',
     'focusLens.preReveal.kicker': 'PRÓXIMO PASSO',
@@ -31,7 +31,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'focusLens.reminder.failure.denied': 'Os lembretes estão desativados para este app.',
     'focusLens.reminder.failure.unsupported': 'Lembretes não estão disponíveis',
     'focusLens.reminder.failure.noTimeLeft': 'Hoje não há tempo suficiente para definir um lembrete.',
-    'focusLens.noFocus.title': 'Nenhum próximo foco por enquanto.',
+    'focusLens.noFocus.title': 'Nenhum próximo foco por enquanto',
     'focusLens.noFocus.body': 'Você já liberou o Foco, mas não há nenhum card elegível para abrir agora.',
     'focusLens.completion.title': 'Foco concluído',
     'focusLens.error.title': 'Não foi possível abrir o Foco',
@@ -221,7 +221,7 @@ export const translations: Record<Locale, Record<string, string>> = {
 
     // Focus Lens
     'focusLens.locked.kicker': 'FOCUS LENS',
-    'focusLens.locked.title': 'Focus Lens is still locked.',
+    'focusLens.locked.title': 'Focus Lens is still locked',
     'focusLens.locked.body': 'Finish one deck and mark one card as needs work to open Focus Lens.',
     'focusLens.locked.ribbon': 'Locked',
     'focusLens.preReveal.kicker': 'NEXT STEP',
@@ -237,7 +237,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     'focusLens.reminder.failure.denied': 'Reminders are off for this app.',
     'focusLens.reminder.failure.unsupported': "Reminders aren't available",
     'focusLens.reminder.failure.noTimeLeft': 'There is not enough time today to set a reminder.',
-    'focusLens.noFocus.title': 'No next focus right now.',
+    'focusLens.noFocus.title': 'No next focus right now',
     'focusLens.noFocus.body': 'You already unlocked Focus Lens, but there is no eligible card to open right now.',
     'focusLens.completion.title': 'Focus completed',
     'focusLens.error.title': 'Could not open Focus Lens',

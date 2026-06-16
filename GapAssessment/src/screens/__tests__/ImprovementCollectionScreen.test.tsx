@@ -42,6 +42,25 @@ function mockLocale(locale: Locale) {
   jest.spyOn(LocaleContextModule, 'useLocale').mockImplementation(() => value);
 }
 
+const COMPLETION_REVEAL_SETTLE_MS = 360;
+const COMPLETION_DISMISS_DWELL_MS = 2000;
+const COMPLETION_AUTO_DISMISS_DELAY_MS = COMPLETION_REVEAL_SETTLE_MS + COMPLETION_DISMISS_DWELL_MS;
+
+const POST_COMPLETION_PRE_REVEAL_SNAPSHOT: FocusLensDataModule.FocusLensSnapshot = {
+  status: 'pre-reveal',
+  hasUnlocked: true,
+  eligibleCount: 1,
+  selectedItem: null,
+  activeReminder: null,
+};
+
+async function flushCompletionAutoDismiss() {
+  await act(async () => {
+    jest.advanceTimersByTime(COMPLETION_AUTO_DISMISS_DELAY_MS);
+    await Promise.resolve();
+  });
+}
+
 describe('ImprovementCollectionScreen', () => {
   const navigation = {
     navigate: jest.fn(),
@@ -451,6 +470,8 @@ describe('ImprovementCollectionScreen', () => {
   });
 
   it('shows the completion state when saved progress clears the locked focus', async () => {
+    jest.useFakeTimers();
+
     const deck = getDeckById('curriculo', 'pt-BR');
 
     if (!deck) {
@@ -514,9 +535,21 @@ describe('ImprovementCollectionScreen', () => {
       getByTestId('focus-lens-progress-segment-fill-curriculo').props.style
     );
     expect(Number.parseFloat(curriculoFillStyle.width)).toBeCloseTo((1 / deck.cards.length) * 100, 4);
+
+    const loadSpy = jest
+      .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
+      .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
+    await flushCompletionAutoDismiss();
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
   });
 
   it('writes ja-fiz and shows the completion outcome when completed is chosen from the revealed focus', async () => {
+    jest.useFakeTimers();
+
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -530,6 +563,8 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
+
+    const loadSpy = jest.spyOn(FocusLensDataModule, 'loadFocusLensSnapshot');
 
     const { getByTestId, getByText, queryByText } = render(
       <ImprovementCollectionScreen
@@ -560,6 +595,14 @@ describe('ImprovementCollectionScreen', () => {
 
     const deckState = await loadDeckState('curriculo');
     expect(deckState?.answers[curriculo.cards[0].id]?.response).toBe('ja-fiz');
+
+    loadSpy.mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
+    await flushCompletionAutoDismiss();
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
   });
 
   it('keeps focus visible during handoff and lands on completion without ritual-only flash', async () => {
@@ -645,6 +688,144 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
     expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
     await waitFor(() => expect(queryByTestId('focus-lens-focus-surface')).toBeNull(), { timeout: 3000 });
+  });
+
+  it('keeps completion stable in preview route without auto-reload', async () => {
+    jest.useFakeTimers();
+    const loadSpy = jest.spyOn(FocusLensDataModule, 'loadFocusLensSnapshot');
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{
+          key: 'FocusLensPreview',
+          name: 'FocusLensPreview',
+          params: { state: 'completion' },
+        } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+
+    await act(async () => {
+      jest.advanceTimersByTime(COMPLETION_AUTO_DISMISS_DELAY_MS + 5000);
+      await Promise.resolve();
+    });
+
+    expect(getByTestId('focus-lens-state-completion')).toBeTruthy();
+    expect(loadSpy).not.toHaveBeenCalled();
+    expect(navigation.replace).not.toHaveBeenCalled();
+
+    jest.useRealTimers();
+  });
+
+  it('shows pre-reveal during completion dismiss enter while action is still pending', async () => {
+    jest.useFakeTimers();
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(false);
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for completion dismiss enter test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId, queryByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-completed'));
+
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+
+    jest
+      .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
+      .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
+
+    await flushCompletionAutoDismiss();
+
+    await act(async () => {
+      jest.advanceTimersByTime(220);
+      await Promise.resolve();
+    });
+
+    expect(queryByTestId('focus-lens-state-completion')).toBeNull();
+    expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy();
+    expect(getByTestId('focus-lens-stack-front')).toBeTruthy();
+
+    jest.useRealTimers();
+  });
+
+  it('keeps pre-reveal facedown card fully visible after completion dismiss settles', async () => {
+    jest.useFakeTimers();
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+    const portfolio = getDeckById('portfolio', 'pt-BR');
+    const linkedin = getDeckById('linkedin', 'pt-BR');
+
+    if (!curriculo || !portfolio || !linkedin) {
+      throw new Error('Expected all decks to exist for post-dismiss visibility test setup.');
+    }
+
+    await initDeckState('curriculo');
+    await initDeckState('portfolio');
+    await initDeckState('linkedin');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-completed'));
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+
+    jest
+      .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
+      .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
+
+    await flushCompletionAutoDismiss();
+
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    expect(getByTestId('focus-lens-stack-front')).toBeTruthy();
+    expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
+
+    jest.useRealTimers();
   });
 
   it('renders a recoverable error state and retries successfully', async () => {
