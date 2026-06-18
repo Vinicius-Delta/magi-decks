@@ -50,8 +50,12 @@ function isInteractiveSurfaceTarget(target: EventTarget | null) {
   );
 }
 
-export function DemoExperience() {
-  const [locale, setLocale] = useState<DemoLocale>('en');
+type DemoExperienceProps = {
+  initialLocale?: DemoLocale;
+};
+
+export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
+  const [locale, setLocale] = useState<DemoLocale>(initialLocale);
   const [phase, setPhase] = useState<DemoPhase>('intro');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState(createInitialAnswers);
@@ -219,6 +223,14 @@ export function DemoExperience() {
 
   useEffect(() => clearPendingTimers, [clearPendingTimers]);
 
+  // Sync locale when the landing switches language, but only while in intro phase
+  // so an in-progress demo session keeps its language.
+  useEffect(() => {
+    if (phase === 'intro') {
+      setLocale(initialLocale);
+    }
+  }, [initialLocale, phase]);
+
   useEffect(() => {
     if (cardStage !== 'enter' || isReducedMotion) {
       return;
@@ -293,7 +305,7 @@ export function DemoExperience() {
 
   const resetDemo = useCallback(() => {
     clearPendingTimers();
-    setLocale('en');
+    setLocale(initialLocale);
     setPhase('intro');
     setCurrentIndex(0);
     setAnswers(createInitialAnswers());
@@ -302,7 +314,7 @@ export function DemoExperience() {
     setIsFocusRevealAnimating(false);
     resetDragState();
     setSelectedResponseFeedback(null);
-  }, [clearPendingTimers, resetDragState]);
+  }, [clearPendingTimers, initialLocale, resetDragState]);
 
   const handleLocaleChange = useCallback((nextLocale: DemoLocale) => {
     setLocale(nextLocale);

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MAGI Decks Demo Web Experience',
-  description: 'A public short-form MAGI Decks diagnostic demo for resume, portfolio, and LinkedIn reviews.',
+  title: 'MAGI Decks — The Audit.',
+  description: 'Stop guessing why you got rejected. Run the objective diagnostic for your resume, portfolio, or LinkedIn.',
 };
 
 export default function RootLayout({

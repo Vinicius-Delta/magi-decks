@@ -1,0 +1,309 @@
+/* =========================================================
+   Marketing landing – scoped styles
+   All classes prefixed with .mkt- to avoid globals collision.
+   Uses only existing warm-paper tokens and Work Sans.
+   ========================================================= */
+
+/* -----------------------------------------------------------
+   Landing shell
+   ----------------------------------------------------------- */
+
+.mkt-landing {
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+
+/* -----------------------------------------------------------
+   Hero – Section A
+   ----------------------------------------------------------- */
+
+.mkt-hero {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  overflow: hidden;
+}
+
+/* Subtle technical grid overlay */
+.mkt-hero__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(42, 35, 30, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 35, 30, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+}
+
+.mkt-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.mkt-hero__headline {
+  margin: 0;
+  font-family: 'Work Sans', sans-serif;
+  font-size: clamp(64px, 12vw, 120px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.mkt-hero__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Skip button */
+.mkt-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(42, 35, 30, 0.16);
+  background: rgba(250, 243, 234, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--text-secondary);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.mkt-skip-btn:hover {
+  background: rgba(233, 224, 213, 0.88);
+  border-color: rgba(42, 35, 30, 0.26);
+  color: var(--ink);
+}
+
+.mkt-skip-btn:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.mkt-skip-btn__arrow {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+/* Language toggle – top right of hero */
+.mkt-hero__lang-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 2;
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(214, 202, 191, 0.96);
+  background: rgba(251, 245, 237, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.mkt-lang-btn {
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Work Sans', sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.mkt-lang-btn.is-active {
+  background: rgba(233, 224, 213, 0.96);
+  color: var(--ink);
+}
+
+.mkt-lang-btn:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+/* -----------------------------------------------------------
+   Narrative – Section B (animated)
+   ----------------------------------------------------------- */
+
+.mkt-narrative-scroll-container {
+  /* 400vh gives the sticky section room to pin for 3 statements */
+  height: 400vh;
+  position: relative;
+}
+
+.mkt-narrative--sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  padding: 0 24px;
+  overflow: hidden;
+}
+
+.mkt-narrative__statement {
+  position: absolute;
+  margin: 0;
+  max-width: 22ch;
+  font-family: 'Work Sans', sans-serif;
+  font-size: clamp(28px, 5vw, 52px);
+  line-height: 1.22;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+  /* pointer-events off for overlapping absolutes */
+  pointer-events: none;
+}
+
+/* -----------------------------------------------------------
+   Narrative – Section B (static / reduced-motion fallback)
+   ----------------------------------------------------------- */
+
+.mkt-narrative--static {
+  background: var(--canvas);
+  padding: 80px 24px;
+}
+
+.mkt-narrative__static-list {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.mkt-narrative__statement--static {
+  margin: 0;
+  font-family: 'Work Sans', sans-serif;
+  font-size: clamp(24px, 4vw, 40px);
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Muted accent on last statement */
+.mkt-narrative__statement--static:last-child {
+  color: var(--ember-glow);
+}
+
+/* -----------------------------------------------------------
+   Demo Handoff – Section C
+   ----------------------------------------------------------- */
+
+.mkt-demo-handoff {
+  /* Same background as canvas — boundary is invisible */
+  background: var(--canvas);
+  min-height: 100vh;
+  padding: 0 16px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mkt-demo-handoff__wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.mkt-demo-handoff__reveal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+}
+
+/* Embedded demo: grow with content, scroll the page — not the phone frame */
+.mkt-demo-handoff .demo-shell {
+  height: auto;
+  max-height: none;
+}
+
+.mkt-demo-handoff .demo-shell__inner {
+  flex: initial;
+  overflow: visible;
+}
+
+.mkt-demo-handoff .intro-layout {
+  width: 100%;
+}
+
+.mkt-demo-handoff .intro-deck-list {
+  height: auto;
+}
+
+.mkt-demo-handoff .intro-deck-card {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .mkt-demo-handoff {
+    padding: 0 12px 36px;
+  }
+}
+
+@media (max-height: 720px) {
+  .mkt-demo-handoff .intro-panel__hero,
+  .mkt-demo-handoff .intro-panel__preview,
+  .mkt-demo-handoff .intro-panel__actions {
+    padding: 16px;
+  }
+
+  .mkt-demo-handoff .intro-panel__title {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}
+
+/* The demo-page class inside the handoff needs to take space properly */
+.mkt-demo-handoff .demo-page {
+  flex: 1;
+}
+
+/* -----------------------------------------------------------
+   Reduced-motion overrides
+   ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mkt-skip-btn {
+    transition: none;
+  }
+
+  .mkt-lang-btn {
+    transition: none;
+  }
+}
