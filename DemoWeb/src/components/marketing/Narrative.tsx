@@ -12,6 +12,7 @@ type NarrativeProps = {
 /**
  * Three scroll-locked statements, each pinned and cross-faded in turn.
  * The container is 400vh tall so the sticky section pins for the full scroll.
+ * Opacity starts at 0.12 (not 0) — content always visible, scroll enhances.
  * Reduced-motion: statements rendered as a static readable sequence.
  */
 export function Narrative({ copy }: NarrativeProps) {
@@ -23,11 +24,11 @@ export function Narrative({ copy }: NarrativeProps) {
     offset: ['start start', 'end end'],
   });
 
-  // Statement 1: visible 0–0.33, fades out by 0.4
-  const opacity0 = useTransform(scrollYProgress, [0, 0.05, 0.28, 0.38], [0, 1, 1, 0]);
-  // Statement 2: visible 0.33–0.66, fades out by 0.73
+  // Statement 1: visible at entry (0.12 floor), fades out by 0.38
+  const opacity0 = useTransform(scrollYProgress, [0, 0.06, 0.28, 0.38], [0.12, 1, 1, 0]);
+  // Statement 2: starts invisible, enters at 0.38, fades out by 0.68
   const opacity1 = useTransform(scrollYProgress, [0.3, 0.38, 0.58, 0.68], [0, 1, 1, 0]);
-  // Statement 3: visible 0.66–1.0, stays to end
+  // Statement 3: starts invisible, enters at 0.72, stays to end
   const opacity2 = useTransform(scrollYProgress, [0.63, 0.72, 1, 1], [0, 1, 1, 1]);
 
   const opacities = [opacity0, opacity1, opacity2];
@@ -49,6 +50,8 @@ export function Narrative({ copy }: NarrativeProps) {
   return (
     <div ref={containerRef} className="mkt-narrative-scroll-container" aria-hidden="false">
       <section className="mkt-narrative mkt-narrative--sticky" aria-label="Product narrative">
+        {/* Scroll progress hairline */}
+        <div className="mkt-narrative__progress-track" aria-hidden="true" />
         {copy.statements.map((text, i) => (
           <motion.p
             key={i}

@@ -1,8 +1,24 @@
 /* =========================================================
    Marketing landing – scoped styles
    All classes prefixed with .mkt- to avoid globals collision.
-   Uses only existing warm-paper tokens and Work Sans.
+   Dark void hero/narrative → warm paper demo break.
    ========================================================= */
+
+/* -----------------------------------------------------------
+   Marketing tokens
+   ----------------------------------------------------------- */
+
+:root {
+  /* Dark diagnostic canvas — the hero and narrative live here */
+  --mkt-void: #161210;          /* near-black, slightly warm */
+  --mkt-void-surface: #1e1916;  /* lifted surface on dark */
+  --mkt-ink-inverse: #f0e8de;   /* primary text on dark */
+  --mkt-ink-dim: rgba(240, 232, 222, 0.44); /* muted text on dark */
+  --mkt-rule: rgba(240, 232, 222, 0.1);     /* hairlines on dark */
+  --mkt-ember-on-dark: #a5bc9f; /* ember shifted for dark bg legibility */
+  --mkt-coord-font: 'Work Sans', monospace; /* coordinate system labels */
+  --mkt-grid-size: 80px;
+}
 
 /* -----------------------------------------------------------
    Landing shell
@@ -11,35 +27,68 @@
 .mkt-landing {
   display: flex;
   flex-direction: column;
-  background: var(--canvas);
+  background: var(--mkt-void);
 }
 
 /* -----------------------------------------------------------
-   Hero – Section A
+   Hero – Section A (dark diagnostic stage)
    ----------------------------------------------------------- */
 
 .mkt-hero {
   position: relative;
   height: 100vh;
-  min-height: 560px;
+  min-height: 600px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--canvas);
+  background: var(--mkt-void);
   overflow: hidden;
 }
 
-/* Subtle technical grid overlay */
+/* Fine technical grid — centered on the viewport */
 .mkt-hero__grid {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(42, 35, 30, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(42, 35, 30, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+    linear-gradient(to right, var(--mkt-rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--mkt-rule) 1px, transparent 1px);
+  background-size: var(--mkt-grid-size) var(--mkt-grid-size);
+  background-position: center center;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 20%, transparent 100%);
+}
+
+/* Diagnostic coordinate — top left, instrument label */
+.mkt-hero__coord {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mkt-hero__coord-id {
+  font-family: var(--mkt-coord-font);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--mkt-ink-dim);
+  text-transform: uppercase;
+}
+
+.mkt-hero__coord-sub {
+  font-family: var(--mkt-coord-font);
+  font-size: 10px;
+  line-height: 13px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(240, 232, 222, 0.22);
+  text-transform: uppercase;
 }
 
 .mkt-hero__content {
@@ -47,20 +96,28 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 40px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 48px;
   padding: 0 24px;
   text-align: center;
 }
 
+.mkt-hero__headline-wrap {
+  width: fit-content;
+  max-width: min(100%, 18ch);
+  text-align: left;
+}
+
 .mkt-hero__headline {
+  width: fit-content;
   margin: 0;
   font-family: 'Work Sans', sans-serif;
-  font-size: clamp(64px, 12vw, 120px);
-  line-height: 1;
-  font-weight: 600;
+  font-size: clamp(80px, 14vw, 152px);
+  line-height: 0.92;
+  font-weight: 700;
   letter-spacing: -0.04em;
-  color: var(--ink);
+  color: var(--mkt-ink-inverse);
   text-wrap: balance;
 }
 
@@ -71,91 +128,90 @@
   gap: 16px;
 }
 
-/* Skip button */
+/* Skip button — ghost on dark */
 .mkt-skip-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 24px;
+  padding: 12px 28px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(42, 35, 30, 0.16);
-  background: rgba(250, 243, 234, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: var(--text-secondary);
+  border: 1px solid rgba(240, 232, 222, 0.18);
+  background: transparent;
+  color: var(--mkt-ink-dim);
   font-family: 'Work Sans', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 20px;
   font-weight: 500;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
 }
 
 .mkt-skip-btn:hover {
-  background: rgba(233, 224, 213, 0.88);
-  border-color: rgba(42, 35, 30, 0.26);
-  color: var(--ink);
+  border-color: rgba(240, 232, 222, 0.38);
+  color: var(--mkt-ink-inverse);
+  background: rgba(240, 232, 222, 0.06);
 }
 
 .mkt-skip-btn:focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--mkt-ember-on-dark);
   outline-offset: 3px;
 }
 
 .mkt-skip-btn__arrow {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
-/* Language toggle – top right of hero */
+/* Language toggle – top right, matches diagnostic corner */
 .mkt-hero__lang-toggle {
   position: absolute;
   top: 24px;
   right: 24px;
   z-index: 2;
   display: inline-flex;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 3px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(214, 202, 191, 0.96);
-  background: rgba(251, 245, 237, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(240, 232, 222, 0.14);
+  background: rgba(240, 232, 222, 0.05);
 }
 
 .mkt-lang-btn {
   border: 0;
   border-radius: var(--radius-pill);
-  padding: 6px 12px;
+  padding: 5px 11px;
   background: transparent;
-  color: var(--text-secondary);
+  color: rgba(240, 232, 222, 0.38);
   font-family: 'Work Sans', sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 16px;
   font-weight: 600;
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
 }
 
 .mkt-lang-btn.is-active {
-  background: rgba(233, 224, 213, 0.96);
-  color: var(--ink);
+  background: rgba(240, 232, 222, 0.14);
+  color: var(--mkt-ink-inverse);
 }
 
 .mkt-lang-btn:focus-visible {
-  outline: 2px solid var(--ember);
+  outline: 2px solid var(--mkt-ember-on-dark);
   outline-offset: 2px;
 }
 
 /* -----------------------------------------------------------
-   Narrative – Section B (animated)
+   Narrative – Section B (dark canvas, scroll-locked)
    ----------------------------------------------------------- */
 
 .mkt-narrative-scroll-container {
-  /* 400vh gives the sticky section room to pin for 3 statements */
   height: 400vh;
   position: relative;
+  /* Dark continuation from hero — no visible seam */
+  background: var(--mkt-void);
 }
 
 .mkt-narrative--sticky {
@@ -165,25 +221,39 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--canvas);
+  background: var(--mkt-void);
   padding: 0 24px;
   overflow: hidden;
+}
+
+/* Scroll progress indicator — hairline on left edge */
+.mkt-narrative__progress-track {
+  position: absolute;
+  left: 28px;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background: rgba(240, 232, 222, 0.08);
 }
 
 .mkt-narrative__statement {
   position: absolute;
   margin: 0;
-  max-width: 22ch;
+  max-width: 20ch;
   font-family: 'Work Sans', sans-serif;
-  font-size: clamp(28px, 5vw, 52px);
-  line-height: 1.22;
+  font-size: clamp(32px, 5.5vw, 60px);
+  line-height: 1.18;
   font-weight: 500;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--mkt-ink-inverse);
   text-align: center;
   text-wrap: balance;
-  /* pointer-events off for overlapping absolutes */
   pointer-events: none;
+}
+
+/* Last statement — ember accent on dark */
+.mkt-narrative__statement:last-child {
+  color: var(--mkt-ember-on-dark);
 }
 
 /* -----------------------------------------------------------
@@ -191,14 +261,14 @@
    ----------------------------------------------------------- */
 
 .mkt-narrative--static {
-  background: var(--canvas);
-  padding: 80px 24px;
+  background: var(--mkt-void);
+  padding: 100px 24px;
 }
 
 .mkt-narrative__static-list {
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 64px;
   max-width: 600px;
   margin: 0 auto;
 }
@@ -206,30 +276,50 @@
 .mkt-narrative__statement--static {
   margin: 0;
   font-family: 'Work Sans', sans-serif;
-  font-size: clamp(24px, 4vw, 40px);
-  line-height: 1.28;
+  font-size: clamp(28px, 4.5vw, 48px);
+  line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.025em;
-  color: var(--ink);
+  color: var(--mkt-ink-inverse);
   text-wrap: balance;
 }
 
-/* Muted accent on last statement */
+/* Last static statement — ember accent */
 .mkt-narrative__statement--static:last-child {
-  color: var(--ember-glow);
+  color: var(--mkt-ember-on-dark);
 }
 
 /* -----------------------------------------------------------
-   Demo Handoff – Section C
+   Demo Handoff – Section C (warm paper break — the reward)
    ----------------------------------------------------------- */
 
 .mkt-demo-handoff {
-  /* Same background as canvas — boundary is invisible */
   background: var(--canvas);
   min-height: 100vh;
   padding: 0 16px 48px;
   display: flex;
   flex-direction: column;
+}
+
+/* Transition band — dark to warm */
+.mkt-demo-handoff::before {
+  content: '';
+  display: block;
+  height: 280px;
+  margin: 0 -16px 40px -16px;
+  width: calc(100% + 32px);
+  /* Elaborated cinematic transition:
+     1. Sharp 1px hairline edge (instrument-like separation)
+     2. Cast shadow (physical depth)
+     3. Ember light leak (cinematic atmosphere)
+     4. Base fade from void to canvas
+  */
+  background: 
+    linear-gradient(180deg, rgba(240, 232, 222, 0.15) 0%, transparent 1px, transparent 100%),
+    linear-gradient(180deg, rgba(22, 18, 16, 0.5) 1px, transparent 80px),
+    radial-gradient(ellipse 120% 100% at 50% 0%, rgba(165, 188, 159, 0.15) 0%, transparent 80%),
+    linear-gradient(180deg, var(--mkt-void) 0%, rgba(22, 18, 16, 0.4) 40%, transparent 100%);
+  pointer-events: none;
 }
 
 .mkt-demo-handoff__wrapper {
@@ -245,6 +335,8 @@
   justify-content: flex-start;
   align-items: center;
   width: 100%;
+  /* Default visible — scroll opacity enhances, never gates */
+  opacity: 1;
 }
 
 /* Embedded demo: grow with content, scroll the page — not the phone frame */
@@ -271,6 +363,16 @@
 }
 
 @media (max-width: 640px) {
+  .mkt-hero__coord {
+    top: 20px;
+    left: 16px;
+  }
+
+  .mkt-hero__lang-toggle {
+    top: 20px;
+    right: 16px;
+  }
+
   .mkt-demo-handoff {
     padding: 0 12px 36px;
   }
@@ -299,10 +401,7 @@
    ----------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .mkt-skip-btn {
-    transition: none;
-  }
-
+  .mkt-skip-btn,
   .mkt-lang-btn {
     transition: none;
   }

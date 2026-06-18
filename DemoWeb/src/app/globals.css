@@ -61,9 +61,7 @@
 }
 
 html {
-  background:
-    radial-gradient(circle at top, rgba(147, 173, 143, 0.14), transparent 36%),
-    linear-gradient(180deg, rgba(244, 238, 231, 0.98), rgba(250, 243, 234, 1));
+  background: #161210;
 }
 
 body {

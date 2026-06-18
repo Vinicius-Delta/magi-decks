@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import type { DemoLocale } from '@/lib/demoTypes';
 import { useReducedMotionPreference } from '@/lib/useReducedMotionPreference';
@@ -23,24 +23,30 @@ export function Hero({ copy, locale, onLocaleChange, demoRef }: HeroProps) {
 
   return (
     <section ref={heroRef} className="mkt-hero" aria-label="Landing hero">
-      {/* Subtle technical grid — CSS-only, no WebGL */}
+      {/* Calibration grid */}
       <div className="mkt-hero__grid" aria-hidden="true" />
 
+      {/* Diagnostic coordinate — instrument label, top left */}
+      <div className="mkt-hero__coord" aria-hidden="true">
+        <span className="mkt-hero__coord-id">MAGI — Diagnostic Tool</span>
+        <span className="mkt-hero__coord-sub">Career Materials · v2</span>
+      </div>
+
       <div className="mkt-hero__content">
-        <motion.h1
-          className="mkt-hero__headline"
-          initial={isReducedMotion ? false : { opacity: 0, y: 18 }}
+        <motion.div
+          className="mkt-hero__headline-wrap"
+          initial={isReducedMotion ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
         >
-          {copy.headline}
-        </motion.h1>
+          <h1 className="mkt-hero__headline">{copy.headline}</h1>
+        </motion.div>
 
         <motion.div
           className="mkt-hero__actions"
           initial={isReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.9 }}
+          transition={{ duration: 0.9, delay: 1.0 }}
         >
           <button
             id="mkt-skip-to-demo"
