@@ -1074,7 +1074,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       return;
     }
 
-    const mockData = getFocusLensPreviewData(previewState);
+    const mockData = getFocusLensPreviewData(previewState, locale);
 
     if (previewState === 'loading') {
       setIsLoading(true);
@@ -1091,8 +1091,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       setHasLoadError(false);
       setSnapshot(mockData.snapshot);
       setHeaderDeckProgress(mockData.headerDeckProgress);
+      if (previewState === 'focus') {
+        setRemainingDailyLockMs(getRemainingDailyLockMs(Date.now()));
+      }
     }
-  }, [isPreview, previewState]);
+  }, [isPreview, locale, previewState]);
 
   const handleOpenDeckCatalog = useCallback(() => {
     navigation.replace('Home');
@@ -1362,8 +1365,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       setIsCinematicRevealActive(false);
       setFlipRevealedItem(null);
       setMidnightTransitionPhase('idle');
-      previousRemainingDailyLockMsRef.current = null;
-      setRemainingDailyLockMs(null);
+      if (!isPreview) {
+        previousRemainingDailyLockMsRef.current = null;
+        setRemainingDailyLockMs(null);
+      }
       cancelAnimation(revealFlipProgress);
       revealFlipProgress.value = 0;
       cancelAnimation(midnightExitProgress);
@@ -1411,6 +1416,8 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
       if (!isPreview) {
         void reloadCollection({ keepPreviousContent: snapshotRef.current != null });
+      } else if (previewState === 'focus') {
+        setRemainingDailyLockMs(getRemainingDailyLockMs(Date.now()));
       }
     }, [
       actionHandoffProgress,
@@ -1425,6 +1432,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       isReducedMotion,
       isPreview,
       midnightExitProgress,
+      previewState,
       reloadCollection,
       revealFlipProgress,
       screenEnterProgress,
