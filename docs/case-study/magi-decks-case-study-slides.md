@@ -26,10 +26,6 @@ Result:
 
 - Reducing scope created room for deeper UX states, Focus Lens, accessibility review, clearer product boundaries, and a more precise product direction.
 
-Note:
-
-- This is not yet a validated outcome claim.
-
 Visual:
 
 - Three-column Problem / Decision / Result layout.
