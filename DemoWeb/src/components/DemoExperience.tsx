@@ -70,6 +70,18 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
   const [selectedDragResponse, setSelectedDragResponse] = useState<DemoResponse | null>(null);
   const [selectedResponseFeedback, setSelectedResponseFeedback] = useState<ResponseWaveFeedback | null>(null);
   const isReducedMotion = useReducedMotionPreference();
+  const changePhase = useCallback(
+    (nextPhase: DemoPhase) => {
+      if (typeof document !== 'undefined' && 'startViewTransition' in document && !isReducedMotion) {
+        document.startViewTransition(() => {
+          setPhase(nextPhase);
+        });
+      } else {
+        setPhase(nextPhase);
+      }
+    },
+    [isReducedMotion]
+  );
   const { playCue } = useSonicFeedback();
   const fullAppUrl = getFullAppUrl();
   const copy = DEMO_COPY[locale];
@@ -255,7 +267,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
 
     sortingTimerRef.current = window.setTimeout(() => {
       setExpandedCardId(null);
-      setPhase(hasFlaggedCards ? 'review' : 'focus-prereveal');
+      changePhase(hasFlaggedCards ? 'review' : 'focus-prereveal');
     }, isReducedMotion ? 0 : SORTING_TRANSITION_MS);
 
     return () => {
@@ -264,7 +276,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
         sortingTimerRef.current = null;
       }
     };
-  }, [hasFlaggedCards, isReducedMotion, phase]);
+  }, [hasFlaggedCards, isReducedMotion, phase, changePhase]);
 
   useEffect(() => {
     if (phase !== 'review' || flaggedCards.length === 0) {
@@ -306,7 +318,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
   const resetDemo = useCallback(() => {
     clearPendingTimers();
     setLocale(initialLocale);
-    setPhase('intro');
+    changePhase('intro');
     setCurrentIndex(0);
     setAnswers(createInitialAnswers());
     setExpandedCardId(null);
@@ -314,7 +326,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
     setIsFocusRevealAnimating(false);
     resetDragState();
     setSelectedResponseFeedback(null);
-  }, [clearPendingTimers, initialLocale, resetDragState]);
+  }, [clearPendingTimers, initialLocale, resetDragState, changePhase]);
 
   const handleLocaleChange = useCallback((nextLocale: DemoLocale) => {
     setLocale(nextLocale);
@@ -325,8 +337,8 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
     setCurrentIndex(0);
     setExpandedCardId(null);
     setCardStage('enter');
-    setPhase('cards');
-  }, [playCue]);
+    changePhase('cards');
+  }, [playCue, changePhase]);
 
   const handleAdvanceAfterAnswer = useCallback(
     (response: DemoResponse) => {
@@ -335,7 +347,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
       setSelectedResponseFeedback(null);
 
       if (isFinalCard) {
-        setPhase('sorting');
+        changePhase('sorting');
         setCardStage('enter');
         return;
       }
@@ -346,7 +358,7 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
         setExpandedCardId(null);
       }
     },
-    [currentIndex, resetDragState]
+    [currentIndex, resetDragState, changePhase]
   );
 
   const handleAnswer = useCallback(
@@ -520,8 +532,8 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
   }, []);
 
   const handleOpenFocusLens = useCallback(() => {
-    setPhase('focus-prereveal');
-  }, []);
+    changePhase('focus-prereveal');
+  }, [changePhase]);
 
   const handleRevealFocusLens = useCallback(() => {
     if (isFocusRevealAnimating) {
@@ -531,16 +543,16 @@ export function DemoExperience({ initialLocale = 'en' }: DemoExperienceProps) {
     playCue('ritual-reveal');
 
     if (isReducedMotion) {
-      setPhase('focus-revealed');
+      changePhase('focus-revealed');
       return;
     }
 
     setIsFocusRevealAnimating(true);
     focusRevealTimerRef.current = window.setTimeout(() => {
       setIsFocusRevealAnimating(false);
-      setPhase('focus-revealed');
+      changePhase('focus-revealed');
     }, FOCUS_REVEAL_MS);
-  }, [isFocusRevealAnimating, isReducedMotion, playCue]);
+  }, [isFocusRevealAnimating, isReducedMotion, playCue, changePhase]);
 
   const revealCopy = hasFlaggedCards
     ? {

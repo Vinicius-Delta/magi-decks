@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { type ReactNode, useState } from 'react';
 import { FacedownCardArtwork } from '@/components/FacedownCardArtwork';
 import { PaperStack } from '@/components/PaperStack';
 import { cx } from '@/lib/designSystem';
@@ -24,9 +26,43 @@ export function FocusLensReveal({
   revealedCopy,
   tapHint,
 }: FocusLensRevealProps) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0, glintX: 50, glintY: 50, active: false });
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (isReducedMotion || isRevealed || isFlipping) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const normX = x / rect.width - 0.5;
+    const normY = y / rect.height - 0.5;
+    const maxTilt = 12; // restraint angle
+
+    setTilt({
+      x: -normY * maxTilt,
+      y: normX * maxTilt,
+      glintX: (x / rect.width) * 100,
+      glintY: (y / rect.height) * 100,
+      active: true,
+    });
+  };
+
+  const handlePointerLeave = () => {
+    setTilt({ x: 0, y: 0, glintX: 50, glintY: 50, active: false });
+  };
+
   const showFlatRevealed = isReducedMotion && isRevealed;
   const showFlippedState = !isReducedMotion && (isFlipping || isRevealed);
   const hideRitualChrome = isRevealed || isFlipping;
+
+  const tiltStyle = !isReducedMotion && !isRevealed && !isFlipping
+    ? {
+        transform: `perspective(800px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.025)`,
+        boxShadow: `${-tilt.y * 1.5}px ${tilt.x * 1.5}px 32px rgba(42, 35, 30, 0.22)`,
+        transition: tilt.active ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }
+    : undefined;
 
   return (
     <div
@@ -72,10 +108,27 @@ export function FocusLensReveal({
                         className="facedown-card-pressable"
                         disabled={isRevealed}
                         onClick={onReveal}
+                        onPointerMove={handlePointerMove}
+                        onPointerLeave={handlePointerLeave}
+                        style={tiltStyle}
                         type="button"
                       >
-                        <div className="facedown-card-face">
+                        <div className="facedown-card-face" style={{ position: 'relative', overflow: 'hidden' }}>
                           <FacedownCardArtwork />
+                          {!isReducedMotion && tilt.active && (
+                            <div
+                              className="facedown-card-glint"
+                              style={{
+                                position: 'absolute',
+                                inset: 0,
+                                zIndex: 5,
+                                pointerEvents: 'none',
+                                mixBlendMode: 'overlay',
+                                borderRadius: 'inherit',
+                                background: `radial-gradient(circle at ${tilt.glintX}% ${tilt.glintY}%, rgba(255, 253, 248, 0.45) 0%, transparent 60%)`,
+                              }}
+                            />
+                          )}
                         </div>
                       </button>
                     </PaperStack>

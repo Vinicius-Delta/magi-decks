@@ -1214,6 +1214,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .facedown-artwork__spoke {
@@ -1703,3 +1705,18 @@ a {
     animation: none;
   }
 }
+
+/* =========================================================
+   View Transitions API – Cinematic stage transitions
+   ========================================================= */
+@supports (view-transition-name: none) {
+  ::view-transition-group(root) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .demo-shell {
+    view-transition-name: demo-shell-stage;
+  }
+}
+

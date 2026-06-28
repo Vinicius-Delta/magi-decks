@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Hero } from '@/components/marketing/Hero';
 import { Narrative } from '@/components/marketing/Narrative';
 import { DemoHandoff } from '@/components/marketing/DemoHandoff';
+import { ParticleCanvas } from '@/components/marketing/ParticleCanvas';
 import { MARKETING_COPY } from '@/content/marketingCopy';
 import type { DemoLocale } from '@/lib/demoTypes';
 
@@ -15,6 +16,7 @@ export default function LandingPage() {
 
   return (
     <main className="mkt-landing">
+      <ParticleCanvas />
       <Hero
         copy={copy}
         locale={locale}

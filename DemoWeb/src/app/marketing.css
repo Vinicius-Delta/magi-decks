@@ -339,17 +339,6 @@
   opacity: 1;
 }
 
-/* Embedded demo: grow with content, scroll the page — not the phone frame */
-.mkt-demo-handoff .demo-shell {
-  height: auto;
-  max-height: none;
-}
-
-.mkt-demo-handoff .demo-shell__inner {
-  flex: initial;
-  overflow: visible;
-}
-
 .mkt-demo-handoff .intro-layout {
   width: 100%;
 }
