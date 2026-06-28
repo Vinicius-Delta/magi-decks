@@ -21,8 +21,13 @@ export const SONIC_FEEDBACK_CUE_ASSETS: Record<SonicFeedbackCueId, number> = {
   'focus-complete': require('../../assets/audio/sonic-feedback/focus-complete.m4a'),
 };
 
-export const SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER = Math.pow(10, -3 / 20);
+export const SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER = Math.pow(10, -11 / 20);
 
 export const SONIC_FEEDBACK_CUE_VOLUMES: Partial<Record<SonicFeedbackCueId, number>> = {
   'focus-complete': 0.55,
 };
+
+export function getSonicFeedbackCueVolume(cue: SonicFeedbackCueId): number {
+  const cueVolume = SONIC_FEEDBACK_CUE_VOLUMES[cue] ?? 1;
+  return cueVolume * SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER;
+}

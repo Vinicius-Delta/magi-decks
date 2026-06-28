@@ -72,5 +72,8 @@
       "/android/"
     ]
   },
+  "engines": {
+    "node": ">=20 <23"
+  },
   "private": true
 }

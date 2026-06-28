@@ -7,5 +7,9 @@ ios/
 dist/
 web-build/
 web-dist-debug/
+smoke-debug.png
 *.tsbuildinfo
 tsc-card-output.txt
+*.log
+.env
+.env.*

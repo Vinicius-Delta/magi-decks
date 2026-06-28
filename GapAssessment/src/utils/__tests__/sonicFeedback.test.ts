@@ -39,8 +39,7 @@ import {
   triggerSonicFeedback,
 } from '../sonicFeedback';
 import {
-  SONIC_FEEDBACK_CUE_VOLUMES,
-  SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
+  getSonicFeedbackCueVolume,
   SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES,
 } from '../../sonicFeedback/sonicFeedbackCues';
 
@@ -109,11 +108,11 @@ describe('sonicFeedback utility', () => {
     await flushAsyncWork();
 
     expect(expoAudioMock.__players[0].volume).toBeCloseTo(
-      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
+      getSonicFeedbackCueVolume('deck-start'),
       6
     );
     expect(expoAudioMock.__players[1].volume).toBeCloseTo(
-      SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER * (SONIC_FEEDBACK_CUE_VOLUMES['focus-complete'] ?? 1),
+      getSonicFeedbackCueVolume('focus-complete'),
       6
     );
   });

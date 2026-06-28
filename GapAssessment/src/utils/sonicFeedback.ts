@@ -1,9 +1,8 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import {
   SONIC_FEEDBACK_CUE_ASSETS,
-  SONIC_FEEDBACK_CUE_VOLUMES,
-  SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER,
   SONIC_FEEDBACK_REQUIRED_FIRST_PASS_CUES,
+  getSonicFeedbackCueVolume,
   type SonicFeedbackCueId,
 } from '../sonicFeedback/sonicFeedbackCues';
 
@@ -46,8 +45,7 @@ function getOrCreateCuePlayer(cue: SonicFeedbackCueId): AudioPlayer {
   }
 
   const nextPlayer = createAudioPlayer(SONIC_FEEDBACK_CUE_ASSETS[cue]);
-  const cueVolume = SONIC_FEEDBACK_CUE_VOLUMES[cue] ?? 1;
-  nextPlayer.volume = cueVolume * SONIC_FEEDBACK_GLOBAL_VOLUME_MULTIPLIER;
+  nextPlayer.volume = getSonicFeedbackCueVolume(cue);
   cuePlayers.set(cue, nextPlayer);
   return nextPlayer;
 }
@@ -60,6 +58,7 @@ async function playCue(cue: SonicFeedbackCueId): Promise<void> {
   await ensureAudioModeConfigured();
 
   const player = getOrCreateCuePlayer(cue);
+  player.volume = getSonicFeedbackCueVolume(cue);
   if (player.playing) {
     player.pause();
   }
