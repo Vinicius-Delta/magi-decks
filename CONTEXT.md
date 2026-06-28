@@ -7,7 +7,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - **Assessment Deck**: top-level diagnostic for one inspectable job-search artifact. Avoid: slide deck, presentation, module.
 - **Card**: one evaluative prompt with guidance and follow-up. Avoid: slide, screen tip, lesson.
 - **Card ID**: stable card identity across saved progress and deck content changes. Avoid: card position, carousel index, prompt text.
-- **Review Summary**: post-completion view with only flagged-for-improvement cards. Avoid: results page, report, feedback feed.
+- **Review Summary**: post-completion view defaulting to flagged-for-improvement cards, with optional all-tips toggle for every Card in the deck (`ja-fiz` Cards appear visually secondary). Avoid: results page, report, feedback feed.
 - **Global Navigation**: persistent navigation shown on top-level screens only. Avoid: deck controls, card actions, review summary links.
 - **Focus Lens**: top-level immersive cross-deck next-step experience. Avoid: magic trick, Improve tab, decorative mini-game.
 - **Focus Lens Evidence Gate**: one-time Focus Lens unlock after latest saved progress has at least 1 flagged-for-improvement card and 1 completed deck. Avoid: always-on focus lens, random unlock, decorative tab.
@@ -130,7 +130,7 @@ MAGI Decks is a finite, deck-based diagnostic product for evaluating job-search 
 - An **Assessment Deck** contains many **Cards**.
 - A **Card ID** identifies a **Card** independently of display position.
 - A completed **Assessment Deck** leads to one **Review Summary**.
-- A **Review Summary** includes only **Cards** flagged for improvement.
+- A **Review Summary** opens on **Cards** flagged for improvement only; the user MAY toggle to all tips for the completed deck, where `ja-fiz` **Cards** appear visually secondary.
 - **Global Navigation** appears on top-level screens.
 - **Global Navigation** includes **Deck Catalog** and **Entry Ritual**.
 - **Entry Ritual** is second permanent top-level destination in **Global Navigation**.

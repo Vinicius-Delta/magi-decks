@@ -39,12 +39,16 @@ export type ReviewChecklistAccordionTintStyles = {
   chipActive: { backgroundColor: string; borderColor: string };
 };
 
+export type ReviewChecklistAccordionTone = 'flagged' | 'approved';
+
 type ReviewChecklistAccordionItemProps = {
   card: Card;
   itemNumber: number;
   isExpanded: boolean;
   isReducedMotion: boolean;
   tintStyles: ReviewChecklistAccordionTintStyles;
+  tone?: ReviewChecklistAccordionTone;
+  showApprovedBadge?: boolean;
   onExpandStart?: (cardId: string) => void;
   onPress: (cardId: string) => void;
   testIDPrefix?: 'review-item' | 'review-checklist-row' | 'review-expand-motion-row';
@@ -56,11 +60,14 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   isExpanded,
   isReducedMotion,
   tintStyles,
+  tone = 'flagged',
+  showApprovedBadge = false,
   onExpandStart,
   onPress,
   testIDPrefix = 'review-item',
 }: ReviewChecklistAccordionItemProps) {
   const { t } = useLocale();
+  const isApprovedTone = tone === 'approved';
   const handleExpandStart = useCallback(() => {
     onExpandStart?.(card.id);
   }, [card.id, onExpandStart]);
@@ -208,7 +215,9 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
       <View style={styles.contentShell} onLayout={handleContentLayout}>
         <View style={styles.headerRow}>
           <View style={styles.rowIndexColumn}>
-            <Text style={[styles.rowIndex, tintStyles.itemIndex]}>{cardNumberText}</Text>
+            <Text style={[styles.rowIndex, isApprovedTone ? styles.rowIndexApproved : tintStyles.itemIndex]}>
+              {cardNumberText}
+            </Text>
           </View>
 
           <View style={styles.headerMain}>
@@ -221,15 +230,39 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                 ]}
                 pointerEvents={isExpanded ? 'none' : 'auto'}
               >
-                <Text style={styles.rowTitle} numberOfLines={2}>
+                <Text
+                  style={[styles.rowTitle, isApprovedTone ? styles.rowTitleApproved : null]}
+                  numberOfLines={2}
+                >
                   {card.tituloAcao}
                 </Text>
+                {showApprovedBadge && isApprovedTone && !isExpanded ? (
+                  <View
+                    style={[styles.approvedBadge, tintStyles.priorityMeta]}
+                    testID={`${rowTestID}-approved-badge`}
+                    accessibilityLabel={t('review.item.approvedBadge')}
+                    accessibilityRole="image"
+                  >
+                    <Svg accessible={false} width={12} height={12} viewBox="0 0 16 16">
+                      <Path
+                        d="M3.5 8.5 6.7 11.3 12.5 5.5"
+                        fill="none"
+                        stroke={COLORS.textSecondary}
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </Svg>
+                  </View>
+                ) : null}
               </Animated.View>
             ) : null}
 
             {isBodyMounted ? (
               <Animated.View style={titleStyle}>
-                <Text style={styles.expandedTitle}>{card.tituloAcao}</Text>
+                <Text style={[styles.expandedTitle, isApprovedTone ? styles.expandedTitleApproved : null]}>
+                  {card.tituloAcao}
+                </Text>
               </Animated.View>
             ) : null}
 
@@ -239,6 +272,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                   card={card}
                   stepBadgeTintStyle={tintStyles.stepBadge}
                   testID={detailsTestID}
+                  tone={tone}
                 />
               </Animated.View>
             ) : null}
@@ -311,6 +345,9 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
     letterSpacing: 1.2,
   },
+  rowIndexApproved: {
+    color: COLORS.textSecondary,
+  },
   headerMain: {
     flex: 1,
     minWidth: 0,
@@ -332,12 +369,30 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
   },
+  rowTitleApproved: {
+    color: COLORS.textSecondary,
+  },
+  approvedBadge: {
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: SPACING.xs,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    width: 24,
+    height: 24,
+  },
   expandedTitle: {
     fontSize: 21,
     lineHeight: 30,
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
+  },
+  expandedTitleApproved: {
+    color: COLORS.textSecondary,
+    fontSize: 20,
+    lineHeight: 27,
   },
   chevronSlot: {
     marginTop: 5,

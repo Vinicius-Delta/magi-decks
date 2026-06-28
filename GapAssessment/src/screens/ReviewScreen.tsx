@@ -43,9 +43,11 @@ import {
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 
-interface FlaggedCard extends Card {
+interface ReviewCardWithAnswer extends Card {
   answer: CardAnswer;
 }
+
+type ReviewViewMode = 'flagged' | 'all';
 
 const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 const REVIEW_ENTER_MS = 220;
@@ -171,7 +173,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const { deckId } = route.params;
   const deck = getDeckById(deckId, locale);
   const reviewSurfaceLabel = t('review.surface.' + deckId) || t('review.surface.default');
-  const [flaggedCards, setFlaggedCards] = useState<FlaggedCard[]>([]);
+  const [flaggedCards, setFlaggedCards] = useState<ReviewCardWithAnswer[]>([]);
+  const [allReviewCards, setAllReviewCards] = useState<ReviewCardWithAnswer[]>([]);
+  const [viewMode, setViewMode] = useState<ReviewViewMode>('flagged');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
@@ -258,6 +262,17 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     ]
   );
   const prefersReducedMotion = isReducedMotion !== false;
+  const isAllTipsMode = viewMode === 'all';
+  const showingClearState = viewMode === 'flagged' && flaggedCards.length === 0;
+  const activeListCards = isAllTipsMode ? allReviewCards : flaggedCards;
+  const isListVisible = isAllTipsMode || isFlaggedListVisible;
+  const deckCardIndexById = useMemo(() => {
+    const indexById = new Map<string, number>();
+    deck?.cards.forEach((card, index) => {
+      indexById.set(card.id, index + 1);
+    });
+    return indexById;
+  }, [deck?.cards]);
   const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
   const scrollContentBottomPadding = useMemo(
     () => ({ paddingBottom: RETAKE_FOOTER_RESERVED_SPACE }),
@@ -288,6 +303,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const handleBackToHome = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
+
+  const handleShowAllTips = useCallback(() => {
+    clearIntroTimers();
+    introAutoExpandCancelledRef.current = true;
+    setViewMode('all');
+    setExpandedId(null);
+    setIsFlaggedListVisible(true);
+  }, [clearIntroTimers]);
+
+  const handleShowFlaggedOnly = useCallback(() => {
+    setViewMode('flagged');
+    setExpandedId(null);
+  }, []);
 
   const handleRetake = useCallback(() => {
     setRetakeError(null);
@@ -331,6 +359,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setIsRetakeConfirming(false);
     setIsRetakeSubmitting(false);
     setRetakeError(null);
+    setViewMode('flagged');
 
     try {
       const state = await loadDeckState(deckId);
@@ -365,6 +394,21 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           return indexA - indexB;
         });
 
+      const allCards = deck.cards
+        .map((card: Card) => {
+          const answer = state.answers[card.id];
+          if (!answer) {
+            return null;
+          }
+
+          return {
+            ...card,
+            answer,
+          };
+        })
+        .filter((card): card is ReviewCardWithAnswer => card !== null);
+
+      setAllReviewCards(allCards);
       setFlaggedCards(flagged);
       setExpandedId(prefersReducedMotion ? flagged[0]?.id ?? null : null);
       setIsFlaggedListVisible(prefersReducedMotion || flagged.length === 0);
@@ -401,6 +445,10 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
   useEffect(() => {
     clearIntroTimers();
+
+    if (viewMode === 'all') {
+      return;
+    }
 
     if (flaggedCards.length === 0) {
       setIsFlaggedListVisible(true);
@@ -447,7 +495,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     return () => {
       clearIntroTimers();
     };
-  }, [clearIntroTimers, flaggedCards, prefersReducedMotion]);
+  }, [clearIntroTimers, flaggedCards, prefersReducedMotion, viewMode]);
 
   useEffect(() => () => {
     clearIntroTimers();
@@ -575,25 +623,42 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
   }, []);
 
-  const keyExtractor = useCallback((card: FlaggedCard) => card.id, []);
+  const keyExtractor = useCallback((card: ReviewCardWithAnswer) => card.id, []);
 
-  const renderFlaggedItem = useCallback(
-    ({ item, index }: ListRenderItemInfo<FlaggedCard>) => (
-      <StaggerItem
-        index={index}
-        isReducedMotion={prefersReducedMotion}
-      >
-        <ReviewChecklistAccordionItem
-          card={item}
-          itemNumber={index + 1}
-          isExpanded={expandedId === item.id}
-          isReducedMotion={prefersReducedMotion}
-          tintStyles={reviewAccordionTintStyles}
-          onPress={handleExpandCard}
-        />
-      </StaggerItem>
-    ),
-    [expandedId, handleExpandCard, prefersReducedMotion, reviewAccordionTintStyles]
+  const renderReviewItem = useCallback(
+    ({ item, index }: ListRenderItemInfo<ReviewCardWithAnswer>) => {
+      const itemNumber = isAllTipsMode
+        ? deckCardIndexById.get(item.id) ?? index + 1
+        : index + 1;
+      const tone = isAllTipsMode && item.answer?.response === 'ja-fiz' ? 'approved' : 'flagged';
+      const skipListStagger = prefersReducedMotion || isAllTipsMode;
+
+      return (
+        <StaggerItem
+          index={index}
+          isReducedMotion={skipListStagger}
+        >
+          <ReviewChecklistAccordionItem
+            card={item}
+            itemNumber={itemNumber}
+            isExpanded={expandedId === item.id}
+            isReducedMotion={prefersReducedMotion}
+            tintStyles={reviewAccordionTintStyles}
+            tone={tone}
+            showApprovedBadge={isAllTipsMode}
+            onPress={handleExpandCard}
+          />
+        </StaggerItem>
+      );
+    },
+    [
+      deckCardIndexById,
+      expandedId,
+      handleExpandCard,
+      isAllTipsMode,
+      prefersReducedMotion,
+      reviewAccordionTintStyles,
+    ]
   );
 
   const reviewHeader = (
@@ -625,13 +690,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           </IconButton>
         )}
         mainTitle={
-          flaggedCards.length === 0
-            ? undefined
-            : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })
+          isAllTipsMode
+            ? t('review.allTips.header', { surface: reviewSurfaceLabel })
+            : flaggedCards.length === 0
+              ? undefined
+              : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })
         }
         mainTitleTestID="review-summary-title"
-        reserveMainTitleSpace={flaggedCards.length === 0}
-        subtitle={flaggedCards.length === 0 ? undefined : t('review.empty.subtitle', { count: totalCards })}
+        reserveMainTitleSpace={!isAllTipsMode && flaggedCards.length === 0}
+        subtitle={
+          isAllTipsMode || flaggedCards.length > 0
+            ? t('review.empty.subtitle', { count: totalCards })
+            : undefined
+        }
         topTitle={t('review.screenTitle')}
       />
     </Animated.View>
@@ -677,7 +748,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         screenFrameStyle,
       ]}
     >
-      {flaggedCards.length === 0 ? (
+      {showingClearState ? (
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={[styles.content, scrollContentBottomPadding]}
@@ -700,9 +771,9 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         </ScrollView>
       ) : (
         <FlatList
-          data={isFlaggedListVisible ? flaggedCards : []}
+          data={isListVisible ? activeListCards : []}
           keyExtractor={keyExtractor}
-          renderItem={renderFlaggedItem}
+          renderItem={renderReviewItem}
           ListHeaderComponent={reviewHeader}
           ItemSeparatorComponent={ReviewListSeparator}
           style={styles.scrollView}
@@ -765,11 +836,15 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
                   variant="secondary"
                 />
                 <AppButton
-                  onPress={handleBackToHome}
-                  accessibilityLabel={t('review.return.actionA11y')}
-                  label={t('review.return.action')}
-                  style={styles.returnAction}
-                  testID="review-return-action"
+                  onPress={isAllTipsMode ? handleShowFlaggedOnly : handleShowAllTips}
+                  accessibilityLabel={
+                    isAllTipsMode
+                      ? t('review.allTips.backToFlaggedA11y')
+                      : t('review.allTips.actionA11y')
+                  }
+                  label={isAllTipsMode ? t('review.allTips.backToFlagged') : t('review.allTips.action')}
+                  style={styles.allTipsToggleAction}
+                  testID="review-all-tips-toggle-action"
                   variant="secondary"
                 />
               </View>
@@ -1007,7 +1082,7 @@ const styles = StyleSheet.create({
   retakeAction: {
     flex: 2,
   },
-  returnAction: {
+  allTipsToggleAction: {
     flex: 3,
   },
   retakeConfirmTitle: {

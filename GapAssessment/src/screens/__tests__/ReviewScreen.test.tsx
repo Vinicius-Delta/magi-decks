@@ -272,4 +272,97 @@ describe('ReviewScreen', () => {
 
     expect(triggerSonicFeedback).not.toHaveBeenCalled();
   });
+
+  it('shows Ver todas as dicas in the footer instead of Voltar after review loads', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await seedCompletedReviewDeck('portfolio');
+
+    const { getByTestId, getByText, queryByText } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-all-tips-toggle-action')).toBeTruthy());
+    expect(getByText('Ver todas as dicas')).toBeTruthy();
+    expect(queryByText('Voltar')).toBeNull();
+  });
+
+  it('toggles to all tips and back to flagged-only on a mixed deck', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    const deck = getDeckById('portfolio');
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for test setup.');
+    }
+
+    await seedCompletedReviewDeck('portfolio', 2);
+
+    const { getByTestId, getByText, queryByTestId } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-all-tips-toggle-action')).toBeTruthy());
+    expect(getByTestId('review-item-portfolio-1')).toBeTruthy();
+    expect(queryByTestId(`review-item-${deck.cards[2].id}`)).toBeNull();
+
+    fireEvent.press(getByTestId('review-all-tips-toggle-action'));
+
+    await waitFor(() => expect(getByText('Todas as dicas do seu Portfólio')).toBeTruthy());
+    expect(getByTestId(`review-item-${deck.cards[0].id}`)).toBeTruthy();
+    expect(getByTestId(`review-item-${deck.cards[deck.cards.length - 1].id}`)).toBeTruthy();
+    expect(getByText('Ver só sinalizados')).toBeTruthy();
+
+    fireEvent.press(getByTestId('review-all-tips-toggle-action'));
+
+    await waitFor(() => expect(getByText('Melhore estes 2 pontos no seu Portfólio:')).toBeTruthy());
+    expect(queryByTestId(`review-item-${deck.cards[2].id}`)).toBeNull();
+    expect(getByText('Ver todas as dicas')).toBeTruthy();
+  });
+
+  it('shows the full muted list from clear state when every card is ja-fiz', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    const deck = getDeckById('portfolio');
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for test setup.');
+    }
+
+    await seedCompletedReviewDeck('portfolio', 0);
+
+    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-clear-state')).toBeTruthy());
+    expect(queryByTestId(`review-item-${deck.cards[0].id}`)).toBeNull();
+
+    fireEvent.press(getByTestId('review-all-tips-toggle-action'));
+
+    await waitFor(() => expect(queryByTestId('review-clear-state')).toBeNull());
+    expect(getByTestId(`review-item-${deck.cards[0].id}`)).toBeTruthy();
+    expect(getByTestId(`review-item-${deck.cards[0].id}-approved-badge`)).toBeTruthy();
+  });
+
+  it('marks ja-fiz cards as approved in all-tips mode on a mixed deck', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    const deck = getDeckById('portfolio');
+    if (!deck) {
+      throw new Error('Expected portfolio deck to exist for test setup.');
+    }
+
+    await seedCompletedReviewDeck('portfolio', 1);
+
+    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-all-tips-toggle-action')).toBeTruthy());
+    fireEvent.press(getByTestId('review-all-tips-toggle-action'));
+
+    await waitFor(() => expect(getByTestId(`review-item-${deck.cards[1].id}-approved-badge`)).toBeTruthy());
+    expect(queryByTestId(`review-item-${deck.cards[0].id}-approved-badge`)).toBeNull();
+  });
+
+  it('keeps header back and retake available in all-tips mode', async () => {
+    (useReducedMotionPreference as jest.Mock).mockReturnValue(true);
+    await seedCompletedReviewDeck('portfolio', 1);
+
+    const { getByTestId, navigation } = await renderReviewScreen('portfolio');
+
+    await waitFor(() => expect(getByTestId('review-all-tips-toggle-action')).toBeTruthy());
+    fireEvent.press(getByTestId('review-all-tips-toggle-action'));
+    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy());
+
+    fireEvent.press(getByTestId('review-back-action'));
+    expect(navigation.replace).toHaveBeenCalledWith('Home');
+  });
 });
