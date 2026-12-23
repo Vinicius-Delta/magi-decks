@@ -1,0 +1,55 @@
+.s3-base .ss-stage { overflow: hidden; border-radius: 12px; background: #efe3d4; font-family: 'Work Sans', Inter, system-ui, sans-serif; color: #2a231e; }
+.s3-base .s3-copy { position: absolute; top: 150px; left: 840px; width: 380px; }
+.s3-base .s3-eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #695d52; font-weight: 600; }
+.s3-base .s3-title { margin: 14px 0 0; font-size: 46px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
+.s3-base .s3-callouts { display: grid; gap: 14px; margin-top: 36px; }
+.s3-base .s3-callout { padding: 16px 20px; background: #fffdf8; border: 1px solid #e4dad0; border-radius: 16px; }
+.s3-base .s3-callout p { margin: 6px 0 0; font-size: 17px; line-height: 1.35; }
+.s3-base .s3-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #6e806a; }
+.s3-base .s3-label--cut { color: #986245; }
+.s3-base .s3-note { margin-top: 18px; font-size: 14px; line-height: 1.4; color: #695d52; }.s3a .s3a-fan { position: absolute; top: 88px; left: 70px; width: 700px; height: 560px; }
+.s3a .s3a-card {
+  position: absolute;
+  width: 248px;
+  height: 356px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #f8f2e9;
+  border: 1px solid #dfd3c6;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(88, 66, 44, .08);
+  transform-origin: 50% 100%;
+}
+.s3a .s3a-card.c1 { top: 138px; left: 26px; transform: rotate(-11deg); opacity: .78; }
+.s3a .s3a-card.c2 { top: 106px; left: 146px; transform: rotate(-4deg); opacity: .86; }
+.s3a .s3a-card.c3 { top: 104px; left: 268px; transform: rotate(3deg); opacity: .92; }
+.s3a .s3a-card.c4 {
+  top: 52px;
+  left: 438px;
+  transform: rotate(7deg);
+  background: #fffdf8;
+  border: 2px solid #93ad8f;
+  box-shadow: 0 22px 44px rgba(88, 66, 44, .18);
+  z-index: 4;
+}
+.s3a .s3a-card__kind {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8b7c6f;
+}
+.s3a .s3a-card[data-chosen] .s3a-card__kind {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dde8d8;
+  color: #4f6a4b;
+}
+.s3a .s3a-card__title { margin-top: 10px; font-size: 22px; line-height: 1.15; font-weight: 700; }
+.s3a .s3a-card__body { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: #faf3ea; }
+.s3a .s3a-card[data-chosen] .s3a-card__body { background: #f4f7f1; }
+.s3a .s3a-card__chip { margin-top: 8px; font-size: 12px; font-weight: 600; color: #7c6f63; }
+.s3a .s3a-card[data-chosen] .s3a-card__chip { color: #4f6a4b; }

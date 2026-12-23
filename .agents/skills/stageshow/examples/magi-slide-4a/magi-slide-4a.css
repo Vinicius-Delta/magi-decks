@@ -1,0 +1,48 @@
+.s4a .ss-stage { overflow: hidden; border-radius: 12px; background: #efe3d4; font-family: 'Work Sans', Inter, system-ui, sans-serif; color: #2a231e; }
+.s4a .s4a-visual { position: absolute; top: 76px; left: 70px; width: 700px; height: 568px; }
+.s4a .s4a-browser {
+  background: #fffdf8;
+  border: 1px solid #e4dad0;
+  border-radius: 20px;
+  box-shadow: 0 18px 38px rgba(88, 66, 44, .11);
+  overflow: hidden;
+}
+.s4a .s4a-browser__bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #faf3ea; border-bottom: 1px solid #e4dad0; }
+.s4a .s4a-dots { display: flex; gap: 6px; }
+.s4a .s4a-dots i { width: 8px; height: 8px; border-radius: 50%; background: #d8cdc2; }
+.s4a .s4a-url { font-size: 12.5px; color: #695d52; }
+.s4a .s4a-browser__body { padding: 26px 26px 48px; }
+.s4a .s4a-tag { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #695d52; }
+.s4a .s4a-browser__title { margin-top: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+.s4a .s4a-browser__sub { margin: 8px 0 0; font-size: 15px; color: #544a42; }
+.s4a .s4a-browser__cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+.s4a .s4a-mini { padding: 14px; border-radius: 14px; background: #faf3ea; border: 1px solid #e8dfd5; display: grid; gap: 10px; }
+.s4a .s4a-mini[data-on] { background: #dde8d8; border-color: #93ad8f; }
+.s4a .s4a-mini span { font-size: 13px; font-weight: 600; }
+
+.s4a .s4a-sat {
+  position: absolute;
+  bottom: 24px;
+  padding: 20px 22px;
+  background: #fffdf8;
+  border: 1px solid #e4dad0;
+  border-radius: 18px;
+  box-shadow: 0 16px 32px rgba(88, 66, 44, .12);
+  display: grid;
+  gap: 10px;
+}
+.s4a .s4a-sat--left { left: 24px; width: 310px; }
+.s4a .s4a-sat--right { right: 24px; width: 310px; border-color: #93ad8f; }
+.s4a .s4a-sat__line { font-size: 15px; }
+.s4a .s4a-sat__pill { padding: 10px 14px; border-radius: 12px; background: #dde8d8; font-size: 14px; font-weight: 600; text-align: center; }
+
+.s4a .s4a-copy { position: absolute; top: 140px; left: 840px; width: 380px; }
+.s4a .s4a-eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #695d52; font-weight: 600; }
+.s4a .s4a-title { margin: 14px 0 0; font-size: 44px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
+.s4a .s4a-callouts { display: grid; gap: 14px; margin-top: 32px; }
+.s4a .s4a-callout { padding: 16px 20px; background: #fffdf8; border: 1px solid #e4dad0; border-radius: 16px; }
+.s4a .s4a-callout p { margin: 6px 0 0; font-size: 17px; line-height: 1.35; }
+.s4a .s4a-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #6e806a; }
+.s4a .s4a-label--alt { color: #986245; }
+.s4a .s4a-note { margin-top: 18px; font-size: 14px; line-height: 1.4; color: #695d52; }
+

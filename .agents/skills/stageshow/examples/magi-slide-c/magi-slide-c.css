@@ -1,0 +1,16 @@
+﻿.SL .ss-stage { overflow: hidden; border-radius: 12px; background: #efe3d4; font-family: 'Work Sans', Inter, system-ui, sans-serif; color: #2a231e; }
+.SL .sl-eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #695d52; font-weight: 600; }
+.SL .sl-title { margin: 14px 0 0; font-size: 46px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
+.SL .sl-callouts { display: grid; gap: 14px; margin-top: 36px; }
+.SL .sl-callout { padding: 16px 20px; background: #fffdf8; border: 1px solid #e4dad0; border-radius: 16px; }
+.SL .sl-callout p { margin: 6px 0 0; font-size: 17px; line-height: 1.35; }
+.SL .sl-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #6e806a; }
+.SL .sl-callout:first-child .sl-label { color: #986245; }
+.SL .sl-note { margin-top: 18px; font-size: 14px; color: #695d52; }
+.SL .sl-copy { position: absolute; }
+.SL .ss-phone { position: absolute; }.slc .slc-head { top: 80px; left: 80px; width: 560px; }
+.slc .slc-b { top: 330px; left: 120px; }
+.slc .slc-f { top: 250px; left: 400px; }
+.slc .slc-callouts { top: 380px; left: 850px; width: 340px; }
+.slc .slc-callouts .sl-callouts { margin-top: 0; }
+

@@ -1,0 +1,138 @@
+﻿.s3 .ss-stage {
+    overflow: hidden;
+    border-radius: 12px;
+    background: #efe3d4;
+    font-family: 'Work Sans', Inter, system-ui, sans-serif;
+    color: #2a231e;
+}
+
+.s3 .s3-grid {
+    position: absolute;
+    top: 64px;
+    left: 70px;
+    width: 700px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.s3 .s3-tile {
+    padding: 16px;
+    background: #fffdf8;
+    border: 1px solid #e4dad0;
+    border-radius: 18px;
+}
+
+.s3 .s3-tile[data-chosen] {
+    border: 2px solid #93ad8f;
+    background: #fffdf8;
+    box-shadow: 0 14px 30px rgba(88, 66, 44, .12);
+}
+
+.s3 .s3-tile__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.s3 .s3-tile__label em {
+    font-style: normal;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dde8d8;
+    color: #4f6a4b;
+}
+
+.s3 .s3-tile__art {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 16px;
+    align-content: start;
+    background: #faf3ea;
+    border-radius: 12px;
+}
+
+.s3 .s3-tile__block {
+    margin-top: 6px;
+    height: 64px;
+    border-radius: 10px;
+    border: 1.5px solid #d8cdc2;
+}
+
+.s3 .s3-tile[data-chosen] .s3-tile__block {
+    background: #dde8d8;
+    border-color: #93ad8f;
+}
+
+.s3 .s3-tile__tag {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #9a8d82;
+}
+
+.s3 .s3-copy {
+    position: absolute;
+    top: 150px;
+    left: 840px;
+    width: 380px;
+}
+
+.s3 .s3-eyebrow {
+    font-size: 13px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #695d52;
+    font-weight: 600;
+}
+
+.s3 .s3-title {
+    margin: 14px 0 0;
+    font-size: 46px;
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    font-weight: 700;
+}
+
+.s3 .s3-callouts {
+    display: grid;
+    gap: 14px;
+    margin-top: 36px;
+}
+
+.s3 .s3-callout {
+    padding: 16px 20px;
+    background: #fffdf8;
+    border: 1px solid #e4dad0;
+    border-radius: 16px;
+}
+
+.s3 .s3-callout p {
+    margin: 6px 0 0;
+    font-size: 17px;
+    line-height: 1.35;
+}
+
+.s3 .s3-label {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #6e806a;
+}
+
+.s3 .s3-label--cut {
+    color: #986245;
+}
+
+.s3 .s3-note {
+    margin-top: 18px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #695d52;
+}

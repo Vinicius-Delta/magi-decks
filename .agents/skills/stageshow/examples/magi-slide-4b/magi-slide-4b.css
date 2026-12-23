@@ -1,0 +1,61 @@
+.s4b .ss-stage { overflow: hidden; border-radius: 12px; background: #efe3d4; font-family: 'Work Sans', Inter, system-ui, sans-serif; color: #2a231e; }
+
+.s4b .s4b-strip {
+  position: absolute;
+  top: 64px;
+  left: 70px;
+  right: 70px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.s4b .s4b-step {
+  padding: 22px;
+  background: #fffdf8;
+  border: 1px solid #e4dad0;
+  border-radius: 20px;
+  box-shadow: 0 12px 26px rgba(88, 66, 44, .08);
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.s4b .s4b-step[data-accent] { border: 2px solid #93ad8f; }
+.s4b .s4b-step__num { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #695d52; }
+.s4b .s4b-step__title { font-size: 20px; font-weight: 700; }
+.s4b .s4b-step__card {
+  padding: 16px;
+  border-radius: 14px;
+  background: #faf3ea;
+  border: 1px solid #e8dfd5;
+  display: grid;
+  gap: 10px;
+  min-height: 150px;
+  align-content: start;
+}
+.s4b .s4b-step__card strong { font-size: 14px; line-height: 1.3; }
+.s4b .s4b-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fffdf8; }
+.s4b .s4b-row i { width: 8px; height: 8px; border-radius: 50%; background: #b6926e; flex: none; }
+.s4b .s4b-pill { justify-self: start; margin-top: 4px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.s4b .s4b-pill--warn { background: #f1e5d6; color: #7a5634; }
+.s4b .s4b-pill--done { background: #dde8d8; color: #3f583c; }
+
+.s4b .s4b-bottom {
+  position: absolute;
+  bottom: 64px;
+  left: 70px;
+  right: 70px;
+  display: grid;
+  grid-template-columns: 1.05fr 1.2fr;
+  gap: 36px;
+  align-items: end;
+}
+.s4b .s4b-eyebrow { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #695d52; font-weight: 600; }
+.s4b .s4b-title { margin: 10px 0 0; font-size: 42px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
+.s4b .s4b-note { margin-top: 14px; font-size: 14px; color: #695d52; }
+.s4b .s4b-callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.s4b .s4b-callout { padding: 16px 18px; background: #fffdf8; border: 1px solid #e4dad0; border-radius: 16px; }
+.s4b .s4b-callout p { margin: 6px 0 0; font-size: 16px; line-height: 1.35; }
+.s4b .s4b-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #6e806a; }
+.s4b .s4b-label--alt { color: #986245; }
+

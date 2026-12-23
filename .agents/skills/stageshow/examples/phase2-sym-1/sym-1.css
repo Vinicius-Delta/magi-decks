@@ -1,0 +1,361 @@
+.p2s1 .ss-stage {
+  overflow: hidden;
+  background: #000000;
+  --ss-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.p2s1-win {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  width: 720px;
+  border-radius: 8px;
+  border: 1px solid rgba(202, 202, 199, 0.35);
+  box-shadow: none;
+}
+
+.p2s1-body {
+  min-height: 446px;
+  padding: 14px;
+  background: #050505;
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.p2s1-left {
+  padding: 11px;
+  border-radius: 6px;
+  background: #050505;
+  border: 1px solid rgba(202, 202, 199, 0.3);
+  display: grid;
+  gap: 9px;
+}
+
+.p2s1-left-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p2s1-kicker {
+  display: block;
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cacac7;
+}
+
+.p2s1-hero {
+  margin-top: 3px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 0.92;
+  color: #ff6b1a;
+  font-variant-numeric: tabular-nums;
+}
+
+.p2s1-hero span {
+  font-family: var(--ss-mono);
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+
+.p2s1-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.p2s1-pill {
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid rgba(202, 202, 199, 0.3);
+  background: #0d0d0c;
+  color: #cacac7;
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.p2s1-pill[data-active] {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.p2s1-rows {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid rgba(202, 202, 199, 0.25);
+  padding-top: 5px;
+}
+
+.p2s1-row {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.p2s1-row[data-selected] {
+  background: #0d0d0c;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.p2s1-row-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.p2s1-rank {
+  font-family: var(--ss-mono);
+  font-size: 9.5px;
+  color: rgba(202, 202, 199, 0.62);
+}
+
+.p2s1-cat {
+  padding: 1px 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(202, 202, 199, 0.3);
+  font-family: var(--ss-mono);
+  font-size: 8px;
+  font-weight: 700;
+  color: #cacac7;
+}
+
+.p2s1-cat[data-cut] {
+  border-color: #ff6b1a;
+  color: #ff6b1a;
+}
+
+.p2s1-track {
+  height: 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(202, 202, 199, 0.35);
+  background: repeating-linear-gradient(-45deg, rgba(202, 202, 199, 0.25) 0 2px, #0d0d0c 2px 5px);
+  overflow: hidden;
+}
+
+.p2s1-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.p2s1-fill[data-lagging] {
+  background: linear-gradient(90deg, #ff6b1a, #ff4d26);
+}
+
+.p2s1-gap {
+  font-family: var(--ss-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-align: right;
+  color: #cacac7;
+  white-space: nowrap;
+}
+
+.p2s1-gap[data-lagging] {
+  color: #ff6b1a;
+}
+
+.p2s1-right {
+  display: grid;
+  gap: 9px;
+}
+
+.p2s1-score-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.p2s1-score {
+  padding: 7px 8px;
+  border-radius: 4px;
+  background: #0d0d0c;
+  border: 1px solid rgba(202, 202, 199, 0.3);
+  display: grid;
+  gap: 2px;
+}
+
+.p2s1-score[data-alert] {
+  border-color: #ff6b1a;
+}
+
+.p2s1-score-val {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 0.95;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.p2s1-score-val--alert {
+  color: #ff6b1a;
+}
+
+.p2s1-callout {
+  padding: 10px 11px;
+  border-radius: 6px;
+  background: #050505;
+  border: 1px solid #ff6b1a;
+  display: grid;
+  gap: 8px;
+}
+
+.p2s1-callout-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(202, 202, 199, 0.25);
+}
+
+.p2s1-callout-title {
+  margin-top: 2px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.p2s1-badge {
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: #ff6b1a;
+  color: #000000;
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.p2s1-callout-mid {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 9px;
+  align-items: center;
+}
+
+.p2s1-svg-box {
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #0d0d0c;
+  border: 1px solid rgba(202, 202, 199, 0.25);
+}
+
+.p2s1-svg {
+  width: 38px;
+  height: 52px;
+}
+
+.p2s1-metrics {
+  display: grid;
+  gap: 6px;
+}
+
+.p2s1-lbl {
+  display: block;
+  font-family: var(--ss-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: rgba(202, 202, 199, 0.62);
+}
+
+.p2s1-val {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--ss-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.p2s1-sym-hud {
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: #050505;
+  border: 1px solid rgba(202, 202, 199, 0.3);
+  display: grid;
+  gap: 7px;
+}
+
+.p2s1-sym-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.p2s1-sym-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.p2s1-sym-cell {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #0d0d0c;
+  border: 1px solid rgba(202, 202, 199, 0.22);
+  display: grid;
+  gap: 3px;
+}
+
+.p2s1-sym-cell[data-alert] {
+  border-color: rgba(255, 107, 26, 0.65);
+}
+
+.p2s1-sym-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.p2s1-sym-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.p2s1-sym-delta {
+  font-family: var(--ss-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #cacac7;
+}
+
+.p2s1-sym-delta[data-alert] {
+  color: #ff6b1a;
+}
+
+.p2s1-sym-lr {
+  font-family: var(--ss-mono);
+  font-size: 9.5px;
+  color: rgba(202, 202, 199, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
