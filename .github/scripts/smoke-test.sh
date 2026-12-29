@@ -57,14 +57,11 @@ CRASH="$("$ADB" logcat -d -b crash)"
 JS="$("$ADB" logcat -d -s ReactNativeJS:V ReactNative:E AndroidRuntime:E | tail -c 3500)"
 "$ADB" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
 TEXTS="$("$ADB" shell cat /sdcard/ui.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40)"
-"$ADB" exec-out screencap -p >"$OUT/screen.png"
-convert "$OUT/screen.png" -resize 270x -quality 35 "$OUT/screen.jpg"
 
 report result "pid=${PID:-none} crash_lines=$(printf '%s' "$CRASH" | grep -c .)" 1
 report screen-text "${TEXTS:-none}" 1
 report crash "${CRASH:0:11000}" 3
 report log "${JS:-none}" 1
-report screenshot "$(base64 -w0 "$OUT/screen.jpg")" 4
 
 if [ -z "$PID" ] || [ -n "$(printf '%s' "$CRASH" | grep "$PKG")" ]; then
   echo "::error title=$LABEL::The app did not stay open."
