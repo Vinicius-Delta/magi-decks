@@ -1,0 +1,56 @@
+# Test APK for the version B branch. Signed with the Expo template's debug
+# keystore: fine for installing on a phone, not for the Play Store.
+name: Android test APK
+
+on:
+  push:
+    branches:
+      - feat/version-b-colors-relief
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: GapAssessment
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: GapAssessment/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: npm ci
+
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          NODE_ENV: production
+
+      # arm64 only: covers current phones and keeps the build and the file small.
+      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
+        env:
+          NODE_ENV: production
+
+      - run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: magi-decks-version-b-apk
+          path: ${{ runner.temp }}/magi-decks-version-b.apk
+          if-no-files-found: error
+          retention-days: 14
