@@ -47,6 +47,9 @@ for _ in $(seq 1 120); do
 done
 sleep 10
 
+# Same size as a common current phone.
+"$ADB" shell wm size 1080x2400
+"$ADB" shell wm density 420
 "$ADB" install "$APK" || exit 2
 "$ADB" logcat -c
 "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -56,7 +59,8 @@ PID="$("$ADB" shell pidof "$PKG" | tr -d '\r')"
 CRASH="$("$ADB" logcat -d -b crash)"
 JS="$("$ADB" logcat -d -s ReactNativeJS:V ReactNative:E AndroidRuntime:E | tail -c 3500)"
 "$ADB" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-TEXTS="$("$ADB" shell cat /sdcard/ui.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40)"
+"$ADB" shell cat /sdcard/ui.xml >"$OUT/ui.xml" 2>/dev/null
+TEXTS="$(grep -oE '(text|content-desc)="[^"]+"' "$OUT/ui.xml" | head -40)"
 
 report result "pid=${PID:-none} crash_lines=$(printf '%s' "$CRASH" | grep -c .)" 1
 report screen-text "${TEXTS:-none}" 1
@@ -67,3 +71,15 @@ if [ -z "$PID" ] || [ -n "$(printf '%s' "$CRASH" | grep "$PKG")" ]; then
   echo "::error title=$LABEL::The app did not stay open."
   exit 1
 fi
+
+# Skip the tutorial and look at Home.
+read -r X Y < <(python3 .ci-scripts/ui.py center "$OUT/ui.xml" "Pular tutorial" "Skip tutorial")
+[ -n "${X:-}" ] || { echo "::error title=$LABEL::No skip button on the first screen."; exit 1; }
+"$ADB" shell input tap "$X" "$Y"
+sleep 12
+"$ADB" shell uiautomator dump /sdcard/home.xml >/dev/null 2>&1
+"$ADB" shell cat /sdcard/home.xml >"$OUT/home.xml"
+"$ADB" exec-out screencap -p >"$OUT/home.png"
+convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
+report home-nodes "$(python3 .ci-scripts/ui.py list "$OUT/home.xml")" 2
+python3 .ci-scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::A deck card on Home is out of place."; exit 1; }

@@ -18,8 +18,40 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # "broken" and "main" are one-off comparisons for the Home layout bug.
+          - label: broken
+            ref: a1631060a8b3b1c9569a573bd02e540a56d3da3b
+            abis: x86_64
+          - label: main
+            ref: 16db558
+            abis: x86_64
+          - label: fixed
+            ref: ${{ github.sha }}
+            abis: arm64-v8a,x86_64
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+
+      - uses: actions/checkout@v5
+        with:
+          path: .ci
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/scripts/
+            GapAssessment/package.json
+            GapAssessment/package-lock.json
+
+      - run: cp -r .ci/.github/scripts .ci-scripts
+
+      # main still has the duplicate packages that crash on launch.
+      - if: matrix.label == 'main'
+        run: cp .ci/GapAssessment/package.json .ci/GapAssessment/package-lock.json GapAssessment/
 
       - uses: actions/setup-node@v5
         with:
@@ -32,6 +64,8 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+
       - run: npm ci
         working-directory: GapAssessment
 
@@ -41,7 +75,7 @@ jobs:
           NODE_ENV: production
 
       # arm64 is for the phone, x86_64 so the same file can run on the emulator.
-      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=${{ matrix.abis }}
         working-directory: GapAssessment
         env:
           NODE_ENV: production
@@ -49,9 +83,17 @@ jobs:
       - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
 
       - name: Open the app on an emulator
-        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" launch
+        run: bash .ci-scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" "${{ matrix.label }}"
+
+      - name: Print the Home screenshot
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/home.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/home.jpg" | fold -w 3800 | head -10 |
+            awk -v label="${{ matrix.label }}" '{ printf "::notice title=%s screenshot %02d::%s\n", label, NR, $0 }'
 
       - uses: actions/upload-artifact@v4
+        if: matrix.label == 'fixed'
         with:
           name: magi-decks-version-b-apk
           path: ${{ runner.temp }}/magi-decks-version-b.apk
