@@ -33,15 +33,9 @@ import { useAnalytics } from '../analytics';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
 import { AppButton, IconButton, ScreenHeader, StateCard, SurfaceCard } from '../components/ui';
-import {
-  getDeckAccentTextStyle,
-  getDeckMutedTintStyle,
-  getDeckStepBadgeTintStyle,
-  getDeckSurfaceTintStyle,
-  getDeckTheme,
-} from '../theme/deckThemes';
+import { getDeckTheme, type DeckTheme } from '../theme/deckThemes';
 import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
 
 interface ReviewCardWithAnswer extends Card {
   answer: CardAnswer;
@@ -112,12 +106,13 @@ function ClearStatePanel({
   sealHaloStyle,
   sealStyle,
   tintStyle,
+  theme,
   title,
 }: {
   checkedCount: number;
   checkedCountLabel: string;
   nextStep: string;
-  readoutLabelStyle: ReturnType<typeof getDeckAccentTextStyle>;
+  readoutLabelStyle: { color: string };
   readoutStyle: {
     backgroundColor: string;
     borderColor: string;
@@ -130,18 +125,24 @@ function ClearStatePanel({
     backgroundColor: string;
     borderColor: string;
   };
-  tintStyle: ReturnType<typeof getDeckSurfaceTintStyle>;
+  tintStyle: { backgroundColor: string };
+  theme: DeckTheme;
   title: string;
 }) {
   return (
-    <SurfaceCard style={[styles.clearStateCard, tintStyle]} testID="review-clear-state">
+    <SurfaceCard
+      radius={RADII.prompt}
+      style={[styles.clearStateCard, tintStyle]}
+      testID="review-clear-state"
+      tone={theme.surfaceMuted}
+    >
       <View style={[styles.clearStateSealHalo, sealHaloStyle]}>
         <View style={[styles.clearStateSeal, sealStyle]} testID="review-clear-state-seal">
           <Svg accessible={false} width={20} height={20} viewBox="0 0 16 16">
             <Path
               d="M3.5 8.5 6.7 11.3 12.5 5.5"
               fill="none"
-              stroke={COLORS.ink}
+              stroke={COLORS.inverseText}
               strokeWidth={1.8}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -150,14 +151,13 @@ function ClearStatePanel({
         </View>
       </View>
       <View style={styles.clearStateCopyBlock}>
-        <Text style={styles.clearStateTitle}>{title}</Text>
+        <Text style={[styles.clearStateTitle, { color: theme.title }]}>{title}</Text>
       </View>
       <View style={[styles.clearStateReadoutRow, readoutStyle]} testID="review-clear-state-readout">
         <Text style={[styles.clearStateReadoutLabel, readoutLabelStyle]}>{checkedCountLabel}</Text>
-        <Text style={styles.clearStateReadoutValue}>{checkedCount}</Text>
+        <Text style={[styles.clearStateReadoutValue, { color: theme.title }]}>{checkedCount}</Text>
       </View>
-      <View style={styles.clearStateDivider} />
-      <Text style={styles.clearStateNextStep}>{nextStep}</Text>
+            <Text style={[styles.clearStateNextStep, { color: theme.onSurface }]}>{nextStep}</Text>
     </SurfaceCard>
   );
 }
@@ -193,73 +193,46 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const reviewDeckTheme = getDeckTheme(deckId);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
   const reviewItemDeckTintStyle = useMemo(
-    () => getDeckSurfaceTintStyle(reviewDeckTheme),
+    () => ({ backgroundColor: reviewDeckTheme.surface, borderColor: COLORS.ink }),
     [reviewDeckTheme]
   );
   const clearStateDeckTintStyle = useMemo(
-    () => getDeckSurfaceTintStyle(reviewDeckTheme, {
-      surfaceAlpha: 0.92,
-      borderAlpha: 0.46,
-      baseSurface: COLORS.canvas,
-    }),
+    () => ({ backgroundColor: reviewDeckTheme.surface }),
     [reviewDeckTheme]
   );
   const clearStateSealStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.82),
-      borderColor: withAlpha(reviewDeckTheme.border, 0.8),
-    }),
-    [reviewDeckTheme.border, reviewDeckTheme.surfaceMuted]
+    () => ({ backgroundColor: COLORS.ink, borderColor: COLORS.ink }),
+    []
   );
   const clearStateSealHaloStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(reviewDeckTheme.accent, 0.08),
-      borderColor: withAlpha(reviewDeckTheme.border, 0.28),
-    }),
-    [reviewDeckTheme.accent, reviewDeckTheme.border]
+    () => ({ backgroundColor: 'transparent', borderColor: 'transparent' }),
+    []
   );
   const clearStateReadoutStyle = useMemo(
-    () => ({
-      backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.4),
-      borderColor: withAlpha(reviewDeckTheme.border, 0.5),
-    }),
-    [reviewDeckTheme.border, reviewDeckTheme.surfaceMuted]
+    () => ({ backgroundColor: 'transparent', borderColor: reviewDeckTheme.border }),
+    [reviewDeckTheme]
   );
   const clearStateReadoutLabelStyle = useMemo(
-    () => getDeckAccentTextStyle(reviewDeckTheme, 0.88),
-    [reviewDeckTheme]
-  );
-  const priorityMetaDeckTintStyle = useMemo(
-    () => getDeckMutedTintStyle(reviewDeckTheme),
-    [reviewDeckTheme]
-  );
-  const stepBadgeDeckTintStyle = useMemo(
-    () => getDeckStepBadgeTintStyle(reviewDeckTheme),
-    [reviewDeckTheme]
-  );
-  const itemIndexDeckTintStyle = useMemo(
-    () => getDeckAccentTextStyle(reviewDeckTheme),
+    () => ({ color: reviewDeckTheme.onSurface }),
     [reviewDeckTheme]
   );
   const reviewAccordionTintStyles = useMemo(
     () => ({
       reviewItem: reviewItemDeckTintStyle,
-      priorityMeta: priorityMetaDeckTintStyle,
-      stepBadge: stepBadgeDeckTintStyle,
-      itemIndex: itemIndexDeckTintStyle,
-      chipActive: {
-        backgroundColor: withAlpha(reviewDeckTheme.surfaceMuted, 0.45),
-        borderColor: withAlpha(reviewDeckTheme.border, 0.5),
+      priorityMeta: { backgroundColor: COLORS.surface, borderColor: COLORS.ink },
+      stepBadge: { backgroundColor: reviewDeckTheme.title, borderColor: reviewDeckTheme.title },
+      itemIndex: { color: reviewDeckTheme.title },
+      chipActive: reviewItemDeckTintStyle,
+      face: {
+        tone: reviewDeckTheme.surfaceMuted,
+        highlight: deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined,
+        title: reviewDeckTheme.title,
+        text: reviewDeckTheme.onSurface,
+        divider: reviewDeckTheme.border,
+        badgeText: reviewDeckTheme.surface,
       },
     }),
-    [
-      itemIndexDeckTintStyle,
-      priorityMetaDeckTintStyle,
-      reviewDeckTheme.border,
-      reviewDeckTheme.surfaceMuted,
-      reviewItemDeckTintStyle,
-      stepBadgeDeckTintStyle,
-    ]
+    [deckId, reviewDeckTheme, reviewItemDeckTintStyle]
   );
   const prefersReducedMotion = isReducedMotion !== false;
   const isAllTipsMode = viewMode === 'all';
@@ -765,6 +738,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               sealHaloStyle={clearStateSealHaloStyle}
               sealStyle={clearStateSealStyle}
               tintStyle={clearStateDeckTintStyle}
+              theme={reviewDeckTheme}
               title={t('review.empty.title', { surface: reviewSurfaceLabel })}
             />
           </Animated.View>
@@ -966,7 +940,7 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     backgroundColor: COLORS.canvas,
     borderTopWidth: 1,
-    borderTopColor: withAlpha(COLORS.hairline, 0.65),
+    borderTopColor: COLORS.hairline,
     justifyContent: 'center',
   },
   retakeFooterResting: {
@@ -1017,9 +991,10 @@ const styles = StyleSheet.create({
   clearStateReadoutRow: {
     marginTop: SPACING.xl,
     minHeight: 70,
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    paddingHorizontal: SPACING.lg,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    marginBottom: SPACING.lg,
+    paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1042,12 +1017,6 @@ const styles = StyleSheet.create({
     fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'right',
   },
-  clearStateDivider: {
-    height: 1,
-    backgroundColor: withAlpha(COLORS.hairline, 0.8),
-    marginTop: SPACING.lg,
-    marginBottom: SPACING.md,
-  },
   clearStateNextStep: {
     fontSize: TYPE_SCALE.base,
     lineHeight: 20,
@@ -1069,13 +1038,15 @@ const styles = StyleSheet.create({
   },
   retakeZoneConfirming: {
     flex: 1,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.hairline,
+    borderWidth: 2.5,
+    borderBottomWidth: 0,
+    borderColor: COLORS.ink,
     paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.inset,
     paddingBottom: SPACING.inset + 20,
-    borderRadius: RADII.xl,
-    backgroundColor: withAlpha(COLORS.surface, 0.9),
+    borderTopLeftRadius: RADII.softCard,
+    borderTopRightRadius: RADII.softCard,
+    backgroundColor: COLORS.canvas,
     justifyContent: 'center',
     alignSelf: 'stretch',
   },

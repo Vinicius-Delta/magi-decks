@@ -20,7 +20,8 @@ import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import { useAnalytics } from '../analytics';
-import { AppButton, DiagnosticPromptCard, SegmentedProgress, StackedPaperCard } from '../components/ui';
+import { AppButton, DiagnosticPromptCard, ReliefTone, SegmentedProgress, StackedPaperCard } from '../components/ui';
+import { DECK_THEMES, type DeckThemeId } from '../theme/deckThemes';
 import {
   COLORS,
   FONT_FAMILIES,
@@ -42,6 +43,10 @@ type OnboardingStep = {
   points?: string[];
 };
 
+
+/** Each tutorial step takes the color of one deck, in deck order. */
+const STEP_DECK_IDS: readonly DeckThemeId[] = ['curriculo', 'portfolio', 'linkedin'];
+const STEP_DECK_COLORS = STEP_DECK_IDS.map((id) => DECK_THEMES[id].surface);
 
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -79,6 +84,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const totalSteps = steps.length;
   const isReviewMode = mode === 'review';
   const { useCompactTitle, handleTextLayout } = useLockedCompactTitle(stepIndex);
+  const stepDeckId = STEP_DECK_IDS[stepIndex % STEP_DECK_IDS.length];
+  const stepTheme = DECK_THEMES[stepDeckId];
   const completeFirstRunTransition = React.useCallback(() => {
     navigation.replace('Home', { entry: 'onboarding-first-run' });
   }, [navigation]);
@@ -492,7 +499,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         translateY: interpolate(
           firstScreenEnterProgress.value,
           [0, 1],
-          [8, -2],
+          [8, 0],
           Extrapolation.CLAMP
         ),
       },
@@ -514,7 +521,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
         translateY: interpolate(
           firstScreenEnterProgress.value,
           [0, 1],
-          [4, -1],
+          [4, 0],
           Extrapolation.CLAMP
         ),
       },
@@ -576,6 +583,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             <SegmentedProgress
               activeCount={stepIndex + 1}
               count={totalSteps}
+              inactiveSegmentStyle={styles.progressPending}
+              segmentColors={STEP_DECK_COLORS}
               segmentTestID="onboarding-progress-segment"
               testID="onboarding-progress-bar"
             />
@@ -587,10 +596,19 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
             backPrimaryStyle={firstScreenFrontLayerStyle}
             backSecondaryStyle={firstScreenBackLayerStyle}
             containerStyle={[styles.cardStackContainer, { height: cardStackHeight }]}
-            frontSurfaceStyle={{ minHeight: cardStackHeight, maxHeight: cardStackHeight }}
+            frontSurfaceStyle={{
+              minHeight: cardStackHeight,
+              maxHeight: cardStackHeight,
+              backgroundColor: stepTheme.surface,
+            }}
             renderForeground={(stackedSurfaceStyle) => (
               <GestureDetector gesture={panGesture}>
                 <Animated.View testID="onboarding-swipe-surface" style={[stackedSurfaceStyle, cardTransitionStyle]}>
+                  <ReliefTone
+                    color={stepTheme.surfaceMuted}
+                    highlightColor={stepDeckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
+                    radius={RADII.prompt}
+                  />
                   <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
                     <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
                   </Animated.View>
@@ -607,7 +625,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                     {isReverseSwipeHintVisible ? (
                       <Animated.Text
                         pointerEvents="none"
-                        style={[styles.reverseSwipeHint, reverseSwipeHintStyle]}
+                        style={[styles.reverseSwipeHint, { color: stepTheme.title }, reverseSwipeHintStyle]}
                         testID="onboarding-reverse-swipe-hint"
                       >
                         {t('onboarding.reverseSwipeHint')}
@@ -620,10 +638,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                     >
                       <DiagnosticPromptCard
                         body={step.body}
-                        bodyStyle={styles.body}
+                        bodyStyle={[styles.body, { color: stepTheme.onSurface }]}
+                        ruleStyle={{ backgroundColor: stepTheme.border }}
                         contentStyle={styles.cardIntroBlock}
                         title={step.title}
-                        titleStyle={[styles.title, useCompactTitle && styles.titleCompact]}
+                        titleStyle={[styles.title, useCompactTitle && styles.titleCompact, { color: stepTheme.title }]}
                         titleTestID="onboarding-step-title"
                         onTitleTextLayout={handleTextLayout}
                       >
@@ -654,8 +673,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                             ) : (
                               step.points.map((point, index) => (
                                 <View key={point} style={styles.pointRow}>
-                                  {index < 2 ? <View style={styles.pointMarker} /> : <View style={styles.pointMarkerSpacer} />}
-                                  <Text style={styles.pointText}>{point}</Text>
+                                  {index < 2 ? <View style={[styles.pointMarker, { backgroundColor: stepTheme.title }]} /> : <View style={styles.pointMarkerSpacer} />}
+                                  <Text style={[styles.pointText, { color: stepTheme.title }]}>{point}</Text>
                                 </View>
                               ))
                             )}
@@ -691,7 +710,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
               : primaryButtonLabel}
             testID="onboarding-primary-action"
             style={styles.button}
-            variant="primary"
+            deckId={stepDeckId}
+            variant="deck"
           />
         </Animated.View>
         {saveError ? <Text style={styles.errorText}>{saveError}</Text> : null}
@@ -738,8 +758,12 @@ const styles = StyleSheet.create({
     opacity: 0.68,
   },
   segmentActive: {
-    backgroundColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
     opacity: 1,
+  },
+  progressPending: {
+    backgroundColor: COLORS.buttonFill,
+    borderWidth: 0,
   },
   cardStackContainer: {
     position: 'relative',
@@ -799,17 +823,16 @@ const styles = StyleSheet.create({
     zIndex: 10,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
+    borderWidth: 2.5,
+    borderColor: COLORS.ink,
+    backgroundColor: COLORS.canvas,
   },
   backLabel: {
     right: SPACING.xl,
-    borderColor: COLORS.successSurface,
   },
   nextLabel: {
     left: SPACING.xl,
-    borderColor: COLORS.warningFill,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.base,
@@ -890,15 +913,14 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.md,
     borderRadius: RADII.lg,
-    borderWidth: 1,
+    borderWidth: 1.4,
+    borderColor: COLORS.ink,
   },
   pointPairCardNeedsWork: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.buttonFill,
   },
   pointPairCardConfirm: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.canvas,
   },
   pointRow: {
     flexDirection: 'row',
@@ -909,7 +931,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
     marginTop: 6,
     flexShrink: 0,
   },
@@ -940,8 +962,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 64,
     paddingVertical: SPACING.lg,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
   },
   secondaryButton: {
     backgroundColor: COLORS.canvas,
@@ -955,8 +975,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   primaryButton: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.buttonFill,
+    borderColor: COLORS.ink,
   },
   primaryButtonText: {
     color: COLORS.ink,

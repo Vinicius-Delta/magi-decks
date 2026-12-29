@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
     paddingVertical: 2,
     borderRadius: RADII.sm,
-    backgroundColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
   },
   devBadgeText: {
     color: COLORS.ink,
@@ -130,8 +130,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chipActive: {
-    backgroundColor: COLORS.ember,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
+    borderColor: COLORS.ink,
   },
   chipInactive: {
     backgroundColor: 'transparent',

@@ -17,11 +17,11 @@ describe('deck theme helpers', () => {
   it('builds softened tint helpers from the centralized theme source', () => {
     expect(getDeckSurfaceTintStyle('linkedin')).toEqual({
       backgroundColor: 'rgba(255, 253, 248, 0.96)',
-      borderColor: 'rgba(176, 190, 201, 0.34)',
+      borderColor: 'rgba(59, 147, 188, 0.34)',
     });
 
     expect(getDeckAccentFillStyle('curriculo')).toEqual({
-      backgroundColor: 'rgba(152, 98, 69, 0.62)',
+      backgroundColor: 'rgba(122, 90, 6, 0.62)',
     });
   });
 });

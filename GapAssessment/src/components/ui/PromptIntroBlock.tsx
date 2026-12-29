@@ -23,6 +23,7 @@ type PromptIntroBlockProps = {
   bodyStyle?: StyleProp<TextStyle>;
   children?: React.ReactNode;
   onTitleTextLayout?: (event: NativeSyntheticEvent<TextLayoutEventData>) => void;
+  ruleStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   title: string;
   titleStyle?: StyleProp<TextStyle>;
@@ -34,6 +35,7 @@ export function PromptIntroBlock({
   bodyStyle,
   children,
   onTitleTextLayout,
+  ruleStyle,
   style,
   title,
   titleStyle,
@@ -48,7 +50,7 @@ export function PromptIntroBlock({
       >
         {title}
       </Text>
-      <View style={styles.rule} />
+      <View style={[styles.rule, ruleStyle]} />
       {typeof body === 'string' ? <Text style={[styles.body, bodyStyle]}>{body}</Text> : body}
       {children}
     </View>

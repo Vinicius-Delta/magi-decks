@@ -6,7 +6,17 @@ import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlp
 
 type ReviewItemTone = 'flagged' | 'approved';
 
+export type ReviewFaceColors = {
+  tone: string;
+  highlight?: string;
+  title: string;
+  text: string;
+  divider: string;
+  badgeText: string;
+};
+
 type ReviewFlaggedItemExpandedContentProps = {
+  face?: ReviewFaceColors;
   card: Card;
   stepBadgeTintStyle: { backgroundColor: string; borderColor: string };
   testID?: string;
@@ -18,25 +28,28 @@ export function ReviewFlaggedItemExpandedContent({
   stepBadgeTintStyle,
   testID,
   tone = 'flagged',
+  face,
 }: ReviewFlaggedItemExpandedContentProps) {
   const { t } = useLocale();
   const isApprovedTone = tone === 'approved';
+  const titleColor = face ? { color: face.title } : null;
+  const textColor = face ? { color: face.text } : null;
 
   return (
     <View style={styles.expandedContent} testID={testID}>
       <View style={[styles.dicaBox, isApprovedTone ? styles.dicaBoxApproved : null]}>
-        <Text style={[styles.dicaText, isApprovedTone ? styles.dicaTextApproved : null]}>{card.dica}</Text>
+        <Text style={[styles.dicaText, isApprovedTone ? styles.dicaTextApproved : null, textColor]}>{card.dica}</Text>
       </View>
-      <View style={[styles.passosBox, isApprovedTone ? styles.passosBoxApproved : null]}>
-        <Text style={[styles.sectionStamp, isApprovedTone ? styles.sectionStampApproved : null]}>
+      <View style={[styles.passosBox, isApprovedTone ? styles.passosBoxApproved : null, face ? { borderTopColor: face.divider } : null]}>
+        <Text style={[styles.sectionStamp, isApprovedTone ? styles.sectionStampApproved : null, titleColor]}>
           {t('review.item.howTitle')}
         </Text>
         {card.passos.map((passo, idx) => (
           <View key={idx} style={styles.passoRow}>
             <View style={[styles.stepBadge, stepBadgeTintStyle, isApprovedTone ? styles.stepBadgeApproved : null]}>
-              <Text style={styles.stepBadgeText}>{idx + 1}</Text>
+              <Text style={[styles.stepBadgeText, face ? { color: face.badgeText } : null]}>{idx + 1}</Text>
             </View>
-            <Text style={[styles.passoText, isApprovedTone ? styles.passoTextApproved : null]}>{passo}</Text>
+            <Text style={[styles.passoText, isApprovedTone ? styles.passoTextApproved : null, textColor]}>{passo}</Text>
           </View>
         ))}
       </View>

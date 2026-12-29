@@ -13,13 +13,18 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../../theme/tokens';
+import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../../theme/relief';
 import { PromptIntroBlock } from './PromptIntroBlock';
+import { ReliefTone } from './ReliefTone';
 
 type SurfaceCardProps = {
   children: React.ReactNode;
-  elevated?: boolean;
+  highlightColor?: string;
+  radius?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Second tone of the face. Change it together with the face color. */
+  tone?: string;
 };
 
 type StackedPaperCardProps = {
@@ -45,6 +50,7 @@ type StateCardProps = {
 };
 
 type DiagnosticPromptCardProps = {
+  ruleStyle?: StyleProp<ViewStyle>;
   body?: string;
   bodyStyle?: StyleProp<TextStyle>;
   children?: React.ReactNode;
@@ -63,11 +69,13 @@ type DeckSummaryCardProps = {
   backgroundContent?: React.ReactNode;
   children: React.ReactNode;
   disabled?: boolean;
+  highlightColor?: string;
   onPress?: ((event: GestureResponderEvent) => void) | null;
   pressedStyle?: StyleProp<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   surfaceStyle?: StyleProp<ViewStyle>;
   testID?: string;
+  tone?: string;
 };
 
 type ReviewActionCardProps = {
@@ -81,12 +89,22 @@ type ReviewActionCardProps = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   tintStyle?: StyleProp<ViewStyle>;
+  highlightColor?: string;
+  tone?: string;
   variant?: 'featured' | 'ritual' | 'archived';
 };
 
-export function SurfaceCard({ children, elevated = false, style, testID }: SurfaceCardProps) {
+export function SurfaceCard({
+  children,
+  highlightColor,
+  radius = RADII.softCard,
+  style,
+  testID,
+  tone = COLORS.surfaceShade,
+}: SurfaceCardProps) {
   return (
-    <View testID={testID} style={[styles.surfaceCard, elevated ? styles.surfaceCardElevated : null, style]}>
+    <View testID={testID} style={[styles.surfaceCard, { borderRadius: radius }, style]}>
+      <ReliefTone color={tone} highlightColor={highlightColor} radius={radius} />
       {children}
     </View>
   );
@@ -127,7 +145,7 @@ export function StateCard({
   titleStyle,
 }: StateCardProps) {
   return (
-    <SurfaceCard elevated style={[styles.stateCard, style]} testID={testID}>
+    <SurfaceCard style={[styles.stateCard, style]} testID={testID} tone={COLORS.paperCardShade}>
       {typeof title === 'string' ? <Text style={[styles.stateTitle, titleStyle]}>{title}</Text> : title}
       {typeof body === 'string' ? <Text style={[styles.stateBody, bodyStyle]}>{body}</Text> : body}
       {actions}
@@ -140,6 +158,7 @@ export function DiagnosticPromptCard({
   bodyStyle,
   children,
   contentStyle,
+  ruleStyle,
   style,
   title,
   titleStyle,
@@ -152,6 +171,7 @@ export function DiagnosticPromptCard({
         body={body}
         bodyStyle={bodyStyle}
         onTitleTextLayout={onTitleTextLayout}
+        ruleStyle={ruleStyle}
         style={contentStyle}
         title={title}
         titleStyle={titleStyle}
@@ -169,11 +189,13 @@ export function DeckSummaryCard({
   backgroundContent,
   children,
   disabled = false,
+  highlightColor,
   onPress,
   pressedStyle,
   style,
   surfaceStyle,
   testID,
+  tone = COLORS.surfaceShade,
 }: DeckSummaryCardProps) {
   return (
     <Pressable
@@ -191,11 +213,12 @@ export function DeckSummaryCard({
         styles.deckSummaryCard,
         surfaceStyle,
         style,
-        pressed && !disabled ? pressedStyle ?? styles.cardPressed : null,
+        pressed && !disabled ? pressedStyle ?? RELIEF_PRESSED_STYLE : null,
       ]}
       testID={testID}
     >
       {backgroundContent}
+      <ReliefTone color={tone} highlightColor={highlightColor} radius={RADII.softCard} />
       {children}
     </Pressable>
   );
@@ -212,11 +235,12 @@ export function ReviewActionCard({
   style,
   testID,
   tintStyle,
+  highlightColor,
+  tone = COLORS.surfaceShade,
   variant = 'featured',
 }: ReviewActionCardProps) {
   const sharedStyle = [
     styles.reviewActionCard,
-    variant === 'featured' ? styles.reviewActionCardFeatured : null,
     variant === 'ritual' ? styles.reviewActionCardRitual : null,
     variant === 'archived' ? styles.reviewActionCardArchived : null,
     tintStyle,
@@ -226,6 +250,7 @@ export function ReviewActionCard({
   if (!onPress) {
     return (
       <View style={sharedStyle} testID={testID}>
+        <ReliefTone color={tone} highlightColor={highlightColor} radius={RADII.prompt} />
         {children}
       </View>
     );
@@ -246,10 +271,11 @@ export function ReviewActionCard({
       style={({ pressed }) => [
         sharedStyle,
         disabled ? styles.cardDisabled : null,
-        pressed && !disabled ? pressedStyle ?? styles.cardPressed : null,
+        pressed && !disabled ? pressedStyle ?? RELIEF_PRESSED_STYLE : null,
       ]}
       testID={testID}
     >
+      <ReliefTone color={tone} highlightColor={highlightColor} radius={RADII.prompt} />
       {children}
     </Pressable>
   );
@@ -257,21 +283,10 @@ export function ReviewActionCard({
 
 const styles = StyleSheet.create({
   surfaceCard: {
+    ...RELIEF_STYLE,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
+    borderRadius: RADII.softCard,
     overflow: 'hidden',
-  },
-  surfaceCardElevated: {
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    elevation: 1,
   },
   stackContainer: {
     position: 'relative',
@@ -279,49 +294,26 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   stackBackSecondary: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.sm,
-    left: SPACING.sm,
-    bottom: SPACING.sm,
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.68,
-    transform: [{ translateY: -2 }],
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: COLORS.paperCard,
+    borderRadius: RADII.prompt,
+    opacity: 0,
     zIndex: 1,
   },
   stackBackPrimary: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.xxs,
-    left: SPACING.xxs,
-    bottom: SPACING.xxs,
-    backgroundColor: COLORS.canvas,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.84,
-    transform: [{ translateY: -1 }],
+    ...StyleSheet.absoluteFillObject,
+    ...RELIEF_STYLE,
+    backgroundColor: COLORS.paperCard,
+    borderRadius: RADII.prompt,
     zIndex: 2,
   },
   stackFrontSurface: {
+    ...RELIEF_STYLE,
     marginTop: 0,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.prompt,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
     zIndex: 3,
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    elevation: 1,
   },
   stateCard: {
     gap: SPACING.md,
@@ -348,29 +340,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   deckSummaryCard: {
+    ...RELIEF_STYLE,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
+    borderRadius: RADII.softCard,
     overflow: 'hidden',
   },
   reviewActionCard: {
     position: 'relative',
+    ...RELIEF_STYLE,
     backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
+    borderRadius: RADII.prompt,
     paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.section,
     paddingBottom: SPACING.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
     overflow: 'hidden',
-  },
-  reviewActionCardFeatured: {
-    shadowColor: COLORS.ink,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    elevation: 1,
   },
   reviewActionCardRitual: {
     paddingBottom: SPACING.section,
@@ -378,10 +361,6 @@ const styles = StyleSheet.create({
   reviewActionCardArchived: {
     paddingTop: SPACING.xl,
     paddingBottom: SPACING.lg,
-    borderColor: COLORS.hairline,
-  },
-  cardPressed: {
-    opacity: 0.88,
   },
   cardDisabled: {
     opacity: 0.56,

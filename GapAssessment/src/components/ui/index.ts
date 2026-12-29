@@ -9,5 +9,6 @@ export {
   SurfaceCard,
 } from './cards';
 export { PromptIntroBlock } from './PromptIntroBlock';
+export { ReliefTone } from './ReliefTone';
 export { ScreenHeader } from './ScreenHeader';
 export { SegmentedProgress } from './SegmentedProgress';

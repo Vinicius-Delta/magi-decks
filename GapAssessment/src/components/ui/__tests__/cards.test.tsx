@@ -17,17 +17,17 @@ describe('StackedPaperCard', () => {
     );
 
     expect(StyleSheet.flatten(getByTestId('back-secondary').props.style)).toMatchObject({
-      backgroundColor: COLORS.paperBurn,
-      borderRadius: RADII.xl,
+      backgroundColor: COLORS.paperCard,
+      borderRadius: RADII.prompt,
     });
     expect(StyleSheet.flatten(getByTestId('back-primary').props.style)).toMatchObject({
-      backgroundColor: COLORS.canvas,
-      borderRadius: RADII.xl,
+      backgroundColor: COLORS.paperCard,
+      borderRadius: RADII.prompt,
     });
     expect(StyleSheet.flatten(getByTestId('foreground').props.style)).toMatchObject({
       backgroundColor: COLORS.surface,
-      borderColor: COLORS.hairline,
-      borderRadius: RADII.xl,
+      borderColor: COLORS.ink,
+      borderRadius: RADII.prompt,
     });
   });
 });

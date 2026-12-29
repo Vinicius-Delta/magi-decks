@@ -5,6 +5,10 @@ export type DeckTheme = {
   surfaceMuted: string;
   border: string;
   accent: string;
+  /** Supporting text on the filled deck face. */
+  onSurface: string;
+  /** Titles and labels on the filled deck face. */
+  title: string;
 };
 
 export const DECK_THEMES = {
@@ -13,18 +17,24 @@ export const DECK_THEMES = {
     surfaceMuted: COLORS.curriculoSurfaceMuted,
     border: COLORS.curriculoBorder,
     accent: COLORS.curriculoAccent,
+    onSurface: COLORS.curriculoOnSurface,
+    title: COLORS.ink,
   },
   portfolio: {
     surface: COLORS.portfolioSurface,
     surfaceMuted: COLORS.portfolioSurfaceMuted,
     border: COLORS.portfolioBorder,
     accent: COLORS.portfolioAccent,
+    onSurface: COLORS.portfolioOnSurface,
+    title: COLORS.ink,
   },
   linkedin: {
     surface: COLORS.linkedinSurface,
     surfaceMuted: COLORS.linkedinSurfaceMuted,
     border: COLORS.linkedinBorder,
     accent: COLORS.linkedinAccent,
+    onSurface: COLORS.linkedinOnSurface,
+    title: COLORS.inverseText,
   },
 } as const satisfies Record<'curriculo' | 'portfolio' | 'linkedin', DeckTheme>;
 

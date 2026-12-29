@@ -26,7 +26,6 @@ import Animated, {
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import type { CardScreenProps } from '../navigation/types';
 import { getDeckById } from '../data/decks';
-import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useLocale } from '../i18n/LocaleContext';
 import type { CardResponse } from '../types';
 import { deleteResponseAndReturnState, loadDeckState, saveResponseAndReturnState } from '../storage/deckStorage';
@@ -35,10 +34,8 @@ import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference'
 import { getSharedTransitionProps } from '../utils/sharedTransitionProps';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
-import { AppButton, DiagnosticPromptCard, IconButton, ScreenHeader, SegmentedProgress, StackedPaperCard, StateCard } from '../components/ui';
+import { AppButton, DiagnosticPromptCard, IconButton, ReliefTone, ScreenHeader, SegmentedProgress, StackedPaperCard, StateCard } from '../components/ui';
 import {
-  getDeckAccentFillStyle,
-  getDeckSurfaceTintStyle,
   getDeckTheme,
 } from '../theme/deckThemes';
 import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
@@ -58,12 +55,15 @@ const RESPONSE_WAVE_SIZE = 520;
 const CARD_ENTER_MS = 220;
 const CARD_ENTER_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 
+/** Fixed so the card never changes size between screens or questions. */
+const QUESTION_CARD_HEIGHT = 330;
+
 export function CardScreen({ route, navigation }: CardScreenProps) {
   const isWeb = Platform.OS === 'web';
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
   const { t, locale } = useLocale();
   const { track } = useAnalytics();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const { deckId } = route.params;
   const deck = getDeckById(deckId, locale);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -214,15 +214,13 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const currentCard = deck?.cards[currentIndex] ?? null;
   const activeSelectedResponse =
     selectedResponse && selectedResponse.cardId === currentCard?.id ? selectedResponse.response : null;
-  const { useCompactTitle: useCompactAffirmation, handleTextLayout: handleAffirmationLayout } =
-    useLockedCompactTitle(currentCard?.id ?? currentIndex);
   const totalCards = deck?.cards.length ?? 0;
   const progressText = `${String(currentIndex + 1).padStart(2, '0')}/${String(totalCards).padStart(2, '0')}`;
   const foregroundWidth = isWeb ? Math.min(windowWidth, WEB_APP_CONTENT_MAX_WIDTH) : windowWidth;
   const cardContentWidth = Math.max(1, foregroundWidth - SPACING.screen * 2);
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
-  const cardStackHeight = Math.max(330, Math.min(420, Math.round(windowHeight * 0.515)));
+  const cardStackHeight = QUESTION_CARD_HEIGHT;
   const cardStackContainerStyle = useMemo(() => ({ height: cardStackHeight }), [cardStackHeight]);
   const cardStackSurfaceStyle = useMemo(
     () => ({ minHeight: cardStackHeight, maxHeight: cardStackHeight }),
@@ -232,23 +230,15 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
   const decorativeCardBackStyle = useMemo(
     () => ({
       backgroundColor: COLORS.paperBurn,
-      borderColor: COLORS.hairline,
     }),
     []
   );
-  const decorativeCardFrontStyle = useMemo(
-    () => ({
-      backgroundColor: COLORS.canvas,
-      borderColor: COLORS.hairline,
-    }),
-    []
-  );
-  const activeSegmentStyle = useMemo(
-    () => getDeckAccentFillStyle(cardDeckTheme),
+  const currentSegmentStyle = useMemo(
+    () => ({ backgroundColor: cardDeckTheme.surface }),
     [cardDeckTheme]
   );
   const cardDeckSurfaceStyle = useMemo(
-    () => getDeckSurfaceTintStyle(cardDeckTheme),
+    () => ({ backgroundColor: cardDeckTheme.surface }),
     [cardDeckTheme]
   );
   const webCardCursorStyle = useMemo(
@@ -520,13 +510,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
     return {
       backgroundColor: activeSelectedResponse
-        ? activeSelectedResponse === 'ja-fiz'
-          ? COLORS.successSurface
-          : COLORS.warningSurface
+        ? cardDeckTheme.surface
         : interpolateColor(
             translateX.value,
             [-swipeThreshold, 0, swipeThreshold],
-            [COLORS.warningSurface, COLORS.surface, COLORS.successSurface]
+            [cardDeckTheme.surfaceMuted, cardDeckTheme.surface, cardDeckTheme.surface]
           ),
       opacity: cardOpacity.value,
       transform: [
@@ -677,7 +665,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
           >
             <SegmentedProgress
               activeCount={currentIndex + 1}
-              activeSegmentStyle={activeSegmentStyle}
+              currentSegmentStyle={currentSegmentStyle}
               count={totalCards}
             />
           </Pressable>
@@ -698,7 +686,7 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
               <Path
                 d="M10.5 3.5 6 8l4.5 4.5"
                 fill="none"
-                stroke={COLORS.emberGlow}
+                stroke={COLORS.ink}
                 strokeWidth={1.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -710,7 +698,6 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
       />
 
       <StackedPaperCard
-        backPrimaryStyle={decorativeCardFrontStyle}
         backSecondaryStyle={decorativeCardBackStyle}
         containerStyle={[styles.cardStackContainer, cardStackContainerStyle]}
         frontSurfaceStyle={cardDeckSurfaceStyle}
@@ -753,6 +740,11 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
                   ]}
                 />
               ) : null}
+              <ReliefTone
+                color={cardDeckTheme.surfaceMuted}
+                highlightColor={deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
+                radius={RADII.prompt}
+              />
 
               <Animated.View style={[styles.swipeLabel, styles.jaFizLabel, jaFizStyle]}>
                 <Text style={styles.swipeLabelText}>{t('card.swipe.confirm')}</Text>
@@ -763,13 +755,13 @@ export function CardScreen({ route, navigation }: CardScreenProps) {
 
               <DiagnosticPromptCard
                 body={currentCard.dica}
-                bodyStyle={styles.dicaText}
+                bodyStyle={[styles.dicaText, { color: cardDeckTheme.onSurface }]}
+                ruleStyle={{ backgroundColor: cardDeckTheme.border }}
                 contentStyle={[styles.cardContent, styles.cardIntroBlock]}
                 style={styles.cardBody}
                 title={currentCard.affirmacao}
-                titleStyle={[styles.affirmacao, useCompactAffirmation && styles.affirmacaoCompact]}
+                titleStyle={[styles.affirmacao, { color: cardDeckTheme.title }]}
                 titleTestID="card-affirmation"
-                onTitleTextLayout={handleAffirmationLayout}
               />
             </Animated.View>
           </GestureDetector>
@@ -963,7 +955,7 @@ const styles = StyleSheet.create({
     opacity: 0.68,
   },
   segmentActive: {
-    backgroundColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
     opacity: 1,
   },
   card: {
@@ -996,10 +988,10 @@ const styles = StyleSheet.create({
     zIndex: 0,
   },
   responseWaveConfirm: {
-    backgroundColor: COLORS.successSurface,
+    backgroundColor: COLORS.canvas,
   },
   responseWaveNeedsWork: {
-    backgroundColor: COLORS.warningSurface,
+    backgroundColor: COLORS.buttonFill,
   },
   cardContent: {
     flex: 1,
@@ -1015,18 +1007,17 @@ const styles = StyleSheet.create({
     zIndex: 10,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderRadius: RADII.lg,
+    borderWidth: 2.5,
+    borderColor: COLORS.ink,
   },
   jaFizLabel: {
     left: SPACING.xl,
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.ember,
+    backgroundColor: COLORS.canvas,
   },
   precisoLabel: {
     right: SPACING.xl,
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.warningFill,
+    backgroundColor: COLORS.canvas,
   },
   swipeLabelText: {
     fontSize: TYPE_SCALE.base,
@@ -1044,19 +1035,14 @@ const styles = StyleSheet.create({
   cardIntroBlock: {
     zIndex: 1,
     gap: 0,
-    paddingTop: 40,
+    paddingTop: SPACING.xl,
   },
   affirmacao: {
     ...TITLE_ROLES.promptTitle,
-    fontSize: 28,
-    lineHeight: 37,
     paddingBottom: SPACING.md,
     textAlign: 'left',
     width: '100%',
     flexShrink: 1,
-  },
-  affirmacaoCompact: {
-    ...TITLE_ROLES.promptTitleCompact,
   },
   rule: {
     height: 1,
@@ -1065,7 +1051,7 @@ const styles = StyleSheet.create({
   dicaText: {
     fontSize: 15,
     color: COLORS.textMuted,
-    lineHeight: 24,
+    lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
     width: '100%',
     flexShrink: 1,

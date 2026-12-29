@@ -26,7 +26,8 @@ import {
 } from '../components/GlobalNavigation';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
-import { AppButton, StackedPaperCard, StateCard } from '../components/ui';
+import { AppButton, ReliefTone, StackedPaperCard, StateCard } from '../components/ui';
+import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../theme/relief';
 import { getDecks } from '../data/decks';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getDeckTheme } from '../theme/deckThemes';
@@ -228,9 +229,11 @@ function AnimatedProgressSegment({
     opacity: interpolate(surgeProgress.value, [0, 0.55, 1], [1, 0.45, 0], Extrapolation.CLAMP),
   }));
 
-  const segmentFillStyle = item.isFullyConfirmed
-    ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-    : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
+  const segmentFillStyle = {
+    backgroundColor: deckTheme.surface,
+    borderColor: deckTheme.accent,
+    borderWidth: item.progressRatio > 0 ? 1 : 0,
+  };
 
   return (
     <Animated.View
@@ -587,6 +590,7 @@ function EmptyStateCard({
 
 function CompletionStateCard({
   title,
+  deckId,
   archivedItemLabel,
   isReducedMotion,
   skipArchiveEntrance = false,
@@ -594,6 +598,7 @@ function CompletionStateCard({
   testID,
 }: {
   title: string;
+  deckId: string;
   archivedItemLabel: string;
   isReducedMotion: boolean;
   skipArchiveEntrance?: boolean;
@@ -630,6 +635,8 @@ function CompletionStateCard({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const deckTheme = getDeckTheme(deckId);
+
   const checkDiscStyle = useAnimatedStyle(() => ({
     opacity: checkProgress.value,
     transform: [
@@ -653,18 +660,23 @@ function CompletionStateCard({
       testID={testID}
     >
       <View style={styles.completionCard}>
-        <View style={styles.completionContinuationPanel}>
+        <View style={[styles.completionContinuationPanel, { backgroundColor: deckTheme.surface }]}>
+          <ReliefTone
+            color={deckTheme.surfaceMuted}
+            highlightColor={deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
+            radius={RADII.prompt}
+          />
           <View style={styles.completionConfirmationMark}>
             <Animated.View style={checkDiscStyle}>
               <CompletionCheckDisc />
             </Animated.View>
-            <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
+            <Animated.Text style={[styles.completionTitle, { color: deckTheme.title }, titleStyle]}>{title}</Animated.Text>
             <Animated.View
-              style={[styles.completionArchiveRow, archiveRowStyle]}
+              style={[styles.completionArchiveRow, { borderTopColor: deckTheme.border }, archiveRowStyle]}
               testID="focus-lens-completion-archived-card"
             >
-              <View style={styles.completionReceiptMarker} />
-              <Text style={styles.completionArchiveLabel} numberOfLines={2}>
+              <View style={[styles.completionReceiptMarker, { backgroundColor: deckTheme.title }]} />
+              <Text style={[styles.completionArchiveLabel, { color: deckTheme.title }]} numberOfLines={2}>
                 {archivedItemLabel}
               </Text>
             </Animated.View>
@@ -693,15 +705,14 @@ function RitualCardStack({
   return (
     <Animated.View style={motionStyle}>
       <StackedPaperCard
-        backPrimaryStyle={isCardVariant ? styles.decorativeCardFrontCard : undefined}
-        backSecondaryStyle={isCardVariant ? styles.decorativeCardBackCard : undefined}
+        backPrimaryStyle={styles.stackBackHidden}
         containerStyle={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard]}
         testIDs={{
           backSecondary: 'focus-lens-stack-back',
           backPrimary: 'focus-lens-stack-front',
         }}
         renderForeground={(stackedSurfaceStyle) => (
-          <View style={[styles.cardStackForeground, stackedSurfaceStyle]}>{children}</View>
+          <View style={[stackedSurfaceStyle, styles.cardStackForeground]}>{children}</View>
         )}
       />
     </Animated.View>
@@ -903,6 +914,7 @@ function FacedownRitualCard({
                 testID="focus-lens-pre-reveal"
               >
                 <View style={[styles.lockedCardFace, styles.facedownCardFace]}>
+                  <ReliefTone color={COLORS.surfaceShade} radius={RADII.softCard} />
                   <FacedownCardArtwork />
                 </View>
               </Pressable>
@@ -927,11 +939,12 @@ function FacedownRitualCard({
       <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle, buttonExitStyle]}>
         <Pressable
           onPress={onPress}
-          style={({ pressed }) => [styles.facedownRevealAction, pressed && styles.tilePressed]}
+          style={({ pressed }) => [styles.facedownRevealAction, pressed && RELIEF_PRESSED_STYLE]}
           accessibilityRole="button"
           accessibilityLabel={tapHint}
           testID="focus-lens-pre-reveal-action"
         >
+          <ReliefTone color={COLORS.paperCardShade} radius={RADII.xl} />
           <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
         </Pressable>
       </Animated.View>
@@ -2109,6 +2122,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
               <Animated.View style={completionExitStyle}>
                 <CompletionStateCard
                   title={t('focusLens.completion.title')}
+                  deckId={selectedItem.deckId}
                   archivedItemLabel={selectedItem.tituloAcao}
                   isReducedMotion={isReducedMotion}
                   skipShellEntrance={isFocusHandoffActive}
@@ -2320,9 +2334,9 @@ const styles = StyleSheet.create({
     minHeight: 18,
   },
   progressHeaderSegmentTrack: {
-    height: 6,
+    height: 7,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.buttonFill,
     overflow: 'hidden',
     zIndex: 1,
   },
@@ -2390,25 +2404,17 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.canvas, 0.92),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.85),
   },
   focusReminderHint: {
     maxWidth: '100%',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.emberGlow, 0.88),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ember, 0.24),
   },
   focusReminderHintText: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.medium,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
     fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.medium,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   focusScroll: {
@@ -2432,10 +2438,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.section,
     paddingBottom: SPACING.section,
-    borderRadius: RADII.softCard,
-    backgroundColor: withAlpha(COLORS.surface, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.12),
     gap: SPACING.sm,
   },
   stateTitle: {
@@ -2477,55 +2479,16 @@ const styles = StyleSheet.create({
     minHeight: 0,
     paddingBottom: SPACING.xl,
   },
-  decorativeCardBack: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.sm,
-    left: SPACING.sm,
-    bottom: SPACING.sm,
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.68,
-    transform: [{ translateY: -2 }],
-    pointerEvents: 'none',
-    zIndex: 1,
-  },
-  decorativeCardBackCard: {
-    right: 0,
-    left: 0,
-    bottom: SPACING.xl,
-    borderRadius: RADII.softCard,
-    transform: [{ translateY: -5 }, { rotate: '-3deg' }],
-    opacity: 0.7,
-  },
-  decorativeCardFront: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.xxs,
-    left: SPACING.xxs,
-    bottom: SPACING.xxs,
-    backgroundColor: COLORS.ritualPause,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.84,
-    transform: [{ translateY: -1 }],
-    pointerEvents: 'none',
-    zIndex: 2,
-  },
-  decorativeCardFrontCard: {
-    right: 0,
-    left: 0,
-    bottom: SPACING.md,
-    borderRadius: RADII.softCard,
-    transform: [{ translateY: -2 }, { rotate: '1.6deg' }],
-    opacity: 0.9,
-  },
   cardStackForeground: {
     zIndex: 3,
     width: '100%',
+    overflow: 'visible',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    boxShadow: 'none',
+  },
+  stackBackHidden: {
+    opacity: 0,
   },
   facedownStage: {
     width: '100%',
@@ -2605,8 +2568,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: COLORS.surface,
     borderRadius: RADII.softCard,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
+    ...RELIEF_STYLE,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -2622,7 +2584,7 @@ const styles = StyleSheet.create({
     width: '175%',
     height: 2,
     borderRadius: 999,
-    backgroundColor: withAlpha(COLORS.bodySlate, 0.28),
+    backgroundColor: withAlpha(COLORS.ink, 0.22),
   },
   facedownSpokeRing: {
     position: 'absolute',
@@ -2630,14 +2592,14 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 999,
     borderWidth: 2,
-    borderColor: withAlpha(COLORS.bodySlate, 0.18),
+    borderColor: withAlpha(COLORS.ink, 0.16),
     backgroundColor: 'transparent',
   },
   facedownSeal: {
     width: 104,
     height: 104,
     borderRadius: 999,
-    backgroundColor: COLORS.bodySlate,
+    backgroundColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -2684,7 +2646,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 999,
-    backgroundColor: COLORS.bodySlate,
+    backgroundColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -2734,23 +2696,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   facedownRevealAction: {
+    ...RELIEF_STYLE,
     minHeight: 48,
     minWidth: 176,
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.08),
+    backgroundColor: COLORS.paperCard,
   },
   facedownRevealActionText: {
-    color: withAlpha(COLORS.textSecondary, 1),
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 0.4,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   stateActions: {
@@ -2795,18 +2755,16 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
+    backgroundColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.inverseText, 0.1),
   },
   completionCheckDiscRing: {
     width: 64,
     height: 64,
     borderRadius: RADII.pill,
     borderWidth: 2,
-    borderColor: COLORS.successSurface,
+    borderColor: COLORS.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2820,23 +2778,20 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   completionArchiveRow: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
     marginTop: SPACING.sm,
     marginBottom: SPACING.sm,
-    paddingVertical: SPACING.compact,
+    paddingTop: SPACING.lg,
     paddingHorizontal: SPACING.md,
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: withAlpha(COLORS.canvas, 0.78),
+    borderTopWidth: 1,
   },
   completionReceiptMarker: {
     width: 7,
     height: 7,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
     flexShrink: 0,
   },
   completionArchiveLabel: {
@@ -2856,15 +2811,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   completionContinuationPanel: {
+    ...RELIEF_STYLE,
     alignSelf: 'stretch',
     gap: SPACING.lg,
     paddingTop: 52,
     paddingHorizontal: SPACING.lg,
     paddingBottom: 52,
-    borderRadius: RADII.xl,
-    backgroundColor: withAlpha(COLORS.successSurface, 0.38),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ember, 0.32),
+    borderRadius: RADII.prompt,
   },
   progressHeaderSegmentPulse: {
     position: 'absolute',
