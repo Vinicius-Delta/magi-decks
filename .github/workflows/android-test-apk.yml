@@ -17,12 +17,25 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: GapAssessment
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # "before" reproduces the crash on the build that was installed.
+          - label: before
+            ref: ce6927ebbcb8fde85dc2ce3a0b3609c6cbbead8c
+          - label: after
+            ref: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
+
+      - uses: actions/checkout@v5
+        with:
+          path: .ci
+          sparse-checkout: .github/scripts
 
       - uses: actions/setup-node@v5
         with:
@@ -36,19 +49,26 @@ jobs:
           java-version: 17
 
       - run: npm ci
+        working-directory: GapAssessment
 
       - run: npx expo prebuild --platform android --no-install
+        working-directory: GapAssessment
         env:
           NODE_ENV: production
 
-      # arm64 only: covers current phones and keeps the build and the file small.
-      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a
+      # arm64 is for the phone, x86_64 so the same file can run on the emulator.
+      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+        working-directory: GapAssessment
         env:
           NODE_ENV: production
 
-      - run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
+      - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
+
+      - name: Open the app on an emulator
+        run: bash .ci/.github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" "${{ matrix.label }}"
 
       - uses: actions/upload-artifact@v4
+        if: matrix.label == 'after'
         with:
           name: magi-decks-version-b-apk
           path: ${{ runner.temp }}/magi-decks-version-b.apk
