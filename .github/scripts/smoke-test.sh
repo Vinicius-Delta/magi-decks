@@ -25,12 +25,19 @@ report() {
   done
 }
 
+# The Gradle build leaves the runner too full for an emulator. These are
+# preinstalled tools this job never uses, on a machine thrown away afterwards.
+sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+rm -rf GapAssessment/android/app/build/intermediates GapAssessment/android/app/.cxx
+df -h / | tail -1
+
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
 
 "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMAGE" >/dev/null || exit 2
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_5 --force >/dev/null || exit 2
+echo 'disk.dataPartition.size=2G' >>"$ANDROID_AVD_HOME/smoke.avd/config.ini"
 "$SDK/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$OUT/emulator.log" 2>&1 &
 ADB="$SDK/platform-tools/adb"
 timeout 300 "$ADB" wait-for-device || { report emulator "$(tail -c 3000 "$OUT/emulator.log")" 1; exit 2; }
