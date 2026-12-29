@@ -2567,7 +2567,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    height: '100%',
     gap: SPACING.xs,
   },
   deckCountSparkle: {
