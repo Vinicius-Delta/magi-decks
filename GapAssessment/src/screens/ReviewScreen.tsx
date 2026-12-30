@@ -1,16 +1,13 @@
-import React, { useEffect, useState, useCallback, useContext, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useContext, useMemo, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   ScrollView,
-  FlatList,
   BackHandler,
   Platform,
-  type ListRenderItemInfo,
 } from 'react-native';
-import { useRef } from 'react';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,146 +21,67 @@ import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import type { ReviewScreenProps } from '../navigation/types';
-import { getDeckById } from '../data/decks';
+import { getDeckById, getDecks } from '../data/decks';
 import { useLocale } from '../i18n/LocaleContext';
-import type { Card, CardAnswer } from '../types';
-import { loadDeckState, markDeckCompleted, archiveResult } from '../storage/deckStorage';
-import { recordCompletion } from '../storage/metricsStorage';
+import type { Card } from '../types';
+import { loadDeckState, loadDeckStates, markDeckCompleted, markDeckStarted, archiveResult } from '../storage/deckStorage';
+import { recordCompletion, recordDeckEntry } from '../storage/metricsStorage';
 import { useAnalytics } from '../analytics';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import { ReviewChecklistAccordionItem } from '../components/review/ReviewChecklistAccordionItem';
+import { ReviewCarousel, type ReviewCarouselCard } from '../components/review/ReviewCarousel';
 import { AppButton, IconButton, ScreenHeader, StateCard, SurfaceCard } from '../components/ui';
 import { getDeckTheme, type DeckTheme } from '../theme/deckThemes';
-import { WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TITLE_ROLES, TYPE_SCALE, ZERO_INSETS } from '../theme/tokens';
-
-interface ReviewCardWithAnswer extends Card {
-  answer: CardAnswer;
-}
+import { SCREEN_FRAME_HORIZONTAL_PADDING, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
+import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { triggerSonicFeedback } from '../utils/sonicFeedback';
 
 type ReviewViewMode = 'flagged' | 'all';
 
 const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
 const REVIEW_ENTER_MS = 220;
 const REVIEW_EXIT_MS = 160;
-const REVIEW_HEADER_LEAD_MS = 110;
-const REVIEW_CARD_STAGGER_MS = 70;
-const REVIEW_AUTO_EXPAND_DELAY_MS = 200;
-const REVIEW_FOCUS_DELAY_MS = 40;
-const RETAKE_FOOTER_RESERVED_SPACE = 90;
-
-function StaggerItem({
-  index,
-  children,
-  isReducedMotion,
-}: {
-  index: number;
-  children: React.ReactNode;
-  isReducedMotion: boolean;
-}) {
-  const itemProgress = useSharedValue(isReducedMotion ? 1 : 0);
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      itemProgress.value = 1;
-      return;
-    }
-
-    itemProgress.value = 0;
-    itemProgress.value = withDelay(
-      index * REVIEW_CARD_STAGGER_MS,
-      withTiming(1, {
-        duration: REVIEW_ENTER_MS,
-        easing: REVIEW_EASE,
-      })
-    );
-  }, [index, isReducedMotion, itemProgress]);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: interpolate(itemProgress.value, [0, 0.55, 1], [0, 0.18, 1], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(itemProgress.value, [0, 1], [18, 0], Extrapolation.CLAMP),
-      },
-      {
-        scale: interpolate(itemProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP),
-      },
-    ],
-  }));
-  return (
-    <Animated.View style={[styles.staggerItem, style]}>
-      {children}
-    </Animated.View>
-  );
-}
 
 function ClearStatePanel({
   checkedCount,
   checkedCountLabel,
   nextStep,
-  readoutLabelStyle,
-  readoutStyle,
-  sealHaloStyle,
-  sealStyle,
-  tintStyle,
   theme,
   title,
 }: {
   checkedCount: number;
   checkedCountLabel: string;
   nextStep: string;
-  readoutLabelStyle: { color: string };
-  readoutStyle: {
-    backgroundColor: string;
-    borderColor: string;
-  };
-  sealHaloStyle: {
-    backgroundColor: string;
-    borderColor: string;
-  };
-  sealStyle: {
-    backgroundColor: string;
-    borderColor: string;
-  };
-  tintStyle: { backgroundColor: string };
   theme: DeckTheme;
   title: string;
 }) {
   return (
     <SurfaceCard
       radius={RADII.prompt}
-      style={[styles.clearStateCard, tintStyle]}
+      style={[styles.clearStateCard, { backgroundColor: theme.surface }]}
       testID="review-clear-state"
       tone={theme.surfaceMuted}
     >
-      <View style={[styles.clearStateSealHalo, sealHaloStyle]}>
-        <View style={[styles.clearStateSeal, sealStyle]} testID="review-clear-state-seal">
-          <Svg accessible={false} width={20} height={20} viewBox="0 0 16 16">
-            <Path
-              d="M3.5 8.5 6.7 11.3 12.5 5.5"
-              fill="none"
-              stroke={COLORS.inverseText}
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </Svg>
-        </View>
+      <View style={styles.clearStateSeal} testID="review-clear-state-seal">
+        <Svg accessible={false} width={24} height={24} viewBox="0 0 16 16">
+          <Path
+            d="M3.5 8.5 6.7 11.3 12.5 5.5"
+            fill="none"
+            stroke={COLORS.canvas}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
       </View>
-      <View style={styles.clearStateCopyBlock}>
-        <Text style={[styles.clearStateTitle, { color: theme.title }]}>{title}</Text>
-      </View>
-      <View style={[styles.clearStateReadoutRow, readoutStyle]} testID="review-clear-state-readout">
-        <Text style={[styles.clearStateReadoutLabel, readoutLabelStyle]}>{checkedCountLabel}</Text>
+      <Text style={[styles.clearStateTitle, { color: theme.title }]}>{title}</Text>
+      <View style={[styles.clearStateReadoutRow, { borderColor: theme.border }]} testID="review-clear-state-readout">
+        <Text style={[styles.clearStateReadoutLabel, { color: theme.onSurface }]}>{checkedCountLabel}</Text>
         <Text style={[styles.clearStateReadoutValue, { color: theme.title }]}>{checkedCount}</Text>
       </View>
-            <Text style={[styles.clearStateNextStep, { color: theme.onSurface }]}>{nextStep}</Text>
+      <Text style={[styles.clearStateNextStep, { color: theme.onSurface }]}>{nextStep}</Text>
     </SurfaceCard>
   );
-}
-
-function ReviewListSeparator() {
-  return <View style={styles.listSeparator} />;
 }
 
 export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
@@ -173,122 +91,69 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const { deckId } = route.params;
   const deck = getDeckById(deckId, locale);
   const reviewSurfaceLabel = t('review.surface.' + deckId) || t('review.surface.default');
-  const [flaggedCards, setFlaggedCards] = useState<ReviewCardWithAnswer[]>([]);
-  const [allReviewCards, setAllReviewCards] = useState<ReviewCardWithAnswer[]>([]);
+  const [flaggedCards, setFlaggedCards] = useState<ReviewCarouselCard[]>([]);
+  const [allReviewCards, setAllReviewCards] = useState<ReviewCarouselCard[]>([]);
   const [viewMode, setViewMode] = useState<ReviewViewMode>('flagged');
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [nextDeckId, setNextDeckId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const [dockError, setDockError] = useState<string | null>(null);
   const isReducedMotion = useReducedMotionPreference(null);
   const [isRetakeConfirming, setIsRetakeConfirming] = useState(false);
   const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
   const [retakeError, setRetakeError] = useState<string | null>(null);
-  const [isFlaggedListVisible, setIsFlaggedListVisible] = useState(true);
-  const [isRetakeVisible, setIsRetakeVisible] = useState(false);
   const entranceProgress = useSharedValue(0);
   const screenOpacity = useSharedValue(1);
   const screenTranslateY = useSharedValue(0);
-  const retakeEntranceProgress = useSharedValue(0);
-  const retakeSwapProgress = useSharedValue(0);
+  const isOpeningDeckRef = useRef(false);
   const reviewDeckTheme = getDeckTheme(deckId);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
-  const reviewItemDeckTintStyle = useMemo(
-    () => ({ backgroundColor: reviewDeckTheme.surface, borderColor: COLORS.ink }),
-    [reviewDeckTheme]
-  );
-  const clearStateDeckTintStyle = useMemo(
-    () => ({ backgroundColor: reviewDeckTheme.surface }),
-    [reviewDeckTheme]
-  );
-  const clearStateSealStyle = useMemo(
-    () => ({ backgroundColor: COLORS.ink, borderColor: COLORS.ink }),
-    []
-  );
-  const clearStateSealHaloStyle = useMemo(
-    () => ({ backgroundColor: 'transparent', borderColor: 'transparent' }),
-    []
-  );
-  const clearStateReadoutStyle = useMemo(
-    () => ({ backgroundColor: 'transparent', borderColor: reviewDeckTheme.border }),
-    [reviewDeckTheme]
-  );
-  const clearStateReadoutLabelStyle = useMemo(
-    () => ({ color: reviewDeckTheme.onSurface }),
-    [reviewDeckTheme]
-  );
-  const reviewAccordionTintStyles = useMemo(
-    () => ({
-      reviewItem: reviewItemDeckTintStyle,
-      priorityMeta: { backgroundColor: COLORS.surface, borderColor: COLORS.ink },
-      stepBadge: { backgroundColor: reviewDeckTheme.title, borderColor: reviewDeckTheme.title },
-      itemIndex: { color: reviewDeckTheme.title },
-      chipActive: reviewItemDeckTintStyle,
-      face: {
-        tone: reviewDeckTheme.surfaceMuted,
-        highlight: deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined,
-        title: reviewDeckTheme.title,
-        text: reviewDeckTheme.onSurface,
-        divider: reviewDeckTheme.border,
-        badgeText: reviewDeckTheme.surface,
-      },
-    }),
-    [deckId, reviewDeckTheme, reviewItemDeckTintStyle]
-  );
   const prefersReducedMotion = isReducedMotion !== false;
   const isAllTipsMode = viewMode === 'all';
   const showingClearState = viewMode === 'flagged' && flaggedCards.length === 0;
   const activeListCards = isAllTipsMode ? allReviewCards : flaggedCards;
-  const isListVisible = isAllTipsMode || isFlaggedListVisible;
-  const deckCardIndexById = useMemo(() => {
-    const indexById = new Map<string, number>();
-    deck?.cards.forEach((card, index) => {
-      indexById.set(card.id, index + 1);
-    });
-    return indexById;
-  }, [deck?.cards]);
-  const screenFrameStyle = useMemo(() => getScreenFrameStyle(insets), [insets.bottom, insets.top]);
-  const scrollContentBottomPadding = useMemo(
-    () => ({ paddingBottom: RETAKE_FOOTER_RESERVED_SPACE }),
-    []
+  const screenFrameStyle = useMemo(
+    () => getScreenFrameStyle(insets, { horizontal: 0, bottom: 0 }),
+    [insets.bottom, insets.top]
   );
-  const revealListTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const autoExpandTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const retakeRevealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const introAutoExpandCancelledRef = useRef(false);
-
-  const clearIntroTimers = useCallback(() => {
-    if (revealListTimeoutRef.current) {
-      clearTimeout(revealListTimeoutRef.current);
-      revealListTimeoutRef.current = null;
-    }
-
-    if (autoExpandTimeoutRef.current) {
-      clearTimeout(autoExpandTimeoutRef.current);
-      autoExpandTimeoutRef.current = null;
-    }
-
-    if (retakeRevealTimeoutRef.current) {
-      clearTimeout(retakeRevealTimeoutRef.current);
-      retakeRevealTimeoutRef.current = null;
-    }
-  }, []);
 
   const handleBackToHome = useCallback(() => {
     navigation.replace('Home');
   }, [navigation]);
 
   const handleShowAllTips = useCallback(() => {
-    clearIntroTimers();
-    introAutoExpandCancelledRef.current = true;
     setViewMode('all');
-    setExpandedId(null);
-    setIsFlaggedListVisible(true);
-  }, [clearIntroTimers]);
+  }, []);
 
   const handleShowFlaggedOnly = useCallback(() => {
     setViewMode('flagged');
-    setExpandedId(null);
   }, []);
+
+  const handleOpenNextDeck = useCallback(async () => {
+    if (!nextDeckId || isOpeningDeckRef.current) {
+      return;
+    }
+
+    isOpeningDeckRef.current = true;
+    setDockError(null);
+
+    try {
+      await markDeckStarted(nextDeckId);
+      // The deck under review is complete, so there is always another completed deck here.
+      await recordDeckEntry(nextDeckId, true);
+      track('deck_started', {
+        deck_id: nextDeckId,
+        has_completed_other_deck: true,
+      });
+      await triggerDiagnosticHaptic('deck-start');
+      triggerSonicFeedback('deck-start');
+      navigation.replace('Card', { deckId: nextDeckId });
+    } catch (error) {
+      console.error('Failed to open the next deck from review:', error);
+      setDockError(t('home.error.openDeck'));
+      isOpeningDeckRef.current = false;
+    }
+  }, [navigation, nextDeckId, t, track]);
 
   const handleRetake = useCallback(() => {
     setRetakeError(null);
@@ -325,14 +190,14 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   }, [deckId, flaggedCards, isRetakeSubmitting, navigation]);
 
   const loadReview = useCallback(async () => {
-    clearIntroTimers();
-    introAutoExpandCancelledRef.current = false;
     setIsLoading(true);
     setScreenError(null);
+    setDockError(null);
     setIsRetakeConfirming(false);
     setIsRetakeSubmitting(false);
     setRetakeError(null);
     setViewMode('flagged');
+    isOpeningDeckRef.current = false;
 
     try {
       const state = await loadDeckState(deckId);
@@ -379,12 +244,17 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             answer,
           };
         })
-        .filter((card): card is ReviewCardWithAnswer => card !== null);
+        .filter((card): card is ReviewCarouselCard => card !== null);
+
+      // The next deck to offer: the first one still open, in Home order after this one.
+      const deckIds = getDecks(locale).map((item) => item.id);
+      const states = await loadDeckStates(deckIds);
+      const position = deckIds.indexOf(deckId);
+      const upcoming = [...deckIds.slice(position + 1), ...deckIds.slice(0, position)];
+      setNextDeckId(upcoming.find((id) => !states[id]?.completedAt) ?? null);
 
       setAllReviewCards(allCards);
       setFlaggedCards(flagged);
-      setExpandedId(prefersReducedMotion ? flagged[0]?.id ?? null : null);
-      setIsFlaggedListVisible(prefersReducedMotion || flagged.length === 0);
       if (prefersReducedMotion) {
         entranceProgress.value = 1;
       } else {
@@ -400,7 +270,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [clearIntroTimers, deck, deckId, entranceProgress, prefersReducedMotion, track]);
+  }, [deck, deckId, entranceProgress, locale, prefersReducedMotion, track]);
 
   useEffect(() => {
     loadReview();
@@ -415,64 +285,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     screenOpacity.value = 1;
     screenTranslateY.value = 0;
   }, [entranceProgress, prefersReducedMotion, screenOpacity, screenTranslateY]);
-
-  useEffect(() => {
-    clearIntroTimers();
-
-    if (viewMode === 'all') {
-      return;
-    }
-
-    if (flaggedCards.length === 0) {
-      setIsFlaggedListVisible(true);
-      setIsRetakeVisible(true);
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      setIsFlaggedListVisible(true);
-      setExpandedId(flaggedCards[0]?.id ?? null);
-      setIsRetakeVisible(true);
-      return;
-    }
-
-    introAutoExpandCancelledRef.current = false;
-    setExpandedId(null);
-    setIsFlaggedListVisible(false);
-
-    setIsRetakeVisible(false);
-
-    revealListTimeoutRef.current = setTimeout(() => {
-      setIsFlaggedListVisible(true);
-    }, REVIEW_HEADER_LEAD_MS);
-
-    const lastCardEntranceDelay =
-      REVIEW_HEADER_LEAD_MS
-      + Math.max(0, flaggedCards.length - 1) * REVIEW_CARD_STAGGER_MS
-      + REVIEW_ENTER_MS;
-
-    retakeRevealTimeoutRef.current = setTimeout(() => {
-      setIsRetakeVisible(true);
-    }, lastCardEntranceDelay);
-
-    const totalIntroDelay = lastCardEntranceDelay + REVIEW_FOCUS_DELAY_MS + REVIEW_AUTO_EXPAND_DELAY_MS;
-
-    autoExpandTimeoutRef.current = setTimeout(() => {
-      if (introAutoExpandCancelledRef.current) {
-        return;
-      }
-
-      setExpandedId((currentExpandedId) => currentExpandedId ?? flaggedCards[0]?.id ?? null);
-    }, totalIntroDelay);
-
-    return () => {
-      clearIntroTimers();
-    };
-  }, [clearIntroTimers, flaggedCards, prefersReducedMotion, viewMode]);
-
-  useEffect(() => () => {
-    clearIntroTimers();
-  }, [clearIntroTimers]);
 
   useFocusEffect(
     useCallback(() => {
@@ -505,6 +317,20 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     }, [handleBackToHome, prefersReducedMotion, screenOpacity, screenTranslateY])
   );
 
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !isRetakeConfirming) {
+      return undefined;
+    }
+
+    // Back closes the sheet first; registered after the screen handler, so it runs before it.
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleCancelRetake();
+      return true;
+    });
+
+    return () => subscription.remove();
+  }, [handleCancelRetake, isRetakeConfirming]);
+
   const titleStyle = useAnimatedStyle(() => ({
     opacity: interpolate(entranceProgress.value, [0, 0.35, 1], [0, 1, 1], Extrapolation.CLAMP),
     transform: [
@@ -525,134 +351,40 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     transform: [{ translateY: screenTranslateY.value }],
   }));
 
-  useEffect(() => {
-    if (!isRetakeVisible) {
-      retakeEntranceProgress.value = 0;
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      retakeEntranceProgress.value = 1;
-      return;
-    }
-
-    retakeEntranceProgress.value = 0;
-    retakeEntranceProgress.value = withTiming(1, {
-      duration: REVIEW_ENTER_MS,
-      easing: REVIEW_EASE,
-    });
-  }, [isRetakeVisible, prefersReducedMotion, retakeEntranceProgress]);
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      retakeSwapProgress.value = isRetakeConfirming ? 1 : 0;
-      return;
-    }
-
-    retakeSwapProgress.value = withTiming(isRetakeConfirming ? 1 : 0, {
-      duration: isRetakeConfirming ? 260 : 180,
-      easing: REVIEW_EASE,
-    });
-  }, [isRetakeConfirming, prefersReducedMotion, retakeSwapProgress]);
-
-  const retakeZoneStyle = useAnimatedStyle(() => {
-    const entranceTranslateY = interpolate(
-      retakeEntranceProgress.value,
-      [0, 1],
-      [18, 0],
-      Extrapolation.CLAMP
-    );
-    const confirmTranslateY = interpolate(
-      retakeSwapProgress.value,
-      [0, 1],
-      [0, -4],
-      Extrapolation.CLAMP
-    );
-
-    return {
-      opacity:
-        interpolate(retakeEntranceProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP)
-        * interpolate(retakeSwapProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP),
-      transform: [
-        { translateY: entranceTranslateY + confirmTranslateY },
-        {
-          scale: interpolate(
-            retakeEntranceProgress.value,
-            [0, 1],
-            [0.985, 1],
-            Extrapolation.CLAMP
-          ),
-        },
-      ],
-    };
-  });
-
-  const handleExpandCard = useCallback((cardId: string) => {
-    introAutoExpandCancelledRef.current = true;
-    if (autoExpandTimeoutRef.current) {
-      clearTimeout(autoExpandTimeoutRef.current);
-      autoExpandTimeoutRef.current = null;
-    }
-    setExpandedId((currentExpandedId) => (currentExpandedId === cardId ? null : cardId));
-  }, []);
-
-  const keyExtractor = useCallback((card: ReviewCardWithAnswer) => card.id, []);
-
-  const renderReviewItem = useCallback(
-    ({ item, index }: ListRenderItemInfo<ReviewCardWithAnswer>) => {
-      const itemNumber = isAllTipsMode
-        ? deckCardIndexById.get(item.id) ?? index + 1
-        : index + 1;
-      const tone = isAllTipsMode && item.answer?.response === 'ja-fiz' ? 'approved' : 'flagged';
-      const skipListStagger = prefersReducedMotion || isAllTipsMode;
-
-      return (
-        <StaggerItem
-          index={index}
-          isReducedMotion={skipListStagger}
-        >
-          <ReviewChecklistAccordionItem
-            card={item}
-            itemNumber={itemNumber}
-            isExpanded={expandedId === item.id}
-            isReducedMotion={prefersReducedMotion}
-            tintStyles={reviewAccordionTintStyles}
-            tone={tone}
-            showApprovedBadge={isAllTipsMode}
-            onPress={handleExpandCard}
-          />
-        </StaggerItem>
-      );
-    },
-    [
-      deckCardIndexById,
-      expandedId,
-      handleExpandCard,
-      isAllTipsMode,
-      prefersReducedMotion,
-      reviewAccordionTintStyles,
-    ]
-  );
-
   const reviewHeader = (
     <Animated.View style={titleStyle}>
       <ScreenHeader
+        containerStyle={styles.header}
         leadingAction={(
           <IconButton
             accessibilityLabel={t('review.back.a11y')}
             onPress={handleBackToHome}
-            style={styles.headerMenuButton}
+            style={styles.headerBackButton}
             testID="review-back-action"
           >
-            <Svg
-              accessible={false}
-              width={16}
-              height={16}
-              viewBox="0 0 16 16"
-              style={styles.headerMenuChevron}
-            >
+            <Svg accessible={false} width={16} height={16} viewBox="0 0 16 16">
               <Path
                 d="M10.5 3.5 6 8l4.5 4.5"
+                fill="none"
+                stroke={COLORS.ink}
+                strokeWidth={1.8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </IconButton>
+        )}
+        trailingAction={(
+          <IconButton
+            accessibilityHint={t('review.retake.actionHint')}
+            accessibilityLabel={t('review.retake.actionA11y')}
+            onPress={handleRetake}
+            style={styles.headerRetakeButton}
+            testID="review-retake-action"
+          >
+            <Svg accessible={false} width={20} height={20} viewBox="0 0 20 20">
+              <Path
+                d="M4.5 7.5a6 6 0 1 1-.4 4M4 3.5v4.2h4.2"
                 fill="none"
                 stroke={COLORS.ink}
                 strokeWidth={1.8}
@@ -669,6 +401,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
               ? undefined
               : t('review.header.withItems', { count: flaggedCards.length, surface: reviewSurfaceLabel })
         }
+        mainTitleStyle={styles.headline}
         mainTitleTestID="review-summary-title"
         reserveMainTitleSpace={!isAllTipsMode && flaggedCards.length === 0}
         subtitle={
@@ -676,6 +409,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             ? t('review.empty.subtitle', { count: totalCards })
             : undefined
         }
+        subtitleStyle={styles.headlineSupport}
         topTitle={t('review.screenTitle')}
       />
     </Animated.View>
@@ -712,6 +446,19 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     );
   }
 
+  const allTipsToggle = (style: object) => (
+    <AppButton
+      accessibilityLabel={
+        isAllTipsMode ? t('review.allTips.backToFlaggedA11y') : t('review.allTips.actionA11y')
+      }
+      label={isAllTipsMode ? t('review.allTips.backToFlagged') : t('review.allTips.action')}
+      onPress={isAllTipsMode ? handleShowFlaggedOnly : handleShowAllTips}
+      style={style}
+      testID="review-all-tips-toggle-action"
+      variant="secondary"
+    />
+  );
+
   return (
     <Animated.View
       style={[
@@ -721,109 +468,106 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         screenFrameStyle,
       ]}
     >
+      {reviewHeader}
       {showingClearState ? (
         <ScrollView
           style={styles.scrollView}
-          contentContainerStyle={[styles.content, scrollContentBottomPadding]}
+          contentContainerStyle={styles.clearStatePanel}
           showsVerticalScrollIndicator={false}
         >
-          {reviewHeader}
-          <Animated.View style={[styles.clearStatePanel, clearStateStyle]}>
+          <Animated.View style={clearStateStyle}>
             <ClearStatePanel
               checkedCount={totalCards}
               checkedCountLabel={t('review.empty.checkedLabel')}
               nextStep={t('review.empty.nextStep')}
-              readoutLabelStyle={clearStateReadoutLabelStyle}
-              readoutStyle={clearStateReadoutStyle}
-              sealHaloStyle={clearStateSealHaloStyle}
-              sealStyle={clearStateSealStyle}
-              tintStyle={clearStateDeckTintStyle}
               theme={reviewDeckTheme}
               title={t('review.empty.title', { surface: reviewSurfaceLabel })}
             />
           </Animated.View>
         </ScrollView>
       ) : (
-        <FlatList
-          data={isListVisible ? activeListCards : []}
-          keyExtractor={keyExtractor}
-          renderItem={renderReviewItem}
-          ListHeaderComponent={reviewHeader}
-          ItemSeparatorComponent={ReviewListSeparator}
-          style={styles.scrollView}
-          contentContainerStyle={[styles.content, scrollContentBottomPadding]}
-          showsVerticalScrollIndicator={false}
+        <ReviewCarousel
+          key={viewMode}
+          cards={activeListCards}
+          highlightColor={deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
+          isReducedMotion={prefersReducedMotion}
+          showApprovedBadge={isAllTipsMode}
+          theme={reviewDeckTheme}
         />
       )}
-      {isRetakeVisible ? (
-        <View style={[
-          styles.retakeFooter,
-          isRetakeConfirming ? styles.retakeFooterConfirming : styles.retakeFooterResting,
-        ]}>
-          <Animated.View
-            style={[
-              styles.retakeZone,
-              isRetakeConfirming && styles.retakeZoneConfirming,
-              retakeZoneStyle,
-            ]}
-            accessible={isRetakeConfirming}
-            accessibilityRole={isRetakeConfirming ? 'alert' : undefined}
+
+      <View style={[styles.dock, { paddingBottom: insets.bottom + SPACING.md }]} testID="review-dock">
+        {dockError ? <Text style={styles.errorText}>{dockError}</Text> : null}
+        {nextDeckId ? (
+          <>
+            <AppButton
+              deckId={nextDeckId}
+              label={t('review.next.' + nextDeckId)}
+              onPress={handleOpenNextDeck}
+              testID="review-next-deck-action"
+              variant="deck"
+            />
+            <View style={styles.dockRow}>
+              <AppButton
+                label={t('review.done')}
+                onPress={handleBackToHome}
+                style={styles.doneAction}
+                testID="review-done-action"
+                variant="secondary"
+              />
+              {allTipsToggle(styles.allTipsToggleAction)}
+            </View>
+          </>
+        ) : (
+          <>
+            <AppButton
+              deckId={deckId}
+              label={t('review.done')}
+              onPress={handleBackToHome}
+              testID="review-done-action"
+              variant="deck"
+            />
+            {allTipsToggle(styles.fullWidthAction)}
+          </>
+        )}
+      </View>
+
+      {isRetakeConfirming ? (
+        <View style={styles.sheetLayer}>
+          <Pressable accessible={false} onPress={handleCancelRetake} style={styles.scrim} />
+          <View
+            accessibilityRole="alert"
+            accessibilityViewIsModal
+            style={[styles.sheet, { paddingBottom: insets.bottom + SPACING.xl }]}
             testID="review-retake-zone"
           >
-            {isRetakeConfirming ? (
-              <>
-                <Text style={styles.retakeConfirmText}>
-                  {t('review.retake.confirmText')}
-                </Text>
-                {retakeError ? <Text style={styles.retakeErrorText}>{retakeError}</Text> : null}
-                <View style={styles.retakeConfirmActions}>
-                  <AppButton
-                    onPress={handleCancelRetake}
-                    disabled={isRetakeSubmitting}
-                    accessibilityLabel={t('review.retake.cancelA11y')}
-                    label={t('review.retake.cancel')}
-                    style={styles.retakeCancelAction}
-                    testID="review-retake-cancel-action"
-                    variant="secondary"
-                  />
-                  <AppButton
-                    onPress={handleConfirmRetake}
-                    disabled={isRetakeSubmitting}
-                    accessibilityLabel={t('review.retake.confirmA11y')}
-                    label={isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
-                    loading={isRetakeSubmitting}
-                    style={styles.retakeConfirmAction}
-                    testID="review-retake-confirm-action"
-                    variant="warning"
-                  />
-                </View>
-              </>
-            ) : (
-              <View style={styles.retakeFooterActionsRow}>
-                <AppButton
-                  onPress={handleRetake}
-                  accessibilityLabel={t('review.retake.actionA11y')}
-                  accessibilityHint={t('review.retake.actionHint')}
-                  label={t('review.retake.action')}
-                  style={styles.retakeAction}
-                  testID="review-retake-action"
-                  variant="secondary"
-                />
-                <AppButton
-                  onPress={isAllTipsMode ? handleShowFlaggedOnly : handleShowAllTips}
-                  accessibilityLabel={
-                    isAllTipsMode
-                      ? t('review.allTips.backToFlaggedA11y')
-                      : t('review.allTips.actionA11y')
-                  }
-                  label={isAllTipsMode ? t('review.allTips.backToFlagged') : t('review.allTips.action')}
-                  style={styles.allTipsToggleAction}
-                  testID="review-all-tips-toggle-action"
-                  variant="secondary"
-                />
-              </View>
-            )}
-          </Animated.View>
+            <Text accessibilityRole="header" style={styles.sheetTitle}>
+              {t('review.retake.confirmTitle')}
+            </Text>
+            <Text style={styles.sheetText}>{t('review.retake.confirmText')}</Text>
+            {retakeError ? <Text style={styles.errorText}>{retakeError}</Text> : null}
+            <View style={styles.sheetActions}>
+              <AppButton
+                onPress={handleCancelRetake}
+                disabled={isRetakeSubmitting}
+                accessibilityLabel={t('review.retake.cancelA11y')}
+                label={t('review.retake.cancel')}
+                style={styles.sheetAction}
+                testID="review-retake-cancel-action"
+                variant="secondary"
+              />
+              <AppButton
+                onPress={handleConfirmRetake}
+                disabled={isRetakeSubmitting}
+                accessibilityLabel={t('review.retake.confirmA11y')}
+                label={isRetakeSubmitting ? t('review.retake.confirming') : t('review.retake.confirm')}
+                loading={isRetakeSubmitting}
+                style={styles.sheetAction}
+                testID="review-retake-confirm-action"
+                variant="warning"
+              />
+            </View>
+          </View>
         </View>
       ) : null}
     </Animated.View>
@@ -842,159 +586,70 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,
   },
-  stateTitle: {
-    fontSize: TYPE_SCALE.section,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
-    marginBottom: SPACING.sm,
-    textAlign: 'center',
-    fontFamily: FONT_FAMILIES.bold,
-  },
-  stateText: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.textMuted,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginTop: SPACING.md,
-    fontFamily: FONT_FAMILIES.regular,
-  },
   stateActions: {
     flexDirection: 'row',
     gap: SPACING.md,
     marginTop: SPACING.xl,
   },
-  headerContainer: {
-    paddingHorizontal: 0,
-    paddingTop: SPACING.xs,
-    paddingBottom: SPACING.xl,
-    gap: 0,
+  header: {
+    paddingHorizontal: SCREEN_FRAME_HORIZONTAL_PADDING,
+    gap: SPACING.sm,
+    paddingBottom: SPACING.md,
   },
-  headerTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 44,
-  },
-  headerMenuButton: {
+  headerBackButton: {
     position: 'absolute',
     left: 0,
   },
-  headerMenuChevron: {
-    marginTop: -1,
+  headerRetakeButton: {
+    position: 'absolute',
+    right: 0,
   },
-  headerTitleBlock: {
-    maxWidth: '64%',
-    alignItems: 'center',
+  headline: {
+    fontSize: 19,
+    lineHeight: 26,
+    maxWidth: 300,
   },
-  deckTitleText: {
-    ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 16,
+  headlineSupport: {
     lineHeight: 20,
-    letterSpacing: -0.2,
-    color: COLORS.ink,
-    textAlign: 'center',
-  },
-  headerBody: {
-    gap: SPACING.sm,
-    alignItems: 'center',
-    marginTop: SPACING.lg,
-  },
-  headerEyebrow: {
-    fontSize: TYPE_SCALE.xs,
     color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-  },
-  headerTitle: {
-    ...TITLE_ROLES.screenHeaderTitle,
-    fontSize: 21,
-    lineHeight: 30,
-    color: COLORS.ink,
-    maxWidth: '100%',
-    letterSpacing: -0.1,
-    textAlign: 'center',
-  },
-  headerSupportText: {
-    fontSize: TYPE_SCALE.body,
-    color: COLORS.bodySlate,
-    lineHeight: 22,
-    fontFamily: FONT_FAMILIES.regular,
-    maxWidth: '96%',
-    textAlign: 'center',
   },
   scrollView: {
     flex: 1,
   },
-  content: {
-  },
-  retakeFooter: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    minHeight: RETAKE_FOOTER_RESERVED_SPACE,
-    paddingHorizontal: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-    backgroundColor: COLORS.canvas,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.hairline,
-    justifyContent: 'center',
-  },
-  retakeFooterResting: {
-    height: RETAKE_FOOTER_RESERVED_SPACE,
-    paddingBottom: SPACING.sm,
-  },
-  retakeFooterConfirming: {
-    paddingBottom: 0,
-    alignItems: 'stretch',
-  },
   clearStatePanel: {
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.lg,
-    paddingHorizontal: SPACING.sm,
+    paddingHorizontal: SCREEN_FRAME_HORIZONTAL_PADDING,
+    paddingTop: SPACING.sm,
+    paddingBottom: SPACING.lg,
   },
   clearStateCard: {
     paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.xxl,
-    paddingBottom: SPACING.xl,
-  },
-  clearStateSealHalo: {
-    alignSelf: 'center',
-    width: 78,
-    height: 78,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.lg,
+    paddingTop: SPACING.xxxl,
+    paddingBottom: SPACING.xxxl,
   },
   clearStateSeal: {
-    width: 52,
-    height: 52,
+    alignSelf: 'center',
+    width: 56,
+    height: 56,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    backgroundColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  clearStateCopyBlock: {
-    alignItems: 'center',
-    gap: SPACING.sm,
+    marginBottom: SPACING.xxl,
   },
   clearStateTitle: {
-    ...TITLE_ROLES.promptTitle,
     textAlign: 'center',
-    fontSize: 23,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
   },
   clearStateReadoutRow: {
-    marginTop: SPACING.xl,
-    minHeight: 70,
+    marginTop: SPACING.xxl,
+    minHeight: 76,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    marginBottom: SPACING.lg,
-    paddingHorizontal: SPACING.sm,
+    marginBottom: SPACING.xl,
     paddingVertical: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1002,105 +657,92 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
   },
   clearStateReadoutLabel: {
-    fontSize: TYPE_SCALE.sm,
+    fontSize: 15,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
     flexShrink: 1,
   },
   clearStateReadoutValue: {
-    fontSize: 30,
-    lineHeight: 34,
-    color: COLORS.ink,
+    fontSize: 32,
+    lineHeight: 36,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'right',
   },
   clearStateNextStep: {
-    fontSize: TYPE_SCALE.base,
-    lineHeight: 20,
-    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 22,
     fontFamily: FONT_FAMILIES.regular,
     textAlign: 'center',
   },
-  retakeZone: {
-    marginTop: 0,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  retakeFooterActionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
+  dock: {
+    gap: SPACING.compact,
+    paddingTop: SPACING.md,
     paddingHorizontal: SPACING.inset,
-    width: '100%',
-  },
-  retakeZoneConfirming: {
-    flex: 1,
-    borderWidth: 2.5,
-    borderBottomWidth: 0,
-    borderColor: COLORS.ink,
-    paddingTop: SPACING.lg,
-    paddingHorizontal: SPACING.inset,
-    paddingBottom: SPACING.inset + 20,
-    borderTopLeftRadius: RADII.softCard,
-    borderTopRightRadius: RADII.softCard,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.hairline,
     backgroundColor: COLORS.canvas,
-    justifyContent: 'center',
-    alignSelf: 'stretch',
   },
-  retakeAction: {
+  dockRow: {
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  doneAction: {
     flex: 2,
   },
   allTipsToggleAction: {
     flex: 3,
   },
-  retakeConfirmTitle: {
-    fontSize: TYPE_SCALE.label,
-    color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 0.4,
-    marginBottom: SPACING.xxs,
+  fullWidthAction: {
+    alignSelf: 'stretch',
   },
-  retakeConfirmText: {
-    fontSize: TYPE_SCALE.base,
-    color: COLORS.bodySlate,
-    lineHeight: 20,
-    fontFamily: FONT_FAMILIES.regular,
-    marginTop: SPACING.xxs,
+  sheetLayer: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'flex-end',
   },
-  retakeErrorText: {
-    fontSize: TYPE_SCALE.base,
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: withAlpha(COLORS.ink, 0.38),
+  },
+  sheet: {
+    borderWidth: 2.5,
+    borderBottomWidth: 0,
+    borderColor: COLORS.ink,
+    borderTopLeftRadius: RADII.softCard,
+    borderTopRightRadius: RADII.softCard,
+    backgroundColor: COLORS.canvas,
+    paddingTop: SPACING.xxl,
+    paddingHorizontal: SPACING.xxl,
+  },
+  sheetTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.3,
     color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  sheetText: {
+    fontSize: TYPE_SCALE.body,
+    color: COLORS.textSecondary,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.regular,
     marginTop: SPACING.sm,
   },
-  retakeConfirmActions: {
+  errorText: {
+    fontSize: TYPE_SCALE.base,
+    color: COLORS.ink,
+    lineHeight: 20,
+    fontFamily: FONT_FAMILIES.regular,
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  sheetActions: {
     flexDirection: 'row',
     gap: SPACING.md,
-    marginTop: SPACING.xl,
+    marginTop: SPACING.xxl,
   },
-  retakeCancelAction: {
+  sheetAction: {
     flex: 1,
-  },
-  retakeConfirmAction: {
-    flex: 1,
-  },
-  listSeparator: {
-    height: SPACING.sm,
-  },
-  staggerItem: {
-    position: 'relative',
-  },
-  pressed: {
-    opacity: 0.88,
-  },
-  disabledAction: {
-    opacity: 0.6,
   },
 });
-
-

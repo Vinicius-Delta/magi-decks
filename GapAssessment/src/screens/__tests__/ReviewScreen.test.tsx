@@ -103,53 +103,21 @@ describe('ReviewScreen', () => {
     expect(withSpringSpy).not.toHaveBeenCalled();
   });
 
-  it('cancels the automatic first-card expansion when the user opens another review card during the intro', async () => {
-    jest.useFakeTimers();
-    const deck = getDeckById('portfolio');
+  it('moves through the flagged points with the pager arrows', async () => {
+    await seedCompletedReviewDeck('portfolio', 3);
 
-    if (!deck) {
-      throw new Error('Expected portfolio deck to exist for test setup.');
-    }
-
-    await AsyncStorage.setItem(
-      'deck_state_portfolio',
-      JSON.stringify({
-        deckId: 'portfolio',
-        answers: {
-          [deck.cards[0].id]: {
-            cardId: deck.cards[0].id,
-            response: 'preciso-melhorar',
-            timestamp: Date.now(),
-          },
-          [deck.cards[1].id]: {
-            cardId: deck.cards[1].id,
-            response: 'preciso-melhorar',
-            timestamp: Date.now(),
-          },
-        },
-        startedAt: Date.now(),
-        completedAt: Date.now(),
-        archivedAt: null,
-      })
-    );
-
-    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio');
+    const { getByTestId } = await renderReviewScreen('portfolio');
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
-    expect(queryByTestId('review-item-details-portfolio-1')).toBeNull();
+    expect(getByTestId('review-pager-position').props.children).toBe('1 de 3');
+    expect(getByTestId('review-pager-previous').props.accessibilityState).toMatchObject({ disabled: true });
 
-    await act(async () => {
-      jest.advanceTimersByTime(260);
-    });
+    fireEvent.press(getByTestId('review-pager-next'));
+    expect(getByTestId('review-pager-position').props.children).toBe('2 de 3');
 
-    fireEvent.press(getByTestId('review-item-portfolio-1'));
-
-    await act(async () => {
-      jest.advanceTimersByTime(1200);
-    });
-
-    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
-    expect(queryByTestId('review-item-details-portfolio-2')).toBeNull();
+    fireEvent.press(getByTestId('review-pager-next'));
+    expect(getByTestId('review-pager-position').props.children).toBe('3 de 3');
+    expect(getByTestId('review-pager-next').props.accessibilityState).toMatchObject({ disabled: true });
   });
 
   it('keeps the saved review result when the user cancels retake from review', async () => {
@@ -231,46 +199,59 @@ describe('ReviewScreen', () => {
     await waitFor(() => expect(en.getByText('No flagged points in your portfolio.')).toBeTruthy());
   });
 
-  it('keeps the first review item and retake action hidden until the intro sequence completes in normal motion', async () => {
+  it('shows every point and the retake button right away, with no intro sequence', async () => {
     await seedCompletedReviewDeck('curriculo');
 
-    const { getByTestId, queryByTestId } = await renderReviewScreen('curriculo');
+    const { getByTestId } = await renderReviewScreen('curriculo');
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
-    expect(queryByTestId('review-item-details-curriculo-1')).toBeNull();
-    expect(queryByTestId('review-retake-action')).toBeNull();
-
-    await waitFor(() => expect(getByTestId('review-item-details-curriculo-1')).toBeTruthy(), { timeout: 2000 });
-    await waitFor(() => expect(getByTestId('review-retake-action')).toBeTruthy(), { timeout: 2000 });
+    expect(getByTestId('review-item-details-curriculo-1')).toBeTruthy();
+    expect(getByTestId('review-item-details-curriculo-2')).toBeTruthy();
+    expect(getByTestId('review-retake-action')).toBeTruthy();
   });
 
-  it('keeps review item expansion silent', async () => {
-    jest.useFakeTimers();
+  it('keeps paging silent', async () => {
     await seedCompletedReviewDeck('portfolio');
 
-    const { getByTestId, queryByTestId } = await renderReviewScreen('portfolio');
+    const { getByTestId } = await renderReviewScreen('portfolio');
 
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
-    expect(queryByTestId('review-item-details-portfolio-1')).toBeNull();
+    fireEvent.press(getByTestId('review-pager-next'));
+    fireEvent.press(getByTestId('review-pager-previous'));
+
     expect(triggerSonicFeedback).not.toHaveBeenCalled();
+  });
+
+  it('offers the next open deck and starts it from Review', async () => {
+    await seedCompletedReviewDeck('curriculo', 1);
+
+    const { getByTestId, getByText, navigation } = await renderReviewScreen('curriculo');
+
+    await waitFor(() => expect(getByTestId('review-next-deck-action')).toBeTruthy());
+    expect(getByText('Avaliar meu portfólio')).toBeTruthy();
 
     await act(async () => {
-      jest.advanceTimersByTime(600);
+      fireEvent.press(getByTestId('review-next-deck-action'));
     });
 
-    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('Card', { deckId: 'portfolio' }));
+    await expect(loadDeckState('portfolio')).resolves.toMatchObject({ startedAt: expect.any(Number) });
+  });
 
-    await act(async () => {
-      jest.advanceTimersByTime(40);
-    });
+  it('offers only Done and the tips once all three decks are complete', async () => {
+    await seedCompletedReviewDeck('portfolio', 1);
+    await seedCompletedReviewDeck('curriculo', 1);
+    await initDeckState('linkedin');
+    await markDeckCompleted('linkedin');
 
-    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
-    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+    const { getByTestId, queryByTestId, navigation } = await renderReviewScreen('portfolio');
 
-    fireEvent.press(getByTestId('review-item-portfolio-1'));
-    fireEvent.press(getByTestId('review-item-portfolio-1'));
+    await waitFor(() => expect(getByTestId('review-done-action')).toBeTruthy());
+    expect(queryByTestId('review-next-deck-action')).toBeNull();
+    expect(getByTestId('review-all-tips-toggle-action')).toBeTruthy();
 
-    expect(triggerSonicFeedback).not.toHaveBeenCalled();
+    fireEvent.press(getByTestId('review-done-action'));
+    expect(navigation.replace).toHaveBeenCalledWith('Home');
   });
 
   it('shows Ver todas as dicas in the footer instead of Voltar after review loads', async () => {

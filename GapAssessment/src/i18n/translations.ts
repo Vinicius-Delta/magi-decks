@@ -194,6 +194,14 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.surface.linkedin': 'LinkedIn',
     'review.surface.default': 'material',
     'review.back.a11y': 'Voltar ao início',
+    'review.card.howTitle': 'Como fazer',
+    'review.done': 'Concluir',
+    'review.next.curriculo': 'Avaliar meu currículo',
+    'review.next.portfolio': 'Avaliar meu portfólio',
+    'review.next.linkedin': 'Avaliar meu LinkedIn',
+    'review.pager.position': '{current} de {total}',
+    'review.pager.previousA11y': 'Ponto anterior',
+    'review.pager.nextA11y': 'Próximo ponto',
 
     // Improvement collection
     'improvement.title': 'Melhorar',
@@ -425,5 +433,13 @@ export const translations: Record<Locale, Record<string, string>> = {
     'review.surface.linkedin': 'LinkedIn',
     'review.surface.default': 'material',
     'review.back.a11y': 'Back to home',
+    'review.card.howTitle': 'How to do it',
+    'review.done': 'Done',
+    'review.next.curriculo': 'Check my resume',
+    'review.next.portfolio': 'Check my portfolio',
+    'review.next.linkedin': 'Check my LinkedIn',
+    'review.pager.position': '{current} of {total}',
+    'review.pager.previousA11y': 'Previous point',
+    'review.pager.nextA11y': 'Next point',
   },
 };

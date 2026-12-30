@@ -183,14 +183,8 @@ describe('critical app flow', () => {
     await waitFor(() => expect(getByTestId('review-summary-title')).toBeTruthy());
     await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy(), { timeout: 4000 });
 
-    fireEvent.press(getByTestId('review-item-portfolio-1'));
-
-    await waitFor(() => expect(queryByTestId('review-item-details-portfolio-1')).toBeNull());
-    expect(getByTestId('review-item-portfolio-1')).toBeTruthy();
-
-    fireEvent.press(getByTestId('review-item-portfolio-1'));
-
-    await waitFor(() => expect(getByTestId('review-item-details-portfolio-1')).toBeTruthy());
+    fireEvent.press(getByTestId('review-pager-next'));
+    expect(getByTestId('review-pager-position').props.children).toMatch(/^2 /);
 
     fireEvent.press(getByTestId('review-back-action'));
 
