@@ -313,119 +313,6 @@ function getHomeCardGradientRecipe(deckId: string) {
 
 
 
-const HOME_CARD_VARIANTS = [
-  {
-    shell: {},
-    main: {
-      paddingTop: SPACING.xxl,
-      gap: SPACING.xl,
-    },
-    body: {
-      gap: SPACING.xs,
-    },
-    countPill: {
-      borderRadius: RADII.sm,
-    },
-    title: {
-      fontSize: 29,
-      lineHeight: 35,
-      letterSpacing: -0.9,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      transform: [{ translateY: 4 }],
-    },
-    main: {
-      paddingHorizontal: SPACING.xl,
-      gap: SPACING.md,
-    },
-    body: {
-      gap: SPACING.sm,
-    },
-    countPill: {
-      borderRadius: RADII.pill,
-    },
-    title: {
-      fontSize: 26,
-      lineHeight: 32,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      transform: [{ translateY: 4 }],
-    },
-    main: {
-      paddingBottom: SPACING.xxl,
-      gap: SPACING.compact,
-    },
-    body: {
-      gap: SPACING.compact,
-    },
-    countPill: {
-      borderRadius: RADII.md,
-    },
-    title: {
-      fontSize: 27,
-      lineHeight: 33,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      backgroundColor: COLORS.buttonFill,
-      borderColor: COLORS.ink,
-    },
-    main: {
-      minHeight: 156,
-      gap: SPACING.sm,
-    },
-    body: {
-      gap: SPACING.sm,
-    },
-    countPill: {
-      borderRadius: RADII.pill,
-    },
-    title: {
-      fontSize: 29,
-      lineHeight: 35,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      backgroundColor: COLORS.surface,
-      borderColor: withAlpha(COLORS.ink, 0.12),
-    },
-    main: {
-      paddingTop: SPACING.xxl,
-      gap: SPACING.xl,
-    },
-    body: {
-      gap: SPACING.md,
-    },
-    countPill: {
-      borderRadius: RADII.sm,
-    },
-    title: {
-      fontSize: 26,
-      lineHeight: 31,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-] as const;
 
 
 
@@ -1673,6 +1560,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
             accessibilityLabel={completedDiagnosisHelperCopy.title}
           >
             <ReliefTone color={COLORS.paperCardShade} radius={RADII.softCard} />
+            <View style={styles.bannerArrow} pointerEvents="none">
+              <Text style={styles.bannerArrowText}>{'\u2197'}</Text>
+            </View>
             <Text style={styles.firstRunHelperEyebrow}>{completedDiagnosisHelperCopy.eyebrow}</Text>
             <Text style={styles.firstRunHelperTitle}>{completedDiagnosisHelperCopy.title}</Text>
             <Text style={styles.firstRunHelperBody}>{completedDiagnosisHelperCopy.body}</Text>
@@ -1683,7 +1573,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           const cardTheme = getDeckTheme(deck.id);
           const cardGradientRecipe = getHomeCardGradientRecipe(deck.id);
           const cardSubtitle = t('home.card.subtitle.' + deck.id);
-          const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
           const actionLabel = completed
             ? t('home.card.review')
             : answered === 0
@@ -1736,7 +1625,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   style={[
                     styles.deckCard,
                     WEB_STRETCH_CARD,
-                    cardVariant.shell,
                     showCardAnimationDebug && styles.deckCardDebug,
                   ]}
                   surfaceStyle={cardSurfaceStyle}
@@ -1793,33 +1681,33 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   ) : undefined}
                 >
                   {!isDebugCard ? (
-                    <View style={[styles.deckMain, cardVariant.main]}>
+                    <View style={styles.deckMain}>
                       <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.title, deck.id === 'linkedin' ? 0.2 : 0.12) }]}>
                         {String(index + 1).padStart(2, '0')}
                       </Text>
-                      {index === 0 && showFirstRunHelper ? (
-                        <View style={styles.deckFirstRunBadge}>
-                          <Text style={styles.deckFirstRunBadgeText}>
-                            {t('home.card.badge.startHere')}
-                          </Text>
-                        </View>
-                      ) : null}
                       <View style={styles.deckTopRow}>
-                        {renderDeckCountPill(
-                          answered,
-                          total,
-                          completed,
-                          `home-counter-sparkle-hero-${deck.id}`
-                        )}
-                        <View style={styles.deckTopRight}>
-                          <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
-                            <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
-                          </Animated.View>
+                        <View style={styles.deckTopLeft}>
+                          {renderDeckCountPill(
+                            answered,
+                            total,
+                            completed,
+                            `home-counter-sparkle-hero-${deck.id}`
+                          )}
+                          {index === 0 && showFirstRunHelper ? (
+                            <View style={styles.deckFirstRunBadge}>
+                              <Text style={styles.deckFirstRunBadgeText}>
+                                {t('home.card.badge.startHere')}
+                              </Text>
+                            </View>
+                          ) : null}
                         </View>
+                        <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
+                          <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                        </Animated.View>
                       </View>
 
-                      <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
-                        <Text style={[styles.deckTitle, cardVariant.title, { color: cardTheme.title }]}>{deck.title}</Text>
+                      <View style={[styles.deckBody, WEB_SHRINK_FLEX_CHILD]}>
+                        <Text style={[styles.deckTitle, { color: cardTheme.title }]}>{deck.title}</Text>
                         <Text style={[styles.deckSubtitle, { color: cardTheme.onSurface }]}>{cardSubtitle}</Text>
                       </View>
                     </View>
@@ -2131,7 +2019,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: 30,
     overflow: 'visible',
-    marginBottom: SPACING.block,
+    marginBottom: SPACING.lg,
     gap: SPACING.xs,
   },
   headerTopRow: {
@@ -2431,41 +2319,40 @@ const styles = StyleSheet.create({
     borderRadius: RADII.softCard,
     backgroundColor: COLORS.paperCard,
     paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.xl,
+    paddingTop: SPACING.lg,
     paddingBottom: SPACING.inset,
-    gap: SPACING.sm,
+    gap: SPACING.xs,
   },
   firstRunHelperEyebrow: {
-    fontSize: TYPE_SCALE.xs,
+    fontSize: 13,
     lineHeight: 16,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.1,
+    letterSpacing: 0.8,
     color: COLORS.textSecondary,
     textTransform: 'uppercase',
   },
   firstRunHelperTitle: {
     width: '100%',
     flexShrink: 1,
-    fontSize: 20,
-    lineHeight: 25,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.5,
+    fontSize: 19,
+    lineHeight: 24,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -0.3,
     color: COLORS.ink,
   },
   firstRunHelperBody: {
     width: '100%',
     flexShrink: 1,
-    fontSize: TYPE_SCALE.base,
-    lineHeight: 22,
+    fontSize: 13,
+    lineHeight: 19,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     color: COLORS.bodySlate,
   },
   deckCardWrap: {
     position: 'relative',
-    paddingBottom: SPACING.sm,
   },
   deckCard: {
     position: 'relative',
@@ -2497,35 +2384,36 @@ const styles = StyleSheet.create({
   deckMain: {
     position: 'relative',
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    paddingBottom: SPACING.xl,
-    minHeight: 148,
-    gap: SPACING.lg,
+    paddingTop: SPACING.compact,
+    paddingBottom: SPACING.inset,
+    minHeight: 131,
+    justifyContent: 'space-between',
+    gap: SPACING.xs,
   },
   deckNumberGhost: {
     position: 'absolute',
-    right: -10,
-    bottom: -20,
-    fontSize: 112,
-    lineHeight: 112,
+    right: 14,
+    bottom: 24,
+    fontSize: 64,
+    lineHeight: 72,
     color: withAlpha(COLORS.surface, 0.28),
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -4,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -2,
     zIndex: 0,
   },
   deckFirstRunBadge: {
-    alignSelf: 'flex-start',
+    minHeight: 27,
+    justifyContent: 'center',
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
     backgroundColor: COLORS.ink,
   },
   deckFirstRunBadgeText: {
     color: COLORS.inverseText,
     textTransform: 'uppercase',
-    fontSize: TYPE_SCALE.xs,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.6,
@@ -2536,9 +2424,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     zIndex: 1,
   },
-  deckTopRight: {
-    alignItems: 'flex-end',
-    gap: SPACING.xxs,
+  deckTopLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    gap: SPACING.sm,
+  },
+  bannerArrow: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.lg,
+    width: 28,
+    height: 28,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerArrowText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: COLORS.inverseText,
+    fontFamily: FONT_FAMILIES.medium,
   },
   deckSwipeHintWrap: {
     position: 'absolute',
@@ -2552,10 +2459,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   deckCountPill: {
-    alignSelf: 'flex-start',
-    minHeight: 30,
+    alignSelf: 'center',
+    minHeight: 27,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
     borderWidth: 1.2,
     borderColor: COLORS.ink,
@@ -2583,34 +2489,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.hairline,
   },
   deckBody: {
-    flex: 1,
-    justifyContent: 'flex-start',
-    minHeight: 74,
-    paddingTop: 0,
+    justifyContent: 'flex-end',
     gap: SPACING.xs,
     zIndex: 1,
   },
   deckCount: {
     color: COLORS.ink,
-    marginTop: 0,
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.semibold,
+    fontSize: 13,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0,
-    fontFamily: FONT_FAMILIES.semibold,
     lineHeight: 18,
   },
   deckTitle: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.6,
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -0.5,
     color: COLORS.ink,
   },
   deckSubtitle: {
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 20,
-    paddingBottom: 4,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0,
