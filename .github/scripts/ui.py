@@ -28,7 +28,8 @@ def main():
         # On a 1080x2400 screen all three decks sit inside the sides and above the tabs.
         ok = (len(cards) == 3 and bool(tabs)
               and all(x1 >= 0 and x2 <= 1080 and x1 < 200 and y2 - y1 < 500 for x1, y1, x2, y2 in cards)
-              and max(b[3] for b in cards) <= min(tabs))
+              and max(b[3] for b in cards) <= min(tabs)
+              and max(b[3] - b[1] for b in cards) - min(b[3] - b[1] for b in cards) <= 4)
         sys.exit(0 if ok else 1)
 
 main()

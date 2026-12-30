@@ -2386,7 +2386,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.compact,
     paddingBottom: SPACING.inset,
-    minHeight: 131,
+    // Fits a two-line subtitle, so the three cards are the same size in both languages.
+    minHeight: 145,
     justifyContent: 'space-between',
     gap: SPACING.xs,
   },
