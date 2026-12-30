@@ -113,7 +113,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const showingClearState = viewMode === 'flagged' && flaggedCards.length === 0;
   const activeListCards = isAllTipsMode ? allReviewCards : flaggedCards;
   const screenFrameStyle = useMemo(
-    () => getScreenFrameStyle(insets, { horizontal: 0, bottom: 0 }),
+    () => getScreenFrameStyle(insets, { horizontal: 0, top: SPACING.md, bottom: 0 }),
     [insets.bottom, insets.top]
   );
 
@@ -496,7 +496,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         />
       )}
 
-      <View style={[styles.dock, { paddingBottom: insets.bottom + SPACING.md }]} testID="review-dock">
+      <View style={styles.dock} testID="review-dock">
         {dockError ? <Text style={styles.errorText}>{dockError}</Text> : null}
         {nextDeckId ? (
           <>
@@ -678,6 +678,8 @@ const styles = StyleSheet.create({
   dock: {
     gap: SPACING.compact,
     paddingTop: SPACING.md,
+    // The screen frame already keeps clear of the system bar.
+    paddingBottom: SPACING.md,
     paddingHorizontal: SPACING.inset,
     borderTopWidth: 1,
     borderTopColor: COLORS.hairline,

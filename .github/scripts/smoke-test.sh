@@ -111,6 +111,22 @@ read -r CX CY < <(python3 .github/scripts/ui.py corner "$OUT/home.xml" "Começar
 
 python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
 
+# The side menu shows the version that was built.
+tap home "Abrir menu" "Open menu"
+sleep 5
+"$ADB" shell uiautomator dump /sdcard/menu.xml >/dev/null 2>&1
+"$ADB" shell cat /sdcard/menu.xml >"$OUT/menu.xml"
+"$ADB" exec-out screencap -p >"$OUT/menu.png"
+convert "$OUT/menu.png" -crop 900x500+0+1700 -resize 450x -quality 45 "$RUNNER_TEMP/menu.jpg"
+report menu-nodes "$(python3 .github/scripts/ui.py list "$OUT/menu.xml" | tail -8)" 1
+grep -qF "$APP_VERSION" "$OUT/menu.xml" || { echo "::error title=$LABEL::The menu does not show version $APP_VERSION."; exit 1; }
+
+# Start over on Home: the tutorial is already seen.
+"$ADB" shell am force-stop "$PKG"
+"$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
+sleep 15
+dump home
+
 # Answer the first deck (4 points to improve, 8 fine) and look at Review.
 tap home "Começar deck Currículo" "Start deck Resume"
 sleep 10
@@ -135,22 +151,13 @@ tap review2 "Refazer deck"  "Retake deck"
 sleep 4
 dump retake
 shot retake
-convert "$OUT/review.png" "$OUT/review2.png" "$OUT/retake.png" -resize 200x +append -quality 35 "$RUNNER_TEMP/review.jpg"
+convert "$OUT/review.png" "$OUT/review2.png" "$OUT/retake.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/review.jpg"
 grep -qE "1 (de|of) 4" "$OUT/review.xml" || { echo "::error title=$LABEL::Review did not show the four points."; exit 1; }
 grep -qE "2 (de|of) 4" "$OUT/review2.xml" || { echo "::error title=$LABEL::The Review arrow did not move to the next point."; exit 1; }
 tap retake "Cancelar refazer avaliação" "Cancel retake" "Cancelar" "Cancel"
 sleep 3
 dump after
 tap after "Concluir" "Done"
-sleep 6
-dump home2
-
-# The side menu shows the version that was built.
-tap home2 "Abrir menu" "Open menu"
-sleep 5
-"$ADB" shell uiautomator dump /sdcard/menu.xml >/dev/null 2>&1
-"$ADB" shell cat /sdcard/menu.xml >"$OUT/menu.xml"
-"$ADB" exec-out screencap -p >"$OUT/menu.png"
-convert "$OUT/menu.png" -crop 900x500+0+1700 -resize 450x -quality 45 "$RUNNER_TEMP/menu.jpg"
-report menu-nodes "$(python3 .github/scripts/ui.py list "$OUT/menu.xml" | tail -8)" 1
-grep -qF "$APP_VERSION" "$OUT/menu.xml" || { echo "::error title=$LABEL::The menu does not show version $APP_VERSION."; exit 1; }
+sleep 8
+shot home2
+convert "$OUT/review.png" "$OUT/review2.png" "$OUT/retake.png" "$OUT/home2.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/review.jpg"

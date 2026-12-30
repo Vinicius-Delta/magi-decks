@@ -817,7 +817,8 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
   },
   answerChip: {
-    width: 116,
+    // Wide enough for the longer Portuguese label on one line.
+    width: 140,
     minHeight: 30,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,

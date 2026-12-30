@@ -167,16 +167,15 @@ const styles = StyleSheet.create({
   },
   cues: {
     position: 'absolute',
-    left: 20,
-    right: 20,
+    left: 14,
+    right: 14,
     bottom: SPACING.xl,
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: SPACING.sm,
   },
   cue: {
-    flexShrink: 1,
-    fontSize: 13,
+    fontSize: 12,
     fontFamily: FONT_FAMILIES.regular,
   },
   list: {
