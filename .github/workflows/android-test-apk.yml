@@ -60,6 +60,13 @@ jobs:
           base64 -w0 "$RUNNER_TEMP/home.jpg" | fold -w 3800 | head -10 |
             awk -v label=launch '{ printf "::notice title=%s screenshot %02d::%s\n", label, NR, $0 }'
 
+      - name: Print the launcher icon
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/icon.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/icon.jpg" | fold -w 3800 | head -10 |
+            awk '{ printf "::notice title=icon screenshot %02d::%s\n", NR, $0 }'
+
       - uses: actions/upload-artifact@v4
         with:
           name: magi-decks-version-b-apk

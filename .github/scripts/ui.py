@@ -22,10 +22,13 @@ def main():
         for label, (x1, y1, x2, y2) in nodes(path):
             print(f'{label[:40]!r} x={x1}..{x2} y={y1}..{y2}')
     elif mode == 'check':
-        cards = [b for label, b in nodes(path) if re.search(r'\bdeck (Curr|Resume|Portf|Linked)', label)]
-        # On a 1080x2400 screen each card sits inside the sides and is compact.
-        ok = bool(cards) and all(x1 >= 0 and x2 <= 1080 and x1 < 200 and y2 - y1 < 800 for x1, y1, x2, y2 in cards)
+        all_nodes = list(nodes(path))
+        cards = [b for label, b in all_nodes if re.search(r'\bdeck (Curr|Resume|Portf|Linked)', label)]
+        tabs = [b[1] for label, b in all_nodes if label in ('Avaliar', 'Evaluate')]
+        # On a 1080x2400 screen all three decks sit inside the sides and above the tabs.
+        ok = (len(cards) == 3 and bool(tabs)
+              and all(x1 >= 0 and x2 <= 1080 and x1 < 200 and y2 - y1 < 500 for x1, y1, x2, y2 in cards)
+              and max(b[3] for b in cards) <= min(tabs))
         sys.exit(0 if ok else 1)
-
 
 main()

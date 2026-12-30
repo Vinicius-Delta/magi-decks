@@ -82,4 +82,17 @@ sleep 12
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
 report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 2
-python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::A deck card on Home is out of place."; exit 1; }
+# The icon as the launcher draws it, cut out of the app drawer.
+"$ADB" shell input keyevent KEYCODE_HOME
+sleep 3
+"$ADB" shell input swipe 540 1900 540 400 250
+sleep 4
+"$ADB" shell uiautomator dump /sdcard/drawer.xml >/dev/null 2>&1
+"$ADB" shell cat /sdcard/drawer.xml >"$OUT/drawer.xml"
+read -r IX IY < <(python3 .github/scripts/ui.py center "$OUT/drawer.xml" "MAGI Decks")
+if [ -n "${IX:-}" ]; then
+  "$ADB" exec-out screencap -p >"$OUT/drawer.png"
+  convert "$OUT/drawer.png" -crop "300x300+$((IX > 150 ? IX - 150 : 0))+$((IY > 200 ? IY - 200 : 0))" -quality 70 "$RUNNER_TEMP/icon.jpg"
+fi
+
+python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
