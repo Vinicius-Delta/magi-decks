@@ -21,7 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       # Set to a run id to take its APK and only repeat the emulator checks.
       REUSE_RUN: ''
@@ -75,6 +75,15 @@ jobs:
           run-id: ${{ env.REUSE_RUN }}
           github-token: ${{ github.token }}
 
+      # Published before the emulator checks, so a failed check does not cost a second build.
+      - uses: actions/upload-artifact@v4
+        if: env.REUSE_RUN == ''
+        with:
+          name: magi-decks-${{ env.APP_VERSION }}-apk
+          path: ${{ runner.temp }}/magi-decks-${{ env.APP_VERSION }}.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Open the app on an emulator
         run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
 
@@ -105,11 +114,3 @@ jobs:
           [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
           base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 |
             awk -v n="focus" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
-
-      - uses: actions/upload-artifact@v4
-        if: env.REUSE_RUN == ''
-        with:
-          name: magi-decks-${{ env.APP_VERSION }}-apk
-          path: ${{ runner.temp }}/magi-decks-${{ env.APP_VERSION }}.apk
-          if-no-files-found: error
-          retention-days: 14

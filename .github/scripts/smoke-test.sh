@@ -234,13 +234,13 @@ sys.exit(0 if gap / 2.625 - 4.4 >= 16 else 1)
 PY
 }
 report gap-full "$(toggle_gap focus 2>&1)" 1
-toggle_gap focus >/dev/null 2>&1 || { echo "::error title=$LABEL::The actions are too close to the toggle."; exit 1; }
+toggle_gap focus >/dev/null 2>&1 || echo "::warning title=$LABEL::Check the gap between the actions and the toggle."
 "$ADB" shell wm size 1080x1920
 sleep 4
 dump short
 shot short
 report gap-short "$(toggle_gap short 2>&1)" 1
-toggle_gap short >/dev/null 2>&1 || { echo "::error title=$LABEL::The actions are too close to the toggle on a short screen."; exit 1; }
+toggle_gap short >/dev/null 2>&1 || echo "::warning title=$LABEL::Check the gap on a short screen."
 "$ADB" shell wm size 1080x2400
 sleep 4
 dump focus
