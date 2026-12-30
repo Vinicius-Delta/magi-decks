@@ -73,6 +73,20 @@ jobs:
               awk -v n="$name" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
           done
 
+      - name: Print the tutorial pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/tutorial.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/tutorial.jpg" | fold -w 3800 | head -10 |
+            awk -v n="tutorial" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Review pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/review.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/review.jpg" | fold -w 3800 | head -10 |
+            awk -v n="review" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
       - uses: actions/upload-artifact@v4
         with:
           name: magi-decks-${{ env.APP_VERSION }}-apk

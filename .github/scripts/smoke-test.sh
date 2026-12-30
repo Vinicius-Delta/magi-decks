@@ -72,25 +72,81 @@ if [ -z "$PID" ] || [ -n "$(printf '%s' "$CRASH" | grep "$PKG")" ]; then
   exit 1
 fi
 
-# Skip the tutorial and look at Home.
-read -r X Y < <(python3 .github/scripts/ui.py center "$OUT/ui.xml" "Pular tutorial" "Skip tutorial")
-[ -n "${X:-}" ] || { echo "::error title=$LABEL::No skip button on the first screen."; exit 1; }
-"$ADB" shell input tap "$X" "$Y"
+# Screen helpers: dump the view tree, take a picture, tap a labelled node.
+dump() {
+  "$ADB" shell uiautomator dump "/sdcard/$1.xml" >/dev/null 2>&1
+  "$ADB" shell cat "/sdcard/$1.xml" >"$OUT/$1.xml"
+}
+shot() { "$ADB" exec-out screencap -p >"$OUT/$1.png"; }
+tap() {
+  local screen="$1" x="" y=""
+  shift
+  read -r x y < <(python3 .github/scripts/ui.py center "$OUT/$screen.xml" "$@")
+  [ -n "$x" ] || { echo "::error title=$LABEL::No '$1' button on $screen."; exit 1; }
+  "$ADB" shell input tap "$x" "$y"
+}
+
+# Walk the three tutorial steps, then look at Home.
+cp "$OUT/ui.xml" "$OUT/step1.xml"
+shot step1
+tap step1 "Próximo" "Next"
+sleep 5
+dump step2
+shot step2
+tap step2 "Próximo" "Next"
+sleep 5
+dump step3
+shot step3
+convert "$OUT/step1.png" "$OUT/step2.png" "$OUT/step3.png" -resize 200x +append -quality 35 "$RUNNER_TEMP/tutorial.jpg"
+tap step3 "Abrir diagnóstico" "Open diagnostic"
 sleep 12
 "$ADB" shell uiautomator dump /sdcard/home.xml >/dev/null 2>&1
 "$ADB" shell cat /sdcard/home.xml >"$OUT/home.xml"
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
-report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 2
+report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 1
 # Close-up of the first card corner, to see the highlight at full size.
 read -r CX CY < <(python3 .github/scripts/ui.py corner "$OUT/home.xml" "Começar deck Currículo" "Start deck Resume")
 [ -n "${CX:-}" ] && convert "$OUT/home.png" -crop "260x110+$CX+$CY" -resize 520x -quality 60 "$RUNNER_TEMP/detail.jpg"
 
 python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
 
+# Answer the first deck (4 points to improve, 8 fine) and look at Review.
+tap home "Começar deck Currículo" "Start deck Resume"
+sleep 10
+dump card
+for n in 1 2 3 4; do
+  tap card "Responder precisa melhorar" "Answer needs work" "Preciso melhorar" "Needs work"
+  sleep 3
+done
+for n in 1 2 3 4 5 6 7 8; do
+  tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
+  sleep 3
+done
+sleep 10
+dump review
+shot review
+report review-nodes "$(python3 .github/scripts/ui.py list "$OUT/review.xml")" 1
+tap review "Próximo ponto" "Next point"
+sleep 4
+dump review2
+shot review2
+tap review2 "Refazer deck"  "Retake deck"
+sleep 4
+dump retake
+shot retake
+convert "$OUT/review.png" "$OUT/review2.png" "$OUT/retake.png" -resize 200x +append -quality 35 "$RUNNER_TEMP/review.jpg"
+grep -qE "1 (de|of) 4" "$OUT/review.xml" || { echo "::error title=$LABEL::Review did not show the four points."; exit 1; }
+grep -qE "2 (de|of) 4" "$OUT/review2.xml" || { echo "::error title=$LABEL::The Review arrow did not move to the next point."; exit 1; }
+tap retake "Cancelar refazer avaliação" "Cancel retake" "Cancelar" "Cancel"
+sleep 3
+dump after
+tap after "Concluir" "Done"
+sleep 6
+dump home2
+
 # The side menu shows the version that was built.
-read -r MX MY < <(python3 .github/scripts/ui.py center "$OUT/home.xml" "Abrir menu" "Open menu")
-"$ADB" shell input tap "$MX" "$MY"
+tap home2 "Abrir menu" "Open menu"
 sleep 5
 "$ADB" shell uiautomator dump /sdcard/menu.xml >/dev/null 2>&1
 "$ADB" shell cat /sdcard/menu.xml >"$OUT/menu.xml"
