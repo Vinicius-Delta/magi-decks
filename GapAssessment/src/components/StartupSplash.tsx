@@ -10,7 +10,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { LensClip, LensRim, type LensGeometry } from './focus/LensPiece';
+import { LensBase, LensClip, LensRim, type LensGeometry } from './focus/LensPiece';
 import { ReliefTone } from './ui';
 import { useLocale } from '../i18n/LocaleContext';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
@@ -191,6 +191,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
             <SplashCard clock={clock} />
           </View>
           <View style={styles.fill} testID="startup-splash-lens">
+            <LensBase geometry={lens} width={STAGE_WIDTH} height={STAGE_HEIGHT} />
             <LensClip geometry={lens} width={STAGE_WIDTH} height={STAGE_HEIGHT} opacity={glassOpacity}>
               <View style={styles.glassPaper} />
               <Animated.View style={[styles.fill, magnifyStyle]}>

@@ -83,8 +83,8 @@ export function LensClip({
   );
 }
 
-/** Rim, light and handle. Sits above the glass content. */
-export function LensRim({
+/** The shadow and the thickness of the piece. Sits below the glass content. */
+export function LensBase({
   geometry,
   width,
   height,
@@ -113,6 +113,24 @@ export function LensRim({
       opacity: ring >= 0.999 ? 1 : 0,
     };
   });
+  return (
+    <Svg pointerEvents="none" width={width} height={height} style={styles.layer}>
+      <AnimatedCircle animatedProps={shadowProps} fill="none" stroke={COLORS.ink} />
+      <AnimatedCircle animatedProps={baseProps} fill="none" stroke={COLORS.ink} />
+    </Svg>
+  );
+}
+
+/** Rim, light and handle. Sits above the glass content. */
+export function LensRim({
+  geometry,
+  width,
+  height,
+}: {
+  geometry: SharedValue<LensGeometry>;
+  width: number;
+  height: number;
+}) {
   const outlineProps = useAnimatedProps(() => {
     const { cx, cy, r, unit, ring } = geometry.value;
     return { cx, cy, r: r + 9 * unit, strokeWidth: 26 * unit, opacity: ring };
@@ -148,10 +166,6 @@ export function LensRim({
 
   return (
     <>
-      <Svg pointerEvents="none" width={width} height={height} style={styles.layer}>
-        <AnimatedCircle animatedProps={shadowProps} fill="none" stroke={COLORS.ink} />
-        <AnimatedCircle animatedProps={baseProps} fill="none" stroke={COLORS.ink} />
-      </Svg>
       <Svg pointerEvents="none" width={width} height={height} style={styles.layer}>
         <Defs>
           <RadialGradient id="lens-dome" cx="0.37" cy="0.35" r="0.72">

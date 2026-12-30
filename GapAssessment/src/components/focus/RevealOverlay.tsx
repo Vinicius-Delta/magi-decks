@@ -6,7 +6,7 @@ import { REDUCED_REVEAL_MS, easeOpen, easeTravel, mix, smooth, span } from '../.
 import { RELIEF, RELIEF_STYLE } from '../../theme/relief';
 import { ReliefTone } from '../ui';
 import { FOCUS_CARD_BACK, FOCUS_CARD_HEIGHT, FOCUS_CARD_WIDTH } from './FocusLensArt';
-import { LensClip, LensRim, type LensGeometry } from './LensPiece';
+import { LensBase, LensClip, LensRim, type LensGeometry } from './LensPiece';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
@@ -109,6 +109,9 @@ export function RevealOverlay({
   });
 
   const decodedOpacity = useDerivedValue(() => span(clock.value, 60, 260));
+  // The pattern under the glass goes once the words have replaced it; left on, the
+  // opened lens would show it around the card.
+  const patternOpacity = useDerivedValue<number>(() => (clock.value < 260 ? 1 : 0));
   const sharpInset = useDerivedValue(() => mix(SHARP_SHARE, 1, easeOpen(span(clock.value, 560, 950))));
 
   const nextScreenStyle = useAnimatedStyle(() => ({
@@ -162,7 +165,8 @@ export function RevealOverlay({
         openFace
       ) : (
         <>
-          <LensClip geometry={lens} width={width} height={height}>
+          <LensBase geometry={lens} width={width} height={height} />
+          <LensClip geometry={lens} width={width} height={height} opacity={patternOpacity}>
             <Animated.View style={[styles.face, magnifiedStyle]}>
               <Image resizeMode="stretch" source={FOCUS_CARD_BACK} style={styles.fill} />
             </Animated.View>

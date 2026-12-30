@@ -64,7 +64,8 @@ const IS_WEB = Platform.OS === 'web';
 const FOCUS_LENS_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const FOCUS_LENS_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 /** How long the reveal stays on top while the next screen mounts under it. */
-const REVEAL_SWAP_MS = 120;
+const REVEAL_SWAP_MS = 200;
+const REVEAL_SETTLE_MS = 80;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 /** Height taken on the pre-reveal screen by everything that is not the card. */
 const FACEDOWN_SCREEN_CHROME = 340;
@@ -1474,7 +1475,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     if (wasCinematicRevealRef.current) {
       wasCinematicRevealRef.current = false;
       wasFlipRevealSharedValue.value = 1;
-      focusSettleProgress.value = 1;
+      focusSettleProgress.value = withTiming(1, { duration: REVEAL_SETTLE_MS });
       return;
     }
     wasFlipRevealSharedValue.value = 0;
@@ -1486,6 +1487,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       })
     );
   }, [focusSettleProgress, isReducedMotion, renderableStatus, wasFlipRevealSharedValue]);
+
+  // Rewinds only after the reveal has left the screen, so it never flashes its first frame.
+  useEffect(() => {
+    if (reveal === null) {
+      cancelAnimation(revealClock);
+      revealClock.value = 0;
+    }
+  }, [reveal, revealClock]);
 
   const measureInRoot = useCallback((target: View | null, onRect: (rect: Rect) => void) => {
     target?.measureInWindow?.((x, y, width, height) => {
@@ -1577,8 +1586,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           setIsActionPending(false);
           setIsCinematicRevealActive(false);
           setReveal(null);
-          cancelAnimation(revealClock);
-          revealClock.value = 0;
         }
       }
     })();
