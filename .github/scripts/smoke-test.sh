@@ -73,7 +73,7 @@ if [ -z "$PID" ] || [ -n "$(printf '%s' "$CRASH" | grep "$PKG")" ]; then
 fi
 
 # Skip the tutorial and look at Home.
-read -r X Y < <(python3 .ci-scripts/ui.py center "$OUT/ui.xml" "Pular tutorial" "Skip tutorial")
+read -r X Y < <(python3 .github/scripts/ui.py center "$OUT/ui.xml" "Pular tutorial" "Skip tutorial")
 [ -n "${X:-}" ] || { echo "::error title=$LABEL::No skip button on the first screen."; exit 1; }
 "$ADB" shell input tap "$X" "$Y"
 sleep 12
@@ -81,5 +81,5 @@ sleep 12
 "$ADB" shell cat /sdcard/home.xml >"$OUT/home.xml"
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
-report home-nodes "$(python3 .ci-scripts/ui.py list "$OUT/home.xml")" 2
-python3 .ci-scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::A deck card on Home is out of place."; exit 1; }
+report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 2
+python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::A deck card on Home is out of place."; exit 1; }
