@@ -20,7 +20,14 @@ import { useLockedCompactTitle } from '../hooks/useLockedCompactTitle';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { markOnboardingSeen } from '../storage/onboardingStorage';
 import { useAnalytics } from '../analytics';
-import { AppButton, DiagnosticPromptCard, ReliefTone, SegmentedProgress, StackedPaperCard } from '../components/ui';
+import { AppButton, ReliefTone, SegmentedProgress } from '../components/ui';
+import {
+  ONBOARDING_ART_HEIGHT,
+  ONBOARDING_ART_WIDTH,
+  OnboardingArtFace,
+  OnboardingSidePanels,
+} from '../components/onboarding/OnboardingArt';
+import { RELIEF_STYLE } from '../theme/relief';
 import { DECK_THEMES, type DeckThemeId } from '../theme/deckThemes';
 import {
   COLORS,
@@ -32,7 +39,12 @@ import {
   TYPE_SCALE,
   ZERO_INSETS,
 } from '../theme/tokens';
-import { WEB_APP_CONTENT_MAX_WIDTH, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
+import {
+  SCREEN_FRAME_HORIZONTAL_PADDING,
+  WEB_APP_CONTENT_MAX_WIDTH,
+  WEB_APP_FOREGROUND_FRAME,
+  getScreenFrameStyle,
+} from '../theme/layout';
 
 const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const BREATH_EXIT_EASE = Easing.bezier(0.32, 0, 0.67, 0);
@@ -47,6 +59,7 @@ type OnboardingStep = {
 /** Each tutorial step takes the color of one deck, in deck order. */
 const STEP_DECK_IDS: readonly DeckThemeId[] = ['curriculo', 'portfolio', 'linkedin'];
 const STEP_DECK_COLORS = STEP_DECK_IDS.map((id) => DECK_THEMES[id].surface);
+const ART_RADIUS = 16;
 
 export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
   const insets = useContext(SafeAreaInsetsContext) ?? ZERO_INSETS;
@@ -71,6 +84,11 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     {
       title: t('onboarding.step3.title'),
       body: t('onboarding.step3.body'),
+      points: [
+        t('onboarding.step3.point1'),
+        t('onboarding.step3.point2'),
+        t('onboarding.step3.point3'),
+      ],
     },
   ], [t]);
   const [stepIndex, setStepIndex] = useState(0);
@@ -99,7 +117,8 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     : t('onboarding.next');
   const primaryButtonAccessibilityLabel = primaryButtonLabel;
   const secondaryButtonLabel = canGoBack ? t('onboarding.back') : t('onboarding.skip');
-  const cardStackHeight = Math.max(360, Math.min(480, Math.round(windowHeight * 0.6)));
+  const artHeight = Math.max(220, Math.min(ONBOARDING_ART_HEIGHT, Math.round(windowHeight / 3)));
+  const artWidth = Math.round((artHeight * ONBOARDING_ART_WIDTH) / ONBOARDING_ART_HEIGHT);
   const swipeThreshold = Math.round(foregroundWidth * 0.3);
   const screenOpacity = useSharedValue(1);
   const screenTranslateX = useSharedValue(0);
@@ -492,50 +511,6 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
     ],
   }));
 
-  const firstScreenBackLayerStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(firstScreenEnterProgress.value, [0, 1], [0, 0.68], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(
-          firstScreenEnterProgress.value,
-          [0, 1],
-          [8, 0],
-          Extrapolation.CLAMP
-        ),
-      },
-      {
-        scale: interpolate(
-          firstScreenEnterProgress.value,
-          [0, 1],
-          [0.975, 1],
-          Extrapolation.CLAMP
-        ),
-      },
-    ],
-  }));
-
-  const firstScreenFrontLayerStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(firstScreenEnterProgress.value, [0, 1], [0, 0.84], Extrapolation.CLAMP),
-    transform: [
-      {
-        translateY: interpolate(
-          firstScreenEnterProgress.value,
-          [0, 1],
-          [4, 0],
-          Extrapolation.CLAMP
-        ),
-      },
-      {
-        scale: interpolate(
-          firstScreenEnterProgress.value,
-          [0, 1],
-          [0.99, 1],
-          Extrapolation.CLAMP
-        ),
-      },
-    ],
-  }));
-
   const firstScreenActionsStyle = useAnimatedStyle(() => ({
     opacity: firstScreenEnterProgress.value,
     transform: [
@@ -576,7 +551,7 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
 
   return (
     <Animated.View style={[styles.screen, screenTransitionStyle]}>
-      <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets)]}>
+      <View style={[styles.content, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle(insets, { top: SPACING.lg, bottom: SPACING.md })]}>
         <Animated.View style={[styles.headerContainer, firstScreenHeaderStyle]}>
           <Text style={styles.kicker}>{t('onboarding.kicker')}</Text>
           <View style={styles.progressTrackWrap}>
@@ -591,24 +566,38 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
           </View>
         </Animated.View>
 
-        <Animated.View style={firstScreenStackStyle}>
-          <StackedPaperCard
-            backPrimaryStyle={firstScreenFrontLayerStyle}
-            backSecondaryStyle={firstScreenBackLayerStyle}
-            containerStyle={[styles.cardStackContainer, { height: cardStackHeight }]}
-            frontSurfaceStyle={{
-              minHeight: cardStackHeight,
-              maxHeight: cardStackHeight,
-              backgroundColor: stepTheme.surface,
-            }}
-            renderForeground={(stackedSurfaceStyle) => (
+        <Animated.View style={[styles.body, firstScreenStackStyle]}>
+          <ScrollView
+            nestedScrollEnabled
+            contentContainerStyle={styles.bodyContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={[styles.stage, { height: artHeight + SPACING.md }]}>
+              <OnboardingSidePanels deckId={stepDeckId} />
               <GestureDetector gesture={panGesture}>
-                <Animated.View testID="onboarding-swipe-surface" style={[stackedSurfaceStyle, cardTransitionStyle]}>
+                <Animated.View
+                  testID="onboarding-swipe-surface"
+                  style={[
+                    styles.artCard,
+                    { width: artWidth, height: artHeight, backgroundColor: stepTheme.surface },
+                    cardTransitionStyle,
+                  ]}
+                >
                   <ReliefTone
                     color={stepTheme.surfaceMuted}
                     highlightColor={stepDeckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
-                    radius={RADII.prompt}
+                    radius={ART_RADIUS}
                   />
+                  <OnboardingArtFace deckId={stepDeckId} />
+                  {isReverseSwipeHintVisible ? (
+                    <Animated.Text
+                      pointerEvents="none"
+                      style={[styles.reverseSwipeHint, { color: stepTheme.title }, reverseSwipeHintStyle]}
+                      testID="onboarding-reverse-swipe-hint"
+                    >
+                      {t('onboarding.reverseSwipeHint')}
+                    </Animated.Text>
+                  ) : null}
                   <Animated.View style={[styles.swipeLabel, styles.backLabel, backLabelStyle]}>
                     <Text style={styles.swipeLabelText}>{t('onboarding.swipe.back')}</Text>
                   </Animated.View>
@@ -621,72 +610,52 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                           : t('onboarding.swipe.next')}
                     </Text>
                   </Animated.View>
-                  <View style={styles.cardBody}>
-                    {isReverseSwipeHintVisible ? (
-                      <Animated.Text
-                        pointerEvents="none"
-                        style={[styles.reverseSwipeHint, { color: stepTheme.title }, reverseSwipeHintStyle]}
-                        testID="onboarding-reverse-swipe-hint"
-                      >
-                        {t('onboarding.reverseSwipeHint')}
-                      </Animated.Text>
-                    ) : null}
-                    <ScrollView
-                      style={styles.cardContent}
-                      showsVerticalScrollIndicator={false}
-                      nestedScrollEnabled
-                    >
-                      <DiagnosticPromptCard
-                        body={step.body}
-                        bodyStyle={[styles.body, { color: stepTheme.onSurface }]}
-                        ruleStyle={{ backgroundColor: stepTheme.border }}
-                        contentStyle={styles.cardIntroBlock}
-                        title={step.title}
-                        titleStyle={[styles.title, useCompactTitle && styles.titleCompact, { color: stepTheme.title }]}
-                        titleTestID="onboarding-step-title"
-                        onTitleTextLayout={handleTextLayout}
-                      >
-                        {step.points ? (
-                          <View style={styles.points}>
-                            {stepIndex === 1 ? (
-                              <View style={styles.pointPairRow}>
-                                {step.points.slice(0, 2).map((point, index) => (
-                                  <View
-                                    key={point}
-                                    style={[
-                                      styles.pointPairCard,
-                                      index === 0 ? styles.pointPairCardNeedsWork : styles.pointPairCardConfirm,
-                                    ]}
-                                  >
-                                    <Text style={styles.pointText}>
-                                      <Text style={styles.pointTextLabel}>{point.split('\n')[0]}</Text>
-                                      {point.includes('\n') ? (
-                                        <>
-                                          {'\n'}
-                                          {point.split('\n').slice(1).join('\n').trim()}
-                                        </>
-                                      ) : null}
-                                    </Text>
-                                  </View>
-                                ))}
-                              </View>
-                            ) : (
-                              step.points.map((point, index) => (
-                                <View key={point} style={styles.pointRow}>
-                                  {index < 2 ? <View style={[styles.pointMarker, { backgroundColor: stepTheme.title }]} /> : <View style={styles.pointMarkerSpacer} />}
-                                  <Text style={[styles.pointText, { color: stepTheme.title }]}>{point}</Text>
-                                </View>
-                              ))
-                            )}
-                          </View>
-                        ) : null}
-                      </DiagnosticPromptCard>
-                    </ScrollView>
-                  </View>
                 </Animated.View>
               </GestureDetector>
-            )}
-          />
+            </View>
+
+            <Text
+              accessibilityRole="header"
+              onTextLayout={handleTextLayout}
+              style={[styles.title, useCompactTitle && styles.titleCompact]}
+              testID="onboarding-step-title"
+            >
+              {step.title}
+            </Text>
+            {step.body ? <Text style={styles.copy}>{step.body}</Text> : null}
+
+            {stepIndex === 1 && step.points ? (
+              <View style={styles.answers}>
+                {step.points.map((point, index) => {
+                  const [label, ...rest] = point.split('\n');
+
+                  return (
+                    <View key={point} style={styles.answerRow}>
+                      <View style={[styles.answerChip, index === 0 ? styles.answerChipNeedsWork : styles.answerChipConfirm]}>
+                        <Text style={styles.answerChipText}>{label}</Text>
+                      </View>
+                      <Text style={styles.answerText}>{rest.join('\n').trim()}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+
+            {stepIndex === 2 && step.points ? (
+              <View style={styles.points}>
+                {step.points.map((point, index) => {
+                  const theme = DECK_THEMES[STEP_DECK_IDS[index]];
+
+                  return (
+                    <View key={point} style={styles.pointRow}>
+                      <View style={[styles.pointMarker, { backgroundColor: theme.surface, borderColor: theme.border }]} />
+                      <Text style={styles.pointText}>{point}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </ScrollView>
         </Animated.View>
 
         <Animated.View style={[styles.detachedButtonRow, firstScreenActionsStyle]}>
@@ -731,7 +700,7 @@ const styles = StyleSheet.create({
   headerContainer: {
     paddingTop: SPACING.xs,
     paddingBottom: SPACING.xl,
-    gap: SPACING.xl,
+    gap: SPACING.sm,
   },
   kicker: {
     color: COLORS.ink,
@@ -765,58 +734,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.buttonFill,
     borderWidth: 0,
   },
-  cardStackContainer: {
-    position: 'relative',
-    justifyContent: 'flex-start',
-    width: '100%',
-  },
-  decorativeCardBack: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.sm,
-    left: SPACING.sm,
-    bottom: SPACING.sm,
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.68,
-    transform: [{ translateY: -2 }],
-    pointerEvents: 'none',
-    zIndex: 1,
-  },
-  decorativeCardFront: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.xxs,
-    left: SPACING.xxs,
-    bottom: SPACING.xxs,
-    backgroundColor: COLORS.canvas,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.84,
-    transform: [{ translateY: -1 }],
-    pointerEvents: 'none',
-    zIndex: 2,
-  },
-  card: {
-    marginTop: 0,
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.xl,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    zIndex: 3,
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.035,
-    shadowRadius: 12,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    elevation: 1,
-  },
   swipeLabel: {
     position: 'absolute',
     bottom: SPACING.lg,
@@ -841,118 +758,122 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 1,
   },
-  cardBody: {
-    flex: 1,
-    overflow: 'hidden',
-  },
   reverseSwipeHint: {
     position: 'absolute',
-    right: SPACING.xxl,
-    bottom: SPACING.xxl,
-    left: SPACING.xxl,
-    color: COLORS.ink,
+    right: SPACING.lg,
+    bottom: SPACING.xl,
+    left: SPACING.lg,
     fontSize: TYPE_SCALE.base,
-    lineHeight: 22,
+    lineHeight: 20,
     fontFamily: FONT_FAMILIES.semibold,
     fontWeight: FONT_WEIGHT.semibold,
     letterSpacing: 0.2,
     textAlign: 'right',
-    zIndex: 0,
   },
-  cardContent: {
-    paddingTop: SPACING.xxl,
-    paddingHorizontal: SPACING.xxl,
-    paddingBottom: SPACING.xxl,
-    zIndex: 1,
+  body: {
+    flex: 1,
+    // Full width, so the side colors reach the edges of the screen.
+    marginHorizontal: -SCREEN_FRAME_HORIZONTAL_PADDING,
   },
-  cardIntroBlock: {
-    zIndex: 1,
-    gap: 0,
-    paddingTop: 0,
+  bodyContent: {
+    paddingHorizontal: SCREEN_FRAME_HORIZONTAL_PADDING,
+    paddingBottom: SPACING.lg,
+  },
+  stage: {
+    marginHorizontal: -SCREEN_FRAME_HORIZONTAL_PADDING,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  artCard: {
+    ...RELIEF_STYLE,
+    borderRadius: ART_RADIUS,
   },
   title: {
     ...TITLE_ROLES.promptTitle,
-    fontSize: 28,
-    lineHeight: 37,
-    marginTop: 0,
-    paddingTop: SPACING.xs,
-    paddingBottom: SPACING.md,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.6,
+    color: COLORS.ink,
     textAlign: 'left',
-    width: '100%',
-    flexShrink: 1,
+    marginTop: SPACING.xl,
   },
   titleCompact: {
     ...TITLE_ROLES.promptTitleCompact,
   },
-  rule: {
-    height: 1,
-    backgroundColor: COLORS.hairline,
-  },
-  body: {
-    color: COLORS.textMuted,
+  copy: {
+    color: COLORS.textSecondary,
     fontSize: 15,
-    lineHeight: 24,
-    fontWeight: FONT_WEIGHT.regular,
+    lineHeight: 23,
     fontFamily: FONT_FAMILIES.regular,
-    width: '100%',
-    flexShrink: 1,
-    paddingTop: SPACING.md,
+    marginTop: SPACING.lg,
   },
-  points: {
-    gap: SPACING.md,
-    paddingTop: SPACING.md,
+  answers: {
+    gap: SPACING.xxl,
+    marginTop: SPACING.xl,
   },
-  pointPairRow: {
+  answerRow: {
     flexDirection: 'row',
-    gap: SPACING.sm,
+    alignItems: 'flex-start',
+    gap: SPACING.lg,
   },
-  pointPairCard: {
-    flex: 1,
-    minWidth: 0,
-    gap: SPACING.sm,
-    paddingVertical: SPACING.md,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.lg,
-    borderWidth: 1.4,
+  answerChip: {
+    width: 116,
+    minHeight: 30,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: 8,
+    borderWidth: 1.5,
     borderColor: COLORS.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  pointPairCardNeedsWork: {
+  answerChipNeedsWork: {
     backgroundColor: COLORS.buttonFill,
   },
-  pointPairCardConfirm: {
+  answerChipConfirm: {
     backgroundColor: COLORS.canvas,
+  },
+  answerChipText: {
+    color: COLORS.ink,
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textAlign: 'center',
+    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.bold,
+  },
+  answerText: {
+    flex: 1,
+    color: COLORS.textSecondary,
+    fontSize: TYPE_SCALE.body,
+    lineHeight: 21,
+    fontFamily: FONT_FAMILIES.regular,
+  },
+  points: {
+    gap: SPACING.compact,
+    marginTop: SPACING.lg,
   },
   pointRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
+    alignItems: 'flex-start',
+    gap: SPACING.md,
   },
   pointMarker: {
     width: 10,
     height: 10,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.ink,
-    marginTop: 6,
-    flexShrink: 0,
-  },
-  pointMarkerSpacer: {
-    width: 10,
-    flexShrink: 0,
+    borderRadius: 3,
+    borderWidth: 1,
+    marginTop: 4,
   },
   pointText: {
+    flex: 1,
     color: COLORS.ink,
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 22,
-    fontWeight: FONT_WEIGHT.regular,
+    fontSize: 13,
+    lineHeight: 19,
     fontFamily: FONT_FAMILIES.regular,
-  },
-  pointTextLabel: {
-    fontWeight: FONT_WEIGHT.bold,
-    fontFamily: FONT_FAMILIES.bold,
   },
   detachedButtonRow: {
     flexDirection: 'row',
-    paddingTop: SPACING.xl,
+    paddingTop: SPACING.sm,
     paddingBottom: SPACING.sm,
     gap: SPACING.md,
   },
@@ -960,8 +881,8 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 64,
-    paddingVertical: SPACING.lg,
+    minHeight: 56,
+    paddingVertical: SPACING.md,
   },
   secondaryButton: {
     backgroundColor: COLORS.canvas,

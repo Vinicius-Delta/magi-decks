@@ -141,8 +141,8 @@ describe('shared title role verification', () => {
 
     const firstTitle = getByTestId('onboarding-step-title');
     expect(StyleSheet.flatten(firstTitle.props.style)).toMatchObject({
-      fontSize: 28,
-      lineHeight: 37,
+      fontSize: 26,
+      lineHeight: 32,
     });
 
     fireEvent(firstTitle, 'textLayout', {
@@ -169,8 +169,8 @@ describe('shared title role verification', () => {
 
     await waitFor(() =>
       expect(StyleSheet.flatten(getByTestId('onboarding-step-title').props.style)).toMatchObject({
-        fontSize: 28,
-        lineHeight: 37,
+        fontSize: 26,
+        lineHeight: 32,
       })
     );
 
