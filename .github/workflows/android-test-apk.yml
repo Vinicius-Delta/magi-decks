@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: android-test-apk-${{ github.ref }}
@@ -18,16 +19,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # Set to a run id to take its APK and only repeat the emulator checks.
+      REUSE_RUN: '52806533995'
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
+        if: env.REUSE_RUN == ''
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: GapAssessment/package-lock.json
 
       - uses: actions/setup-java@v5
+        if: env.REUSE_RUN == ''
         with:
           distribution: temurin
           java-version: 17
@@ -35,15 +41,18 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
 
       - run: npm ci
+        if: env.REUSE_RUN == ''
         working-directory: GapAssessment
 
       - run: npx expo prebuild --platform android --no-install
+        if: env.REUSE_RUN == ''
         working-directory: GapAssessment
         env:
           NODE_ENV: production
 
       # arm64 is for the phone, x86_64 so the same file can run on the emulator.
       - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+        if: env.REUSE_RUN == ''
         working-directory: GapAssessment
         env:
           NODE_ENV: production
@@ -53,20 +62,49 @@ jobs:
           echo "APP_VERSION=$(node -p "require('./GapAssessment/app.json').expo.version")" >> "$GITHUB_ENV"
 
       - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk"
+        if: env.REUSE_RUN == ''
+
+      - uses: actions/download-artifact@v4
+        if: env.REUSE_RUN != ''
+        with:
+          name: magi-decks-${{ env.APP_VERSION }}-apk
+          path: ${{ runner.temp }}
+          run-id: ${{ env.REUSE_RUN }}
+          github-token: ${{ github.token }}
 
       - name: Open the app on an emulator
         run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
 
-      - name: Print the motion and Focus Lens pictures
+      - name: Print the splash pictures
         if: always()
         run: |
-          for name in splash entrance reveal focus; do
-            [ -f "$RUNNER_TEMP/$name.jpg" ] || continue
-            base64 -w0 "$RUNNER_TEMP/$name.jpg" | fold -w 3800 | head -11 |
-              awk -v n="$name" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
-          done
+          [ -f "$RUNNER_TEMP/splash.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/splash.jpg" | fold -w 3800 | head -10 |
+            awk -v n="splash" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Review entrance pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/entrance.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 | head -10 |
+            awk -v n="entrance" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the reveal pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 | head -10 |
+            awk -v n="reveal" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Focus Lens pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 | head -10 |
+            awk -v n="focus" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
       - uses: actions/upload-artifact@v4
+        if: env.REUSE_RUN == ''
         with:
           name: magi-decks-${{ env.APP_VERSION }}-apk
           path: ${{ runner.temp }}/magi-decks-${{ env.APP_VERSION }}.apk

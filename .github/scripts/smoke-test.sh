@@ -182,7 +182,7 @@ record_start entrance
 tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
 sleep 8
 record_stop entrance
-strip entrance 108 'mpdecimate'
+strip entrance 108 'trim=start=1.2:end=4.4,fps=15,format=rgb24'
 sleep 4
 dump review
 shot review
@@ -213,7 +213,7 @@ sleep 8
 shot prereveal
 "$ADB" shell "screenrecord --bit-rate 8000000 --time-limit 8 /sdcard/reveal.mp4 & sleep 1.5; input tap 540 1150; wait"
 "$ADB" pull /sdcard/reveal.mp4 "$OUT/reveal.mp4" >/dev/null
-strip reveal 108 'trim=start=1.4:end=4.2,fps=15'
+strip reveal 108 'trim=start=1.4:end=4.2,fps=15,format=rgb24'
 report vibration "$("$ADB" shell dumpsys vibrator_manager | grep -i magi | tail -4 | cut -c1-600)" 1
 sleep 3
 dump focus
