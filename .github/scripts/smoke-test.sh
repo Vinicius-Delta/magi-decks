@@ -98,15 +98,22 @@ record_stop() {
   sleep 2
   "$ADB" pull "/sdcard/$1.mp4" "$OUT/$1.mp4" >/dev/null
 }
-# strip NAME WIDTH FILTER: twelve frames, in two rows, spread over what the filter keeps.
+# strip NAME WIDTH FILTER [COUNT] [tail]: COUNT frames, six to a row, spread over what the
+# filter keeps. With "tail", the last COUNT frames one after the other instead.
 strip() {
-  local name="$1" width="$2" filter="$3" total=0 i=0
+  local name="$1" width="$2" filter="$3" count="${4:-12}" mode="${5:-spread}" total=0 i=0 pick=0
   mkdir -p "$OUT/$name" "$OUT/$name-pick"
   ffmpeg -loglevel error -i "$OUT/$name.mp4" -vf "$filter" -vsync vfr "$OUT/$name/%05d.png"
   local frames=("$OUT/$name"/*.png)
   total=${#frames[@]}
-  for i in $(seq 0 11); do
-    cp "${frames[$((i * (total - 1) / 11))]}" "$OUT/$name-pick/$(printf '%02d' "$i").png"
+  for i in $(seq 0 $((count - 1))); do
+    if [ "$mode" = tail ]; then
+      pick=$((total - count + i))
+      [ "$pick" -ge 0 ] || continue
+    else
+      pick=$((i * (total - 1) / (count - 1)))
+    fi
+    cp "${frames[$pick]}" "$OUT/$name-pick/$(printf '%02d' "$i").png"
   done
   montage "$OUT/$name-pick"/*.png -tile 6x -geometry "${width}x+2+2" -quality 30 "$RUNNER_TEMP/$name.jpg"
   echo "$name: $total frames"
@@ -174,7 +181,7 @@ record_start entrance
 tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
 sleep 8
 record_stop entrance
-strip entrance 120 'trim=start=1.3,mpdecimate,format=rgb24'
+strip entrance 100 'trim=start=1.3,mpdecimate,format=rgb24' 24
 sleep 4
 dump review
 shot review
@@ -205,7 +212,8 @@ sleep 8
 shot prereveal
 "$ADB" shell "screenrecord --bit-rate 8000000 --time-limit 8 /sdcard/reveal.mp4 & sleep 1.5; input tap 540 1150; wait"
 "$ADB" pull /sdcard/reveal.mp4 "$OUT/reveal.mp4" >/dev/null
-strip reveal 150 'trim=start=1.4,mpdecimate,format=rgb24'
+# The end of the reveal, frame by frame: the next screen takes its place there.
+strip reveal 120 'trim=start=1.4,mpdecimate,format=rgb24' 18 tail
 report vibration "$("$ADB" shell dumpsys vibrator_manager | grep -i magi | tail -4 | cut -c1-600)" 1
 sleep 3
 dump focus

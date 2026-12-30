@@ -108,6 +108,13 @@ jobs:
           base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 |
             awk -v n="entrance" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
+      - name: Print the rest of the Review entrance pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/entrance.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 |
+            awk -v n="entrance" 'NR >= 11 && NR < 21 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
       - name: Print the Focus Lens pictures
         if: always()
         run: |
