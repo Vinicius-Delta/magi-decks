@@ -321,7 +321,8 @@ function formatRemainingDailyLockTime(remainingMs: number): string {
   const minutes = totalMinutes % 60;
   const hoursPart = `${hours}h`;
   const minutesPart = `${minutes.toString().padStart(2, '0')}m`;
-  return `${hoursPart} ${minutesPart}`;
+  // Non-breaking, so the hours and minutes stay on the same line.
+  return `${hoursPart}\u00a0${minutesPart}`;
 }
 
 function formatReminderTime(timestampMs: number, locale: string): string {
@@ -2164,7 +2165,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 {remainingDailyLockMs !== null ? (
                   <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="focus-lens-daily-lock-countdown">
                     <View style={styles.dailyLockCountdownBanner}>
-                      <Text style={styles.dailyLockCountdownText}>
+                      <Text style={styles.dailyLockCountdownText} textBreakStrategy="balanced">
                         {t('focusLens.dailyLock.countdown', {
                           remaining: midnightTransitionPhase === 'idle'
                             ? formatRemainingDailyLockTime(remainingDailyLockMs)
@@ -2240,7 +2241,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
             <View style={[styles.focusReplicaBody, styles.focusScrollContent, focusScreenFrameStyle, styles.focusScrollEnd]}>
               <View style={styles.focusHeader}>
                 <View style={styles.dailyLockCountdownBanner}>
-                  <Text style={styles.dailyLockCountdownText}>
+                  <Text style={styles.dailyLockCountdownText} textBreakStrategy="balanced">
                     {t('focusLens.dailyLock.countdown', {
                       remaining: formatRemainingDailyLockTime(getRemainingDailyLockMs(Date.now())),
                     })}

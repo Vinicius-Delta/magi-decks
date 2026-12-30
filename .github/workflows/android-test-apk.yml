@@ -2,10 +2,13 @@
 # keystore: fine for installing on a phone, not for the Play Store.
 name: Android test APK
 
+# An APK is built only when asked for: a push that adds or changes .github/build-apk.
 on:
   push:
     branches:
       - feat/version-b-colors-relief
+    paths:
+      - .github/build-apk
 
 permissions:
   contents: read
