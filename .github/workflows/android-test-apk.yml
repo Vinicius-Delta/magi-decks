@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 60
     env:
       # Set to a run id to take its APK and only repeat the emulator checks.
-      REUSE_RUN: '52806533995'
+      REUSE_RUN: ''
     steps:
       - uses: actions/checkout@v5
 
@@ -75,33 +75,33 @@ jobs:
       - name: Open the app on an emulator
         run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
 
-      - name: Print the splash pictures
+      - name: Print the reveal pictures
         if: always()
         run: |
-          [ -f "$RUNNER_TEMP/splash.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/splash.jpg" | fold -w 3800 | head -10 |
-            awk -v n="splash" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 |
+            awk -v n="reveal" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the rest of the reveal pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 |
+            awk -v n="reveal" 'NR >= 11 && NR < 21 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
       - name: Print the Review entrance pictures
         if: always()
         run: |
           [ -f "$RUNNER_TEMP/entrance.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 | head -10 |
-            awk -v n="entrance" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
-
-      - name: Print the reveal pictures
-        if: always()
-        run: |
-          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 | head -10 |
-            awk -v n="reveal" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 |
+            awk -v n="entrance" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
       - name: Print the Focus Lens pictures
         if: always()
         run: |
           [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 | head -10 |
-            awk -v n="focus" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 |
+            awk -v n="focus" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
       - uses: actions/upload-artifact@v4
         if: env.REUSE_RUN == ''

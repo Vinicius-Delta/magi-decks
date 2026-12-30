@@ -869,9 +869,8 @@ function FacedownRitualCard({
           <Text style={styles.ritualStampText}>{kicker}</Text>
         </Animated.View>
       </Animated.View>
-      <Animated.View
-        style={[styles.facedownCardMotionShell, cardIdleStyle, isCardHandedOver ? styles.handedOver : null]}
-      >
+      <View style={[styles.facedownCardSlot, isCardHandedOver ? styles.handedOver : null]}>
+      <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
         <RitualCardStack variant="card">
           <View ref={cardRef} collapsable={false}>
             <Pressable
@@ -886,6 +885,7 @@ function FacedownRitualCard({
           </View>
         </RitualCardStack>
       </Animated.View>
+      </View>
       <Animated.View style={buttonExitStyle}>
       <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle]}>
         <Pressable
@@ -964,6 +964,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const facedownCardRef = useRef<View>(null);
   const nextCardRef = useRef<View>(null);
   const revealFromRef = useRef<Rect | null>(null);
+  const revealReadyRef = useRef<(() => void) | null>(null);
   /** Goes up when the screen is left, so a reveal still running knows to stop. */
   const revealRunRef = useRef(0);
   const hapticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1502,6 +1503,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     });
   }, [measureInRoot, revealTo]);
 
+  const handleRevealReady = useCallback(() => {
+    revealReadyRef.current?.();
+    revealReadyRef.current = null;
+  }, []);
+
   const handleRevealPress = useCallback(() => {
     if (isCinematicRevealActive) {
       return;
@@ -1542,7 +1548,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           const from = revealFromRef.current
             ?? estimateCardRect(windowSize.width, Math.min(FOCUS_CARD_WIDTH, windowSize.width - SPACING.xxxl * 2));
           revealTo.value = from;
+          const ready = new Promise<void>((resolve) => {
+            revealReadyRef.current = resolve;
+          });
           setReveal({ item, from });
+          await ready;
+          if (run !== revealRunRef.current) {
+            return;
+          }
           revealClock.value = withTiming(duration, { duration, easing: Easing.linear });
           hapticTimerRef.current = setTimeout(() => {
             hapticTimerRef.current = null;
@@ -2200,6 +2213,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           clock={revealClock}
           isReducedMotion={isReducedMotion}
           from={reveal.from}
+          onReady={handleRevealReady}
           to={revealTo}
           width={windowSize.width}
           height={windowSize.height}
@@ -2292,6 +2306,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 const styles = StyleSheet.create({
   handedOver: {
     opacity: 0,
+  },
+  // The animated card sets its own opacity, so hiding it takes a plain view around it.
+  facedownCardSlot: {
+    alignSelf: 'stretch',
   },
   progressHeaderSlot: {
     alignSelf: 'stretch',

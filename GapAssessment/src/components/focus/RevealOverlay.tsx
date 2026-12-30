@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
@@ -45,6 +45,8 @@ type RevealOverlayProps = {
   faceWidth: number;
   /** The screen that follows, without its card. */
   children: React.ReactNode;
+  /** Called once the layers are on screen, so the clock does not run ahead of them. */
+  onReady: () => void;
 };
 
 /**
@@ -61,7 +63,15 @@ export function RevealOverlay({
   face,
   faceWidth,
   children,
+  onReady,
 }: RevealOverlayProps) {
+  const onReadyRef = useRef(onReady);
+
+  useEffect(() => {
+    const frameId = requestAnimationFrame(() => onReadyRef.current());
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
   const frame = useDerivedValue(() =>
     lerpRect(from, to.value, isReducedMotion ? 0 : easeTravel(span(clock.value, 60, 500))),
   );

@@ -98,7 +98,7 @@ record_stop() {
   sleep 2
   "$ADB" pull "/sdcard/$1.mp4" "$OUT/$1.mp4" >/dev/null
 }
-# strip NAME WIDTH FILTER: twelve frames, evenly spread over what the filter keeps.
+# strip NAME WIDTH FILTER: twelve frames, in two rows, spread over what the filter keeps.
 strip() {
   local name="$1" width="$2" filter="$3" total=0 i=0
   mkdir -p "$OUT/$name" "$OUT/$name-pick"
@@ -108,17 +108,9 @@ strip() {
   for i in $(seq 0 11); do
     cp "${frames[$((i * (total - 1) / 11))]}" "$OUT/$name-pick/$(printf '%02d' "$i").png"
   done
-  convert "$OUT/$name-pick"/*.png -resize "${width}x" +append -quality 30 "$RUNNER_TEMP/$name.jpg"
+  montage "$OUT/$name-pick"/*.png -tile 6x -geometry "${width}x+2+2" -quality 30 "$RUNNER_TEMP/$name.jpg"
   echo "$name: $total frames"
 }
-
-# The opening animation, from a cold start. The tutorial still follows it.
-"$ADB" shell am force-stop "$PKG"
-record_start splash
-"$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
-sleep 14
-record_stop splash
-strip splash 108 'mpdecimate'
 
 # Walk the three tutorial steps, then look at Home.
 cp "$OUT/ui.xml" "$OUT/step1.xml"
@@ -182,7 +174,7 @@ record_start entrance
 tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
 sleep 8
 record_stop entrance
-strip entrance 108 'trim=start=1.2:end=4.4,fps=15,format=rgb24'
+strip entrance 120 'trim=start=1.3,mpdecimate,format=rgb24'
 sleep 4
 dump review
 shot review
@@ -213,7 +205,7 @@ sleep 8
 shot prereveal
 "$ADB" shell "screenrecord --bit-rate 8000000 --time-limit 8 /sdcard/reveal.mp4 & sleep 1.5; input tap 540 1150; wait"
 "$ADB" pull /sdcard/reveal.mp4 "$OUT/reveal.mp4" >/dev/null
-strip reveal 108 'trim=start=1.4:end=4.2,fps=15,format=rgb24'
+strip reveal 150 'trim=start=1.4,mpdecimate,format=rgb24'
 report vibration "$("$ADB" shell dumpsys vibrator_manager | grep -i magi | tail -4 | cut -c1-600)" 1
 sleep 3
 dump focus

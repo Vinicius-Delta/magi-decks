@@ -254,10 +254,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       setAllReviewCards(allCards);
       setFlaggedCards(flagged);
       entranceClock.value = 0;
-      entranceClock.value = withTiming(REVIEW_ENTRANCE_MS, {
-        duration: REVIEW_ENTRANCE_MS,
-        easing: Easing.linear,
-      });
     } catch (error) {
       console.error('Failed to load review screen:', error);
       setScreenError(t('review.error.loadItems'));
@@ -269,6 +265,21 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   useEffect(() => {
     loadReview();
   }, [loadReview]);
+
+  // Starts once the cards are on screen, so the first part of the entrance is not lost.
+  useEffect(() => {
+    if (isLoading) {
+      return undefined;
+    }
+
+    const frameId = requestAnimationFrame(() => {
+      entranceClock.value = withTiming(REVIEW_ENTRANCE_MS, {
+        duration: REVIEW_ENTRANCE_MS,
+        easing: Easing.linear,
+      });
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [entranceClock, isLoading]);
 
   useFocusEffect(
     useCallback(() => {

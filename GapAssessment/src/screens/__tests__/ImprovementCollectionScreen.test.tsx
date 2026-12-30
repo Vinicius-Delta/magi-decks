@@ -176,7 +176,8 @@ describe('ImprovementCollectionScreen', () => {
 
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(triggerSonicFeedback).toHaveBeenCalledWith('ritual-reveal');
     expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
     expect(getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
@@ -247,7 +248,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
@@ -324,7 +326,8 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
 
     await act(async () => {
@@ -374,7 +377,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
 
@@ -415,7 +419,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
 
@@ -454,7 +459,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
     await waitFor(() => expect(getByText(translations['pt-BR']['focusLens.reminder.failure.unsupported'])).toBeTruthy());
@@ -598,7 +604,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 
@@ -654,7 +661,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
@@ -699,7 +707,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
@@ -760,7 +769,8 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(queryByTestId('focus-lens-progress-header')).toBeNull();
 
     fireEvent.press(getByTestId('focus-lens-completed'));
@@ -859,7 +869,8 @@ describe('ImprovementCollectionScreen', () => {
       await Promise.resolve();
     });
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await act(async () => {
@@ -913,7 +924,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
 
@@ -962,7 +974,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
 
