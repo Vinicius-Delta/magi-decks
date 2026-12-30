@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 90
     env:
       # Set to a run id to take its APK and only repeat the emulator checks.
-      REUSE_RUN: ''
+      REUSE_RUN: '52859191164'
     steps:
       - uses: actions/checkout@v5
 
@@ -121,3 +121,10 @@ jobs:
           [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
           base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 |
             awk -v n="focus" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Review pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/review.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/review.jpg" | fold -w 3800 |
+            awk -v n="review" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'

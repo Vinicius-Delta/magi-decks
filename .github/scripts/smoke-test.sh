@@ -186,6 +186,7 @@ sleep 4
 dump review
 shot review
 report review-nodes "$(python3 .github/scripts/ui.py list "$OUT/review.xml")" 1
+report review-log "$("$ADB" logcat -d -s ReactNativeJS:V ReactNative:E AndroidRuntime:E Reanimated:V | tail -c 1500)" 1
 tap review "Próximo ponto" "Next point"
 sleep 4
 dump review2
