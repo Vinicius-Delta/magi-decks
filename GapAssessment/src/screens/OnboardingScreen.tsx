@@ -632,7 +632,9 @@ export function OnboardingScreen({ navigation, route }: OnboardingScreenProps) {
                   return (
                     <View key={point} style={styles.answerRow}>
                       <View style={[styles.answerChip, index === 0 ? styles.answerChipNeedsWork : styles.answerChipConfirm]}>
-                        <Text style={styles.answerChipText}>{label}</Text>
+                        <Text adjustsFontSizeToFit numberOfLines={1} style={styles.answerChipText}>
+                          {label}
+                        </Text>
                       </View>
                       <Text style={styles.answerText}>{rest.join('\n').trim()}</Text>
                     </View>
@@ -818,9 +820,9 @@ const styles = StyleSheet.create({
   },
   answerChip: {
     // Wide enough for the longer Portuguese label on one line.
-    width: 140,
+    width: 150,
     minHeight: 30,
-    paddingHorizontal: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
     paddingVertical: SPACING.xs,
     borderRadius: 8,
     borderWidth: 1.5,

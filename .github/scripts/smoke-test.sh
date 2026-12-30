@@ -105,9 +105,17 @@ sleep 12
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
 report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 1
-# Close-up of the first card corner, to see the highlight at full size.
-read -r CX CY < <(python3 .github/scripts/ui.py corner "$OUT/home.xml" "Começar deck Currículo" "Start deck Resume")
-[ -n "${CX:-}" ] && convert "$OUT/home.png" -crop "260x110+$CX+$CY" -resize 520x -quality 60 "$RUNNER_TEMP/detail.jpg"
+# Close-ups of three top left corners (deck card, button, selected tab), to see
+# the highlight at full size.
+corner() {
+  local x="" y=""
+  read -r x y < <(python3 .github/scripts/ui.py corner "$OUT/$1.xml" "${@:3}")
+  convert "$OUT/$1.png" -crop "170x100+${x:-0}+${y:-0}" +repage "$OUT/$2.png"
+}
+corner home close-card "Começar deck Currículo" "Start deck Resume"
+corner step1 close-button "Pular tutorial" "Skip tutorial"
+corner home close-tab "Avaliar" "Evaluate"
+convert "$OUT/close-card.png" "$OUT/close-button.png" "$OUT/close-tab.png" +append -resize 900x -quality 55 "$RUNNER_TEMP/detail.jpg"
 
 python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
 
