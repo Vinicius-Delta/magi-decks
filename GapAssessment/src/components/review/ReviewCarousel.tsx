@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -20,7 +20,7 @@ import { RELIEF, RELIEF_STYLE } from '../../theme/relief';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, SPACING, withAlpha } from '../../theme/tokens';
 import { IconButton, ReliefTone } from '../ui';
 import { ReviewEntrancePile, ReviewFrontEntrance, ReviewSideEntrance } from './ReviewEntrance';
-import { REDUCED_REVIEW_MS, REVIEW_ENTRANCE_MS, easeEntrance, span } from '../../theme/motion';
+import { REDUCED_REVIEW_MS, easeEntrance, span } from '../../theme/motion';
 
 export type ReviewCarouselCard = Card & { answer: CardAnswer };
 
@@ -41,6 +41,8 @@ type ReviewCarouselProps = {
   theme: DeckTheme;
   /** Milliseconds into the screen entrance. */
   entrance: SharedValue<number>;
+  /** True once the entrance has played. */
+  isSettled: boolean;
 };
 
 export function ReviewCarousel({
@@ -50,17 +52,12 @@ export function ReviewCarousel({
   showApprovedBadge,
   theme,
   entrance,
+  isSettled,
 }: ReviewCarouselProps) {
   const { t } = useLocale();
   const window = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [areaHeight, setAreaHeight] = useState(0);
-  const [isSettled, setIsSettled] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsSettled(true), REVIEW_ENTRANCE_MS + 100);
-    return () => clearTimeout(timer);
-  }, []);
   const scrollRef = useRef<ScrollView>(null);
   const targetRef = useRef<number | null>(null);
 

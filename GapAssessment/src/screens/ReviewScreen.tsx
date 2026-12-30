@@ -15,6 +15,7 @@ import Animated, {
   interpolate,
   Extrapolation,
   Easing,
+  runOnJS,
 } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -103,6 +104,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [retakeError, setRetakeError] = useState<string | null>(null);
   /** Milliseconds into the screen entrance. */
   const entranceClock = useSharedValue(0);
+  const [isEntranceDone, setIsEntranceDone] = useState(false);
   const isOpeningDeckRef = useRef(false);
   const reviewDeckTheme = getDeckTheme(deckId);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
@@ -254,6 +256,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       setAllReviewCards(allCards);
       setFlaggedCards(flagged);
       entranceClock.value = 0;
+      setIsEntranceDone(false);
     } catch (error) {
       console.error('Failed to load review screen:', error);
       setScreenError(t('review.error.loadItems'));
@@ -273,10 +276,16 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     }
 
     const frameId = requestAnimationFrame(() => {
-      entranceClock.value = withTiming(REVIEW_ENTRANCE_MS, {
-        duration: REVIEW_ENTRANCE_MS,
-        easing: Easing.linear,
-      });
+      entranceClock.value = withTiming(
+        REVIEW_ENTRANCE_MS,
+        { duration: REVIEW_ENTRANCE_MS, easing: Easing.linear },
+        // The out of focus layers go when the animation ends, however late it ran.
+        (finished) => {
+          if (finished) {
+            runOnJS(setIsEntranceDone)(true);
+          }
+        },
+      );
     });
     return () => cancelAnimationFrame(frameId);
   }, [entranceClock, isLoading]);
@@ -474,6 +483,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           showApprovedBadge={isAllTipsMode}
           theme={reviewDeckTheme}
           entrance={entranceClock}
+          isSettled={isEntranceDone}
         />
       )}
 

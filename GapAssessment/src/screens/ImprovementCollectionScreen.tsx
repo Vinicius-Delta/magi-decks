@@ -13,6 +13,7 @@ import Animated, {
   withRepeat,
   withTiming,
   type SharedValue,
+  type WithTimingConfig,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -65,7 +66,6 @@ const FOCUS_LENS_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const FOCUS_LENS_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
 /** How long the reveal stays on top while the next screen mounts under it. */
 const REVEAL_SWAP_MS = 200;
-const REVEAL_SETTLE_MS = 80;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 /** Height taken on the pre-reveal screen by everything that is not the card. */
 const FACEDOWN_SCREEN_CHROME = 340;
@@ -386,7 +386,7 @@ function animateSharedValueTo(
   progress: SharedValue<number>,
   toValue: number,
   duration: number,
-  easing = FOCUS_LENS_EASE_SOFT,
+  easing: WithTimingConfig['easing'] = FOCUS_LENS_EASE_SOFT,
 ): Promise<void> {
   return new Promise((resolve) => {
     cancelAnimation(progress);
@@ -1472,13 +1472,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       wasFlipRevealSharedValue.value = 0;
       return;
     }
-    focusSettleProgress.value = 0;
+    // After a reveal the screen under the overlay must be complete from its first frame.
     if (wasCinematicRevealRef.current) {
       wasCinematicRevealRef.current = false;
       wasFlipRevealSharedValue.value = 1;
-      focusSettleProgress.value = withTiming(1, { duration: REVEAL_SETTLE_MS });
+      focusSettleProgress.value = 1;
       return;
     }
+    focusSettleProgress.value = 0;
     wasFlipRevealSharedValue.value = 0;
     focusSettleProgress.value = withDelay(
       isReducedMotion ? 0 : 36,
@@ -1566,14 +1567,22 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           if (run !== revealRunRef.current) {
             return;
           }
-          revealClock.value = withTiming(duration, { duration, easing: Easing.linear });
+          const played = animateSharedValueTo(revealClock, duration, duration, Easing.linear);
           hapticTimerRef.current = setTimeout(() => {
             hapticTimerRef.current = null;
             void triggerDiagnosticHaptic('reveal');
           }, isReducedMotion ? duration / 2 : REVEAL_HAPTIC_MS);
-          await wait(duration);
+          await played;
+          if (run !== revealRunRef.current) {
+            return;
+          }
         }
         wasCinematicRevealRef.current = true;
+        if (nextSnapshot.status === 'focus') {
+          // Same update as the snapshot, so the timer line is there on the first frame.
+          focusSettleProgress.value = 1;
+          setRemainingDailyLockMs(getRemainingDailyLockMs(Date.now()));
+        }
         setSnapshot(nextSnapshot);
         setHasLoadError(false);
         if (item) {
@@ -1590,7 +1599,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         }
       }
     })();
-  }, [isCinematicRevealActive, isReducedMotion, locale, measureInRoot, revealClock, revealTo, track, windowSize.width]);
+  }, [focusSettleProgress, isCinematicRevealActive, isReducedMotion, locale, measureInRoot, revealClock, revealTo, track, windowSize.width]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
