@@ -117,7 +117,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByText(translations['pt-BR']['focusLens.locked.body'])).toBeTruthy();
   });
 
-  it('hides the progress rail during pre-reveal', async () => {
+  it('shows the named progress rail above the facedown card', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -136,7 +136,7 @@ describe('ImprovementCollectionScreen', () => {
     }
     await markDeckCompleted('curriculo');
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'FocusLens', name: 'FocusLens' } as never}
@@ -144,7 +144,8 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
-    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+    expect(getByText(portfolio.title)).toBeTruthy();
   });
 
   it('shows a facedown ritual card after unlock and reveals one next focus on tap', async () => {

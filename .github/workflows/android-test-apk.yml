@@ -73,6 +73,13 @@ jobs:
               awk -v n="$name" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
           done
 
+      - name: Print the Focus Lens pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 | head -10 |
+            awk -v n="focus" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
       - name: Print the tutorial pictures
         if: always()
         run: |

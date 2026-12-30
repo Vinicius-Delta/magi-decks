@@ -97,13 +97,13 @@ tap step2 "Próximo" "Next"
 sleep 5
 dump step3
 shot step3
-convert "$OUT/step1.png" "$OUT/step2.png" "$OUT/step3.png" -resize 200x +append -quality 35 "$RUNNER_TEMP/tutorial.jpg"
+convert "$OUT/step1.png" "$OUT/step2.png" "$OUT/step3.png" -resize 170x +append -quality 30 "$RUNNER_TEMP/tutorial.jpg"
 tap step3 "Abrir diagnóstico" "Open diagnostic"
 sleep 12
 "$ADB" shell uiautomator dump /sdcard/home.xml >/dev/null 2>&1
 "$ADB" shell cat /sdcard/home.xml >"$OUT/home.xml"
 "$ADB" exec-out screencap -p >"$OUT/home.png"
-convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
+convert "$OUT/home.png" -resize 300x -quality 40 "$RUNNER_TEMP/home.jpg"
 report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 1
 # Close-ups of three top left corners (deck card, button, selected tab), to see
 # the highlight at full size.
@@ -133,6 +133,15 @@ grep -qF "$APP_VERSION" "$OUT/menu.xml" || { echo "::error title=$LABEL::The men
 "$ADB" shell am force-stop "$PKG"
 "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 15
+dump home
+
+# Focus Lens before any deck is finished.
+tap home "Foco" "Focus Lens"
+sleep 6
+dump locked
+shot locked
+tap locked "Voltar ao início" "Back to home"
+sleep 6
 dump home
 
 # Answer the first deck (4 points to improve, 8 fine) and look at Review.
@@ -169,3 +178,18 @@ tap after "Concluir" "Done"
 sleep 8
 shot home2
 convert "$OUT/review.png" "$OUT/review2.png" "$OUT/retake.png" "$OUT/home2.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/review.jpg"
+
+# Focus Lens with a finished deck: facedown card, open card, completion.
+tap home "Foco" "Focus Lens"
+sleep 8
+# The facedown card moves all the time, so the view tree can't be read: tap its middle.
+shot prereveal
+"$ADB" shell input tap 540 1150
+sleep 7
+dump focus
+shot focus
+tap focus "Concluído" "Completed"
+sleep 1
+shot completion
+convert "$OUT/locked.png" "$OUT/prereveal.png" "$OUT/focus.png" "$OUT/completion.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/focus.jpg"
+grep -qE "Como fazer|How to do it" "$OUT/focus.xml" || { echo "::error title=$LABEL::The facedown card did not open."; exit 1; }

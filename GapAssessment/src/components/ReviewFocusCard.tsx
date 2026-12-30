@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { getDeckById } from '../data/decks';
 import { useLocale } from '../i18n/LocaleContext';
 import { ReviewActionCard } from './ui';
 import { getDeckTheme } from '../theme/deckThemes';
@@ -22,7 +23,7 @@ export function ReviewFocusCard({
   testID,
   variant = 'default',
 }: ReviewFocusCardProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const deckTheme = getDeckTheme(deckId);
 
   const deckTintStyle = useMemo(
@@ -45,7 +46,9 @@ export function ReviewFocusCard({
       tone={deckTheme.surfaceMuted}
       highlightColor={deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined}
       variant={isArchived ? 'archived' : variant === 'ritual' ? 'ritual' : 'featured'}
+      style={styles.card}
     >
+      <Text style={[styles.deckLabel, supportingColor]}>{getDeckById(deckId, locale)?.title}</Text>
       <View style={styles.itemHeader}>
         <Text style={[styles.itemTitle, isArchived ? styles.itemTitleArchived : null, titleColor]}>{tituloAcao}</Text>
       </View>
@@ -56,7 +59,7 @@ export function ReviewFocusCard({
         </View>
         <View style={[styles.passosBox, isArchived ? styles.passosBoxArchived : null, { borderTopColor: deckTheme.border }]}>
           <Text style={[styles.sectionStamp, isArchived ? styles.sectionStampArchived : null, titleColor]}>
-            {t('review.item.howTitle')}
+            {t('review.card.howTitle')}
           </Text>
           {visiblePassos.map((passo, idx) => (
             <View key={`${testID}-step-${idx + 1}`} style={styles.passoRow}>
@@ -73,6 +76,17 @@ export function ReviewFocusCard({
 }
 
 const styles = StyleSheet.create({
+  card: {
+    paddingHorizontal: 20,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xxl,
+  },
+  deckLabel: {
+    fontSize: 13,
+    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.bold,
+    marginBottom: SPACING.sm,
+  },
   itemHeader: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -80,10 +94,11 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     width: '100%',
-    fontSize: 21,
+    fontSize: 22,
     fontWeight: FONT_WEIGHT.semibold,
     color: COLORS.ink,
     lineHeight: 30,
+    letterSpacing: -0.4,
     fontFamily: FONT_FAMILIES.semibold,
   },
   itemTitleArchived: {
@@ -94,7 +109,7 @@ const styles = StyleSheet.create({
     gap: SPACING.lg,
   },
   dicaBox: {
-    paddingTop: SPACING.lg,
+    paddingTop: SPACING.xs,
     gap: SPACING.sm,
   },
   dicaBoxArchived: {
@@ -127,7 +142,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginBottom: SPACING.xs,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.4,
   },
   sectionStampArchived: {
     color: withAlpha(COLORS.textSecondary, 0.8),
@@ -139,8 +153,8 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   stepBadge: {
-    minWidth: 26,
-    height: 26,
+    minWidth: 22,
+    height: 22,
     borderRadius: RADII.pill,
     justifyContent: 'center',
     alignItems: 'center',

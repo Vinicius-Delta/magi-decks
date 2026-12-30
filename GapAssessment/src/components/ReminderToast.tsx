@@ -129,6 +129,8 @@ export function useReminderToast(
 type ReminderToastOverlayProps = {
   message: string;
   bottomInset: number;
+  /** Set to show the toast at the top, clear of the buttons at the bottom. */
+  topInset?: number;
   animatedStyle: ReturnType<typeof useAnimatedStyle>;
   testID: string;
 };
@@ -136,17 +138,18 @@ type ReminderToastOverlayProps = {
 export function ReminderToastOverlay({
   message,
   bottomInset,
+  topInset,
   animatedStyle,
   testID,
 }: ReminderToastOverlayProps) {
   const overlayStyle = useMemo(
     () => [
       styles.overlay,
-      {
-        bottom: getReminderToastBottom(bottomInset),
-      },
+      topInset === undefined
+        ? { bottom: getReminderToastBottom(bottomInset) }
+        : { top: topInset + SPACING.md },
     ],
-    [bottomInset]
+    [bottomInset, topInset]
   );
 
   return (
