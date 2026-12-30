@@ -51,7 +51,7 @@ jobs:
       - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
 
       - name: Open the app on an emulator
-        run: bash .ci-scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" launch
+        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" launch
 
       - name: Print the Home screenshot
         if: always()
