@@ -12,7 +12,6 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-  withDelay,
   interpolate,
   Extrapolation,
   Easing,
@@ -34,13 +33,13 @@ import { getDeckTheme, type DeckTheme } from '../theme/deckThemes';
 import { SCREEN_FRAME_HORIZONTAL_PADDING, WEB_APP_FOREGROUND_FRAME, getScreenFrameStyle } from '../theme/layout';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, ZERO_INSETS, withAlpha } from '../theme/tokens';
 import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { REDUCED_REVIEW_MS, REVIEW_ENTRANCE_MS, easeEntrance, span } from '../theme/motion';
 import { triggerSonicFeedback } from '../utils/sonicFeedback';
 
 type ReviewViewMode = 'flagged' | 'all';
 
-const REVIEW_EASE = Easing.bezier(0.22, 1, 0.36, 1);
-const REVIEW_ENTER_MS = 220;
-const REVIEW_EXIT_MS = 160;
+/** The clear state keeps its short entrance; the cards follow the approved 750 ms one. */
+const CLEAR_STATE_ENTER_MS = 220;
 
 function ClearStatePanel({
   checkedCount,
@@ -102,9 +101,8 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
   const [isRetakeConfirming, setIsRetakeConfirming] = useState(false);
   const [isRetakeSubmitting, setIsRetakeSubmitting] = useState(false);
   const [retakeError, setRetakeError] = useState<string | null>(null);
-  const entranceProgress = useSharedValue(0);
-  const screenOpacity = useSharedValue(1);
-  const screenTranslateY = useSharedValue(0);
+  /** Milliseconds into the screen entrance. */
+  const entranceClock = useSharedValue(0);
   const isOpeningDeckRef = useRef(false);
   const reviewDeckTheme = getDeckTheme(deckId);
   const totalCards = deck?.cards.length ?? flaggedCards.length;
@@ -255,55 +253,25 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
 
       setAllReviewCards(allCards);
       setFlaggedCards(flagged);
-      if (prefersReducedMotion) {
-        entranceProgress.value = 1;
-      } else {
-        entranceProgress.value = 0;
-        entranceProgress.value = withTiming(1, {
-          duration: REVIEW_ENTER_MS,
-          easing: REVIEW_EASE,
-        });
-      }
+      entranceClock.value = 0;
+      entranceClock.value = withTiming(REVIEW_ENTRANCE_MS, {
+        duration: REVIEW_ENTRANCE_MS,
+        easing: Easing.linear,
+      });
     } catch (error) {
       console.error('Failed to load review screen:', error);
       setScreenError(t('review.error.loadItems'));
     } finally {
       setIsLoading(false);
     }
-  }, [deck, deckId, entranceProgress, locale, prefersReducedMotion, track]);
+  }, [deck, deckId, entranceClock, locale, track]);
 
   useEffect(() => {
     loadReview();
   }, [loadReview]);
 
-  useEffect(() => {
-    if (!prefersReducedMotion) {
-      return;
-    }
-
-    entranceProgress.value = 1;
-    screenOpacity.value = 1;
-    screenTranslateY.value = 0;
-  }, [entranceProgress, prefersReducedMotion, screenOpacity, screenTranslateY]);
-
   useFocusEffect(
     useCallback(() => {
-      if (prefersReducedMotion) {
-        screenOpacity.value = 1;
-        screenTranslateY.value = 0;
-      } else {
-        screenOpacity.value = 0;
-        screenTranslateY.value = 8;
-        screenOpacity.value = withDelay(
-          50,
-          withTiming(1, { duration: REVIEW_EXIT_MS, easing: REVIEW_EASE })
-        );
-        screenTranslateY.value = withDelay(
-          50,
-          withTiming(0, { duration: REVIEW_EXIT_MS, easing: REVIEW_EASE })
-        );
-      }
-
       if (Platform.OS !== 'android') {
         return undefined;
       }
@@ -314,7 +282,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
       });
 
       return () => subscription.remove();
-    }, [handleBackToHome, prefersReducedMotion, screenOpacity, screenTranslateY])
+    }, [handleBackToHome])
   );
 
   useEffect(() => {
@@ -331,28 +299,30 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     return () => subscription.remove();
   }, [handleCancelRetake, isRetakeConfirming]);
 
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(entranceProgress.value, [0, 0.35, 1], [0, 1, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(entranceProgress.value, [0, 0.35], [14, 0], Extrapolation.CLAMP) },
-    ],
-  }));
+  const clearStateStyle = useAnimatedStyle(() => {
+    const progress = prefersReducedMotion
+      ? span(entranceClock.value, 0, REDUCED_REVIEW_MS)
+      : span(entranceClock.value, 0, CLEAR_STATE_ENTER_MS);
+    return {
+      opacity: interpolate(progress, [0, 0.5, 1], [0, 0.3, 1], Extrapolation.CLAMP),
+      transform: [
+        { translateY: interpolate(progress, [0, 1], [20, 0], Extrapolation.CLAMP) },
+        { scale: interpolate(progress, [0, 1], [0.988, 1], Extrapolation.CLAMP) },
+      ],
+    };
+  });
 
-  const clearStateStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(entranceProgress.value, [0, 0.5, 1], [0, 0.3, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(entranceProgress.value, [0, 1], [20, 0], Extrapolation.CLAMP) },
-      { scale: interpolate(entranceProgress.value, [0, 1], [0.988, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-
-  const screenTransitionStyle = useAnimatedStyle(() => ({
-    opacity: screenOpacity.value,
-    transform: [{ translateY: screenTranslateY.value }],
-  }));
+  // The header is there from the first frame; the actions rise into place at the end.
+  const dockStyle = useAnimatedStyle(() => {
+    if (prefersReducedMotion) {
+      return { opacity: span(entranceClock.value, 0, REDUCED_REVIEW_MS), transform: [{ translateY: 0 }] };
+    }
+    const k = easeEntrance(span(entranceClock.value, 500, 750));
+    return { opacity: k, transform: [{ translateY: 14 * (1 - k) }] };
+  });
 
   const reviewHeader = (
-    <Animated.View style={titleStyle}>
+    <View>
       <ScreenHeader
         containerStyle={styles.header}
         leadingAction={(
@@ -412,7 +382,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
         subtitleStyle={styles.headlineSupport}
         topTitle={t('review.screenTitle')}
       />
-    </Animated.View>
+    </View>
   );
 
   if (isLoading) {
@@ -463,7 +433,6 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
     <Animated.View
       style={[
         styles.container,
-        screenTransitionStyle,
         WEB_APP_FOREGROUND_FRAME,
         screenFrameStyle,
       ]}
@@ -493,10 +462,11 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
           isReducedMotion={prefersReducedMotion}
           showApprovedBadge={isAllTipsMode}
           theme={reviewDeckTheme}
+          entrance={entranceClock}
         />
       )}
 
-      <View style={styles.dock} testID="review-dock">
+      <Animated.View style={[styles.dock, dockStyle]} testID="review-dock">
         {dockError ? <Text style={styles.errorText}>{dockError}</Text> : null}
         {nextDeckId ? (
           <>
@@ -530,7 +500,7 @@ export function ReviewScreen({ route, navigation }: ReviewScreenProps) {
             {allTipsToggle(styles.fullWidthAction)}
           </>
         )}
-      </View>
+      </Animated.View>
 
       {isRetakeConfirming ? (
         <View style={styles.sheetLayer}>

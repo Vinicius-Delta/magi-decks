@@ -12,6 +12,8 @@ const CARD_BACK = require('../../../assets/focus-lens/focus-card-back.png');
 const LENS = require('../../../assets/focus-lens/focus-lens.png');
 const LOCKED = require('../../../assets/focus-lens/focus-locked.png');
 
+export const FOCUS_CARD_BACK = CARD_BACK;
+
 /** Card and lens sizes as drawn on a 390 wide screen. */
 export const FOCUS_CARD_WIDTH = 318;
 export const FOCUS_CARD_HEIGHT = 484;

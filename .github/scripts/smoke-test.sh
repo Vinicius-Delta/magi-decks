@@ -86,6 +86,40 @@ tap() {
   "$ADB" shell input tap "$x" "$y"
 }
 
+# Motion is checked on recordings, turned into strips of frames.
+record_start() {
+  "$ADB" shell "screenrecord --bit-rate 8000000 --time-limit 30 /sdcard/$1.mp4" &
+  RECORDER=$!
+  sleep 1
+}
+record_stop() {
+  "$ADB" shell pkill -INT screenrecord
+  wait "$RECORDER" 2>/dev/null
+  sleep 2
+  "$ADB" pull "/sdcard/$1.mp4" "$OUT/$1.mp4" >/dev/null
+}
+# strip NAME WIDTH FILTER: twelve frames, evenly spread over what the filter keeps.
+strip() {
+  local name="$1" width="$2" filter="$3" total=0 i=0
+  mkdir -p "$OUT/$name" "$OUT/$name-pick"
+  ffmpeg -loglevel error -i "$OUT/$name.mp4" -vf "$filter" -vsync vfr "$OUT/$name/%05d.png"
+  local frames=("$OUT/$name"/*.png)
+  total=${#frames[@]}
+  for i in $(seq 0 11); do
+    cp "${frames[$((i * (total - 1) / 11))]}" "$OUT/$name-pick/$(printf '%02d' "$i").png"
+  done
+  convert "$OUT/$name-pick"/*.png -resize "${width}x" +append -quality 30 "$RUNNER_TEMP/$name.jpg"
+  echo "$name: $total frames"
+}
+
+# The opening animation, from a cold start. The tutorial still follows it.
+"$ADB" shell am force-stop "$PKG"
+record_start splash
+"$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
+sleep 14
+record_stop splash
+strip splash 108 'mpdecimate'
+
 # Walk the three tutorial steps, then look at Home.
 cp "$OUT/ui.xml" "$OUT/step1.xml"
 shot step1
@@ -105,18 +139,6 @@ sleep 12
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 300x -quality 40 "$RUNNER_TEMP/home.jpg"
 report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 1
-# Close-ups of three top left corners (deck card, button, selected tab), to see
-# the highlight at full size.
-corner() {
-  local x="" y=""
-  read -r x y < <(python3 .github/scripts/ui.py corner "$OUT/$1.xml" "${@:3}")
-  convert "$OUT/$1.png" -crop "170x100+${x:-0}+${y:-0}" +repage "$OUT/$2.png"
-}
-corner home close-card "Começar deck Currículo" "Start deck Resume"
-corner step1 close-button "Pular tutorial" "Skip tutorial"
-corner home close-tab "Avaliar" "Evaluate"
-convert "$OUT/close-card.png" "$OUT/close-button.png" "$OUT/close-tab.png" +append -resize 900x -quality 55 "$RUNNER_TEMP/detail.jpg"
-
 python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
 
 # The side menu shows the version that was built.
@@ -125,7 +147,6 @@ sleep 5
 "$ADB" shell uiautomator dump /sdcard/menu.xml >/dev/null 2>&1
 "$ADB" shell cat /sdcard/menu.xml >"$OUT/menu.xml"
 "$ADB" exec-out screencap -p >"$OUT/menu.png"
-convert "$OUT/menu.png" -crop 900x500+0+1700 -resize 450x -quality 45 "$RUNNER_TEMP/menu.jpg"
 report menu-nodes "$(python3 .github/scripts/ui.py list "$OUT/menu.xml" | tail -8)" 1
 grep -qF "$APP_VERSION" "$OUT/menu.xml" || { echo "::error title=$LABEL::The menu does not show version $APP_VERSION."; exit 1; }
 
@@ -152,11 +173,17 @@ for n in 1 2 3 4; do
   tap card "Responder precisa melhorar" "Answer needs work" "Preciso melhorar" "Needs work"
   sleep 3
 done
-for n in 1 2 3 4 5 6 7 8; do
+for n in 1 2 3 4 5 6 7; do
   tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
   sleep 3
 done
-sleep 10
+# The last answer opens Review: record its entrance.
+record_start entrance
+tap card "Responder está claro" "Answer got it" "Confirmar" "Confirm"
+sleep 8
+record_stop entrance
+strip entrance 108 'mpdecimate'
+sleep 4
 dump review
 shot review
 report review-nodes "$(python3 .github/scripts/ui.py list "$OUT/review.xml")" 1
@@ -184,12 +211,18 @@ tap home "Foco" "Focus Lens"
 sleep 8
 # The facedown card moves all the time, so the view tree can't be read: tap its middle.
 shot prereveal
-"$ADB" shell input tap 540 1150
-sleep 7
+"$ADB" shell "screenrecord --bit-rate 8000000 --time-limit 8 /sdcard/reveal.mp4 & sleep 1.5; input tap 540 1150; wait"
+"$ADB" pull /sdcard/reveal.mp4 "$OUT/reveal.mp4" >/dev/null
+strip reveal 108 'trim=start=1.4:end=4.2,fps=15'
+report vibration "$("$ADB" shell dumpsys vibrator_manager | grep -i magi | tail -4 | cut -c1-600)" 1
+sleep 3
 dump focus
 shot focus
+record_start completion
 tap focus "Concluído" "Completed"
-sleep 1
+sleep 2
 shot completion
+sleep 4
+record_stop completion
 convert "$OUT/locked.png" "$OUT/prereveal.png" "$OUT/focus.png" "$OUT/completion.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/focus.jpg"
 grep -qE "Como fazer|How to do it" "$OUT/focus.xml" || { echo "::error title=$LABEL::The facedown card did not open."; exit 1; }

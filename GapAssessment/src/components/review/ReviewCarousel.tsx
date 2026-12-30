@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -10,6 +10,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { Card, CardAnswer } from '../../types';
@@ -18,6 +19,8 @@ import { WEB_APP_CONTENT_MAX_WIDTH } from '../../theme/layout';
 import { RELIEF, RELIEF_STYLE } from '../../theme/relief';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, SPACING, withAlpha } from '../../theme/tokens';
 import { IconButton, ReliefTone } from '../ui';
+import { ReviewEntrancePile, ReviewFrontEntrance, ReviewSideEntrance } from './ReviewEntrance';
+import { REDUCED_REVIEW_MS, REVIEW_ENTRANCE_MS, easeEntrance, span } from '../../theme/motion';
 
 export type ReviewCarouselCard = Card & { answer: CardAnswer };
 
@@ -36,6 +39,8 @@ type ReviewCarouselProps = {
   isReducedMotion: boolean;
   showApprovedBadge: boolean;
   theme: DeckTheme;
+  /** Milliseconds into the screen entrance. */
+  entrance: SharedValue<number>;
 };
 
 export function ReviewCarousel({
@@ -44,11 +49,18 @@ export function ReviewCarousel({
   isReducedMotion,
   showApprovedBadge,
   theme,
+  entrance,
 }: ReviewCarouselProps) {
   const { t } = useLocale();
   const window = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [areaHeight, setAreaHeight] = useState(0);
+  const [isSettled, setIsSettled] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSettled(true), REVIEW_ENTRANCE_MS + 100);
+    return () => clearTimeout(timer);
+  }, []);
   const scrollRef = useRef<ScrollView>(null);
   const targetRef = useRef<number | null>(null);
 
@@ -94,9 +106,21 @@ export function ReviewCarousel({
     targetRef.current = null;
   }, []);
 
+  const pagerStyle = useAnimatedStyle(() => {
+    if (isReducedMotion) {
+      return { opacity: span(entrance.value, 0, REDUCED_REVIEW_MS), transform: [{ translateY: 0 }] };
+    }
+    const k = easeEntrance(span(entrance.value, 500, 750));
+    return { opacity: k, transform: [{ translateY: 14 * (1 - k) }] };
+  });
+  const trackStyle = useAnimatedStyle(() => ({
+    opacity: isReducedMotion ? span(entrance.value, 0, REDUCED_REVIEW_MS) : 1,
+  }));
+
   return (
     <View style={styles.container}>
-      <View style={styles.area} onLayout={handleAreaLayout}>
+      <Animated.View style={[styles.area, trackStyle]} onLayout={handleAreaLayout}>
+        {isReducedMotion || isSettled ? null : <ReviewEntrancePile clock={entrance} />}
         <ScrollView
           ref={scrollRef}
           horizontal
@@ -109,22 +133,45 @@ export function ReviewCarousel({
           snapToInterval={interval}
           testID="review-carousel"
         >
-          {cards.map((card, cardIndex) => (
-            <ReviewCarouselItem
-              key={card.id}
-              card={card}
-              height={cardHeight}
-              highlightColor={highlightColor}
-              isActive={cardIndex === index}
-              isLast={cardIndex === lastIndex}
-              showApprovedBadge={showApprovedBadge && card.answer?.response === 'ja-fiz'}
-              theme={theme}
-              width={cardWidth}
-            />
-          ))}
+          {cards.map((card, cardIndex) => {
+            const itemProps = {
+              card,
+              height: cardHeight,
+              highlightColor,
+              isActive: cardIndex === index,
+              isLast: cardIndex === lastIndex,
+              showApprovedBadge: showApprovedBadge && card.answer?.response === 'ja-fiz',
+              theme,
+              width: cardWidth,
+            };
+            const item = <ReviewCarouselItem {...itemProps} />;
+            // Only the first two cards take part in the entrance.
+            if (isReducedMotion || cardIndex > 1) {
+              return <View key={card.id}>{item}</View>;
+            }
+            if (cardIndex === 1) {
+              return (
+                <ReviewSideEntrance key={card.id} clock={entrance}>
+                  {item}
+                </ReviewSideEntrance>
+              );
+            }
+            return (
+              <View key={card.id} style={styles.front}>
+                <ReviewFrontEntrance
+                  clock={entrance}
+                  cardWidth={cardWidth}
+                  cardHeight={cardHeight}
+                  isSettled={isSettled}
+                  renderCard={item}
+                  renderCopy={<ReviewCarouselItem {...itemProps} isCopy />}
+                />
+              </View>
+            );
+          })}
         </ScrollView>
-      </View>
-      <View style={styles.pager}>
+      </Animated.View>
+      <Animated.View style={[styles.pager, pagerStyle]}>
         <PagerArrow
           accessibilityLabel={t('review.pager.previousA11y')}
           direction="previous"
@@ -140,7 +187,7 @@ export function ReviewCarousel({
           disabled={index >= lastIndex}
           onPress={() => goTo(index + 1)}
         />
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -187,7 +234,10 @@ function ReviewCarouselItem({
   showApprovedBadge,
   theme,
   width,
+  isCopy = false,
 }: {
+  /** A second drawing of the card, used out of focus during the entrance. */
+  isCopy?: boolean;
   card: ReviewCarouselCard;
   height: number;
   highlightColor?: string;
@@ -205,7 +255,7 @@ function ReviewCarouselItem({
   return (
     <View
       style={[styles.slot, { width, height, marginRight: isLast ? 0 : CARD_GAP }]}
-      testID={`review-item-${card.id}`}
+      testID={isCopy ? undefined : `review-item-${card.id}`}
     >
       <View
         style={[
@@ -225,17 +275,17 @@ function ReviewCarouselItem({
           scrollEnabled={isActive}
           showsVerticalScrollIndicator={isActive}
           style={styles.cardScroll}
-          testID={`review-item-details-${card.id}`}
+          testID={isCopy ? undefined : `review-item-details-${card.id}`}
         >
           {showApprovedBadge ? (
             <View
               style={[styles.badge, { borderColor: titleColor.color }]}
-              testID={`review-item-${card.id}-approved-badge`}
+              testID={isCopy ? undefined : `review-item-${card.id}-approved-badge`}
             >
               <Text style={[styles.badgeText, titleColor]}>{t('review.item.approvedBadge')}</Text>
             </View>
           ) : null}
-          <Text accessibilityRole="header" style={[styles.title, titleColor]}>
+          <Text accessibilityRole={isCopy ? undefined : 'header'} style={[styles.title, titleColor]}>
             {card.tituloAcao}
           </Text>
           <Text style={[styles.tip, textColor]}>{card.dica}</Text>
@@ -275,6 +325,9 @@ const styles = StyleSheet.create({
   },
   slot: {
     justifyContent: 'center',
+  },
+  front: {
+    zIndex: 2,
   },
   card: {
     ...RELIEF_STYLE,

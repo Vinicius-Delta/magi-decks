@@ -1,10 +1,8 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import { act, render } from '@testing-library/react-native';
 
 import { StartupSplash } from '../StartupSplash';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
-import { COLORS } from '../../theme/tokens';
 
 jest.mock('../../hooks/useReducedMotionPreference', () => ({
   useReducedMotionPreference: jest.fn(),
@@ -30,22 +28,13 @@ describe('StartupSplash', () => {
     expect(getByTestId('startup-splash-subtitle')).toBeTruthy();
   });
 
-  it('renders three deck-accent progress segments under reduced motion', () => {
-    const { getAllByTestId } = render(
+  it('draws the card and the lens of the approved entrance', () => {
+    const { getByTestId } = render(
       <StartupSplash isBootstrapReady={false} onComplete={jest.fn()} />
     );
 
-    const segments = getAllByTestId('startup-splash-segment');
-    expect(segments).toHaveLength(3);
-    const segmentColors = segments.map((segment) =>
-      StyleSheet.flatten(segment.props.style).backgroundColor
-    );
-
-    expect(segmentColors).toEqual([
-      COLORS.curriculoAccent,
-      COLORS.portfolioAccent,
-      COLORS.linkedinAccent,
-    ]);
+    expect(getByTestId('startup-splash-card')).toBeTruthy();
+    expect(getByTestId('startup-splash-lens')).toBeTruthy();
   });
 
   it('does not call onComplete until bootstrap becomes ready', () => {

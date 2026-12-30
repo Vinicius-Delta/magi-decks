@@ -1,61 +1,85 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
-  interpolateColor,
   runOnJS,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
-  withDelay,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 
-import { ShaderBackground } from './ShaderBackground';
+import { LensClip, LensRim, type LensGeometry } from './focus/LensPiece';
+import { ReliefTone } from './ui';
 import { useLocale } from '../i18n/LocaleContext';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
-import {
-  COLORS,
-  FONT_FAMILIES,
-  FONT_WEIGHT,
-  RADII,
-  SPACING,
-} from '../theme/tokens';
+import { getDeckTheme } from '../theme/deckThemes';
+import { REDUCED_SPLASH_MS, SPLASH_MS, mix, outBack, outCubic, span } from '../theme/motion';
+import { RELIEF_STYLE } from '../theme/relief';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT } from '../theme/tokens';
 
-const BREATH_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const FADE_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
+/** The entrance takes 900 ms; the finished screen holds for a moment before leaving. */
 const MIN_VISIBLE_MS = 1200;
-const REDUCED_MOTION_MIN_MS = 180;
+const REDUCED_MOTION_MIN_MS = REDUCED_SPLASH_MS;
 const FADE_OUT_MS = 240;
 const REDUCED_MOTION_FADE_MS = 120;
-const SEGMENT_STAGGER_MS = 120;
-const SEGMENT_FILL_MS = 280;
-const TITLE_REVEAL_DELAY_MS = 300;
-const SUBTITLE_REVEAL_DELAY_MS = 420;
-const COPY_REVEAL_MS = 320;
-const TITLE_SCALE_IN_MS = 420;
 
-const SEGMENT_WIDTH = 44;
-const SEGMENT_HEIGHT = 8;
-const SPLASH_MAX_WIDTH = 360;
+/* Positions on the 390 x 844 screen of the approved frames. */
+const STAGE_WIDTH = 390;
+const STAGE_HEIGHT = 844;
+const CARD = { width: 176, height: 226, centerX: 178, centerY: 320, radius: 18 } as const;
+const LENS_RADIUS = 66;
+const LENS_FROM = { x: 318, y: 470 } as const;
+const LENS_TO = { x: 224, y: 356 } as const;
+const LENS_ZOOM = 1.2;
+const TITLE_TOP = 528;
+const SUBTITLE_TOP = 610;
 
 type StartupSplashProps = {
   isBootstrapReady: boolean;
   onComplete: () => void;
 };
 
+function SplashCard({ clock }: { clock: SharedValue<number> }) {
+  const theme = getDeckTheme('curriculo');
+  const style = useAnimatedStyle(() => {
+    const rise = outCubic(span(clock.value, 0, 380));
+    return {
+      opacity: span(clock.value, 0, 220),
+      transform: [{ translateY: mix(46, 0, rise) }, { rotate: `${mix(0, -6, rise)}deg` }],
+    };
+  });
+
+  return (
+    <Animated.View style={[styles.card, { backgroundColor: theme.surface }, style]}>
+      <ReliefTone color={theme.surfaceMuted} radius={CARD.radius} />
+      <View style={[styles.cardTitleLine, { backgroundColor: theme.onSurface }]} />
+      {[0, 1, 2, 3, 4].map((line) => (
+        <View
+          key={line}
+          style={[
+            styles.cardLine,
+            { backgroundColor: theme.onSurface, top: 64 + line * 26, width: 128 - (line % 3) * 30 },
+          ]}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
 export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashProps) {
   const { t } = useLocale();
+  const window = useWindowDimensions();
   const isReducedMotion = useReducedMotionPreference() === true;
+  const scale = Math.min(1, window.width / STAGE_WIDTH, window.height / 560);
 
   const overlayOpacity = useSharedValue(1);
-  const titleOpacity = useSharedValue(isReducedMotion ? 1 : 0);
-  const titleTranslateY = useSharedValue(isReducedMotion ? 0 : 8);
-  const titleScale = useSharedValue(isReducedMotion ? 1 : 0.96);
-  const subtitleOpacity = useSharedValue(isReducedMotion ? 1 : 0);
-  const subtitleTranslateY = useSharedValue(isReducedMotion ? 0 : 8);
-  const segment0Fill = useSharedValue(isReducedMotion ? 1 : 0);
-  const segment1Fill = useSharedValue(isReducedMotion ? 1 : 0);
-  const segment2Fill = useSharedValue(isReducedMotion ? 1 : 0);
+  /** Milliseconds into the entrance. */
+  const clock = useSharedValue(0);
+  const stageOpacity = useSharedValue(1);
 
   const mountedAtRef = useRef<number | null>(null);
   const completedRef = useRef(false);
@@ -64,54 +88,14 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     mountedAtRef.current = Date.now();
 
     if (isReducedMotion) {
+      clock.value = SPLASH_MS;
+      stageOpacity.value = 0;
+      stageOpacity.value = withTiming(1, { duration: REDUCED_SPLASH_MS, easing: Easing.inOut(Easing.cubic) });
       return;
     }
 
-    segment0Fill.value = withDelay(
-      SEGMENT_STAGGER_MS,
-      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
-    );
-    segment1Fill.value = withDelay(
-      SEGMENT_STAGGER_MS * 2,
-      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
-    );
-    segment2Fill.value = withDelay(
-      SEGMENT_STAGGER_MS * 3,
-      withTiming(1, { duration: SEGMENT_FILL_MS, easing: BREATH_EASE })
-    );
-
-    titleOpacity.value = withDelay(
-      TITLE_REVEAL_DELAY_MS,
-      withTiming(1, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
-    );
-    titleTranslateY.value = withDelay(
-      TITLE_REVEAL_DELAY_MS,
-      withTiming(0, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
-    );
-    titleScale.value = withDelay(
-      TITLE_REVEAL_DELAY_MS,
-      withTiming(1, { duration: TITLE_SCALE_IN_MS, easing: BREATH_EASE })
-    );
-
-    subtitleOpacity.value = withDelay(
-      SUBTITLE_REVEAL_DELAY_MS,
-      withTiming(1, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
-    );
-    subtitleTranslateY.value = withDelay(
-      SUBTITLE_REVEAL_DELAY_MS,
-      withTiming(0, { duration: COPY_REVEAL_MS, easing: BREATH_EASE })
-    );
-  }, [
-    isReducedMotion,
-    segment0Fill,
-    segment1Fill,
-    segment2Fill,
-    subtitleOpacity,
-    subtitleTranslateY,
-    titleOpacity,
-    titleScale,
-    titleTranslateY,
-  ]);
+    clock.value = withTiming(SPLASH_MS, { duration: SPLASH_MS, easing: Easing.linear });
+  }, [clock, isReducedMotion, stageOpacity]);
 
   const finalize = useCallback(() => {
     if (completedRef.current) {
@@ -123,7 +107,7 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
 
     overlayOpacity.value = withTiming(
       0,
-      { duration: fadeDuration, easing: BREATH_EASE },
+      { duration: fadeDuration, easing: FADE_EASE },
       (finished) => {
         if (finished) {
           runOnJS(onComplete)();
@@ -155,42 +139,41 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
     opacity: overlayOpacity.value,
   }));
 
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: titleOpacity.value,
-    transform: [{ translateY: titleTranslateY.value }, { scale: titleScale.value }],
-  }));
+  const lens = useDerivedValue<LensGeometry>(() => {
+    const travel = clock.value > 220 ? outBack(span(clock.value, 220, 700)) : 0;
+    return {
+      cx: mix(LENS_FROM.x, LENS_TO.x, travel),
+      cy: mix(LENS_FROM.y, LENS_TO.y, travel),
+      r: LENS_RADIUS,
+      unit: 1,
+      ring: span(clock.value, 220, 380),
+      shine: 0.6,
+    };
+  });
+  const glassOpacity = useDerivedValue(() => span(clock.value, 220, 380));
 
-  const subtitleStyle = useAnimatedStyle(() => ({
-    opacity: subtitleOpacity.value,
-    transform: [{ translateY: subtitleTranslateY.value }],
-  }));
-
-  const segment0Style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      segment0Fill.value,
-      [0, 1],
-      [COLORS.singed, COLORS.curriculoAccent]
-    ),
-    opacity: 0.68 + segment0Fill.value * 0.32,
-  }));
-
-  const segment1Style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      segment1Fill.value,
-      [0, 1],
-      [COLORS.singed, COLORS.portfolioAccent]
-    ),
-    opacity: 0.68 + segment1Fill.value * 0.32,
-  }));
-
-  const segment2Style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      segment2Fill.value,
-      [0, 1],
-      [COLORS.singed, COLORS.linkedinAccent]
-    ),
-    opacity: 0.68 + segment2Fill.value * 0.32,
-  }));
+  const stageStyle = useAnimatedStyle(() => ({ opacity: stageOpacity.value }));
+  const magnifyStyle = useAnimatedStyle(() => {
+    const dx = lens.value.cx - STAGE_WIDTH / 2;
+    const dy = lens.value.cy - STAGE_HEIGHT / 2;
+    return {
+      transform: [
+        { translateX: dx },
+        { translateY: dy },
+        { scale: LENS_ZOOM },
+        { translateX: -dx },
+        { translateY: -dy },
+      ],
+    };
+  });
+  const titleStyle = useAnimatedStyle(() => {
+    const k = outCubic(span(clock.value, 480, 780));
+    return { opacity: k, transform: [{ translateY: mix(14, 0, k) }] };
+  });
+  const subtitleStyle = useAnimatedStyle(() => {
+    const k = outCubic(span(clock.value, 580, 900));
+    return { opacity: k, transform: [{ translateY: mix(10, 0, k) }] };
+  });
 
   const accessibilityLabel = `${t('splash.title')}. ${t('splash.subtitle')}`;
 
@@ -202,32 +185,28 @@ export function StartupSplash({ isBootstrapReady, onComplete }: StartupSplashPro
       accessibilityLabel={accessibilityLabel}
       style={[styles.root, overlayStyle]}
     >
-      <ShaderBackground />
-      <View style={styles.center}>
-        <View style={styles.textBlock}>
+      <Animated.View style={[styles.stage, { transform: [{ scale }] }]}>
+        <Animated.View style={[styles.fill, stageStyle]}>
+          <View style={styles.fill} testID="startup-splash-card">
+            <SplashCard clock={clock} />
+          </View>
+          <View style={styles.fill} testID="startup-splash-lens">
+            <LensClip geometry={lens} width={STAGE_WIDTH} height={STAGE_HEIGHT} opacity={glassOpacity}>
+              <View style={styles.glassPaper} />
+              <Animated.View style={[styles.fill, magnifyStyle]}>
+                <SplashCard clock={clock} />
+              </Animated.View>
+            </LensClip>
+            <LensRim geometry={lens} width={STAGE_WIDTH} height={STAGE_HEIGHT} />
+          </View>
           <Animated.Text testID="startup-splash-title" style={[styles.title, titleStyle]}>
             {t('splash.title')}
           </Animated.Text>
           <Animated.Text testID="startup-splash-subtitle" style={[styles.subtitle, subtitleStyle]}>
             {t('splash.subtitle')}
           </Animated.Text>
-        </View>
-
-        <View style={styles.segments}>
-          <Animated.View
-            testID="startup-splash-segment"
-            style={[styles.segment, segment0Style]}
-          />
-          <Animated.View
-            testID="startup-splash-segment"
-            style={[styles.segment, segment1Style]}
-          />
-          <Animated.View
-            testID="startup-splash-segment"
-            style={[styles.segment, segment2Style]}
-          />
-        </View>
-      </View>
+        </Animated.View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -238,47 +217,66 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.canvas,
+    overflow: 'hidden',
   },
-  center: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    maxWidth: SPLASH_MAX_WIDTH,
-    gap: SPACING.xxl,
-    paddingHorizontal: SPACING.xxl,
+  stage: {
+    width: STAGE_WIDTH,
+    height: STAGE_HEIGHT,
   },
-  segments: {
-    flexDirection: 'row',
-    gap: SPACING.xs,
-    marginTop: SPACING.xs,
+  fill: {
+    ...StyleSheet.absoluteFillObject,
   },
-  segment: {
-    width: SEGMENT_WIDTH,
-    height: SEGMENT_HEIGHT,
-    borderRadius: RADII.pill,
+  glassPaper: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: COLORS.canvas,
   },
-  textBlock: {
-    alignItems: 'center',
-    width: '100%',
-    gap: SPACING.sm,
-    marginTop: SPACING.xs,
+  card: {
+    ...RELIEF_STYLE,
+    position: 'absolute',
+    left: CARD.centerX - CARD.width / 2,
+    top: CARD.centerY - CARD.height / 2,
+    width: CARD.width,
+    height: CARD.height,
+    borderRadius: CARD.radius,
+  },
+  cardTitleLine: {
+    position: 'absolute',
+    left: 22,
+    top: 28,
+    width: 100,
+    height: 11,
+    borderRadius: 5.5,
+  },
+  cardLine: {
+    position: 'absolute',
+    left: 22,
+    height: 8,
+    borderRadius: 4,
+    opacity: 0.5,
   },
   title: {
-    fontSize: 50,
-    lineHeight: 58,
+    position: 'absolute',
+    top: TITLE_TOP,
+    left: 0,
+    right: 0,
     color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: 2.8,
+    fontSize: 72,
+    lineHeight: 80,
+    letterSpacing: -2,
+    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
+    position: 'absolute',
+    top: SUBTITLE_TOP,
+    left: 0,
+    right: 0,
     color: COLORS.textSecondary,
-    fontWeight: FONT_WEIGHT.medium,
+    fontSize: 18,
+    lineHeight: 24,
     fontFamily: FONT_FAMILIES.medium,
-    letterSpacing: -0.2,
+    fontWeight: FONT_WEIGHT.medium,
     textAlign: 'center',
   },
 });

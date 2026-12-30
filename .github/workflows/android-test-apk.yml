@@ -32,7 +32,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
 
       - run: npm ci
         working-directory: GapAssessment
@@ -57,42 +57,14 @@ jobs:
       - name: Open the app on an emulator
         run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
 
-      - name: Print the Home screenshot
+      - name: Print the motion and Focus Lens pictures
         if: always()
         run: |
-          [ -f "$RUNNER_TEMP/home.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/home.jpg" | fold -w 3800 | head -10 |
-            awk -v label=launch '{ printf "::notice title=%s screenshot %02d::%s\n", label, NR, $0 }'
-
-      - name: Print the close-up pictures
-        if: always()
-        run: |
-          for name in detail menu; do
+          for name in splash entrance reveal focus; do
             [ -f "$RUNNER_TEMP/$name.jpg" ] || continue
-            base64 -w0 "$RUNNER_TEMP/$name.jpg" | fold -w 3800 | head -5 |
+            base64 -w0 "$RUNNER_TEMP/$name.jpg" | fold -w 3800 | head -11 |
               awk -v n="$name" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
           done
-
-      - name: Print the Focus Lens pictures
-        if: always()
-        run: |
-          [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 | head -10 |
-            awk -v n="focus" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
-
-      - name: Print the tutorial pictures
-        if: always()
-        run: |
-          [ -f "$RUNNER_TEMP/tutorial.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/tutorial.jpg" | fold -w 3800 | head -10 |
-            awk -v n="tutorial" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
-
-      - name: Print the Review pictures
-        if: always()
-        run: |
-          [ -f "$RUNNER_TEMP/review.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/review.jpg" | fold -w 3800 | head -10 |
-            awk -v n="review" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
 
       - uses: actions/upload-artifact@v4
         with:

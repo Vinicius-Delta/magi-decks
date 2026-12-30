@@ -34,7 +34,10 @@ import {
   FocusLensGhostCards,
   FocusLensLockedArt,
 } from '../components/focus/FocusLensArt';
-import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../theme/relief';
+import { RevealOverlay, estimateCardRect, type Rect } from '../components/focus/RevealOverlay';
+import { REDUCED_REVEAL_MS, REVEAL_HAPTIC_MS, REVEAL_MS, span } from '../theme/motion';
+import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { RELIEF, RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../theme/relief';
 import { getDecks } from '../data/decks';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getDeckTheme } from '../theme/deckThemes';
@@ -60,7 +63,8 @@ const IS_WEB = Platform.OS === 'web';
 
 const FOCUS_LENS_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const FOCUS_LENS_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
-const FOCUS_LENS_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
+/** How long the reveal stays on top while the next screen mounts under it. */
+const REVEAL_SWAP_MS = 120;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
 /** Height taken on the pre-reveal screen by everything that is not the card. */
 const FACEDOWN_SCREEN_CHROME = 340;
@@ -344,11 +348,6 @@ const FOCUS_LENS_MOTION = {
   },
   actionHandoff: {
     crossfade: 220,
-  },
-  reveal: {
-    flip: 800,
-    flipExit: 150,
-    handoffDelay: 260,
   },
   focusSettle: 460,
   reduced: 110,
@@ -738,22 +737,21 @@ function FacedownRitualCard({
   tapHint,
   onPress,
   isReducedMotion,
-  isFlipping,
-  flipFrontStyle,
-  flipBackStyle,
-  flipRevealedItem,
-  flipStageExitStyle,
+  isRevealing,
+  isCardHandedOver,
+  revealClock,
+  cardRef,
   skipEntrance = false,
 }: {
   kicker: string;
   tapHint: string;
   onPress: () => void;
   isReducedMotion: boolean;
-  isFlipping: boolean;
-  flipFrontStyle: object;
-  flipBackStyle: object;
-  flipRevealedItem: FocusLensSnapshot['selectedItem'] | null;
-  flipStageExitStyle: object;
+  isRevealing: boolean;
+  /** True once the reveal draws the card itself. */
+  isCardHandedOver: boolean;
+  revealClock: SharedValue<number>;
+  cardRef: React.RefObject<View | null>;
   skipEntrance?: boolean;
 }) {
   const window = useWindowDimensions();
@@ -777,7 +775,7 @@ function FacedownRitualCard({
       return;
     }
 
-    if (isFlipping) {
+    if (isRevealing) {
       cancelAnimation(idleLift);
       idleLift.value = withTiming(0, { duration: 200, easing: FOCUS_LENS_EASE });
       return;
@@ -793,7 +791,7 @@ function FacedownRitualCard({
       -1,
       true
     );
-  }, [idleLift, isFlipping, isReducedMotion]);
+  }, [idleLift, isRevealing, isReducedMotion]);
 
   useEffect(() => {
     if (entranceAppliedRef.current) {
@@ -831,16 +829,13 @@ function FacedownRitualCard({
     );
   }, [actionEnterProgress, cardEnterProgress, isReducedMotion, skipEntrance, stampEnterProgress]);
 
-  const buttonExitProgress = useSharedValue(0);
-
-  useEffect(() => {
-    if (isFlipping) {
-      buttonExitProgress.value = withTiming(1, { duration: 220, easing: FOCUS_LENS_FLIP_EASE });
-    }
-  }, [isFlipping, buttonExitProgress]);
-
+  // The tapped button sinks 3 and goes; "Next step" follows it.
   const buttonExitStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(buttonExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 90, 220),
+    transform: [{ translateY: isReducedMotion ? 0 : RELIEF.depth * span(revealClock.value, 0, 30) }],
+  }));
+  const stampExitStyle = useAnimatedStyle(() => ({
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 60, 220),
   }));
 
   const stampEnterStyle = useAnimatedStyle(() => ({
@@ -868,42 +863,31 @@ function FacedownRitualCard({
   }));
 
   return (
-    <Animated.View style={[styles.facedownStage, flipStageExitStyle]}>
-      <Animated.View style={stampEnterStyle}>
-        <Text style={styles.ritualStampText}>{kicker}</Text>
+    <View style={styles.facedownStage}>
+      <Animated.View style={stampExitStyle}>
+        <Animated.View style={stampEnterStyle}>
+          <Text style={styles.ritualStampText}>{kicker}</Text>
+        </Animated.View>
       </Animated.View>
-      <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
-        <View style={styles.flipContainer}>
-          <Animated.View style={[styles.flipFaceFront, flipFrontStyle]}>
-            <RitualCardStack variant="card">
-              <Pressable
-                onPress={onPress}
-                style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={tapHint}
-                testID="focus-lens-pre-reveal"
-              >
-                <FocusLensCardBack width={cardWidth} />
-              </Pressable>
-            </RitualCardStack>
-          </Animated.View>
-          {flipRevealedItem ? (
-            <Animated.View style={[styles.flipFaceBack, flipBackStyle]}>
-              <RitualCardStack>
-                <ReviewFocusCard
-                  deckId={flipRevealedItem.deckId}
-                  tituloAcao={flipRevealedItem.tituloAcao}
-                  dica={flipRevealedItem.dica}
-                  passos={flipRevealedItem.passos}
-                  testID="focus-lens-flip-back"
-                  variant="ritual"
-                />
-              </RitualCardStack>
-            </Animated.View>
-          ) : null}
-        </View>
+      <Animated.View
+        style={[styles.facedownCardMotionShell, cardIdleStyle, isCardHandedOver ? styles.handedOver : null]}
+      >
+        <RitualCardStack variant="card">
+          <View ref={cardRef} collapsable={false}>
+            <Pressable
+              onPress={onPress}
+              style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
+              accessibilityRole="button"
+              accessibilityLabel={tapHint}
+              testID="focus-lens-pre-reveal"
+            >
+              <FocusLensCardBack width={cardWidth} />
+            </Pressable>
+          </View>
+        </RitualCardStack>
       </Animated.View>
-      <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle, buttonExitStyle]}>
+      <Animated.View style={buttonExitStyle}>
+      <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle]}>
         <Pressable
           onPress={onPress}
           style={({ pressed }) => [styles.facedownRevealAction, pressed && RELIEF_PRESSED_STYLE]}
@@ -915,7 +899,8 @@ function FacedownRitualCard({
           <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
         </Pressable>
       </Animated.View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -973,7 +958,15 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const [isActionPending, setIsActionPending] = useState(false);
   const [actionHandoff, setActionHandoff] = useState<'none' | 'focus-to-ritual'>('none');
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
-  const [flipRevealedItem, setFlipRevealedItem] = useState<FocusLensSnapshot['selectedItem'] | null>(null);
+  const [reveal, setReveal] = useState<{ item: NonNullable<FocusLensSnapshot['selectedItem']>; from: Rect } | null>(null);
+  const windowSize = useWindowDimensions();
+  const rootRef = useRef<View>(null);
+  const facedownCardRef = useRef<View>(null);
+  const nextCardRef = useRef<View>(null);
+  const revealFromRef = useRef<Rect | null>(null);
+  /** Goes up when the screen is left, so a reveal still running knows to stop. */
+  const revealRunRef = useRef(0);
+  const hapticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const midnightTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const completionDismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -991,9 +984,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const actionHandoffProgress = useSharedValue(0);
   const isHandoffCrossfade = useSharedValue(0);
   const errorExitProgress = useSharedValue(0);
-  const revealFlipProgress = useSharedValue(0);
+  /** Milliseconds into the reveal. */
+  const revealClock = useSharedValue(0);
+  const revealTo = useSharedValue<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const focusSettleProgress = useSharedValue(0);
-  const stageExitProgress = useSharedValue(0);
   const wasFlipRevealSharedValue = useSharedValue(0);
   const completeCommitProgress = useSharedValue(0);
   const completionHeaderProgress = useSharedValue(0);
@@ -1144,12 +1138,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
     completionDismissPhaseRef.current = 'exiting';
     setIsActionPending(true);
-    setFlipRevealedItem(null);
+    setReveal(null);
     cancelAnimation(completionExitProgress);
-    cancelAnimation(revealFlipProgress);
+    cancelAnimation(revealClock);
     completionExitProgress.value = 0;
-    revealFlipProgress.value = 0;
-    stageExitProgress.value = 0;
+    revealClock.value = 0;
 
     const exitDuration = isReducedMotion
       ? FOCUS_LENS_MOTION.reduced
@@ -1164,7 +1157,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         await reloadCollection({ keepPreviousContent: true });
         stateSwapProgress.value = 1;
       } finally {
-        stageExitProgress.value = 0;
         setIsActionPending(false);
         if (
           snapshotRef.current?.status === 'pre-reveal'
@@ -1174,7 +1166,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         }
       }
     })();
-  }, [completionExitProgress, isPreview, isReducedMotion, reloadCollection, revealFlipProgress, stageExitProgress, stateSwapProgress]);
+  }, [completionExitProgress, isPreview, isReducedMotion, reloadCollection, revealClock, stateSwapProgress]);
 
   const finishMidnightTransitionReload = useCallback(async () => {
     await reloadCollection({ keepPreviousContent: true });
@@ -1224,6 +1216,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       if (revealTimerRef.current) {
         clearTimeout(revealTimerRef.current);
         revealTimerRef.current = null;
+      }
+      if (hapticTimerRef.current) {
+        clearTimeout(hapticTimerRef.current);
+        hapticTimerRef.current = null;
       }
 
       clearMidnightTransitionTimer();
@@ -1343,14 +1339,19 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         clearCompletionDismissTimer();
       }
       setIsCinematicRevealActive(false);
-      setFlipRevealedItem(null);
+      setReveal(null);
+      revealRunRef.current += 1;
+      if (hapticTimerRef.current) {
+        clearTimeout(hapticTimerRef.current);
+        hapticTimerRef.current = null;
+      }
       setMidnightTransitionPhase('idle');
       if (!isPreview) {
         previousRemainingDailyLockMsRef.current = null;
         setRemainingDailyLockMs(null);
       }
-      cancelAnimation(revealFlipProgress);
-      revealFlipProgress.value = 0;
+      cancelAnimation(revealClock);
+      revealClock.value = 0;
       cancelAnimation(midnightExitProgress);
       midnightExitProgress.value = 0;
       cancelAnimation(actionHandoffProgress);
@@ -1414,7 +1415,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       midnightExitProgress,
       previewState,
       reloadCollection,
-      revealFlipProgress,
+      revealClock,
       screenEnterProgress,
     ])
   );
@@ -1472,10 +1473,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     if (wasCinematicRevealRef.current) {
       wasCinematicRevealRef.current = false;
       wasFlipRevealSharedValue.value = 1;
-      focusSettleProgress.value = withTiming(1, {
-        duration: FOCUS_LENS_MOTION.reveal.flipExit,
-        easing: FOCUS_LENS_FLIP_EASE,
-      });
+      focusSettleProgress.value = 1;
       return;
     }
     wasFlipRevealSharedValue.value = 0;
@@ -1488,27 +1486,21 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     );
   }, [focusSettleProgress, isReducedMotion, renderableStatus, wasFlipRevealSharedValue]);
 
-  const handleReveal = useCallback(async () => {
-    setIsActionPending(true);
+  const measureInRoot = useCallback((target: View | null, onRect: (rect: Rect) => void) => {
+    target?.measureInWindow?.((x, y, width, height) => {
+      rootRef.current?.measureInWindow?.((rootX, rootY) => {
+        if (width > 0 && height > 0) {
+          onRect({ x: x - rootX, y: y - rootY, width, height });
+        }
+      });
+    });
+  }, []);
 
-    try {
-      const nextSnapshot = await revealFocusLens(locale);
-      if (nextSnapshot.selectedItem) {
-        track('focus_lens_revealed', {
-          deck_id: nextSnapshot.selectedItem.deckId,
-          card_id: nextSnapshot.selectedItem.cardId,
-        });
-      }
-      setSnapshot(nextSnapshot);
-      setHasLoadError(false);
-    } catch {
-      setSnapshot(null);
-      setHasLoadError(true);
-    } finally {
-      setIsActionPending(false);
-      setIsCinematicRevealActive(false);
-    }
-  }, [locale, track]);
+  const handleNextCardLayout = useCallback(() => {
+    measureInRoot(nextCardRef.current, (rect) => {
+      revealTo.value = rect;
+    });
+  }, [measureInRoot, revealTo]);
 
   const handleRevealPress = useCallback(() => {
     if (isCinematicRevealActive) {
@@ -1516,64 +1508,68 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
 
     triggerSonicFeedback('ritual-reveal');
-
-    if (isReducedMotion) {
-      void handleReveal();
-      return;
-    }
-
+    revealRunRef.current += 1;
+    const run = revealRunRef.current;
     setIsCinematicRevealActive(true);
-    revealFlipProgress.value = 0;
-    revealFlipProgress.value = withTiming(1, {
-      duration: FOCUS_LENS_MOTION.reveal.flip,
-      easing: FOCUS_LENS_FLIP_EASE,
+    setIsActionPending(true);
+    revealClock.value = 0;
+    revealFromRef.current = null;
+    measureInRoot(facedownCardRef.current, (rect) => {
+      revealFromRef.current = rect;
     });
 
-    const minDelay = new Promise<void>((resolve) => {
-      revealTimerRef.current = setTimeout(() => {
-        revealTimerRef.current = null;
-        resolve();
-      }, FOCUS_LENS_MOTION.reveal.flip);
-    });
+    const duration = isReducedMotion ? REDUCED_REVEAL_MS : REVEAL_MS;
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        revealTimerRef.current = setTimeout(() => {
+          revealTimerRef.current = null;
+          resolve();
+        }, ms);
+      });
 
     void (async () => {
-      setIsActionPending(true);
       try {
-        const [nextSnapshot] = await Promise.all([
-          revealFocusLens(locale).then((snap) => {
-            setFlipRevealedItem(snap.selectedItem ?? null);
-            return snap;
-          }),
-          minDelay,
-        ]);
-        // Flip done — fade the pre-reveal stage out before swapping
-        stageExitProgress.value = withTiming(1, {
-          duration: FOCUS_LENS_MOTION.reveal.flipExit,
-          easing: Easing.in(Easing.quad),
-        });
-        await new Promise<void>((resolve) => setTimeout(resolve, FOCUS_LENS_MOTION.reveal.flipExit));
-        // Stage fully transparent — now mount the focus surface
-        wasCinematicRevealRef.current = true;
-        if (nextSnapshot.selectedItem) {
-          track('focus_lens_revealed', {
-            deck_id: nextSnapshot.selectedItem.deckId,
-            card_id: nextSnapshot.selectedItem.cardId,
-          });
+        const nextSnapshot = await revealFocusLens(locale);
+        if (run !== revealRunRef.current) {
+          return;
         }
+        const item = nextSnapshot.selectedItem;
+        if (item) {
+          track('focus_lens_revealed', {
+            deck_id: item.deckId,
+            card_id: item.cardId,
+          });
+          const from = revealFromRef.current
+            ?? estimateCardRect(windowSize.width, Math.min(FOCUS_CARD_WIDTH, windowSize.width - SPACING.xxxl * 2));
+          revealTo.value = from;
+          setReveal({ item, from });
+          revealClock.value = withTiming(duration, { duration, easing: Easing.linear });
+          hapticTimerRef.current = setTimeout(() => {
+            hapticTimerRef.current = null;
+            void triggerDiagnosticHaptic('reveal');
+          }, isReducedMotion ? duration / 2 : REVEAL_HAPTIC_MS);
+          await wait(duration);
+        }
+        wasCinematicRevealRef.current = true;
         setSnapshot(nextSnapshot);
         setHasLoadError(false);
+        if (item) {
+          await wait(REVEAL_SWAP_MS);
+        }
       } catch {
-        stageExitProgress.value = 0;
         setSnapshot(null);
         setHasLoadError(true);
       } finally {
-        setIsActionPending(false);
-        setIsCinematicRevealActive(false);
-        setFlipRevealedItem(null);
-        stageExitProgress.value = 0;
+        if (run === revealRunRef.current) {
+          setIsActionPending(false);
+          setIsCinematicRevealActive(false);
+          setReveal(null);
+          cancelAnimation(revealClock);
+          revealClock.value = 0;
+        }
       }
     })();
-  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress, stageExitProgress, track]);
+  }, [isCinematicRevealActive, isReducedMotion, locale, measureInRoot, revealClock, revealTo, track, windowSize.width]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
@@ -1741,20 +1737,8 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       { scale: interpolate(completionExitProgress.value, [0, 1], [1, 0.984], Extrapolation.CLAMP) },
     ],
   }));
-  const flipFrontStyle = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 1200 },
-      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [0, -180], Extrapolation.CLAMP)}deg` },
-    ],
-  }));
-  const flipBackStyle = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 1200 },
-      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [180, 0], Extrapolation.CLAMP)}deg` },
-    ],
-  }));
-  const flipStageExitStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+  const revealRailStyle = useAnimatedStyle(() => ({
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 620, 760),
   }));
   const focusSurfaceStyle = useAnimatedStyle(() => ({
     opacity: focusSettleProgress.value,
@@ -1979,7 +1963,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   );
 
   const ritualContent = (
-    <Animated.View style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
+    <Animated.View ref={rootRef} collapsable={false} style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
       <View style={styles.shellContainer}>
         {showRitualShell ? (
           <ScrollView
@@ -2000,7 +1984,9 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 isFocusHandoffActive ? ritualHandoffEnterStyle : stateSurfaceStyle,
               ]}
             >
-          {shouldShowProgressHeader ? progressHeader : null}
+          {shouldShowProgressHeader ? (
+            <Animated.View style={[styles.progressHeaderSlot, revealRailStyle]}>{progressHeader}</Animated.View>
+          ) : null}
 
           {shouldShowRitualStateError ? (
             <View style={styles.ritualStateShellSlot}>
@@ -2117,11 +2103,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   tapHint={t('focusLens.preReveal.tapHint')}
                   onPress={handleRevealPress}
                   isReducedMotion={isReducedMotion}
-                  isFlipping={isCinematicRevealActive}
-                  flipFrontStyle={flipFrontStyle}
-                  flipBackStyle={flipBackStyle}
-                  flipRevealedItem={flipRevealedItem}
-                  flipStageExitStyle={flipStageExitStyle}
+                  isRevealing={isCinematicRevealActive}
+                  isCardHandedOver={reveal !== null}
+                  revealClock={revealClock}
+                  cardRef={facedownCardRef}
                 />
               </View>
             </View>
@@ -2210,6 +2195,65 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           </Animated.View>
         ) : null}
       </View>
+      {reveal ? (
+        <RevealOverlay
+          clock={revealClock}
+          isReducedMotion={isReducedMotion}
+          from={reveal.from}
+          to={revealTo}
+          width={windowSize.width}
+          height={windowSize.height}
+          faceWidth={windowSize.width - (SPACING.screen + SPACING.md) * 2}
+          face={(
+            <ReviewFocusCard
+              deckId={reveal.item.deckId}
+              tituloAcao={reveal.item.tituloAcao}
+              dica={reveal.item.dica}
+              passos={reveal.item.passos}
+              testID="focus-lens-reveal-card"
+              variant="ritual"
+            />
+          )}
+        >
+          <View style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME]}>
+            <View style={[styles.focusScrollContent, focusScreenFrameStyle, focusFooterInsetStyle]}>
+              <View style={styles.focusHeader}>
+                <View style={styles.dailyLockCountdownBanner}>
+                  <Text style={styles.dailyLockCountdownText}>
+                    {t('focusLens.dailyLock.countdown', {
+                      remaining: formatRemainingDailyLockTime(getRemainingDailyLockMs(Date.now())),
+                    })}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.focusCardSection}>
+                <FocusLensGhostCards />
+                <View
+                  ref={nextCardRef}
+                  collapsable={false}
+                  onLayout={handleNextCardLayout}
+                  style={styles.handedOver}
+                >
+                  <ReviewFocusCard
+                    deckId={reveal.item.deckId}
+                    tituloAcao={reveal.item.tituloAcao}
+                    dica={reveal.item.dica}
+                    passos={reveal.item.passos}
+                    testID="focus-lens-reveal-destination"
+                    variant="ritual"
+                  />
+                </View>
+              </View>
+              <View style={styles.focusFooter}>
+                <View style={styles.ritualFocusActions}>
+                  <AppButton label={t('focusLens.remindLater')} onPress={() => {}} style={styles.ritualFocusButton} variant="secondary" />
+                  <AppButton label={t('focusLens.completed')} onPress={() => {}} style={styles.ritualFocusButton} variant="primary" />
+                </View>
+              </View>
+            </View>
+          </View>
+        </RevealOverlay>
+      ) : null}
       {reminderFailureToastMessage ? (
         <ReminderToastOverlay
           message={reminderFailureToastMessage}
@@ -2246,6 +2290,12 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 }
 
 const styles = StyleSheet.create({
+  handedOver: {
+    opacity: 0,
+  },
+  progressHeaderSlot: {
+    alignSelf: 'stretch',
+  },
   screen: {
     flex: 1,
     backgroundColor: 'transparent',
