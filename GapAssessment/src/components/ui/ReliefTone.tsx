@@ -51,9 +51,10 @@ const styles = StyleSheet.create({
   },
   highlight: {
     position: 'absolute',
-    top: 1.5,
+    // Sits inside the outline, not against it, as in the approved screens.
+    top: 3,
     width: '22%',
-    maxWidth: 48,
+    maxWidth: 51,
     height: 3,
     borderRadius: 1.5,
   },
