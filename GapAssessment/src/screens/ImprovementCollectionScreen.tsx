@@ -933,11 +933,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     [insets]
   );
   const focusScreenFrameStyle = useMemo(
-    () => getScreenFrameStyle(insets, { bottom: 0, top: SPACING.section }),
+    () => getScreenFrameStyle(insets, { bottom: 0, top: SPACING.xxl }),
     [insets]
   );
   const focusFooterInsetStyle = useMemo(
-    () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.md }),
+    () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.xl }),
     [insets.bottom]
   );
   const {
@@ -2155,7 +2155,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
             >
               <ScrollView
                 style={styles.focusScroll}
-                contentContainerStyle={[styles.focusScrollContent, focusScreenFrameStyle, focusFooterInsetStyle]}
+                contentContainerStyle={[styles.focusScrollContent, focusScreenFrameStyle, styles.focusScrollEnd]}
                 showsVerticalScrollIndicator={false}
                 onScroll={handleGlobalNavigationScroll}
                 scrollEventThrottle={16}
@@ -2195,22 +2195,22 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                     />
                   </RitualCardStack>
                 </Animated.View>
-                <Animated.View style={[styles.focusFooter, completeCommitFooterStyle]}>
-                  {snapshot?.activeReminder ? (
-                    <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
-                      <Text style={styles.focusReminderHintText}>
-                        {t('focusLens.reminder.hint', {
-                          time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
-                        })}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {ritualFocusActions}
-                  {snapshot?.activeReminder ? (
-                    <Text style={styles.focusReminderNote}>{t('focusLens.reminder.keepNote')}</Text>
-                  ) : null}
-                </Animated.View>
               </ScrollView>
+              <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, completeCommitFooterStyle]}>
+                {snapshot?.activeReminder ? (
+                  <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
+                    <Text style={styles.focusReminderHintText}>
+                      {t('focusLens.reminder.hint', {
+                        time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
+                      })}
+                    </Text>
+                  </View>
+                ) : null}
+                {ritualFocusActions}
+                {snapshot?.activeReminder ? (
+                  <Text style={styles.focusReminderNote}>{t('focusLens.reminder.keepNote')}</Text>
+                ) : null}
+              </Animated.View>
             </Animated.View>
           </Animated.View>
         ) : null}
@@ -2237,7 +2237,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           )}
         >
           <View style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME]}>
-            <View style={[styles.focusScrollContent, focusScreenFrameStyle, focusFooterInsetStyle]}>
+            <View style={[styles.focusReplicaBody, styles.focusScrollContent, focusScreenFrameStyle, styles.focusScrollEnd]}>
               <View style={styles.focusHeader}>
                 <View style={styles.dailyLockCountdownBanner}>
                   <Text style={styles.dailyLockCountdownText}>
@@ -2265,11 +2265,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   />
                 </View>
               </View>
-              <View style={styles.focusFooter}>
-                <View style={styles.ritualFocusActions}>
-                  <AppButton label={t('focusLens.remindLater')} onPress={() => {}} style={styles.ritualFocusButton} variant="secondary" />
-                  <AppButton label={t('focusLens.completed')} onPress={() => {}} style={styles.ritualFocusButton} variant="primary" />
-                </View>
+            </View>
+            <View style={[styles.focusFooter, focusFooterInsetStyle]}>
+              <View style={styles.ritualFocusActions}>
+                <AppButton label={t('focusLens.remindLater')} onPress={() => {}} style={styles.ritualFocusButton} variant="secondary" />
+                <AppButton label={t('focusLens.completed')} onPress={() => {}} style={styles.ritualFocusButton} variant="primary" />
               </View>
             </View>
           </View>
@@ -2317,6 +2317,13 @@ const styles = StyleSheet.create({
   // The animated card sets its own opacity, so hiding it takes a plain view around it.
   facedownCardSlot: {
     alignSelf: 'stretch',
+  },
+  focusScrollEnd: {
+    paddingBottom: SPACING.lg,
+  },
+  focusReplicaBody: {
+    flex: 1,
+    overflow: 'hidden',
   },
   progressHeaderSlot: {
     alignSelf: 'stretch',
@@ -2462,7 +2469,7 @@ const styles = StyleSheet.create({
   },
   focusHeader: {
     alignItems: 'center',
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.md,
     gap: SPACING.xs,
   },
   dailyLockCountdownBanner: {
@@ -2511,7 +2518,9 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginHorizontal: SPACING.md,
   },
+  // Outside the scroll view, so the actions never slide under the bottom toggle.
   focusFooter: {
+    paddingHorizontal: SPACING.screen,
     paddingTop: SPACING.md,
     gap: SPACING.sm,
   },

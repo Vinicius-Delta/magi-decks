@@ -189,8 +189,10 @@ describe('ImprovementCollectionScreen', () => {
       .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
       .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
     expect(focusScrollTestIds).toContain('focus-lens-focus-surface');
-    expect(focusScrollTestIds).toContain('focus-lens-remind-later');
-    expect(focusScrollTestIds).toContain('focus-lens-completed');
+    // The actions stay outside the scroll, above the bottom toggle.
+    expect(focusScrollTestIds).not.toContain('focus-lens-completed');
+    expect(getByTestId('focus-lens-remind-later')).toBeTruthy();
+    expect(getByTestId('focus-lens-completed')).toBeTruthy();
   });
 
   it('keeps flow intact with cinematic reveal when reduced motion is disabled', async () => {

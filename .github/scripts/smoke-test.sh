@@ -210,11 +210,45 @@ report vibration "$("$ADB" shell dumpsys vibrator_manager | grep -i magi | tail 
 sleep 3
 dump focus
 shot focus
+# The actions keep a clear gap above the bottom toggle, also on a short screen.
+toggle_gap() {
+  python3 - "$OUT/$1.xml" "$1" <<'PY'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8').read()
+def boxes(*labels):
+    found = []
+    for node in re.findall(r'<node [^>]*>', xml):
+        text = re.search(r' text="([^"]*)"', node)[1]
+        desc = re.search(r' content-desc="([^"]*)"', node)[1]
+        if text in labels or desc in labels:
+            found.append([int(v) for v in re.findall(r'\d+', re.search(r'bounds="([^"]*)"', node)[1])])
+    return found
+done = boxes('Concluído', 'Completed')
+toggle = boxes('Avaliar', 'Evaluate')
+if not done or not toggle:
+    sys.exit('toggle gap %s: buttons not found' % sys.argv[2])
+gap = min(b[1] for b in toggle) - max(b[3] for b in done)
+# The outer pill starts 4 dp above its destinations; 420 dpi is 2.625 px per dp.
+print('%s: %.0f dp between the actions and the toggle' % (sys.argv[2], gap / 2.625 - 4.4))
+sys.exit(0 if gap / 2.625 - 4.4 >= 16 else 1)
+PY
+}
+report gap-full "$(toggle_gap focus 2>&1)" 1
+toggle_gap focus >/dev/null 2>&1 || { echo "::error title=$LABEL::The actions are too close to the toggle."; exit 1; }
+"$ADB" shell wm size 1080x1920
+sleep 4
+dump short
+shot short
+report gap-short "$(toggle_gap short 2>&1)" 1
+toggle_gap short >/dev/null 2>&1 || { echo "::error title=$LABEL::The actions are too close to the toggle on a short screen."; exit 1; }
+"$ADB" shell wm size 1080x2400
+sleep 4
+dump focus
 record_start completion
 tap focus "Concluído" "Completed"
 sleep 2
 shot completion
 sleep 4
 record_stop completion
-convert "$OUT/locked.png" "$OUT/prereveal.png" "$OUT/focus.png" "$OUT/completion.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/focus.jpg"
+convert "$OUT/focus.png" "$OUT/short.png" "$OUT/completion.png" -resize 180x +append -quality 32 "$RUNNER_TEMP/focus.jpg"
 grep -qE "Como fazer|How to do it" "$OUT/focus.xml" || { echo "::error title=$LABEL::The facedown card did not open."; exit 1; }
