@@ -82,10 +82,19 @@ sleep 12
 "$ADB" exec-out screencap -p >"$OUT/home.png"
 convert "$OUT/home.png" -resize 360x -quality 45 "$RUNNER_TEMP/home.jpg"
 report home-nodes "$(python3 .github/scripts/ui.py list "$OUT/home.xml")" 2
-# The icon as Android draws it, at the top of the app's settings page.
-"$ADB" shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d "package:$PKG" >/dev/null
-sleep 6
-"$ADB" exec-out screencap -p >"$OUT/info.png"
-convert "$OUT/info.png" -crop 1080x800+0+0 -resize 360x -quality 70 "$RUNNER_TEMP/icon.jpg"
+# Close-up of the first card corner, to see the highlight at full size.
+read -r CX CY < <(python3 .github/scripts/ui.py corner "$OUT/home.xml" "Começar deck Currículo" "Start deck Resume")
+[ -n "${CX:-}" ] && convert "$OUT/home.png" -crop "260x110+$CX+$CY" -resize 520x -quality 60 "$RUNNER_TEMP/detail.jpg"
 
 python3 .github/scripts/ui.py check "$OUT/home.xml" || { echo "::error title=$LABEL::Home does not show the three decks in place."; exit 1; }
+
+# The side menu shows the version that was built.
+read -r MX MY < <(python3 .github/scripts/ui.py center "$OUT/home.xml" "Abrir menu" "Open menu")
+"$ADB" shell input tap "$MX" "$MY"
+sleep 5
+"$ADB" shell uiautomator dump /sdcard/menu.xml >/dev/null 2>&1
+"$ADB" shell cat /sdcard/menu.xml >"$OUT/menu.xml"
+"$ADB" exec-out screencap -p >"$OUT/menu.png"
+convert "$OUT/menu.png" -crop 900x500+0+1700 -resize 450x -quality 45 "$RUNNER_TEMP/menu.jpg"
+report menu-nodes "$(python3 .github/scripts/ui.py list "$OUT/menu.xml" | tail -8)" 1
+grep -qF "$APP_VERSION" "$OUT/menu.xml" || { echo "::error title=$LABEL::The menu does not show version $APP_VERSION."; exit 1; }

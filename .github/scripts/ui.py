@@ -18,6 +18,11 @@ def main():
             if label in names:
                 print((x1 + x2) // 2, (y1 + y2) // 2)
                 return
+    elif mode == 'corner':
+        for label, (x1, y1, x2, y2) in nodes(path):
+            if label in names:
+                print(x1, y1)
+                return
     elif mode == 'list':
         for label, (x1, y1, x2, y2) in nodes(path):
             print(f'{label[:40]!r} x={x1}..{x2} y={y1}..{y2}')

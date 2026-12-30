@@ -48,10 +48,14 @@ jobs:
         env:
           NODE_ENV: production
 
-      - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-version-b.apk"
+      - name: Name the APK after the app version
+        run: |
+          echo "APP_VERSION=$(node -p "require('./GapAssessment/app.json').expo.version")" >> "$GITHUB_ENV"
+
+      - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk"
 
       - name: Open the app on an emulator
-        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-version-b.apk" launch
+        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
 
       - name: Print the Home screenshot
         if: always()
@@ -60,16 +64,18 @@ jobs:
           base64 -w0 "$RUNNER_TEMP/home.jpg" | fold -w 3800 | head -10 |
             awk -v label=launch '{ printf "::notice title=%s screenshot %02d::%s\n", label, NR, $0 }'
 
-      - name: Print the launcher icon
+      - name: Print the close-up pictures
         if: always()
         run: |
-          [ -f "$RUNNER_TEMP/icon.jpg" ] || exit 0
-          base64 -w0 "$RUNNER_TEMP/icon.jpg" | fold -w 3800 | head -10 |
-            awk '{ printf "::notice title=icon screenshot %02d::%s\n", NR, $0 }'
+          for name in detail menu; do
+            [ -f "$RUNNER_TEMP/$name.jpg" ] || continue
+            base64 -w0 "$RUNNER_TEMP/$name.jpg" | fold -w 3800 | head -5 |
+              awk -v n="$name" '{ printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: magi-decks-version-b-apk
-          path: ${{ runner.temp }}/magi-decks-version-b.apk
+          name: magi-decks-${{ env.APP_VERSION }}-apk
+          path: ${{ runner.temp }}/magi-decks-${{ env.APP_VERSION }}.apk
           if-no-files-found: error
           retention-days: 14
