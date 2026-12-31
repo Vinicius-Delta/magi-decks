@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 90
     env:
       # Set to a run id to take its APK and only repeat the emulator checks.
-      REUSE_RUN: '52859191164'
+      REUSE_RUN: ''
     steps:
       - uses: actions/checkout@v5
 
