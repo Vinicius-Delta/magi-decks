@@ -10,6 +10,9 @@ export const REVIEW_ENTRANCE_MS = 750;
 export const REDUCED_REVEAL_MS = 200;
 export const REDUCED_SPLASH_MS = 200;
 export const REDUCED_REVIEW_MS = 110;
+/** "Foco concluído": the whole entrance, and the moment the stamp touches the card. */
+export const COMPLETION_MS = 1400;
+export const COMPLETION_CONTACT_MS = 670;
 
 export function clamp01(value: number): number {
   'worklet';
@@ -36,6 +39,12 @@ export function smooth(k: number): number {
 export function outCubic(k: number): number {
   'worklet';
   return 1 - (1 - k) * (1 - k) * (1 - k);
+}
+
+export function outQuint(k: number): number {
+  'worklet';
+  const rest = 1 - k;
+  return 1 - rest * rest * rest * rest * rest;
 }
 
 export function outBack(k: number, overshoot = 1.4): number {
