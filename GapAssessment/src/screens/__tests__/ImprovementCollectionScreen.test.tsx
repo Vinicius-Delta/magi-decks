@@ -227,6 +227,10 @@ describe('ImprovementCollectionScreen', () => {
   });
 
   it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
+    // Noon, so the day cannot change while the test runs.
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 5, 9, 12, 0, 0));
+
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -283,11 +287,13 @@ describe('ImprovementCollectionScreen', () => {
     expect(resumed.getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+    jest.useRealTimers();
   });
 
   it('shows an em dash at the midnight boundary before transitioning to the next state', async () => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-06-09T23:59:59.500-03:00'));
+    // Local time, so the midnight boundary holds in any time zone.
+    jest.setSystemTime(new Date(2026, 5, 9, 23, 59, 59, 500));
 
     const curriculo = getDeckById('curriculo', 'pt-BR');
 

@@ -146,8 +146,9 @@ describe('onboarding flow conformance', () => {
     expect(getByText('sem atalhos. comece pelo começo.')).toBeTruthy();
     expect(triggerSonicFeedback).not.toHaveBeenCalled();
 
+    // The hint leaves the screen after 2.5 s.
     act(() => {
-      jest.advanceTimersByTime(2000);
+      jest.advanceTimersByTime(2500);
     });
 
     expect(queryByTestId('onboarding-reverse-swipe-hint')).toBeNull();
