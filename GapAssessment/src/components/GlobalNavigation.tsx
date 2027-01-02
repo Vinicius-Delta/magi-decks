@@ -3,11 +3,13 @@ import { NativeScrollEvent, NativeSyntheticEvent, Pressable, StyleSheet, Text, V
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useLocale } from '../i18n/LocaleContext';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE, withAlpha } from '../theme/tokens';
+import { ReliefTone } from './ui/ReliefTone';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../theme/tokens';
 
 export const GLOBAL_NAV_FLOATING_OFFSET = SPACING.lg;
 export const GLOBAL_NAV_SCROLL_CLEARANCE = 72;
 const GLOBAL_NAV_HIDE_DISTANCE = 88;
+const NAV_DESTINATION_RADIUS = 22;
 const GLOBAL_NAV_SCROLL_DIRECTION_THRESHOLD = 12;
 const GLOBAL_NAV_SHOW_TOP_OFFSET = 24;
 const GLOBAL_NAV_SHOW_ANIMATION_DURATION_MS = 220;
@@ -45,6 +47,9 @@ const DestinationButton = React.memo(function DestinationButton({ active, label,
       ]}
       testID={testID}
     >
+      {active ? (
+        <ReliefTone color={COLORS.buttonFillShade} radius={NAV_DESTINATION_RADIUS} />
+      ) : null}
       <Text style={[styles.destinationLabel, active && styles.destinationLabelActive]}>{label}</Text>
     </Pressable>
   );
@@ -169,38 +174,38 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignSelf: 'center',
-    padding: 4,
+    gap: 2,
+    padding: 3,
     borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.surface, 0.96),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.14),
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.1,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
+    backgroundColor: COLORS.paperCard,
+    borderWidth: 1.4,
+    borderColor: COLORS.ink,
   },
   destination: {
     minHeight: 44,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
-    borderRadius: RADII.pill,
+    borderRadius: NAV_DESTINATION_RADIUS,
+    borderWidth: 2.2,
+    borderColor: 'transparent',
     justifyContent: 'center',
   },
   destinationActive: {
-    backgroundColor: withAlpha(COLORS.ember, 0.16),
+    backgroundColor: COLORS.buttonFill,
+    borderColor: COLORS.ink,
+    boxShadow: `0px 3px 0px ${COLORS.ink}`,
   },
   destinationPressed: {
     opacity: 0.72,
   },
   destinationLabel: {
-    color: COLORS.textSecondary,
+    color: COLORS.ink,
     fontFamily: FONT_FAMILIES.medium,
     fontSize: TYPE_SCALE.label,
     fontWeight: FONT_WEIGHT.medium,
   },
   destinationLabelActive: {
-    color: COLORS.ink,
-    fontWeight: FONT_WEIGHT.medium,
+    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.bold,
   },
 });

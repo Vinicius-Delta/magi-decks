@@ -13,16 +13,14 @@ describe('SegmentedProgress', () => {
     const segments = getAllByTestId('segment');
 
     expect(StyleSheet.flatten(segments[0].props.style)).toMatchObject({
-      backgroundColor: COLORS.ember,
-      opacity: 1,
+      backgroundColor: COLORS.ink,
     });
     expect(StyleSheet.flatten(segments[1].props.style)).toMatchObject({
-      backgroundColor: COLORS.ember,
-      opacity: 1,
+      backgroundColor: COLORS.ink,
     });
     expect(StyleSheet.flatten(segments[2].props.style)).toMatchObject({
-      backgroundColor: COLORS.singed,
-      opacity: 0.68,
+      backgroundColor: COLORS.paperCard,
+      borderColor: COLORS.ink,
     });
   });
 });

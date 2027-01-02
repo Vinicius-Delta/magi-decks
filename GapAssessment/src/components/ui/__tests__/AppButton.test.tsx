@@ -20,21 +20,32 @@ describe('shared button primitives', () => {
     );
 
     expect(resolveStyle(getByTestId('button').props.style)).toMatchObject({
-      backgroundColor: COLORS.successSurface,
-      borderColor: COLORS.ember,
+      backgroundColor: COLORS.buttonFill,
+      borderColor: COLORS.ink,
     });
 
     rerender(<AppButton label="Back" testID="button" variant="secondary" />);
     expect(resolveStyle(getByTestId('button').props.style)).toMatchObject({
-      backgroundColor: COLORS.surface,
-      borderColor: COLORS.hairline,
+      backgroundColor: COLORS.paperCard,
+      borderColor: COLORS.ink,
     });
 
     rerender(<AppButton label="Needs work" testID="button" variant="decisionNo" />);
     expect(resolveStyle(getByTestId('button').props.style)).toMatchObject({
-      backgroundColor: COLORS.warningSurface,
-      borderColor: COLORS.warningFill,
+      backgroundColor: COLORS.buttonFill,
+      borderColor: COLORS.ink,
       minHeight: 64,
+    });
+  });
+
+  it('gives the deck variant the color of its deck', () => {
+    const { getByTestId } = render(
+      <AppButton deckId="portfolio" label="Next" testID="button" variant="deck" />
+    );
+
+    expect(resolveStyle(getByTestId('button').props.style)).toMatchObject({
+      backgroundColor: COLORS.portfolioSurface,
+      borderColor: COLORS.ink,
     });
   });
 
@@ -59,8 +70,8 @@ describe('shared button primitives', () => {
     expect(resolveStyle(getIconButtonByTestId('icon-button').props.style)).toMatchObject({
       width: 44,
       height: 44,
-      backgroundColor: COLORS.surface,
-      borderColor: COLORS.hairline,
+      backgroundColor: COLORS.paperCard,
+      borderColor: COLORS.ink,
     });
   });
 });

@@ -129,6 +129,8 @@ export function useReminderToast(
 type ReminderToastOverlayProps = {
   message: string;
   bottomInset: number;
+  /** Set to show the toast at the top, clear of the buttons at the bottom. */
+  topInset?: number;
   animatedStyle: ReturnType<typeof useAnimatedStyle>;
   testID: string;
 };
@@ -136,17 +138,18 @@ type ReminderToastOverlayProps = {
 export function ReminderToastOverlay({
   message,
   bottomInset,
+  topInset,
   animatedStyle,
   testID,
 }: ReminderToastOverlayProps) {
   const overlayStyle = useMemo(
     () => [
       styles.overlay,
-      {
-        bottom: getReminderToastBottom(bottomInset),
-      },
+      topInset === undefined
+        ? { bottom: getReminderToastBottom(bottomInset) }
+        : { top: topInset + SPACING.md },
     ],
-    [bottomInset]
+    [bottomInset, topInset]
   );
 
   return (
@@ -170,17 +173,12 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.lg,
-    backgroundColor: withAlpha(COLORS.ink, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.surface, 0.12),
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.16,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
+    borderRadius: RADII.xl,
+    backgroundColor: COLORS.ink,
+    boxShadow: `4px 4px 0px ${withAlpha(COLORS.ink, 0.16)}`,
   },
   toastText: {
-    color: COLORS.surface,
+    color: COLORS.inverseText,
     fontSize: TYPE_SCALE.base,
     lineHeight: 20,
     fontFamily: FONT_FAMILIES.medium,

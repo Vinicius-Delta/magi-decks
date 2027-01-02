@@ -1,0 +1,130 @@
+# Test APK for the version B branch. Signed with the Expo template's debug
+# keystore: fine for installing on a phone, not for the Play Store.
+name: Android test APK
+
+# An APK is built only when asked for: a push that adds or changes .github/build-apk.
+on:
+  push:
+    branches:
+      - feat/version-b-colors-relief
+    paths:
+      - .github/build-apk
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: android-test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Set to a run id to take its APK and only repeat the emulator checks.
+      REUSE_RUN: ''
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        if: env.REUSE_RUN == ''
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: GapAssessment/package-lock.json
+
+      - uses: actions/setup-java@v5
+        if: env.REUSE_RUN == ''
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick ffmpeg >/dev/null
+
+      - run: npm ci
+        if: env.REUSE_RUN == ''
+        working-directory: GapAssessment
+
+      - run: npx expo prebuild --platform android --no-install
+        if: env.REUSE_RUN == ''
+        working-directory: GapAssessment
+        env:
+          NODE_ENV: production
+
+      # arm64 is for the phone, x86_64 so the same file can run on the emulator.
+      - run: ./android/gradlew -p android assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+        if: env.REUSE_RUN == ''
+        working-directory: GapAssessment
+        env:
+          NODE_ENV: production
+
+      - name: Name the APK after the app version
+        run: |
+          echo "APP_VERSION=$(node -p "require('./GapAssessment/app.json').expo.version")" >> "$GITHUB_ENV"
+
+      - run: cp GapAssessment/android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk"
+        if: env.REUSE_RUN == ''
+
+      - uses: actions/download-artifact@v4
+        if: env.REUSE_RUN != ''
+        with:
+          name: magi-decks-${{ env.APP_VERSION }}-apk
+          path: ${{ runner.temp }}
+          run-id: ${{ env.REUSE_RUN }}
+          github-token: ${{ github.token }}
+
+      # Published before the emulator checks, so a failed check does not cost a second build.
+      - uses: actions/upload-artifact@v4
+        if: env.REUSE_RUN == ''
+        with:
+          name: magi-decks-${{ env.APP_VERSION }}-apk
+          path: ${{ runner.temp }}/magi-decks-${{ env.APP_VERSION }}.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Open the app on an emulator
+        run: bash .github/scripts/smoke-test.sh "$RUNNER_TEMP/magi-decks-$APP_VERSION.apk" launch
+
+      - name: Print the reveal pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 |
+            awk -v n="reveal" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the rest of the reveal pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/reveal.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/reveal.jpg" | fold -w 3800 |
+            awk -v n="reveal" 'NR >= 11 && NR < 21 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Review entrance pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/entrance.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 |
+            awk -v n="entrance" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the rest of the Review entrance pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/entrance.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/entrance.jpg" | fold -w 3800 |
+            awk -v n="entrance" 'NR >= 11 && NR < 21 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Focus Lens pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/focus.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/focus.jpg" | fold -w 3800 |
+            awk -v n="focus" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'
+
+      - name: Print the Review pictures
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/review.jpg" ] || exit 0
+          base64 -w0 "$RUNNER_TEMP/review.jpg" | fold -w 3800 |
+            awk -v n="review" 'NR >= 1 && NR < 11 { printf "::notice title=%s screenshot %02d::%s\n", n, NR, $0 }'

@@ -14,6 +14,7 @@ type ScreenHeaderProps = {
   subtitleStyle?: StyleProp<TextStyle>;
   topTitle: string;
   topTitleStyle?: StyleProp<TextStyle>;
+  trailingAction?: React.ReactNode;
 };
 
 export function ScreenHeader({
@@ -28,6 +29,7 @@ export function ScreenHeader({
   subtitleStyle,
   topTitle,
   topTitleStyle,
+  trailingAction,
 }: ScreenHeaderProps) {
   return (
     <View style={[styles.container, containerStyle]}>
@@ -36,6 +38,7 @@ export function ScreenHeader({
         <View style={styles.topTitleBlock}>
           <Text style={[styles.topTitle, topTitleStyle]}>{topTitle}</Text>
         </View>
+        {trailingAction}
       </View>
 
       {mainTitle || reserveMainTitleSpace ? (

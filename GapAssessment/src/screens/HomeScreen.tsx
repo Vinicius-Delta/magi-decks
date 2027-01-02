@@ -70,7 +70,8 @@ import {
   GlobalNavigationOverlay,
   useGlobalNavigationVisibility,
 } from '../components/GlobalNavigation';
-import { AppButton, DeckSummaryCard, IconButton } from '../components/ui';
+import { AppButton, DeckSummaryCard, IconButton, ReliefTone, StateCard } from '../components/ui';
+import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../theme/relief';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { getDeckTheme } from '../theme/deckThemes';
 
@@ -104,19 +105,18 @@ function compressProgress(progress: number, start: number, end: number) {
 
 function useHomeCardSwipeFeedbackStyles(
   dragX: { value: number },
-  threshold: number,
-  accent: string
+  threshold: number
 ) {
-  const idleHintBackgroundColor = withAlpha(accent, 0.02);
-  const armedHintBackgroundColor = withAlpha(accent, 0.34);
-  const idleHintBorderColor = withAlpha(accent, 0.06);
-  const armedHintBorderColor = withAlpha(accent, 0.58);
-  const idleArrowBackgroundColor = withAlpha(accent, 0.04);
-  const armedArrowBackgroundColor = withAlpha(accent, 0.36);
-  const idleArrowBorderColor = withAlpha(accent, 0.1);
-  const armedArrowBorderColor = withAlpha(accent, 0.56);
-  const idleLabelColor = withAlpha(accent, 0.24);
-  const armedLabelColor = withAlpha(accent, 1);
+  const idleHintBackgroundColor = COLORS.canvas;
+  const armedHintBackgroundColor = COLORS.buttonFill;
+  const idleHintBorderColor = COLORS.ink;
+  const armedHintBorderColor = COLORS.ink;
+  const idleArrowBackgroundColor = COLORS.surface;
+  const armedArrowBackgroundColor = COLORS.buttonFill;
+  const idleArrowBorderColor = COLORS.ink;
+  const armedArrowBorderColor = COLORS.ink;
+  const idleLabelColor = withAlpha(COLORS.ink, 0.24);
+  const armedLabelColor = COLORS.ink;
 
   const hintStyle = useAnimatedStyle(() => {
     const progress = threshold <= 0 ? 0 : Math.max(0, Math.min(1, dragX.value / threshold));
@@ -131,7 +131,7 @@ function useHomeCardSwipeFeedbackStyles(
       ],
       borderColor: interpolateColor(visualProgress, [0, 1], [idleHintBorderColor, armedHintBorderColor]),
       backgroundColor: interpolateColor(visualProgress, [0, 1], [idleHintBackgroundColor, armedHintBackgroundColor]),
-      shadowColor: accent,
+      shadowColor: COLORS.ink,
       shadowOpacity: interpolate(visualProgress, [0, 1], [0.03, 0.22], Extrapolation.CLAMP),
       shadowRadius: interpolate(visualProgress, [0, 1], [6, 15], Extrapolation.CLAMP),
     };
@@ -313,119 +313,6 @@ function getHomeCardGradientRecipe(deckId: string) {
 
 
 
-const HOME_CARD_VARIANTS = [
-  {
-    shell: {},
-    main: {
-      paddingTop: SPACING.xxl,
-      gap: SPACING.xl,
-    },
-    body: {
-      gap: SPACING.xs,
-    },
-    countPill: {
-      borderRadius: RADII.sm,
-    },
-    title: {
-      fontSize: 29,
-      lineHeight: 35,
-      letterSpacing: -0.9,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      transform: [{ translateY: 4 }],
-    },
-    main: {
-      paddingHorizontal: SPACING.xl,
-      gap: SPACING.md,
-    },
-    body: {
-      gap: SPACING.sm,
-    },
-    countPill: {
-      borderRadius: RADII.pill,
-    },
-    title: {
-      fontSize: 26,
-      lineHeight: 32,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      transform: [{ translateY: 4 }],
-    },
-    main: {
-      paddingBottom: SPACING.xxl,
-      gap: SPACING.compact,
-    },
-    body: {
-      gap: SPACING.compact,
-    },
-    countPill: {
-      borderRadius: RADII.md,
-    },
-    title: {
-      fontSize: 27,
-      lineHeight: 33,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      backgroundColor: COLORS.successSurface,
-      borderColor: withAlpha(COLORS.ember, 0.24),
-    },
-    main: {
-      minHeight: 156,
-      gap: SPACING.sm,
-    },
-    body: {
-      gap: SPACING.sm,
-    },
-    countPill: {
-      borderRadius: RADII.pill,
-    },
-    title: {
-      fontSize: 29,
-      lineHeight: 35,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-  {
-    shell: {
-      backgroundColor: COLORS.surface,
-      borderColor: withAlpha(COLORS.ink, 0.12),
-    },
-    main: {
-      paddingTop: SPACING.xxl,
-      gap: SPACING.xl,
-    },
-    body: {
-      gap: SPACING.md,
-    },
-    countPill: {
-      borderRadius: RADII.sm,
-    },
-    title: {
-      fontSize: 26,
-      lineHeight: 31,
-    },
-    divider: {
-      display: 'none',
-    },
-  },
-] as const;
 
 
 
@@ -933,18 +820,15 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   const homeCardSwipeThreshold = getHomeCardSwipeThreshold(windowWidth);
   const card1SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card1DragX,
-    homeCardSwipeThreshold,
-    getDeckTheme('curriculo').accent
+    homeCardSwipeThreshold
   );
   const card2SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card2DragX,
-    homeCardSwipeThreshold,
-    getDeckTheme('portfolio').accent
+    homeCardSwipeThreshold
   );
   const card3SwipeFeedbackStyles = useHomeCardSwipeFeedbackStyles(
     card3DragX,
-    homeCardSwipeThreshold,
-    getDeckTheme('linkedin').accent
+    homeCardSwipeThreshold
   );
 
   useEffect(() => {
@@ -1532,21 +1416,21 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         <Path
           d="M3 5.5h12"
           fill="none"
-          stroke={COLORS.emberGlow}
+          stroke={COLORS.ink}
           strokeWidth={1.8}
           strokeLinecap="round"
         />
         <Path
           d="M3 9h12"
           fill="none"
-          stroke={COLORS.emberGlow}
+          stroke={COLORS.ink}
           strokeWidth={1.8}
           strokeLinecap="round"
         />
         <Path
           d="M3 12.5h12"
           fill="none"
-          stroke={COLORS.emberGlow}
+          stroke={COLORS.ink}
           strokeWidth={1.8}
           strokeLinecap="round"
         />
@@ -1558,8 +1442,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
     (
       answered: number,
       total: number,
-      accent: string,
-      surface: string,
       completed: boolean,
       sparkleTestID: string,
       pillStyle?: object
@@ -1568,14 +1450,10 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         style={[
           styles.deckCountPill,
           pillStyle,
-          {
-            backgroundColor: withAlpha(surface, 0.12),
-            borderColor: withAlpha(accent, 0.18),
-          },
         ]}
       >
         <View style={styles.deckCountContent}>
-          <Text style={[styles.deckCount, { color: accent }]}>{`${answered}/${total}`}</Text>
+          <Text style={styles.deckCount}>{`${answered}/${total}`}</Text>
           {completed ? (
             <Animated.View
               testID={sparkleTestID}
@@ -1586,7 +1464,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               <Svg width={COUNTER_SPARKLE_SIZE} height={COUNTER_SPARKLE_SIZE} viewBox="0 0 12 12">
                 <Path
                   d="M6 0.75L7.25 4.75L11.25 6L7.25 7.25L6 11.25L4.75 7.25L0.75 6L4.75 4.75L6 0.75Z"
-                  fill={accent}
+                  fill={COLORS.ink}
                 />
               </Svg>
             </Animated.View>
@@ -1617,10 +1495,9 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               styles.overflowDeckCard,
               index === 0 && styles.overflowDeckCardFirst,
             ]}
-            surfaceStyle={{
-              backgroundColor: completed ? cardTheme.surfaceMuted : cardTheme.surface,
-              borderColor: cardTheme.border,
-            }}
+            surfaceStyle={{ backgroundColor: cardTheme.surface }}
+            tone={cardTheme.surfaceMuted}
+            highlightColor={deck.id === 'linkedin' ? COLORS.highlightOnBlue : undefined}
             onPress={() => handleOverflowDeckPress(deck.id, absoluteIndex)}
             disabled={isNavigating}
             accessibilityLabel={`${actionLabel} deck ${deck.title}`}
@@ -1632,16 +1509,14 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               {renderDeckCountPill(
                 answered,
                 total,
-                cardTheme.accent,
-                cardTheme.surface,
                 completed,
                 `home-counter-sparkle-overflow-${deck.id}`,
                 styles.overflowDeckCountPill
               )}
-              <Text style={[styles.overflowDeckAction, { color: cardTheme.accent }]}>{actionLabel}</Text>
+              <Text style={[styles.overflowDeckAction, { color: cardTheme.title }]}>{actionLabel}</Text>
             </View>
-            <Text style={styles.overflowDeckTitle}>{deck.title}</Text>
-            <Text style={styles.overflowDeckSubtitle}>{cardSubtitle}</Text>
+            <Text style={[styles.overflowDeckTitle, { color: cardTheme.title }]}>{deck.title}</Text>
+            <Text style={[styles.overflowDeckSubtitle, { color: cardTheme.onSurface }]}>{cardSubtitle}</Text>
           </DeckSummaryCard>
         </HomeOverflowDeckTiltWrap>
       );
@@ -1669,6 +1544,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
       <Animated.View style={[styles.deckList, WEB_APP_FOREGROUND_FRAME, deckListTransitionStyle]}>
         {showFirstRunHelper ? (
           <View style={styles.firstRunHelper} testID="home-first-run-helper">
+            <ReliefTone color={COLORS.paperCardShade} radius={RADII.softCard} />
             <Text style={styles.firstRunHelperEyebrow}>{t('home.firstRun.eyebrow')}</Text>
             <Text style={styles.firstRunHelperTitle}>{t('home.firstRun.title')}</Text>
             <Text style={styles.firstRunHelperBody}>{t('home.firstRun.body')}</Text>
@@ -1677,12 +1553,16 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
         {showCompletedDiagnosisHelper ? (
           <Pressable
             testID="home-completed-diagnosis-helper"
-            style={({ pressed }) => [styles.firstRunHelper, pressed && styles.buttonPressed]}
+            style={({ pressed }) => [styles.firstRunHelper, pressed && RELIEF_PRESSED_STYLE]}
             onPress={handleOpenFocusLens}
             disabled={isNavigating}
             accessibilityRole="button"
             accessibilityLabel={completedDiagnosisHelperCopy.title}
           >
+            <ReliefTone color={COLORS.paperCardShade} radius={RADII.softCard} />
+            <View style={styles.bannerArrow} pointerEvents="none">
+              <Text style={styles.bannerArrowText}>{'\u2197'}</Text>
+            </View>
             <Text style={styles.firstRunHelperEyebrow}>{completedDiagnosisHelperCopy.eyebrow}</Text>
             <Text style={styles.firstRunHelperTitle}>{completedDiagnosisHelperCopy.title}</Text>
             <Text style={styles.firstRunHelperBody}>{completedDiagnosisHelperCopy.body}</Text>
@@ -1693,7 +1573,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
           const cardTheme = getDeckTheme(deck.id);
           const cardGradientRecipe = getHomeCardGradientRecipe(deck.id);
           const cardSubtitle = t('home.card.subtitle.' + deck.id);
-          const cardVariant = HOME_CARD_VARIANTS[index] ?? HOME_CARD_VARIANTS[0];
           const actionLabel = completed
             ? t('home.card.review')
             : answered === 0
@@ -1731,15 +1610,7 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                 backgroundColor: 'transparent',
                 borderColor: 'transparent',
               }
-            : completed
-              ? {
-                  backgroundColor: cardTheme.surfaceMuted,
-                  borderColor: cardTheme.border,
-                }
-              : {
-                  backgroundColor: cardTheme.surface,
-                  borderColor: cardTheme.border,
-                };
+            : { backgroundColor: cardTheme.surface };
           const cardGesture = index === 0 ? card1Gesture : index === 1 ? card2Gesture : card3Gesture;
 
           return (
@@ -1754,18 +1625,18 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                   style={[
                     styles.deckCard,
                     WEB_STRETCH_CARD,
-                    cardVariant.shell,
                     showCardAnimationDebug && styles.deckCardDebug,
                   ]}
                   surfaceStyle={cardSurfaceStyle}
-                  pressedStyle={styles.deckMainPressed}
+                  tone={cardTheme.surfaceMuted}
+                  highlightColor={deck.id === 'linkedin' ? COLORS.highlightOnBlue : undefined}
                   onPress={() => startDeckPress(deck.id, index)}
                   disabled={isNavigating}
                   accessibilityLabel={`${actionLabel} deck ${deck.title}`}
                   accessibilityHint={completed
                     ? `${answered} de ${total} ${t('home.card.statusReview').toLowerCase()}. ${t('home.card.review')}.`
                     : `${answered} de ${total} itens checados neste deck.`}
-                  backgroundContent={(
+                  backgroundContent={isDebugCard ? (
                     <>
                       <Animated.View
                         pointerEvents="none"
@@ -1807,47 +1678,37 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                         </Animated.View>
                       ) : null}
                     </>
-                  )}
+                  ) : undefined}
                 >
                   {!isDebugCard ? (
-                    <View style={[styles.deckMain, cardVariant.main]}>
-                      <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.accent, 0.14) }]}>
+                    <View style={styles.deckMain}>
+                      <Text style={[styles.deckNumberGhost, { color: withAlpha(cardTheme.title, deck.id === 'linkedin' ? 0.2 : 0.12) }]}>
                         {String(index + 1).padStart(2, '0')}
                       </Text>
-                      {index === 0 && showFirstRunHelper ? (
-                        <View
-                          style={[
-                            styles.deckFirstRunBadge,
-                            {
-                              borderColor: withAlpha(cardTheme.accent, 0.16),
-                              backgroundColor: withAlpha(cardTheme.accent, 0.08),
-                            },
-                          ]}
-                        >
-                          <Text style={[styles.deckFirstRunBadgeText, { color: cardTheme.accent }]}>
-                            {t('home.card.badge.startHere')}
-                          </Text>
-                        </View>
-                      ) : null}
                       <View style={styles.deckTopRow}>
-                        {renderDeckCountPill(
-                          answered,
-                          total,
-                          cardTheme.accent,
-                          cardTheme.surface,
-                          completed,
-                          `home-counter-sparkle-hero-${deck.id}`
-                        )}
-                        <View style={styles.deckTopRight}>
-                          <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
-                            <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
-                          </Animated.View>
+                        <View style={styles.deckTopLeft}>
+                          {renderDeckCountPill(
+                            answered,
+                            total,
+                            completed,
+                            `home-counter-sparkle-hero-${deck.id}`
+                          )}
+                          {index === 0 && showFirstRunHelper ? (
+                            <View style={styles.deckFirstRunBadge}>
+                              <Text style={styles.deckFirstRunBadgeText}>
+                                {t('home.card.badge.startHere')}
+                              </Text>
+                            </View>
+                          ) : null}
                         </View>
+                        <Animated.View style={[styles.deckArrowButton, cardSwipeFeedbackStyles.arrowStyle]}>
+                          <Text style={styles.deckActionArrow}>{'\u2197'}</Text>
+                        </Animated.View>
                       </View>
 
-                      <View style={[styles.deckBody, cardVariant.body, WEB_SHRINK_FLEX_CHILD]}>
-                        <Text style={[styles.deckTitle, cardVariant.title]}>{deck.title}</Text>
-                        <Text style={styles.deckSubtitle}>{cardSubtitle}</Text>
+                      <View style={[styles.deckBody, WEB_SHRINK_FLEX_CHILD]}>
+                        <Text style={[styles.deckTitle, { color: cardTheme.title }]}>{deck.title}</Text>
+                        <Text style={[styles.deckSubtitle, { color: cardTheme.onSurface }]}>{cardSubtitle}</Text>
                       </View>
                     </View>
                   ) : null}
@@ -1893,13 +1754,18 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
   if (loadError) {
     return (
       <View style={styles.errorState}>
-        <Text style={styles.errorTitle}>{t('home.error.title')}</Text>
-        <Text style={styles.errorText}>{loadError}</Text>
-        <AppButton
-          onPress={loadAllStates}
-          accessibilityLabel={t('home.error.retryA11y')}
-          label={t('home.error.retry')}
-          variant="primary"
+        <StateCard
+          actions={(
+            <AppButton
+              onPress={loadAllStates}
+              accessibilityLabel={t('home.error.retryA11y')}
+              label={t('home.error.retry')}
+              variant="primary"
+            />
+          )}
+          body={loadError}
+          style={styles.errorCard}
+          title={t('home.error.title')}
         />
       </View>
     );
@@ -1942,7 +1808,6 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
               >
                 <Text style={styles.menuCloseIcon}>×</Text>
               </IconButton>
-              <View style={styles.menuPanelAccent} pointerEvents="none" />
               <View
                 style={[
                   styles.menuPanelContentAnchor,
@@ -2055,13 +1920,13 @@ export function HomeScreen({ navigation, route }: HomeScreenProps) {
                               onPress={handleOpenEraseConfirmation}
                               style={({ pressed }) => [
                                 styles.menuDangerAction,
-                                pressed && styles.menuDangerItemPressed,
-                                pressed && styles.menuItemPressedMotion,
+                                pressed && RELIEF_PRESSED_STYLE,
                               ]}
                               accessibilityRole="button"
                               accessibilityLabel={t('home.menu.eraseAll')}
                               testID="home-menu-erase-data-action"
                             >
+                              <ReliefTone color={COLORS.warningShade} radius={RADII.xl} />
                               <Text style={[styles.menuItemText, styles.menuItemDangerText]}>
                                 {t('home.menu.eraseAll')}
                               </Text>
@@ -2125,7 +1990,7 @@ const styles = StyleSheet.create({
   },
   menuDismissLayerWrap: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: withAlpha(COLORS.ink, 0.24),
+    backgroundColor: withAlpha(COLORS.ink, 0.38),
     zIndex: 10,
   },
   menuDismissLayer: {
@@ -2142,24 +2007,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: SPACING.block,
   },
-  errorTitle: {
-    fontSize: TYPE_SCALE.headline,
-    lineHeight: 36,
-    letterSpacing: -1,
-    fontWeight: FONT_WEIGHT.bold,
-    color: COLORS.ink,
-    marginBottom: SPACING.sm,
-    textAlign: 'center',
-    fontFamily: FONT_FAMILIES.bold,
-  },
-  errorText: {
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.regular,
-    color: COLORS.textMuted,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginBottom: SPACING.xl,
-    fontFamily: FONT_FAMILIES.regular,
+  errorCard: {
+    alignSelf: 'stretch',
   },
   buttonPressed: {
     opacity: 0.88,
@@ -2170,7 +2019,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: 30,
     overflow: 'visible',
-    marginBottom: SPACING.block,
+    marginBottom: SPACING.lg,
     gap: SPACING.xs,
   },
   headerTopRow: {
@@ -2212,26 +2061,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: RADII.soft,
     borderTopLeftRadius: 0,
     borderBottomLeftRadius: 0,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.82),
-    backgroundColor: '#F9F5F0',
+    borderWidth: 2.5,
+    borderLeftWidth: 0,
+    borderColor: COLORS.ink,
+    backgroundColor: COLORS.canvas,
     zIndex: 20,
     overflow: 'hidden',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.08,
-    shadowRadius: 24,
-    shadowOffset: { width: 8, height: 0 },
-    elevation: 4,
     paddingTop: SPACING.section,
-  },
-  menuPanelAccent: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 4,
-    backgroundColor: withAlpha(COLORS.ember, 0.42),
-    zIndex: 3,
   },
   menuCloseButton: {
     position: 'absolute',
@@ -2240,7 +2076,7 @@ const styles = StyleSheet.create({
     zIndex: 4,
   },
   menuCloseIcon: {
-    color: COLORS.bodySlate,
+    color: COLORS.ink,
     fontSize: 24,
     lineHeight: 24,
     fontWeight: FONT_WEIGHT.medium,
@@ -2250,7 +2086,7 @@ const styles = StyleSheet.create({
   menuPanelContentAnchor: {
     flex: 1,
     justifyContent: 'space-between',
-    backgroundColor: '#F9F5F0',
+    backgroundColor: COLORS.canvas,
     paddingTop: SPACING.xxxl + SPACING.md,
   },
   menuConfirmPanel: {
@@ -2273,7 +2109,7 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
   },
   menuConfirmError: {
-    color: COLORS.curriculoAccent,
+    color: COLORS.warningFill,
     fontSize: TYPE_SCALE.sm,
     lineHeight: 18,
     fontWeight: FONT_WEIGHT.medium,
@@ -2295,16 +2131,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: withAlpha(COLORS.hairline, 0.82),
+    borderBottomColor: COLORS.hairline,
   },
   menuItemLast: {
     borderBottomWidth: 0,
   },
   menuItemPressed: {
     backgroundColor: COLORS.paperBurn,
-  },
-  menuDangerItemPressed: {
-    backgroundColor: withAlpha(COLORS.curriculoAccent, 0.14),
   },
   menuItemPressedMotion: {
     transform: [{ scale: 0.992 }, { translateY: 1 }],
@@ -2317,7 +2150,10 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.regular,
   },
   menuItemDangerText: {
-    color: COLORS.curriculoAccent,
+    color: COLORS.warningFill,
+    fontFamily: FONT_FAMILIES.bold,
+    fontWeight: FONT_WEIGHT.bold,
+    textAlign: 'center',
   },
   menuItemSplitRow: {
     flexDirection: 'row',
@@ -2373,19 +2209,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
   },
   menuActionGroup: {
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.88),
-    backgroundColor: COLORS.surface,
-    overflow: 'hidden',
+    borderTopWidth: 1,
+    borderTopColor: COLORS.hairline,
   },
   menuDangerGroup: {
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.warningFill, 0.34),
-    backgroundColor: withAlpha(COLORS.warningSurface, 0.58),
-    overflow: 'hidden',
-    padding: SPACING.md,
+    padding: SPACING.xs,
     gap: SPACING.md,
   },
   menuDangerBody: {
@@ -2398,14 +2226,13 @@ const styles = StyleSheet.create({
     width: 300,
   },
   menuDangerAction: {
-    minHeight: 46,
+    ...RELIEF_STYLE,
+    minHeight: 48,
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.md,
     justifyContent: 'center',
-    borderRadius: RADII.soft,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.warningFill, 0.36),
-    backgroundColor: withAlpha(COLORS.surface, 0.72),
+    borderRadius: RADII.xl,
+    backgroundColor: COLORS.warningSurface,
   },
   menuInfoBlock: {
     marginTop: 30,
@@ -2444,16 +2271,10 @@ const styles = StyleSheet.create({
   },
   overflowDeckCard: {
     borderRadius: RADII.softCard,
-    borderWidth: 1,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
     paddingBottom: SPACING.lg,
     gap: SPACING.sm,
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.03,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 1,
   },
   overflowDeckCardFirst: {
     marginTop: SPACING.lg,
@@ -2494,58 +2315,50 @@ const styles = StyleSheet.create({
     height: SPACING.md,
   },
   firstRunHelper: {
+    ...RELIEF_STYLE,
     borderRadius: RADII.softCard,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.92),
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.paperCard,
     paddingHorizontal: SPACING.xl,
-    paddingTop: SPACING.xl,
+    paddingTop: SPACING.lg,
     paddingBottom: SPACING.inset,
-    gap: SPACING.sm,
+    gap: SPACING.xs,
   },
   firstRunHelperEyebrow: {
-    fontSize: TYPE_SCALE.xs,
+    fontSize: 13,
     lineHeight: 16,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
-    letterSpacing: 1.1,
+    letterSpacing: 0.8,
     color: COLORS.textSecondary,
     textTransform: 'uppercase',
   },
   firstRunHelperTitle: {
     width: '100%',
     flexShrink: 1,
-    fontSize: 20,
-    lineHeight: 25,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.5,
+    fontSize: 19,
+    lineHeight: 24,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -0.3,
     color: COLORS.ink,
   },
   firstRunHelperBody: {
     width: '100%',
     flexShrink: 1,
-    fontSize: TYPE_SCALE.base,
-    lineHeight: 22,
+    fontSize: 13,
+    lineHeight: 19,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     color: COLORS.bodySlate,
   },
   deckCardWrap: {
     position: 'relative',
-    paddingBottom: SPACING.sm,
   },
   deckCard: {
     position: 'relative',
     borderRadius: RADII.softCard,
-    borderWidth: 1,
     overflow: 'hidden',
     zIndex: 3,
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.045,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 1,
   },
   deckCardGradient: {
     position: 'absolute',
@@ -2568,52 +2381,40 @@ const styles = StyleSheet.create({
     top: -76,
     borderRadius: 999,
   },
-  deckCardWarm: {
-    backgroundColor: COLORS.ember,
-    borderColor: withAlpha(COLORS.emberGlow, 0.18),
-  },
-  deckCardLight: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: withAlpha(COLORS.emberGlow, 0.16),
-  },
-  deckCardCompleted: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: withAlpha(COLORS.ember, 0.28),
-  },
   deckMain: {
     position: 'relative',
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.lg,
-    paddingBottom: SPACING.xl,
-    minHeight: 148,
-    gap: SPACING.lg,
-  },
-  deckMainPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.985 }],
+    paddingTop: SPACING.compact,
+    paddingBottom: SPACING.inset,
+    // Fits a two-line subtitle, so the three cards are the same size in both languages.
+    minHeight: 145,
+    justifyContent: 'space-between',
+    gap: SPACING.xs,
   },
   deckNumberGhost: {
     position: 'absolute',
-    right: -10,
-    bottom: -20,
-    fontSize: 112,
-    lineHeight: 112,
+    right: 14,
+    bottom: 24,
+    fontSize: 64,
+    lineHeight: 72,
     color: withAlpha(COLORS.surface, 0.28),
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -4,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -2,
     zIndex: 0,
   },
   deckFirstRunBadge: {
-    alignSelf: 'flex-start',
+    minHeight: 27,
+    justifyContent: 'center',
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    backgroundColor: COLORS.ink,
   },
   deckFirstRunBadgeText: {
-    fontSize: TYPE_SCALE.label,
-    lineHeight: 18,
+    color: COLORS.inverseText,
+    textTransform: 'uppercase',
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: FONT_WEIGHT.bold,
     fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0.6,
@@ -2624,9 +2425,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     zIndex: 1,
   },
-  deckTopRight: {
-    alignItems: 'flex-end',
-    gap: SPACING.xxs,
+  deckTopLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    gap: SPACING.sm,
+  },
+  bannerArrow: {
+    position: 'absolute',
+    top: SPACING.sm,
+    right: SPACING.lg,
+    width: 28,
+    height: 28,
+    borderRadius: RADII.pill,
+    backgroundColor: COLORS.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerArrowText: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: COLORS.inverseText,
+    fontFamily: FONT_FAMILIES.medium,
   },
   deckSwipeHintWrap: {
     position: 'absolute',
@@ -2640,25 +2460,20 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   deckCountPill: {
-    alignSelf: 'flex-start',
-    minHeight: 30,
+    alignSelf: 'center',
+    minHeight: 27,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 1.2,
+    borderColor: COLORS.ink,
+    backgroundColor: COLORS.surface,
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
   },
   deckCountContent: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
-    height: '100%',
     gap: SPACING.xs,
   },
   deckCountSparkle: {
@@ -2675,33 +2490,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.hairline,
   },
   deckBody: {
-    flex: 1,
-    justifyContent: 'flex-start',
-    minHeight: 74,
-    paddingTop: 0,
+    justifyContent: 'flex-end',
     gap: SPACING.xs,
     zIndex: 1,
   },
   deckCount: {
-    marginTop: 0,
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.semibold,
+    color: COLORS.ink,
+    fontSize: 13,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
     letterSpacing: 0,
-    fontFamily: FONT_FAMILIES.semibold,
     lineHeight: 18,
   },
   deckTitle: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
-    letterSpacing: -0.6,
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
+    letterSpacing: -0.5,
     color: COLORS.ink,
   },
   deckSubtitle: {
-    fontSize: TYPE_SCALE.body,
-    lineHeight: 20,
-    paddingBottom: 4,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: FONT_WEIGHT.regular,
     fontFamily: FONT_FAMILIES.regular,
     letterSpacing: 0,
@@ -2732,15 +2543,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xxs,
     borderRadius: RADII.pill,
-    borderWidth: 1,
+    borderWidth: 1.4,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: withAlpha(COLORS.surface, 0.92),
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
+    backgroundColor: COLORS.canvas,
     overflow: 'hidden',
   },
   deckSwipeHintStack: {
@@ -2773,19 +2579,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   deckArrowButton: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.8),
+    borderWidth: 1.4,
+    borderColor: COLORS.ink,
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: COLORS.ink,
-    shadowOpacity: 0.045,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
     overflow: 'hidden',
   },
 });

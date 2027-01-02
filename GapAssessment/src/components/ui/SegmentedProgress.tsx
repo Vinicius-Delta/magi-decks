@@ -7,8 +7,12 @@ type SegmentedProgressProps = {
   activeSegmentStyle?: StyleProp<ViewStyle>;
   containerStyle?: StyleProp<ViewStyle>;
   count: number;
+  /** Extra style for the last active segment, the step the user is on. */
+  currentSegmentStyle?: StyleProp<ViewStyle>;
   inactiveSegmentStyle?: StyleProp<ViewStyle>;
   segmentStyle?: StyleProp<ViewStyle>;
+  /** Fill of each active segment by position, for flows where every step has its own deck color. */
+  segmentColors?: readonly string[];
   testID?: string;
   segmentTestID?: string;
 };
@@ -18,8 +22,10 @@ export function SegmentedProgress({
   activeSegmentStyle,
   containerStyle,
   count,
+  currentSegmentStyle,
   inactiveSegmentStyle,
   segmentStyle,
+  segmentColors,
   testID,
   segmentTestID,
 }: SegmentedProgressProps) {
@@ -34,7 +40,9 @@ export function SegmentedProgress({
               styles.segment,
               segmentStyle,
               isActive ? styles.segmentActive : inactiveSegmentStyle,
+              isActive && segmentColors?.[index] ? { backgroundColor: segmentColors[index] } : null,
               isActive ? activeSegmentStyle : null,
+              index === activeCount - 1 ? currentSegmentStyle : null,
             ]}
             testID={segmentTestID}
           />
@@ -54,11 +62,11 @@ const styles = StyleSheet.create({
   segment: {
     flex: 1,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.singed,
-    opacity: 0.68,
+    backgroundColor: COLORS.paperCard,
+    borderWidth: 1.1,
+    borderColor: COLORS.ink,
   },
   segmentActive: {
-    backgroundColor: COLORS.ember,
-    opacity: 1,
+    backgroundColor: COLORS.ink,
   },
 });

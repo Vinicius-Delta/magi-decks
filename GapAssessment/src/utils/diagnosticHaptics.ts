@@ -1,12 +1,16 @@
 import { Platform } from 'react-native';
 
-type DiagnosticHapticCue = 'deck-start' | 'answer-confirm' | 'answer-flag' | 'deck-complete';
+type DiagnosticHapticCue = 'deck-start' | 'answer-confirm' | 'answer-flag' | 'deck-complete' | 'reveal' | 'completion-stamp';
 
 const CUE_TO_IMPACT_STYLE = {
   'deck-start': 'Light',
   'answer-confirm': 'Light',
   'answer-flag': 'Medium',
   'deck-complete': 'Medium',
+  // The lens reaching the title: a dry click.
+  reveal: 'Rigid',
+  // The stamp of a completed focus touching the card.
+  'completion-stamp': 'Light',
 } as const;
 
 function isNativePlatform() {

@@ -64,10 +64,8 @@ function getProgressSegmentFillRatio(style: unknown): number {
   return 0;
 }
 
-const COMPLETION_REVEAL_SETTLE_MS = 360;
-const COMPLETION_DISMISS_DWELL_MS = 2000;
 const COMPLETION_SEGMENT_FILL_MS = 640;
-const COMPLETION_AUTO_DISMISS_DELAY_MS = COMPLETION_REVEAL_SETTLE_MS + COMPLETION_DISMISS_DWELL_MS;
+const COMPLETION_LONG_WAIT_MS = 8000;
 
 const POST_COMPLETION_PRE_REVEAL_SNAPSHOT: FocusLensDataModule.FocusLensSnapshot = {
   status: 'pre-reveal',
@@ -77,9 +75,11 @@ const POST_COMPLETION_PRE_REVEAL_SNAPSHOT: FocusLensDataModule.FocusLensSnapshot
   activeReminder: null,
 };
 
-async function flushCompletionAutoDismiss() {
+/** The completion screen stays until its button is tapped. */
+async function pressNextFocus(getByTestId: ReturnType<typeof render>['getByTestId']) {
   await act(async () => {
-    jest.advanceTimersByTime(COMPLETION_AUTO_DISMISS_DELAY_MS);
+    fireEvent.press(getByTestId('focus-lens-completion-action'));
+    jest.advanceTimersByTime(500);
     await Promise.resolve();
   });
 }
@@ -117,7 +117,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByText(translations['pt-BR']['focusLens.locked.body'])).toBeTruthy();
   });
 
-  it('hides the progress rail during pre-reveal', async () => {
+  it('shows the named progress rail above the facedown card', async () => {
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -136,7 +136,7 @@ describe('ImprovementCollectionScreen', () => {
     }
     await markDeckCompleted('curriculo');
 
-    const { getByTestId, queryByTestId } = render(
+    const { getByTestId, getByText } = render(
       <ImprovementCollectionScreen
         navigation={navigation as never}
         route={{ key: 'FocusLens', name: 'FocusLens' } as never}
@@ -144,7 +144,8 @@ describe('ImprovementCollectionScreen', () => {
     );
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
-    expect(queryByTestId('focus-lens-progress-header')).toBeNull();
+    expect(getByTestId('focus-lens-progress-header')).toBeTruthy();
+    expect(getByText(portfolio.title)).toBeTruthy();
   });
 
   it('shows a facedown ritual card after unlock and reveals one next focus on tap', async () => {
@@ -175,7 +176,8 @@ describe('ImprovementCollectionScreen', () => {
 
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(triggerSonicFeedback).toHaveBeenCalledWith('ritual-reveal');
     expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
     expect(getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
@@ -187,8 +189,10 @@ describe('ImprovementCollectionScreen', () => {
       .findAll((node: { props?: { testID?: unknown } }) => typeof node.props?.testID === 'string')
       .map((node: { props?: { testID?: unknown } }) => node.props?.testID as string);
     expect(focusScrollTestIds).toContain('focus-lens-focus-surface');
-    expect(focusScrollTestIds).toContain('focus-lens-remind-later');
-    expect(focusScrollTestIds).toContain('focus-lens-completed');
+    // The actions stay outside the scroll, above the bottom toggle.
+    expect(focusScrollTestIds).not.toContain('focus-lens-completed');
+    expect(getByTestId('focus-lens-remind-later')).toBeTruthy();
+    expect(getByTestId('focus-lens-completed')).toBeTruthy();
   });
 
   it('keeps flow intact with cinematic reveal when reduced motion is disabled', async () => {
@@ -223,6 +227,10 @@ describe('ImprovementCollectionScreen', () => {
   });
 
   it('returns to the deck catalog on later after reveal and resumes the same focus later that day', async () => {
+    // Noon, so the day cannot change while the test runs.
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 5, 9, 12, 0, 0));
+
     const curriculo = getDeckById('curriculo', 'pt-BR');
     const portfolio = getDeckById('portfolio', 'pt-BR');
     const linkedin = getDeckById('linkedin', 'pt-BR');
@@ -246,7 +254,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
@@ -278,11 +287,13 @@ describe('ImprovementCollectionScreen', () => {
     expect(resumed.getByTestId(`focus-lens-focus-${curriculo.cards[0].id}`)).toBeTruthy();
     expect(resumed.getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(resumed.queryByText(curriculo.cards[0].affirmacao)).toBeNull();
+    jest.useRealTimers();
   });
 
   it('shows an em dash at the midnight boundary before transitioning to the next state', async () => {
     jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-06-09T23:59:59.500-03:00'));
+    // Local time, so the midnight boundary holds in any time zone.
+    jest.setSystemTime(new Date(2026, 5, 9, 23, 59, 59, 500));
 
     const curriculo = getDeckById('curriculo', 'pt-BR');
 
@@ -323,7 +334,8 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByTestId('focus-lens-daily-lock-countdown')).toBeTruthy();
 
     await act(async () => {
@@ -373,7 +385,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
 
@@ -414,7 +427,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
 
@@ -453,7 +467,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
 
     fireEvent.press(getByTestId('focus-lens-remind-later'));
     await waitFor(() => expect(getByText(translations['pt-BR']['focusLens.reminder.failure.unsupported'])).toBeTruthy());
@@ -503,6 +518,7 @@ describe('ImprovementCollectionScreen', () => {
 
     await initDeckState('curriculo');
     await saveResponse('curriculo', deck.cards[0].id, 'ja-fiz');
+    await saveResponse('curriculo', deck.cards[1].id, 'preciso-melhorar');
 
     const dayKey = getLocalDayKey(Date.now());
     await saveFocusLensStoredState({
@@ -561,7 +577,7 @@ describe('ImprovementCollectionScreen', () => {
     const loadSpy = jest
       .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
       .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
-    await flushCompletionAutoDismiss();
+    await pressNextFocus(getByTestId);
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     expect(navigation.replace).not.toHaveBeenCalled();
@@ -584,6 +600,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('curriculo', curriculo.cards[1].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
 
     const loadSpy = jest.spyOn(FocusLensDataModule, 'loadFocusLensSnapshot');
@@ -597,7 +614,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(getByText(curriculo.cards[0].tituloAcao)).toBeTruthy();
     expect(queryByText(curriculo.cards[0].affirmacao)).toBeNull();
 
@@ -618,7 +636,7 @@ describe('ImprovementCollectionScreen', () => {
     expect(deckState?.answers[curriculo.cards[0].id]?.response).toBe('ja-fiz');
 
     loadSpy.mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
-    await flushCompletionAutoDismiss();
+    await pressNextFocus(getByTestId);
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     expect(navigation.replace).not.toHaveBeenCalled();
@@ -653,7 +671,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
@@ -698,7 +717,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
@@ -759,7 +779,8 @@ describe('ImprovementCollectionScreen', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     expect(queryByTestId('focus-lens-progress-header')).toBeNull();
 
     fireEvent.press(getByTestId('focus-lens-completed'));
@@ -814,7 +835,7 @@ describe('ImprovementCollectionScreen', () => {
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
 
     await act(async () => {
-      jest.advanceTimersByTime(COMPLETION_AUTO_DISMISS_DELAY_MS + 5000);
+      jest.advanceTimersByTime(COMPLETION_LONG_WAIT_MS);
       await Promise.resolve();
     });
 
@@ -841,6 +862,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('curriculo', curriculo.cards[1].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
 
     const { getByTestId, queryByTestId } = render(
@@ -858,7 +880,8 @@ describe('ImprovementCollectionScreen', () => {
       await Promise.resolve();
     });
 
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
 
     await act(async () => {
@@ -872,7 +895,7 @@ describe('ImprovementCollectionScreen', () => {
       .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
       .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
 
-    await flushCompletionAutoDismiss();
+    await pressNextFocus(getByTestId);
 
     await act(async () => {
       jest.advanceTimersByTime(220);
@@ -901,6 +924,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('curriculo', curriculo.cards[1].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
 
     const { getByTestId } = render(
@@ -912,7 +936,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
 
@@ -920,7 +945,7 @@ describe('ImprovementCollectionScreen', () => {
       .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
       .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
 
-    await flushCompletionAutoDismiss();
+    await pressNextFocus(getByTestId);
 
     await act(async () => {
       jest.advanceTimersByTime(500);
@@ -950,6 +975,7 @@ describe('ImprovementCollectionScreen', () => {
     await initDeckState('portfolio');
     await initDeckState('linkedin');
     await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('curriculo', curriculo.cards[1].id, 'preciso-melhorar');
     await markDeckCompleted('curriculo');
 
     const { getByTestId } = render(
@@ -961,7 +987,8 @@ describe('ImprovementCollectionScreen', () => {
 
     await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
     fireEvent.press(getByTestId('focus-lens-pre-reveal'));
-    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy());
+    // The reveal takes 950 ms once its layers are on screen.
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
     fireEvent.press(getByTestId('focus-lens-completed'));
     await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
 
@@ -969,7 +996,7 @@ describe('ImprovementCollectionScreen', () => {
       .spyOn(FocusLensDataModule, 'loadFocusLensSnapshot')
       .mockResolvedValue(POST_COMPLETION_PRE_REVEAL_SNAPSHOT);
 
-    await flushCompletionAutoDismiss();
+    await pressNextFocus(getByTestId);
 
     await act(async () => {
       jest.advanceTimersByTime(220);
@@ -981,6 +1008,76 @@ describe('ImprovementCollectionScreen', () => {
     expect(getByTestId('focus-lens-stack-back')).toBeTruthy();
 
     jest.useRealTimers();
+  });
+
+  it('waits on the completion screen and sends the last focus back to the start', async () => {
+    jest.useFakeTimers();
+
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+
+    if (!curriculo) {
+      throw new Error('Expected curriculo deck to exist for last focus test.');
+    }
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId, getByText, queryByText } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
+    fireEvent.press(getByTestId('focus-lens-completed'));
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+
+    await act(async () => {
+      jest.advanceTimersByTime(COMPLETION_LONG_WAIT_MS);
+      await Promise.resolve();
+    });
+
+    expect(getByTestId('focus-lens-state-completion')).toBeTruthy();
+    expect(getByText('Tudo o que você marcou está resolvido.')).toBeTruthy();
+    expect(queryByText('Ver próximo foco')).toBeNull();
+
+    fireEvent.press(getByTestId('focus-lens-completion-action'));
+    expect(navigation.replace).toHaveBeenCalledWith('Home');
+
+    jest.useRealTimers();
+  });
+
+  it('offers the next focus while another card is still flagged', async () => {
+    const curriculo = getDeckById('curriculo', 'pt-BR');
+
+    if (!curriculo) {
+      throw new Error('Expected curriculo deck to exist for next focus test.');
+    }
+
+    await initDeckState('curriculo');
+    await saveResponse('curriculo', curriculo.cards[0].id, 'preciso-melhorar');
+    await saveResponse('curriculo', curriculo.cards[1].id, 'preciso-melhorar');
+    await markDeckCompleted('curriculo');
+
+    const { getByTestId, getByText } = render(
+      <ImprovementCollectionScreen
+        navigation={navigation as never}
+        route={{ key: 'FocusLens', name: 'FocusLens' } as never}
+      />
+    );
+
+    await waitFor(() => expect(getByTestId('focus-lens-pre-reveal')).toBeTruthy());
+    fireEvent.press(getByTestId('focus-lens-pre-reveal'));
+    await waitFor(() => expect(getByTestId('focus-lens-focus-surface')).toBeTruthy(), { timeout: 2000 });
+    fireEvent.press(getByTestId('focus-lens-completed'));
+    await waitFor(() => expect(getByTestId('focus-lens-state-completion')).toBeTruthy());
+
+    expect(getByText('Um ponto a menos no seu currículo.')).toBeTruthy();
+    expect(getByText('Ver próximo foco')).toBeTruthy();
   });
 
   it('renders a recoverable error state and retries successfully', async () => {

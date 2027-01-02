@@ -1,4 +1,5 @@
-export const HOME_DECK_REST_TILT_MAX_DEG = 1.2;
+// The approved Home shows the cards straight.
+export const HOME_DECK_REST_TILT_MAX_DEG = 0;
 
 export type HomeDeckRestTiltInput = {
   pendingCount: number;

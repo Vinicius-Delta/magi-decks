@@ -141,8 +141,8 @@ describe('shared title role verification', () => {
 
     const firstTitle = getByTestId('onboarding-step-title');
     expect(StyleSheet.flatten(firstTitle.props.style)).toMatchObject({
-      fontSize: 28,
-      lineHeight: 37,
+      fontSize: 26,
+      lineHeight: 32,
     });
 
     fireEvent(firstTitle, 'textLayout', {
@@ -169,14 +169,14 @@ describe('shared title role verification', () => {
 
     await waitFor(() =>
       expect(StyleSheet.flatten(getByTestId('onboarding-step-title').props.style)).toMatchObject({
-        fontSize: 28,
-        lineHeight: 37,
+        fontSize: 26,
+        lineHeight: 32,
       })
     );
 
   });
 
-  it('falls back to compact affirmation title on card screen when the affirmation spans more than three lines', async () => {
+  it('keeps the question title at one size on CardScreen, however many lines it takes', async () => {
     await initDeckState('portfolio');
 
     const navigation = {
@@ -193,75 +193,15 @@ describe('shared title role verification', () => {
       />
     );
 
-    await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
     await waitFor(() => expect(getByTestId('card-affirmation')).toBeTruthy());
-
-    const affirmationElement = getByTestId('card-affirmation');
-    fireEvent(affirmationElement, 'textLayout', {
-      nativeEvent: { lines: [{}, {}, {}, {}] },
-    });
-
-    await waitFor(() => {
-      const updatedAffirmation = getByTestId('card-affirmation');
-      expect(StyleSheet.flatten(updatedAffirmation.props.style)).toMatchObject({
-        fontSize: 20,
-        lineHeight: 26,
-      });
-    });
-  });
-
-  it('keeps card affirmation compact after overflow until the card changes', async () => {
-    await initDeckState('portfolio');
-
-    const navigation = {
-      navigate: jest.fn(),
-      replace: jest.fn(),
-      goBack: jest.fn(),
-      canGoBack: () => false,
-    };
-
-    const { getByTestId } = render(
-      <CardScreen
-        navigation={navigation as never}
-        route={{ key: 'Card', name: 'Card', params: { deckId: 'portfolio' } } as never}
-      />
-    );
-
-    await waitFor(() => expect(getByTestId('card-header-progress-tap-target')).toBeTruthy());
-    await waitFor(() => expect(getByTestId('card-affirmation')).toBeTruthy());
-
-    expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
-      fontSize: 28,
-      lineHeight: 37,
-    });
 
     fireEvent(getByTestId('card-affirmation'), 'textLayout', {
       nativeEvent: { lines: [{}, {}, {}, {}] },
     });
 
-    await waitFor(() => {
-      expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
-        fontSize: 20,
-        lineHeight: 26,
-      });
-    });
-
-    fireEvent(getByTestId('card-affirmation'), 'textLayout', {
-      nativeEvent: { lines: [{}, {}, {}] },
-    });
-
     expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
-      fontSize: 20,
-      lineHeight: 26,
-    });
-
-    fireEvent.press(getByTestId('card-response-needs-work'));
-
-    await waitFor(() => expect(getByTestId('card-header-progress-tap-target').props.accessibilityValue).toEqual({ text: '02/10' }));
-
-    expect(StyleSheet.flatten(getByTestId('card-affirmation').props.style)).toMatchObject({
-      fontSize: 28,
-      lineHeight: 37,
+      fontSize: 24,
+      lineHeight: 30,
     });
   });
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Animated, {
   cancelAnimation,
@@ -13,12 +13,13 @@ import Animated, {
   withRepeat,
   withTiming,
   type SharedValue,
+  type WithTimingConfig,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { FocusLensPreviewScreenProps, FocusLensScreenProps } from '../navigation/types';
 import { getFocusLensPreviewStateFromPath } from '../navigation/focusLensPreviewRoute';
 import { useLocale } from '../i18n/LocaleContext';
+import type { TranslationKey } from '../i18n/translations';
 import {
   GLOBAL_NAV_SCROLL_CLEARANCE,
   GlobalNavigationOverlay,
@@ -26,7 +27,19 @@ import {
 } from '../components/GlobalNavigation';
 import { ReminderToastOverlay, useReminderToast } from '../components/ReminderToast';
 import { ReviewFocusCard } from '../components/ReviewFocusCard';
-import { AppButton, StackedPaperCard, StateCard } from '../components/ui';
+import { AppButton, ReliefTone, StackedPaperCard, StateCard, SurfaceCard } from '../components/ui';
+import {
+  FOCUS_CARD_HEIGHT,
+  FOCUS_CARD_WIDTH,
+  FocusLensCardBack,
+  FocusLensGhostCards,
+  FocusLensLockedArt,
+} from '../components/focus/FocusLensArt';
+import { RevealOverlay, estimateCardRect, type Rect } from '../components/focus/RevealOverlay';
+import { FocusCompletion } from '../components/focus/FocusCompletion';
+import { COMPLETION_CONTACT_MS, REDUCED_REVEAL_MS, REVEAL_HAPTIC_MS, REVEAL_MS, span } from '../theme/motion';
+import { triggerDiagnosticHaptic } from '../utils/diagnosticHaptics';
+import { RELIEF, RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../theme/relief';
 import { getDecks } from '../data/decks';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { getDeckTheme } from '../theme/deckThemes';
@@ -52,28 +65,12 @@ const IS_WEB = Platform.OS === 'web';
 
 const FOCUS_LENS_EASE = Easing.bezier(0.16, 1, 0.3, 1);
 const FOCUS_LENS_EASE_SOFT = Easing.bezier(0.22, 1, 0.36, 1);
-const FOCUS_LENS_FLIP_EASE = Easing.bezier(0.25, 1, 0.5, 1);
-const FACEDOWN_CARD_WIDTH = 312;
+/** How long the reveal stays on top while the next screen mounts under it. */
+const REVEAL_SWAP_MS = 200;
 const DAILY_LOCK_COUNTDOWN_REFRESH_MS = 1000;
+/** Height taken on the pre-reveal screen by everything that is not the card. */
+const FACEDOWN_SCREEN_CHROME = 340;
 const DAILY_LOCK_MIDNIGHT_MARKER_MS = 800;
-
-function CompletionCheckDisc() {
-  return (
-    <View style={styles.completionCheckDisc}>
-      <View style={styles.completionCheckDiscRing}>
-        <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <Path
-            d="M5 12.5 L9.5 16.8 L19 7.2"
-            stroke={COLORS.inverseText}
-            strokeWidth={2.2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-      </View>
-    </View>
-  );
-}
 
 type FocusLensDeckProgressSummary = {
   deckId: string;
@@ -85,16 +82,21 @@ type FocusLensDeckProgressSummary = {
 
 function AnimatedProgressSegment({
   item,
+  label,
   startRatio,
   isReducedMotion,
   didAdvance,
   pulseDelay = FOCUS_LENS_MOTION.completionReveal.segmentPulseDelay,
+  startDelay = 0,
 }: {
   item: FocusLensDeckProgressSummary;
+  label: string;
   startRatio: number;
   isReducedMotion: boolean;
   didAdvance: boolean;
   pulseDelay?: number;
+  /** Holds the fill until the completion stamp has landed. */
+  startDelay?: number;
 }) {
   const usesCompletionAdvance = didAdvance && !isReducedMotion;
   const deckTheme = getDeckTheme(item.deckId);
@@ -114,10 +116,13 @@ function AnimatedProgressSegment({
 
     if (didAdvance) {
       progress.value = startRatio;
-      progress.value = withTiming(item.progressRatio, {
-        duration: FOCUS_LENS_MOTION.completionReveal.segmentFill,
-        easing: FOCUS_LENS_EASE,
-      });
+      progress.value = withDelay(
+        startDelay,
+        withTiming(item.progressRatio, {
+          duration: FOCUS_LENS_MOTION.completionReveal.segmentFill,
+          easing: FOCUS_LENS_EASE,
+        }),
+      );
       return;
     }
 
@@ -125,7 +130,7 @@ function AnimatedProgressSegment({
       duration: 420,
       easing: FOCUS_LENS_EASE,
     });
-  }, [didAdvance, isReducedMotion, item.progressRatio, progress, startRatio]);
+  }, [didAdvance, isReducedMotion, item.progressRatio, progress, startDelay, startRatio]);
 
   useEffect(() => {
     if (!usesCompletionAdvance) {
@@ -137,27 +142,27 @@ function AnimatedProgressSegment({
     }
 
     pulseProgress.value = withDelay(
-      pulseDelay,
+      startDelay + pulseDelay,
       withTiming(1, {
         duration: FOCUS_LENS_MOTION.completionReveal.segmentPulse,
         easing: FOCUS_LENS_EASE_SOFT,
       }),
     );
     glowProgress.value = withDelay(
-      FOCUS_LENS_MOTION.completionReveal.segmentGlowDelay,
+      startDelay + FOCUS_LENS_MOTION.completionReveal.segmentGlowDelay,
       withTiming(1, {
         duration: FOCUS_LENS_MOTION.completionReveal.segmentGlow,
         easing: FOCUS_LENS_EASE_SOFT,
       }),
     );
-    liftProgress.value = withTiming(1, {
+    liftProgress.value = withDelay(startDelay, withTiming(1, {
       duration: FOCUS_LENS_MOTION.completionReveal.segmentLift,
       easing: FOCUS_LENS_EASE,
-    });
-    surgeProgress.value = withTiming(1, {
+    }));
+    surgeProgress.value = withDelay(startDelay, withTiming(1, {
       duration: FOCUS_LENS_MOTION.completionReveal.segmentFill,
       easing: FOCUS_LENS_EASE,
-    });
+    }));
 
     return () => {
       cancelAnimation(pulseProgress);
@@ -165,7 +170,7 @@ function AnimatedProgressSegment({
       cancelAnimation(liftProgress);
       cancelAnimation(surgeProgress);
     };
-  }, [glowProgress, liftProgress, pulseDelay, pulseProgress, surgeProgress, usesCompletionAdvance]);
+  }, [glowProgress, liftProgress, pulseDelay, pulseProgress, startDelay, surgeProgress, usesCompletionAdvance]);
 
   const widthFillStyle = useAnimatedStyle(() => ({
     width: `${progress.value * 100}%`,
@@ -228,11 +233,14 @@ function AnimatedProgressSegment({
     opacity: interpolate(surgeProgress.value, [0, 0.55, 1], [1, 0.45, 0], Extrapolation.CLAMP),
   }));
 
-  const segmentFillStyle = item.isFullyConfirmed
-    ? { backgroundColor: withAlpha(deckTheme.accent, 0.9) }
-    : { backgroundColor: withAlpha(deckTheme.accent, 0.44) };
+  const segmentFillStyle = {
+    backgroundColor: deckTheme.surface,
+    borderColor: deckTheme.accent,
+    borderWidth: item.progressRatio > 0 ? 1 : 0,
+  };
 
   return (
+    <View style={styles.progressHeaderColumn}>
     <Animated.View
       style={[
         styles.progressHeaderSegmentShell,
@@ -285,6 +293,8 @@ function AnimatedProgressSegment({
       ) : null}
       </View>
     </Animated.View>
+    <Text numberOfLines={1} style={styles.progressHeaderLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -300,7 +310,8 @@ function formatRemainingDailyLockTime(remainingMs: number): string {
   const minutes = totalMinutes % 60;
   const hoursPart = `${hours}h`;
   const minutesPart = `${minutes.toString().padStart(2, '0')}m`;
-  return `${hoursPart} ${minutesPart}`;
+  // Non-breaking, so the hours and minutes stay on the same line.
+  return `${hoursPart}\u00a0${minutesPart}`;
 }
 
 function formatReminderTime(timestampMs: number, locale: string): string {
@@ -329,11 +340,6 @@ const FOCUS_LENS_MOTION = {
   actionHandoff: {
     crossfade: 220,
   },
-  reveal: {
-    flip: 800,
-    flipExit: 150,
-    handoffDelay: 260,
-  },
   focusSettle: 460,
   reduced: 110,
   completeCommit: {
@@ -341,11 +347,6 @@ const FOCUS_LENS_MOTION = {
   },
   completionReveal: {
     header: 200,
-    check: 180,
-    titleDelay: 60,
-    title: 200,
-    archiveDelay: 140,
-    archive: 220,
     segmentPulseDelay: 200,
     segmentFill: 640,
     segmentPulse: 480,
@@ -354,14 +355,18 @@ const FOCUS_LENS_MOTION = {
     segmentLift: 280,
   },
   completionDismiss: {
-    dwell: 2000,
     exit: 220,
   },
 } as const;
 
-const COMPLETION_REVEAL_SETTLE_MS =
-  FOCUS_LENS_MOTION.completionReveal.archiveDelay
-  + FOCUS_LENS_MOTION.completionReveal.archive;
+/** The top bar fills right after the stamp lands. */
+const COMPLETION_SEGMENT_START_MS = COMPLETION_CONTACT_MS + 80;
+
+const COMPLETION_PHRASE_KEYS: Record<string, TranslationKey> = {
+  curriculo: 'focusLens.completion.oneLess.curriculo',
+  portfolio: 'focusLens.completion.oneLess.portfolio',
+  linkedin: 'focusLens.completion.oneLess.linkedin',
+};
 
 const ACTION_HANDOFF_EXIT_THRESHOLD = 0.85;
 
@@ -369,7 +374,7 @@ function animateSharedValueTo(
   progress: SharedValue<number>,
   toValue: number,
   duration: number,
-  easing = FOCUS_LENS_EASE_SOFT,
+  easing: WithTimingConfig['easing'] = FOCUS_LENS_EASE_SOFT,
 ): Promise<void> {
   return new Promise((resolve) => {
     cancelAnimation(progress);
@@ -585,98 +590,7 @@ function EmptyStateCard({
   );
 }
 
-function CompletionStateCard({
-  title,
-  archivedItemLabel,
-  isReducedMotion,
-  skipArchiveEntrance = false,
-  skipShellEntrance = false,
-  testID,
-}: {
-  title: string;
-  archivedItemLabel: string;
-  isReducedMotion: boolean;
-  skipArchiveEntrance?: boolean;
-  skipShellEntrance?: boolean;
-  testID: string;
-}) {
-  const ease = { easing: FOCUS_LENS_EASE };
-  const easeSoft = { easing: FOCUS_LENS_EASE_SOFT };
-  const revealMotion = FOCUS_LENS_MOTION.completionReveal;
-
-  const checkProgress = useSharedValue(isReducedMotion ? 1 : 0);
-  const titleProgress = useSharedValue(isReducedMotion ? 1 : 0);
-  const archiveProgress = useSharedValue(isReducedMotion || skipArchiveEntrance ? 1 : 0);
-
-  useEffect(() => {
-    if (isReducedMotion) {
-      checkProgress.value = 1;
-      titleProgress.value = 1;
-      archiveProgress.value = 1;
-      return;
-    }
-
-    checkProgress.value = withTiming(1, { duration: revealMotion.check, ...easeSoft });
-    titleProgress.value = withDelay(
-      revealMotion.titleDelay,
-      withTiming(1, { duration: revealMotion.title, ...ease }),
-    );
-    if (!skipArchiveEntrance) {
-      archiveProgress.value = withDelay(
-        revealMotion.archiveDelay,
-        withTiming(1, { duration: revealMotion.archive, ...ease }),
-      );
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const checkDiscStyle = useAnimatedStyle(() => ({
-    opacity: checkProgress.value,
-    transform: [
-      { scale: interpolate(checkProgress.value, [0, 1], [0.68, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: titleProgress.value,
-    transform: [{ translateY: interpolate(titleProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) }],
-  }));
-  const archiveRowStyle = useAnimatedStyle(() => ({
-    opacity: archiveProgress.value,
-    transform: [{ translateY: interpolate(archiveProgress.value, [0, 1], [8, 0], Extrapolation.CLAMP) }],
-  }));
-
-  return (
-    <AnimatedRitualStateShell
-      isReducedMotion={isReducedMotion}
-      skipEntrance={skipShellEntrance}
-      style={styles.ritualStateShell}
-      testID={testID}
-    >
-      <View style={styles.completionCard}>
-        <View style={styles.completionContinuationPanel}>
-          <View style={styles.completionConfirmationMark}>
-            <Animated.View style={checkDiscStyle}>
-              <CompletionCheckDisc />
-            </Animated.View>
-            <Animated.Text style={[styles.completionTitle, titleStyle]}>{title}</Animated.Text>
-            <Animated.View
-              style={[styles.completionArchiveRow, archiveRowStyle]}
-              testID="focus-lens-completion-archived-card"
-            >
-              <View style={styles.completionReceiptMarker} />
-              <Text style={styles.completionArchiveLabel} numberOfLines={2}>
-                {archivedItemLabel}
-              </Text>
-            </Animated.View>
-          </View>
-        </View>
-      </View>
-    </AnimatedRitualStateShell>
-  );
-}
-
 const RITUAL_STACK_MIN_HEIGHT = 240;
-const FACEDOWN_STACK_MIN_HEIGHT = 420;
 const LOCKED_CARD_MAX_WIDTH = 336;
 
 function RitualCardStack({
@@ -693,50 +607,17 @@ function RitualCardStack({
   return (
     <Animated.View style={motionStyle}>
       <StackedPaperCard
-        backPrimaryStyle={isCardVariant ? styles.decorativeCardFrontCard : undefined}
-        backSecondaryStyle={isCardVariant ? styles.decorativeCardBackCard : undefined}
+        backPrimaryStyle={styles.stackBackHidden}
         containerStyle={[styles.cardStackContainer, isCardVariant && styles.cardStackContainerCard]}
         testIDs={{
           backSecondary: 'focus-lens-stack-back',
           backPrimary: 'focus-lens-stack-front',
         }}
         renderForeground={(stackedSurfaceStyle) => (
-          <View style={[styles.cardStackForeground, stackedSurfaceStyle]}>{children}</View>
+          <View style={[stackedSurfaceStyle, styles.cardStackForeground]}>{children}</View>
         )}
       />
     </Animated.View>
-  );
-}
-
-function FacedownCardSeal({ size = 'default' }: { size?: 'default' | 'compact' }) {
-  const isCompact = size === 'compact';
-  return (
-    <View style={isCompact ? styles.facedownSealCompact : styles.facedownSeal}>
-      <View style={isCompact ? styles.facedownSealOuterCompact : styles.facedownSealOuter}>
-        <View style={isCompact ? styles.facedownSealInnerCompact : styles.facedownSealInner}>
-          <View style={isCompact ? styles.facedownSealGlyphLine1Compact : styles.facedownSealGlyphLine1} />
-          <View style={isCompact ? styles.facedownSealGlyphLine2Compact : styles.facedownSealGlyphLine2} />
-          <View style={isCompact ? styles.facedownSealGlyphLine3Compact : styles.facedownSealGlyphLine3} />
-        </View>
-      </View>
-    </View>
-  );
-}
-
-function FacedownCardArtwork() {
-  return (
-    <View style={styles.facedownArtwork} pointerEvents="none">
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '0deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '22.5deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '45deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '67.5deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '90deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '112.5deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '135deg' }] }]} />
-      <View style={[styles.facedownSpoke, { transform: [{ rotate: '157.5deg' }] }]} />
-      <View style={styles.facedownSpokeRing} />
-      <FacedownCardSeal />
-    </View>
   );
 }
 
@@ -745,29 +626,36 @@ function FacedownRitualCard({
   tapHint,
   onPress,
   isReducedMotion,
-  isFlipping,
-  flipFrontStyle,
-  flipBackStyle,
-  flipRevealedItem,
-  flipStageExitStyle,
+  isRevealing,
+  isCardHandedOver,
+  revealClock,
+  cardRef,
   skipEntrance = false,
 }: {
   kicker: string;
   tapHint: string;
   onPress: () => void;
   isReducedMotion: boolean;
-  isFlipping: boolean;
-  flipFrontStyle: object;
-  flipBackStyle: object;
-  flipRevealedItem: FocusLensSnapshot['selectedItem'] | null;
-  flipStageExitStyle: object;
+  isRevealing: boolean;
+  /** True once the reveal draws the card itself. */
+  isCardHandedOver: boolean;
+  revealClock: SharedValue<number>;
+  cardRef: React.RefObject<View | null>;
   skipEntrance?: boolean;
 }) {
+  const window = useWindowDimensions();
+  // Shrinks only on short screens, where the card and its button would not fit.
+  const cardWidth = Math.round(
+    Math.min(
+      FOCUS_CARD_WIDTH,
+      window.width - SPACING.xxxl * 2,
+      Math.max(240, ((window.height - FACEDOWN_SCREEN_CHROME) * FOCUS_CARD_WIDTH) / FOCUS_CARD_HEIGHT),
+    ),
+  );
   const idleLift = useSharedValue(isReducedMotion || skipEntrance ? 1 : 0);
   const stampEnterProgress = useSharedValue(isReducedMotion || skipEntrance ? 1 : 0);
   const cardEnterProgress = useSharedValue(isReducedMotion || skipEntrance ? 1 : 0);
   const actionEnterProgress = useSharedValue(isReducedMotion || skipEntrance ? 1 : 0);
-  const auraEnterProgress = useSharedValue(isReducedMotion || skipEntrance ? 1 : 0);
   const entranceAppliedRef = useRef(isReducedMotion || skipEntrance);
 
   useEffect(() => {
@@ -776,7 +664,7 @@ function FacedownRitualCard({
       return;
     }
 
-    if (isFlipping) {
+    if (isRevealing) {
       cancelAnimation(idleLift);
       idleLift.value = withTiming(0, { duration: 200, easing: FOCUS_LENS_EASE });
       return;
@@ -792,7 +680,7 @@ function FacedownRitualCard({
       -1,
       true
     );
-  }, [idleLift, isFlipping, isReducedMotion]);
+  }, [idleLift, isRevealing, isReducedMotion]);
 
   useEffect(() => {
     if (entranceAppliedRef.current) {
@@ -804,7 +692,6 @@ function FacedownRitualCard({
       stampEnterProgress.value = 1;
       cardEnterProgress.value = 1;
       actionEnterProgress.value = 1;
-      auraEnterProgress.value = 1;
       return;
     }
 
@@ -813,13 +700,6 @@ function FacedownRitualCard({
       withTiming(1, {
         duration: 280,
         easing: FOCUS_LENS_EASE_SOFT,
-      })
-    );
-    auraEnterProgress.value = withDelay(
-      FOCUS_LENS_MOTION.routeEnter.auraDelay,
-      withTiming(1, {
-        duration: 520,
-        easing: FOCUS_LENS_EASE,
       })
     );
     cardEnterProgress.value = withDelay(
@@ -836,18 +716,15 @@ function FacedownRitualCard({
         easing: FOCUS_LENS_EASE_SOFT,
       })
     );
-  }, [actionEnterProgress, auraEnterProgress, cardEnterProgress, isReducedMotion, skipEntrance, stampEnterProgress]);
+  }, [actionEnterProgress, cardEnterProgress, isReducedMotion, skipEntrance, stampEnterProgress]);
 
-  const buttonExitProgress = useSharedValue(0);
-
-  useEffect(() => {
-    if (isFlipping) {
-      buttonExitProgress.value = withTiming(1, { duration: 220, easing: FOCUS_LENS_FLIP_EASE });
-    }
-  }, [isFlipping, buttonExitProgress]);
-
+  // The tapped button sinks 3 and goes; "Next step" follows it.
   const buttonExitStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(buttonExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 90, 220),
+    transform: [{ translateY: isReducedMotion ? 0 : RELIEF.depth * span(revealClock.value, 0, 30) }],
+  }));
+  const stampExitStyle = useAnimatedStyle(() => ({
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 60, 220),
   }));
 
   const stampEnterStyle = useAnimatedStyle(() => ({
@@ -855,13 +732,6 @@ function FacedownRitualCard({
     transform: [
       { translateY: interpolate(stampEnterProgress.value, [0, 1], [10, 0], Extrapolation.CLAMP) },
       { scale: interpolate(stampEnterProgress.value, [0, 1], [0.96, 1], Extrapolation.CLAMP) },
-    ],
-  }));
-  const auraEnterStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(auraEnterProgress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
-    transform: [
-      { translateY: interpolate(auraEnterProgress.value, [0, 1], [28, 0], Extrapolation.CLAMP) },
-      { scale: interpolate(auraEnterProgress.value, [0, 1], [0.78, 1], Extrapolation.CLAMP) },
     ],
   }));
   const cardIdleStyle = useAnimatedStyle(() => ({
@@ -882,60 +752,44 @@ function FacedownRitualCard({
   }));
 
   return (
-    <Animated.View style={[styles.facedownStage, flipStageExitStyle]}>
-      <Animated.View style={[styles.ritualStamp, stampEnterStyle]}>
-        <View style={styles.ritualStampRule} />
-        <Text style={styles.ritualStampText}>{kicker}</Text>
-        <View style={styles.ritualStampRule} />
-      </Animated.View>
-      <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
-        <Animated.View style={[styles.facedownAura, auraEnterStyle]} pointerEvents="none">
-          <View style={styles.facedownAuraSecondary} />
+    <View style={styles.facedownStage}>
+      <Animated.View style={stampExitStyle}>
+        <Animated.View style={stampEnterStyle}>
+          <Text style={styles.ritualStampText}>{kicker}</Text>
         </Animated.View>
-        <View style={styles.flipContainer}>
-          <Animated.View style={[styles.flipFaceFront, flipFrontStyle]}>
-            <RitualCardStack variant="card">
-              <Pressable
-                onPress={onPress}
-                style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
-                accessibilityRole="button"
-                accessibilityLabel={tapHint}
-                testID="focus-lens-pre-reveal"
-              >
-                <View style={[styles.lockedCardFace, styles.facedownCardFace]}>
-                  <FacedownCardArtwork />
-                </View>
-              </Pressable>
-            </RitualCardStack>
-          </Animated.View>
-          {flipRevealedItem ? (
-            <Animated.View style={[styles.flipFaceBack, flipBackStyle]}>
-              <RitualCardStack>
-                <ReviewFocusCard
-                  deckId={flipRevealedItem.deckId}
-                  tituloAcao={flipRevealedItem.tituloAcao}
-                  dica={flipRevealedItem.dica}
-                  passos={flipRevealedItem.passos}
-                  testID="focus-lens-flip-back"
-                  variant="ritual"
-                />
-              </RitualCardStack>
-            </Animated.View>
-          ) : null}
-        </View>
       </Animated.View>
-      <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle, buttonExitStyle]}>
+      <View style={[styles.facedownCardSlot, isCardHandedOver ? styles.handedOver : null]}>
+      <Animated.View style={[styles.facedownCardMotionShell, cardIdleStyle]}>
+        <RitualCardStack variant="card">
+          <View ref={cardRef} collapsable={false}>
+            <Pressable
+              onPress={onPress}
+              style={({ pressed }) => [styles.facedownCardPressable, pressed && styles.tilePressed]}
+              accessibilityRole="button"
+              accessibilityLabel={tapHint}
+              testID="focus-lens-pre-reveal"
+            >
+              <FocusLensCardBack width={cardWidth} />
+            </Pressable>
+          </View>
+        </RitualCardStack>
+      </Animated.View>
+      </View>
+      <Animated.View style={buttonExitStyle}>
+      <Animated.View style={[styles.facedownCopyBlock, actionEnterStyle]}>
         <Pressable
           onPress={onPress}
-          style={({ pressed }) => [styles.facedownRevealAction, pressed && styles.tilePressed]}
+          style={({ pressed }) => [styles.facedownRevealAction, pressed && RELIEF_PRESSED_STYLE]}
           accessibilityRole="button"
           accessibilityLabel={tapHint}
           testID="focus-lens-pre-reveal-action"
         >
+          <ReliefTone color={COLORS.paperCardShade} radius={RADII.xl} />
           <Text style={styles.facedownRevealActionText}>{tapHint}</Text>
         </Pressable>
       </Animated.View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -967,11 +821,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     [insets]
   );
   const focusScreenFrameStyle = useMemo(
-    () => getScreenFrameStyle(insets, { bottom: 0, top: SPACING.section }),
+    () => getScreenFrameStyle(insets, { bottom: 0, top: SPACING.xxl }),
     [insets]
   );
   const focusFooterInsetStyle = useMemo(
-    () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.md }),
+    () => ({ paddingBottom: insets.bottom + GLOBAL_NAV_SCROLL_CLEARANCE + SPACING.xl }),
     [insets.bottom]
   );
   const {
@@ -993,11 +847,19 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const [isActionPending, setIsActionPending] = useState(false);
   const [actionHandoff, setActionHandoff] = useState<'none' | 'focus-to-ritual'>('none');
   const [isCinematicRevealActive, setIsCinematicRevealActive] = useState(false);
-  const [flipRevealedItem, setFlipRevealedItem] = useState<FocusLensSnapshot['selectedItem'] | null>(null);
+  const [reveal, setReveal] = useState<{ item: NonNullable<FocusLensSnapshot['selectedItem']>; from: Rect } | null>(null);
+  const windowSize = useWindowDimensions();
+  const rootRef = useRef<View>(null);
+  const facedownCardRef = useRef<View>(null);
+  const nextCardRef = useRef<View>(null);
+  const revealFromRef = useRef<Rect | null>(null);
+  const revealReadyRef = useRef<(() => void) | null>(null);
+  /** Goes up when the screen is left, so a reveal still running knows to stop. */
+  const revealRunRef = useRef(0);
+  const hapticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const midnightTransitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const completionDismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const completionDismissPhaseRef = useRef<'idle' | 'scheduled' | 'exiting'>('idle');
+  const completionDismissPhaseRef = useRef<'idle' | 'exiting'>('idle');
   const wasCinematicRevealRef = useRef(false);
   const previousSnapshotStatusRef = useRef<FocusLensSnapshot['status'] | null>(null);
   const previousRenderableStatusRef = useRef<FocusLensRenderableStatus | null>(null);
@@ -1011,9 +873,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   const actionHandoffProgress = useSharedValue(0);
   const isHandoffCrossfade = useSharedValue(0);
   const errorExitProgress = useSharedValue(0);
-  const revealFlipProgress = useSharedValue(0);
+  /** Milliseconds into the reveal. */
+  const revealClock = useSharedValue(0);
+  const revealTo = useSharedValue<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const focusSettleProgress = useSharedValue(0);
-  const stageExitProgress = useSharedValue(0);
   const wasFlipRevealSharedValue = useSharedValue(0);
   const completeCommitProgress = useSharedValue(0);
   const completionHeaderProgress = useSharedValue(0);
@@ -1150,13 +1013,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
   }, []);
 
-  const clearCompletionDismissTimer = useCallback(() => {
-    if (completionDismissTimerRef.current) {
-      clearTimeout(completionDismissTimerRef.current);
-      completionDismissTimerRef.current = null;
-    }
-  }, []);
-
   const startCompletionDismiss = useCallback(() => {
     if (isPreview || completionDismissPhaseRef.current === 'exiting') {
       return;
@@ -1164,12 +1020,11 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
     completionDismissPhaseRef.current = 'exiting';
     setIsActionPending(true);
-    setFlipRevealedItem(null);
+    setReveal(null);
     cancelAnimation(completionExitProgress);
-    cancelAnimation(revealFlipProgress);
+    cancelAnimation(revealClock);
     completionExitProgress.value = 0;
-    revealFlipProgress.value = 0;
-    stageExitProgress.value = 0;
+    revealClock.value = 0;
 
     const exitDuration = isReducedMotion
       ? FOCUS_LENS_MOTION.reduced
@@ -1184,7 +1039,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         await reloadCollection({ keepPreviousContent: true });
         stateSwapProgress.value = 1;
       } finally {
-        stageExitProgress.value = 0;
         setIsActionPending(false);
         if (
           snapshotRef.current?.status === 'pre-reveal'
@@ -1194,7 +1048,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         }
       }
     })();
-  }, [completionExitProgress, isPreview, isReducedMotion, reloadCollection, revealFlipProgress, stageExitProgress, stateSwapProgress]);
+  }, [completionExitProgress, isPreview, isReducedMotion, reloadCollection, revealClock, stateSwapProgress]);
 
   const finishMidnightTransitionReload = useCallback(async () => {
     await reloadCollection({ keepPreviousContent: true });
@@ -1244,6 +1098,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       if (revealTimerRef.current) {
         clearTimeout(revealTimerRef.current);
         revealTimerRef.current = null;
+      }
+      if (hapticTimerRef.current) {
+        clearTimeout(hapticTimerRef.current);
+        hapticTimerRef.current = null;
       }
 
       clearMidnightTransitionTimer();
@@ -1337,21 +1195,17 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
     if (snapshot?.status !== 'completion') {
       completionProgressStartRef.current = null;
-      clearCompletionDismissTimer();
       cancelAnimation(completionExitProgress);
       completionExitProgress.value = 0;
       completionDismissPhaseRef.current = 'idle';
     }
-  }, [clearCompletionDismissTimer, completionExitProgress, snapshot?.status]);
+  }, [completionExitProgress, snapshot?.status]);
 
   useFocusEffect(
     useCallback(() => {
       const isCompletionDismissActive =
         snapshotRef.current?.status === 'completion'
-        && (
-          completionDismissPhaseRef.current === 'scheduled'
-          || completionDismissPhaseRef.current === 'exiting'
-        );
+        && completionDismissPhaseRef.current === 'exiting';
 
       previousRenderableStatusRef.current = null;
       if (revealTimerRef.current) {
@@ -1359,18 +1213,20 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
         revealTimerRef.current = null;
       }
       clearMidnightTransitionTimer();
-      if (!isCompletionDismissActive) {
-        clearCompletionDismissTimer();
-      }
       setIsCinematicRevealActive(false);
-      setFlipRevealedItem(null);
+      setReveal(null);
+      revealRunRef.current += 1;
+      if (hapticTimerRef.current) {
+        clearTimeout(hapticTimerRef.current);
+        hapticTimerRef.current = null;
+      }
       setMidnightTransitionPhase('idle');
       if (!isPreview) {
         previousRemainingDailyLockMsRef.current = null;
         setRemainingDailyLockMs(null);
       }
-      cancelAnimation(revealFlipProgress);
-      revealFlipProgress.value = 0;
+      cancelAnimation(revealClock);
+      revealClock.value = 0;
       cancelAnimation(midnightExitProgress);
       midnightExitProgress.value = 0;
       cancelAnimation(actionHandoffProgress);
@@ -1422,7 +1278,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }, [
       actionHandoffProgress,
       clearMidnightTransitionTimer,
-      clearCompletionDismissTimer,
       completeCommitProgress,
       completionExitProgress,
       completionHeaderProgress,
@@ -1434,12 +1289,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       midnightExitProgress,
       previewState,
       reloadCollection,
-      revealFlipProgress,
+      revealClock,
       screenEnterProgress,
     ])
   );
 
   const selectedItem = snapshot?.selectedItem ?? null;
+  /** After completing, nothing else is flagged. */
+  const isLastFocus = snapshot?.status === 'completion' && snapshot.eligibleCount === 0;
   const renderedDeckProgress = headerDeckProgress.length > 0 ? headerDeckProgress : emptyDeckProgress;
   const renderableStatus: FocusLensRenderableStatus = isLoading && !isActionPending
     ? 'loading'
@@ -1488,16 +1345,14 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       wasFlipRevealSharedValue.value = 0;
       return;
     }
-    focusSettleProgress.value = 0;
+    // After a reveal the screen under the overlay must be complete from its first frame.
     if (wasCinematicRevealRef.current) {
       wasCinematicRevealRef.current = false;
       wasFlipRevealSharedValue.value = 1;
-      focusSettleProgress.value = withTiming(1, {
-        duration: FOCUS_LENS_MOTION.reveal.flipExit,
-        easing: FOCUS_LENS_FLIP_EASE,
-      });
+      focusSettleProgress.value = 1;
       return;
     }
+    focusSettleProgress.value = 0;
     wasFlipRevealSharedValue.value = 0;
     focusSettleProgress.value = withDelay(
       isReducedMotion ? 0 : 36,
@@ -1508,27 +1363,34 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     );
   }, [focusSettleProgress, isReducedMotion, renderableStatus, wasFlipRevealSharedValue]);
 
-  const handleReveal = useCallback(async () => {
-    setIsActionPending(true);
-
-    try {
-      const nextSnapshot = await revealFocusLens(locale);
-      if (nextSnapshot.selectedItem) {
-        track('focus_lens_revealed', {
-          deck_id: nextSnapshot.selectedItem.deckId,
-          card_id: nextSnapshot.selectedItem.cardId,
-        });
-      }
-      setSnapshot(nextSnapshot);
-      setHasLoadError(false);
-    } catch {
-      setSnapshot(null);
-      setHasLoadError(true);
-    } finally {
-      setIsActionPending(false);
-      setIsCinematicRevealActive(false);
+  // Rewinds only after the reveal has left the screen, so it never flashes its first frame.
+  useEffect(() => {
+    if (reveal === null) {
+      cancelAnimation(revealClock);
+      revealClock.value = 0;
     }
-  }, [locale, track]);
+  }, [reveal, revealClock]);
+
+  const measureInRoot = useCallback((target: View | null, onRect: (rect: Rect) => void) => {
+    target?.measureInWindow?.((x, y, width, height) => {
+      rootRef.current?.measureInWindow?.((rootX, rootY) => {
+        if (width > 0 && height > 0) {
+          onRect({ x: x - rootX, y: y - rootY, width, height });
+        }
+      });
+    });
+  }, []);
+
+  const handleNextCardLayout = useCallback(() => {
+    measureInRoot(nextCardRef.current, (rect) => {
+      revealTo.value = rect;
+    });
+  }, [measureInRoot, revealTo]);
+
+  const handleRevealReady = useCallback(() => {
+    revealReadyRef.current?.();
+    revealReadyRef.current = null;
+  }, []);
 
   const handleRevealPress = useCallback(() => {
     if (isCinematicRevealActive) {
@@ -1536,64 +1398,81 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     }
 
     triggerSonicFeedback('ritual-reveal');
-
-    if (isReducedMotion) {
-      void handleReveal();
-      return;
-    }
-
+    revealRunRef.current += 1;
+    const run = revealRunRef.current;
     setIsCinematicRevealActive(true);
-    revealFlipProgress.value = 0;
-    revealFlipProgress.value = withTiming(1, {
-      duration: FOCUS_LENS_MOTION.reveal.flip,
-      easing: FOCUS_LENS_FLIP_EASE,
+    setIsActionPending(true);
+    revealClock.value = 0;
+    revealFromRef.current = null;
+    measureInRoot(facedownCardRef.current, (rect) => {
+      revealFromRef.current = rect;
     });
 
-    const minDelay = new Promise<void>((resolve) => {
-      revealTimerRef.current = setTimeout(() => {
-        revealTimerRef.current = null;
-        resolve();
-      }, FOCUS_LENS_MOTION.reveal.flip);
-    });
+    const duration = isReducedMotion ? REDUCED_REVEAL_MS : REVEAL_MS;
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        revealTimerRef.current = setTimeout(() => {
+          revealTimerRef.current = null;
+          resolve();
+        }, ms);
+      });
 
     void (async () => {
-      setIsActionPending(true);
       try {
-        const [nextSnapshot] = await Promise.all([
-          revealFocusLens(locale).then((snap) => {
-            setFlipRevealedItem(snap.selectedItem ?? null);
-            return snap;
-          }),
-          minDelay,
-        ]);
-        // Flip done — fade the pre-reveal stage out before swapping
-        stageExitProgress.value = withTiming(1, {
-          duration: FOCUS_LENS_MOTION.reveal.flipExit,
-          easing: Easing.in(Easing.quad),
-        });
-        await new Promise<void>((resolve) => setTimeout(resolve, FOCUS_LENS_MOTION.reveal.flipExit));
-        // Stage fully transparent — now mount the focus surface
-        wasCinematicRevealRef.current = true;
-        if (nextSnapshot.selectedItem) {
+        const nextSnapshot = await revealFocusLens(locale);
+        if (run !== revealRunRef.current) {
+          return;
+        }
+        const item = nextSnapshot.selectedItem;
+        if (item) {
           track('focus_lens_revealed', {
-            deck_id: nextSnapshot.selectedItem.deckId,
-            card_id: nextSnapshot.selectedItem.cardId,
+            deck_id: item.deckId,
+            card_id: item.cardId,
           });
+          const from = revealFromRef.current
+            ?? estimateCardRect(windowSize.width, Math.min(FOCUS_CARD_WIDTH, windowSize.width - SPACING.xxxl * 2));
+          revealTo.value = from;
+          const ready = new Promise<void>((resolve) => {
+            revealReadyRef.current = resolve;
+          });
+          setReveal({ item, from });
+          await ready;
+          if (run !== revealRunRef.current) {
+            return;
+          }
+          const played = animateSharedValueTo(revealClock, duration, duration, Easing.linear);
+          hapticTimerRef.current = setTimeout(() => {
+            hapticTimerRef.current = null;
+            void triggerDiagnosticHaptic('reveal');
+          }, isReducedMotion ? duration / 2 : REVEAL_HAPTIC_MS);
+          await played;
+          if (run !== revealRunRef.current) {
+            return;
+          }
+        }
+        wasCinematicRevealRef.current = true;
+        if (nextSnapshot.status === 'focus') {
+          // Same update as the snapshot, so the timer line is there on the first frame.
+          focusSettleProgress.value = 1;
+          setRemainingDailyLockMs(getRemainingDailyLockMs(Date.now()));
         }
         setSnapshot(nextSnapshot);
         setHasLoadError(false);
+        if (item) {
+          await wait(REVEAL_SWAP_MS);
+        }
       } catch {
-        stageExitProgress.value = 0;
         setSnapshot(null);
         setHasLoadError(true);
       } finally {
-        setIsActionPending(false);
-        setIsCinematicRevealActive(false);
-        setFlipRevealedItem(null);
-        stageExitProgress.value = 0;
+        if (run === revealRunRef.current) {
+          setIsActionPending(false);
+          setIsCinematicRevealActive(false);
+          setReveal(null);
+        }
       }
     })();
-  }, [handleReveal, isCinematicRevealActive, isReducedMotion, locale, revealFlipProgress, stageExitProgress, track]);
+  }, [focusSettleProgress, isCinematicRevealActive, isReducedMotion, locale, measureInRoot, revealClock, revealTo, track, windowSize.width]);
 
   const handleComplete = useCallback(async () => {
     if (!selectedItem) {
@@ -1761,20 +1640,8 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
       { scale: interpolate(completionExitProgress.value, [0, 1], [1, 0.984], Extrapolation.CLAMP) },
     ],
   }));
-  const flipFrontStyle = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 1200 },
-      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [0, -180], Extrapolation.CLAMP)}deg` },
-    ],
-  }));
-  const flipBackStyle = useAnimatedStyle(() => ({
-    transform: [
-      { perspective: 1200 },
-      { rotateY: `${interpolate(revealFlipProgress.value, [0, 1], [180, 0], Extrapolation.CLAMP)}deg` },
-    ],
-  }));
-  const flipStageExitStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(stageExitProgress.value, [0, 1], [1, 0], Extrapolation.CLAMP),
+  const revealRailStyle = useAnimatedStyle(() => ({
+    opacity: isReducedMotion ? 1 - span(revealClock.value, 0, 90) : 1 - span(revealClock.value, 620, 760),
   }));
   const focusSurfaceStyle = useAnimatedStyle(() => ({
     opacity: focusSettleProgress.value,
@@ -1879,49 +1746,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
     beginCompletionReveal();
   }, [beginCompletionReveal, isActionPending, isFocusHandoffActive, snapshot?.status]);
 
-  useEffect(() => {
-    if (isPreview) {
-      return undefined;
-    }
-
-    if (snapshot?.status !== 'completion') {
-      return undefined;
-    }
-
-    if (isFocusHandoffActive || isActionPending) {
-      return undefined;
-    }
-
-    if (completionDismissPhaseRef.current !== 'idle') {
-      return undefined;
-    }
-
-    completionDismissPhaseRef.current = 'scheduled';
-    const delayMs = COMPLETION_REVEAL_SETTLE_MS + FOCUS_LENS_MOTION.completionDismiss.dwell;
-    completionDismissTimerRef.current = setTimeout(() => {
-      completionDismissTimerRef.current = null;
-      startCompletionDismiss();
-    }, delayMs);
-
-    return () => {
-      clearCompletionDismissTimer();
-      if (completionDismissPhaseRef.current === 'scheduled') {
-        completionDismissPhaseRef.current = 'idle';
-      }
-    };
-  }, [
-    clearCompletionDismissTimer,
-    isActionPending,
-    isFocusHandoffActive,
-    isPreview,
-    snapshot?.status,
-    startCompletionDismiss,
-  ]);
-
   const shouldShowProgressHeader =
     (!isLoading || isActionPending)
     && !hasLoadError
-    && (snapshot?.status === 'completion' || snapshot?.status === 'no-focus');
+    && (snapshot?.status === 'completion' || snapshot?.status === 'no-focus' || snapshot?.status === 'pre-reveal');
 
   const shouldShowRitualStateError = (!isLoading || isActionPending) && hasLoadError;
 
@@ -1980,6 +1808,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 <AnimatedProgressSegment
                   key={item.deckId}
                   item={item}
+                  label={decks.find((deck) => deck.id === item.deckId)?.title ?? ''}
                   startRatio={startRatio}
                   isReducedMotion={isReducedMotion}
                   didAdvance={didAdvance}
@@ -1987,6 +1816,9 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                     snapshot?.status === 'completion' && didAdvance
                       ? FOCUS_LENS_MOTION.completionReveal.segmentPulseDelay
                       : undefined
+                  }
+                  startDelay={
+                    snapshot?.status === 'completion' && didAdvance ? COMPLETION_SEGMENT_START_MS : 0
                   }
                 />
               );
@@ -1998,7 +1830,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
   );
 
   const ritualContent = (
-    <Animated.View style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
+    <Animated.View ref={rootRef} collapsable={false} style={[styles.screen, screenEntryStyle]} testID="focus-lens-screen">
       <View style={styles.shellContainer}>
         {showRitualShell ? (
           <ScrollView
@@ -2019,7 +1851,9 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 isFocusHandoffActive ? ritualHandoffEnterStyle : stateSurfaceStyle,
               ]}
             >
-          {shouldShowProgressHeader ? progressHeader : null}
+          {shouldShowProgressHeader ? (
+            <Animated.View style={[styles.progressHeaderSlot, revealRailStyle]}>{progressHeader}</Animated.View>
+          ) : null}
 
           {shouldShowRitualStateError ? (
             <View style={styles.ritualStateShellSlot}>
@@ -2064,22 +1898,30 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 
           {(!isLoading || isActionPending) && snapshot?.status === 'locked' ? (
             <View style={styles.ritualStateShellSlot}>
-              <EmptyStateCard
-                title={t('focusLens.locked.title')}
-                body={t('focusLens.locked.body')}
+              <AnimatedRitualStateShell
                 isReducedMotion={isReducedMotion}
+                style={styles.ritualStateShell}
                 testID="focus-lens-state-locked"
               >
-                <View style={styles.stateActions}>
-                  <AppButton
-                    onPress={handleOpenDeckCatalog}
-                    accessibilityLabel={t('common.back')}
-                    label={t('common.back')}
-                    style={styles.stateActionButton}
-                    variant="secondary"
+                <SurfaceCard style={styles.lockedPiece}>
+                  <FocusLensLockedArt />
+                  <AnimatedStateCardContent
+                    title={t('focusLens.locked.title')}
+                    body={t('focusLens.locked.body')}
+                    isReducedMotion={isReducedMotion}
+                    actions={(
+                      <View style={[styles.stateActions, styles.lockedActions]}>
+                        <AppButton
+                          onPress={handleOpenDeckCatalog}
+                          accessibilityLabel={t('common.back')}
+                          label={t('common.back')}
+                          variant="primary"
+                        />
+                      </View>
+                    )}
                   />
-                </View>
-              </EmptyStateCard>
+                </SurfaceCard>
+              </AnimatedRitualStateShell>
             </View>
           ) : null}
 
@@ -2105,15 +1947,30 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
           ) : null}
 
           {(!isLoading || isActionPending) && snapshot?.status === 'completion' && selectedItem ? (
-            <View style={styles.ritualStateShellSlot}>
+            <View style={[styles.ritualStateShellSlot, styles.ritualStateShellSlotTop]}>
               <Animated.View style={completionExitStyle}>
-                <CompletionStateCard
-                  title={t('focusLens.completion.title')}
-                  archivedItemLabel={selectedItem.tituloAcao}
+                <AnimatedRitualStateShell
                   isReducedMotion={isReducedMotion}
-                  skipShellEntrance={isFocusHandoffActive}
+                  skipEntrance={isFocusHandoffActive}
+                  style={styles.ritualStateShell}
                   testID="focus-lens-state-completion"
-                />
+                >
+                  <FocusCompletion
+                    title={t('focusLens.completion.title')}
+                    deckId={selectedItem.deckId}
+                    fixTitle={selectedItem.tituloAcao}
+                    phrase={t(
+                      isLastFocus
+                        ? 'focusLens.completion.allDone'
+                        : COMPLETION_PHRASE_KEYS[selectedItem.deckId] ?? 'focusLens.completion.oneLess.curriculo'
+                    )}
+                    actionLabel={t(isLastFocus ? 'common.back' : 'focusLens.completion.next')}
+                    isLastFocus={isLastFocus}
+                    onAction={isLastFocus ? handleOpenDeckCatalog : startCompletionDismiss}
+                    isReducedMotion={isReducedMotion}
+                    silent={isPreview}
+                  />
+                </AnimatedRitualStateShell>
               </Animated.View>
             </View>
           ) : null}
@@ -2126,11 +1983,10 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   tapHint={t('focusLens.preReveal.tapHint')}
                   onPress={handleRevealPress}
                   isReducedMotion={isReducedMotion}
-                  isFlipping={isCinematicRevealActive}
-                  flipFrontStyle={flipFrontStyle}
-                  flipBackStyle={flipBackStyle}
-                  flipRevealedItem={flipRevealedItem}
-                  flipStageExitStyle={flipStageExitStyle}
+                  isRevealing={isCinematicRevealActive}
+                  isCardHandedOver={reveal !== null}
+                  revealClock={revealClock}
+                  cardRef={facedownCardRef}
                 />
               </View>
             </View>
@@ -2159,7 +2015,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
             >
               <ScrollView
                 style={styles.focusScroll}
-                contentContainerStyle={[styles.focusScrollContent, focusScreenFrameStyle, focusFooterInsetStyle]}
+                contentContainerStyle={[styles.focusScrollContent, focusScreenFrameStyle, styles.focusScrollEnd]}
                 showsVerticalScrollIndicator={false}
                 onScroll={handleGlobalNavigationScroll}
                 scrollEventThrottle={16}
@@ -2168,7 +2024,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                 {remainingDailyLockMs !== null ? (
                   <Animated.View style={[styles.focusHeader, focusHeaderStyle]} testID="focus-lens-daily-lock-countdown">
                     <View style={styles.dailyLockCountdownBanner}>
-                      <Text style={styles.dailyLockCountdownText}>
+                      <Text style={styles.dailyLockCountdownText} textBreakStrategy="balanced">
                         {t('focusLens.dailyLock.countdown', {
                           remaining: midnightTransitionPhase === 'idle'
                             ? formatRemainingDailyLockTime(remainingDailyLockMs)
@@ -2176,15 +2032,6 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                         })}
                       </Text>
                     </View>
-                    {snapshot?.activeReminder ? (
-                      <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
-                        <Text style={styles.focusReminderHintText}>
-                          {t('focusLens.reminder.hint', {
-                            time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
-                          })}
-                        </Text>
-                      </View>
-                    ) : null}
                   </Animated.View>
                 ) : null}
                 <Animated.View
@@ -2196,6 +2043,7 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                   ]}
                   testID="focus-lens-focus-surface"
                 >
+                  <FocusLensGhostCards />
                   <RitualCardStack>
                     <ReviewFocusCard
                       deckId={selectedItem.deckId}
@@ -2207,18 +2055,91 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
                     />
                   </RitualCardStack>
                 </Animated.View>
-                <Animated.View style={[styles.focusFooter, completeCommitFooterStyle]}>
-                  {ritualFocusActions}
-                </Animated.View>
               </ScrollView>
+              <Animated.View style={[styles.focusFooter, focusFooterInsetStyle, completeCommitFooterStyle]}>
+                {snapshot?.activeReminder ? (
+                  <View style={styles.focusReminderHint} testID="focus-lens-focus-reminder-hint">
+                    <Text style={styles.focusReminderHintText}>
+                      {t('focusLens.reminder.hint', {
+                        time: formatReminderTime(snapshot.activeReminder.scheduledFor, locale),
+                      })}
+                    </Text>
+                  </View>
+                ) : null}
+                {ritualFocusActions}
+                {snapshot?.activeReminder ? (
+                  <Text style={styles.focusReminderNote}>{t('focusLens.reminder.keepNote')}</Text>
+                ) : null}
+              </Animated.View>
             </Animated.View>
           </Animated.View>
         ) : null}
       </View>
+      {reveal ? (
+        <RevealOverlay
+          clock={revealClock}
+          isReducedMotion={isReducedMotion}
+          from={reveal.from}
+          onReady={handleRevealReady}
+          to={revealTo}
+          width={windowSize.width}
+          height={windowSize.height}
+          faceWidth={windowSize.width - (SPACING.screen + SPACING.md) * 2}
+          face={(
+            <ReviewFocusCard
+              deckId={reveal.item.deckId}
+              tituloAcao={reveal.item.tituloAcao}
+              dica={reveal.item.dica}
+              passos={reveal.item.passos}
+              testID="focus-lens-reveal-card"
+              variant="ritual"
+            />
+          )}
+        >
+          <View style={[styles.focusScreen, WEB_APP_FOREGROUND_FRAME]}>
+            <View style={[styles.focusReplicaBody, styles.focusScrollContent, focusScreenFrameStyle, styles.focusScrollEnd]}>
+              <View style={styles.focusHeader}>
+                <View style={styles.dailyLockCountdownBanner}>
+                  <Text style={styles.dailyLockCountdownText} textBreakStrategy="balanced">
+                    {t('focusLens.dailyLock.countdown', {
+                      remaining: formatRemainingDailyLockTime(getRemainingDailyLockMs(Date.now())),
+                    })}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.focusCardSection}>
+                <FocusLensGhostCards />
+                <View
+                  ref={nextCardRef}
+                  collapsable={false}
+                  onLayout={handleNextCardLayout}
+                  style={styles.handedOver}
+                >
+                  <ReviewFocusCard
+                    deckId={reveal.item.deckId}
+                    tituloAcao={reveal.item.tituloAcao}
+                    dica={reveal.item.dica}
+                    passos={reveal.item.passos}
+                    testID="focus-lens-reveal-destination"
+                    variant="ritual"
+                  />
+                </View>
+              </View>
+            </View>
+            <View style={[styles.focusFooter, focusFooterInsetStyle]}>
+              <View style={styles.ritualFocusActions}>
+                <AppButton label={t('focusLens.remindLater')} onPress={() => {}} style={styles.ritualFocusButton} variant="secondary" />
+                <AppButton label={t('focusLens.completed')} onPress={() => {}} style={styles.ritualFocusButton} variant="primary" />
+              </View>
+            </View>
+          </View>
+        </RevealOverlay>
+      ) : null}
       {reminderFailureToastMessage ? (
         <ReminderToastOverlay
           message={reminderFailureToastMessage}
           bottomInset={insets.bottom}
+          topInset={insets.top}
           animatedStyle={reminderFailureToastAnimatedStyle}
           testID="focus-lens-reminder-failure-toast"
         />
@@ -2250,6 +2171,23 @@ export function ImprovementCollectionScreen({ navigation, route }: FocusLensScre
 }
 
 const styles = StyleSheet.create({
+  handedOver: {
+    opacity: 0,
+  },
+  // The animated card sets its own opacity, so hiding it takes a plain view around it.
+  facedownCardSlot: {
+    alignSelf: 'stretch',
+  },
+  focusScrollEnd: {
+    paddingBottom: SPACING.lg,
+  },
+  focusReplicaBody: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+  progressHeaderSlot: {
+    alignSelf: 'stretch',
+  },
   screen: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -2292,7 +2230,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
     minHeight: 44,
     width: '100%',
-    maxWidth: 300,
+    maxWidth: 342,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -2309,20 +2247,28 @@ const styles = StyleSheet.create({
   },
   progressHeaderRail: {
     flexDirection: 'row',
-    gap: SPACING.xs,
+    gap: SPACING.sm,
     width: '100%',
   },
-  progressHeaderSegmentShell: {
+  progressHeaderColumn: {
     flex: 1,
+  },
+  progressHeaderLabel: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: TYPE_SCALE.sm,
+    fontWeight: FONT_WEIGHT.semibold,
+  },
+  progressHeaderSegmentShell: {
     position: 'relative',
     overflow: 'visible',
     justifyContent: 'center',
     minHeight: 18,
   },
   progressHeaderSegmentTrack: {
-    height: 6,
+    height: 7,
     borderRadius: RADII.pill,
-    backgroundColor: COLORS.paperSinged,
+    backgroundColor: COLORS.buttonFill,
     overflow: 'hidden',
     zIndex: 1,
   },
@@ -2370,6 +2316,9 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
   },
+  ritualStateShellSlotTop: {
+    justifyContent: 'flex-start',
+  },
   ritualStateShell: {
     width: '100%',
   },
@@ -2383,33 +2332,42 @@ const styles = StyleSheet.create({
   },
   focusHeader: {
     alignItems: 'center',
-    paddingBottom: SPACING.xl,
+    paddingBottom: SPACING.md,
     gap: SPACING.xs,
   },
   dailyLockCountdownBanner: {
     maxWidth: '100%',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.canvas, 0.92),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.hairline, 0.85),
   },
   focusReminderHint: {
     maxWidth: '100%',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
-    borderRadius: RADII.pill,
-    backgroundColor: withAlpha(COLORS.emberGlow, 0.88),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ember, 0.24),
   },
   focusReminderHintText: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.sm,
-    fontWeight: FONT_WEIGHT.medium,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
+    fontSize: TYPE_SCALE.base,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
+  },
+  focusReminderNote: {
+    color: COLORS.textSecondary,
+    fontFamily: FONT_FAMILIES.regular,
+    fontSize: TYPE_SCALE.base,
+    textAlign: 'center',
+  },
+  lockedPiece: {
+    width: '100%',
+    paddingHorizontal: SPACING.xxxl,
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.xxxl,
+    gap: SPACING.md,
+  },
+  lockedActions: {
+    justifyContent: 'center',
+    paddingTop: SPACING.md,
   },
   focusScroll: {
     flex: 1,
@@ -2421,27 +2379,27 @@ const styles = StyleSheet.create({
   },
   focusCardSection: {
     alignSelf: 'stretch',
-    width: '100%',
+    marginHorizontal: SPACING.md,
   },
+  // Outside the scroll view, so the actions never slide under the bottom toggle.
   focusFooter: {
+    paddingHorizontal: SPACING.screen,
     paddingTop: SPACING.md,
     gap: SPACING.sm,
   },
   stateCard: {
     width: '100%',
+    backgroundColor: COLORS.paperCard,
     paddingHorizontal: SPACING.xl,
     paddingTop: SPACING.section,
     paddingBottom: SPACING.section,
-    borderRadius: RADII.softCard,
-    backgroundColor: withAlpha(COLORS.surface, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.12),
     gap: SPACING.sm,
   },
   stateTitle: {
     color: COLORS.ink,
     fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.section,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'center',
   },
@@ -2477,55 +2435,16 @@ const styles = StyleSheet.create({
     minHeight: 0,
     paddingBottom: SPACING.xl,
   },
-  decorativeCardBack: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.sm,
-    left: SPACING.sm,
-    bottom: SPACING.sm,
-    backgroundColor: COLORS.paperBurn,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.68,
-    transform: [{ translateY: -2 }],
-    pointerEvents: 'none',
-    zIndex: 1,
-  },
-  decorativeCardBackCard: {
-    right: 0,
-    left: 0,
-    bottom: SPACING.xl,
-    borderRadius: RADII.softCard,
-    transform: [{ translateY: -5 }, { rotate: '-3deg' }],
-    opacity: 0.7,
-  },
-  decorativeCardFront: {
-    position: 'absolute',
-    top: 0,
-    right: SPACING.xxs,
-    left: SPACING.xxs,
-    bottom: SPACING.xxs,
-    backgroundColor: COLORS.ritualPause,
-    borderRadius: RADII.xl,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    opacity: 0.84,
-    transform: [{ translateY: -1 }],
-    pointerEvents: 'none',
-    zIndex: 2,
-  },
-  decorativeCardFrontCard: {
-    right: 0,
-    left: 0,
-    bottom: SPACING.md,
-    borderRadius: RADII.softCard,
-    transform: [{ translateY: -2 }, { rotate: '1.6deg' }],
-    opacity: 0.9,
-  },
   cardStackForeground: {
     zIndex: 3,
     width: '100%',
+    overflow: 'visible',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    boxShadow: 'none',
+  },
+  stackBackHidden: {
+    opacity: 0,
   },
   facedownStage: {
     width: '100%',
@@ -2540,39 +2459,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginTop: SPACING.md,
   },
-  facedownAura: {
-    position: 'absolute',
-    top: 24,
-    width: '100%',
-    height: FACEDOWN_STACK_MIN_HEIGHT + 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  facedownAuraSecondary: {
-    position: 'absolute',
-    width: 250,
-    height: 250,
-    borderRadius: 999,
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.46),
-  },
-  ritualStamp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.xl,
-  },
-  ritualStampRule: {
-    width: 28,
-    height: 1,
-    backgroundColor: withAlpha(COLORS.textSecondary, 0.28),
-  },
   ritualStampText: {
-    color: COLORS.textSecondary,
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.semibold,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.semibold,
     textAlign: 'center',
   },
   flipContainer: {
@@ -2591,141 +2482,8 @@ const styles = StyleSheet.create({
     right: 0,
   },
   facedownCardPressable: {
-    width: '100%',
-    borderRadius: RADII.softCard,
+    borderRadius: RADII.prompt,
     alignSelf: 'center',
-  },
-  facedownCardFace: {
-    minHeight: 380,
-  },
-  lockedCardFace: {
-    aspectRatio: 0.86,
-    minHeight: 0,
-    width: '100%',
-    position: 'relative',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADII.softCard,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  facedownArtwork: {
-    position: 'absolute',
-    inset: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  facedownSpoke: {
-    position: 'absolute',
-    width: '175%',
-    height: 2,
-    borderRadius: 999,
-    backgroundColor: withAlpha(COLORS.bodySlate, 0.28),
-  },
-  facedownSpokeRing: {
-    position: 'absolute',
-    width: '75%',
-    aspectRatio: 1,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: withAlpha(COLORS.bodySlate, 0.18),
-    backgroundColor: 'transparent',
-  },
-  facedownSeal: {
-    width: 104,
-    height: 104,
-    borderRadius: 999,
-    backgroundColor: COLORS.bodySlate,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.inverseText, 0.10),
-  },
-  facedownSealOuter: {
-    width: 76,
-    height: 76,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: withAlpha(COLORS.inverseText, 0.68),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  facedownSealInner: {
-    width: 44,
-    height: 44,
-    borderRadius: 999,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    paddingLeft: 4,
-    gap: 7,
-  },
-  facedownSealGlyphLine1: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.inverseText,
-  },
-  facedownSealGlyphLine2: {
-    width: 28,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: withAlpha(COLORS.inverseText, 0.70),
-  },
-  facedownSealGlyphLine3: {
-    width: 20,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: withAlpha(COLORS.inverseText, 0.45),
-  },
-  facedownSealCompact: {
-    width: 64,
-    height: 64,
-    borderRadius: 999,
-    backgroundColor: COLORS.bodySlate,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.inverseText, 0.10),
-  },
-  facedownSealOuterCompact: {
-    width: 47,
-    height: 47,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.inverseText, 0.68),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  facedownSealInnerCompact: {
-    width: 27,
-    height: 27,
-    borderRadius: 999,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    paddingLeft: 2,
-    gap: 4,
-  },
-  facedownSealGlyphLine1Compact: {
-    width: 22,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: COLORS.inverseText,
-  },
-  facedownSealGlyphLine2Compact: {
-    width: 17,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: withAlpha(COLORS.inverseText, 0.70),
-  },
-  facedownSealGlyphLine3Compact: {
-    width: 12,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: withAlpha(COLORS.inverseText, 0.45),
   },
   facedownCopyBlock: {
     width: '100%',
@@ -2734,23 +2492,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   facedownRevealAction: {
+    ...RELIEF_STYLE,
     minHeight: 48,
     minWidth: 176,
     paddingHorizontal: SPACING.xl,
     paddingVertical: SPACING.md,
-    borderRadius: RADII.pill,
+    borderRadius: RADII.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: withAlpha(COLORS.paperBurn, 0.94),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.textSecondary, 0.08),
+    backgroundColor: COLORS.paperCard,
   },
   facedownRevealActionText: {
-    color: withAlpha(COLORS.textSecondary, 1),
-    fontFamily: FONT_FAMILIES.medium,
-    fontSize: TYPE_SCALE.label,
-    fontWeight: FONT_WEIGHT.medium,
-    letterSpacing: 0.4,
+    color: COLORS.ink,
+    fontFamily: FONT_FAMILIES.bold,
+    fontSize: 15,
+    fontWeight: FONT_WEIGHT.bold,
     textAlign: 'center',
   },
   stateActions: {
@@ -2780,91 +2536,13 @@ const styles = StyleSheet.create({
   },
   ritualFocusButton: {
     flex: 1,
+    minHeight: 56,
   },
   pressed: {
     opacity: 0.88,
   },
   tilePressed: {
     opacity: 0.88,
-  },
-  completionCard: {
-    alignItems: 'center',
-    width: '100%',
-  },
-  completionCheckDisc: {
-    width: 88,
-    height: 88,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.inverseText, 0.1),
-  },
-  completionCheckDiscRing: {
-    width: 64,
-    height: 64,
-    borderRadius: RADII.pill,
-    borderWidth: 2,
-    borderColor: COLORS.successSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completionConfirmationMark: {
-    width: '100%',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: SPACING.lg,
-    marginBottom: SPACING.md,
-    zIndex: 2,
-  },
-  completionArchiveRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.sm,
-    paddingVertical: SPACING.compact,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.md,
-    borderWidth: 1,
-    borderColor: COLORS.hairline,
-    backgroundColor: withAlpha(COLORS.canvas, 0.78),
-  },
-  completionReceiptMarker: {
-    width: 7,
-    height: 7,
-    borderRadius: RADII.pill,
-    backgroundColor: COLORS.ember,
-    flexShrink: 0,
-  },
-  completionArchiveLabel: {
-    flex: 1,
-    color: COLORS.bodySlate,
-    fontFamily: FONT_FAMILIES.regular,
-    fontSize: TYPE_SCALE.body,
-    fontWeight: FONT_WEIGHT.regular,
-    lineHeight: 20,
-  },
-  completionTitle: {
-    alignSelf: 'center',
-    color: COLORS.ink,
-    fontFamily: FONT_FAMILIES.semibold,
-    fontSize: TYPE_SCALE.title,
-    fontWeight: FONT_WEIGHT.semibold,
-    textAlign: 'center',
-  },
-  completionContinuationPanel: {
-    alignSelf: 'stretch',
-    gap: SPACING.lg,
-    paddingTop: 52,
-    paddingHorizontal: SPACING.lg,
-    paddingBottom: 52,
-    borderRadius: RADII.xl,
-    backgroundColor: withAlpha(COLORS.successSurface, 0.38),
-    borderWidth: 1,
-    borderColor: withAlpha(COLORS.ember, 0.32),
   },
   progressHeaderSegmentPulse: {
     position: 'absolute',

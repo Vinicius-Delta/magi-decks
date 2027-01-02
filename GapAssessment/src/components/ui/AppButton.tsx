@@ -9,12 +9,17 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../../theme/tokens';
+import { getDeckTheme, type DeckThemeId } from '../../theme/deckThemes';
+import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../../theme/relief';
+import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING } from '../../theme/tokens';
+import { ReliefTone } from './ReliefTone';
 
-export type AppButtonVariant = 'primary' | 'secondary' | 'warning' | 'decisionYes' | 'decisionNo';
+export type AppButtonVariant = 'primary' | 'secondary' | 'warning' | 'decisionYes' | 'decisionNo' | 'deck';
 
 type AppButtonProps = {
   children?: React.ReactNode;
+  /** Deck whose color the `deck` variant takes. */
+  deckId?: DeckThemeId | string;
   accessibilityHint?: string;
   accessibilityLabel?: string;
   accessibilityState?: AccessibilityState;
@@ -28,31 +33,35 @@ type AppButtonProps = {
   variant: AppButtonVariant;
 };
 
-const VARIANT_STYLES = {
-  primary: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
-  },
-  secondary: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.hairline,
-  },
-  warning: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
-  },
-  decisionYes: {
-    backgroundColor: COLORS.successSurface,
-    borderColor: COLORS.ember,
-  },
-  decisionNo: {
-    backgroundColor: COLORS.warningSurface,
-    borderColor: COLORS.warningFill,
-  },
-} as const satisfies Record<AppButtonVariant, ViewStyle>;
+type VariantSkin = {
+  face: string;
+  tone: string;
+  text: string;
+  highlight?: string;
+};
+
+const VARIANT_SKINS = {
+  primary: { face: COLORS.buttonFill, tone: COLORS.buttonFillShade, text: COLORS.ink },
+  secondary: { face: COLORS.paperCard, tone: COLORS.paperCardShade, text: COLORS.ink },
+  warning: { face: COLORS.warningSurface, tone: COLORS.warningShade, text: COLORS.warningFill },
+  decisionYes: { face: COLORS.canvas, tone: COLORS.canvasShade, text: COLORS.ink },
+  decisionNo: { face: COLORS.buttonFill, tone: COLORS.buttonFillShade, text: COLORS.ink },
+} as const satisfies Record<Exclude<AppButtonVariant, 'deck'>, VariantSkin>;
+
+function getDeckSkin(deckId?: string): VariantSkin {
+  const theme = getDeckTheme(deckId);
+
+  return {
+    face: theme.surface,
+    tone: theme.surfaceMuted,
+    text: theme.title,
+    highlight: deckId === 'linkedin' ? COLORS.highlightOnBlue : undefined,
+  };
+}
 
 export function AppButton({
   children,
+  deckId,
   accessibilityHint,
   accessibilityLabel,
   accessibilityState,
@@ -66,7 +75,7 @@ export function AppButton({
   variant,
 }: AppButtonProps) {
   const isDisabled = disabled || loading;
-  const variantStyle = VARIANT_STYLES[variant];
+  const skin: VariantSkin = variant === 'deck' ? getDeckSkin(deckId) : VARIANT_SKINS[variant];
 
   return (
     <Pressable
@@ -84,17 +93,19 @@ export function AppButton({
       style={({ pressed }) => [
         styles.button,
         variant === 'decisionYes' || variant === 'decisionNo' ? styles.decisionButton : null,
-        variantStyle,
+        { backgroundColor: skin.face },
         isDisabled ? styles.disabled : null,
-        pressed && !isDisabled ? styles.pressed : null,
+        pressed && !isDisabled ? RELIEF_PRESSED_STYLE : null,
         style,
       ]}
       testID={testID}
     >
+      <ReliefTone color={skin.tone} highlightColor={skin.highlight} radius={RADII.xl} />
       {children ?? (
         <Text
           style={[
             styles.label,
+            { color: skin.text },
             variant === 'decisionYes' || variant === 'decisionNo' ? styles.decisionLabel : null,
             textStyle,
           ]}
@@ -109,8 +120,8 @@ export function AppButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: 48,
-    borderRadius: RADII.lg,
-    borderWidth: 1,
+    ...RELIEF_STYLE,
+    borderRadius: RADII.xl,
     paddingHorizontal: SPACING.inset,
     paddingVertical: SPACING.md,
     alignItems: 'center',
@@ -122,19 +133,16 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.lg,
   },
   label: {
-    color: COLORS.ink,
     fontSize: 15,
-    fontWeight: FONT_WEIGHT.semibold,
-    fontFamily: FONT_FAMILIES.semibold,
+    fontWeight: FONT_WEIGHT.bold,
+    fontFamily: FONT_FAMILIES.bold,
     textAlign: 'center',
   },
   decisionLabel: {
     flexShrink: 1,
+    fontSize: 16,
   },
   disabled: {
     opacity: 0.56,
-  },
-  pressed: {
-    opacity: 0.88,
   },
 });

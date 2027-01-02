@@ -61,6 +61,8 @@ jest.mock('react-native-svg', () => {
     Defs: createSvgComponent('Defs'),
     ClipPath: createSvgComponent('ClipPath'),
     Use: createSvgComponent('Use'),
+    RadialGradient: createSvgComponent('RadialGradient'),
+    Stop: createSvgComponent('Stop'),
     SvgXml: createSvgComponent('SvgXml'),
     SvgUri: createSvgComponent('SvgUri'),
   };
@@ -68,7 +70,7 @@ jest.mock('react-native-svg', () => {
 
 jest.mock('expo-haptics', () => ({
   __esModule: true,
-  ImpactFeedbackStyle: { Light: 'Light', Medium: 'Medium', Heavy: 'Heavy' },
+  ImpactFeedbackStyle: { Light: 'Light', Medium: 'Medium', Heavy: 'Heavy', Rigid: 'Rigid' },
   impactAsync: jest.fn(() => Promise.resolve()),
 }));
 
@@ -336,11 +338,14 @@ jest.mock('react-native-reanimated', () => {
     default: {
       View: AnimatedView,
       Text: AnimatedText,
+      createAnimatedComponent: (component: unknown) => component,
     },
     Extrapolation: { CLAMP: 'clamp' },
     runOnJS: (fn: (...args: unknown[]) => unknown) => fn,
     useSharedValue: (initial: number) => React.useRef({ value: initial }).current,
     useAnimatedStyle: (updater: () => unknown) => updater(),
+    useAnimatedProps: (updater: () => unknown) => updater(),
+    useDerivedValue: (updater: () => unknown) => ({ value: updater() }),
     cancelAnimation: jest.fn(),
     withSpring: (
       value: number,

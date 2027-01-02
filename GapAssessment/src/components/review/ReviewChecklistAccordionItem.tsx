@@ -11,7 +11,9 @@ import Svg, { Path } from 'react-native-svg';
 import { useLocale } from '../../i18n/LocaleContext';
 import type { Card } from '../../types';
 import { COLORS, FONT_FAMILIES, FONT_WEIGHT, RADII, SPACING, TYPE_SCALE } from '../../theme/tokens';
-import { ReviewFlaggedItemExpandedContent } from './ReviewFlaggedItemExpandedContent';
+import { ReviewFlaggedItemExpandedContent, type ReviewFaceColors } from './ReviewFlaggedItemExpandedContent';
+import { RELIEF_PRESSED_STYLE, RELIEF_STYLE } from '../../theme/relief';
+import { ReliefTone } from '../ui/ReliefTone';
 import {
   expandStaggerProgress,
   expandStaggerRevealStyle,
@@ -37,6 +39,8 @@ export type ReviewChecklistAccordionTintStyles = {
   stepBadge: { backgroundColor: string; borderColor: string };
   itemIndex: { color: string };
   chipActive: { backgroundColor: string; borderColor: string };
+  /** Text and band colors for a card filled with a deck color. */
+  face?: ReviewFaceColors;
 };
 
 export type ReviewChecklistAccordionTone = 'flagged' | 'approved';
@@ -77,6 +81,9 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
     easing: REVIEW_SWIPE_EASE,
     onExpandStart: handleExpandStart,
   });
+  const face = tintStyles.face;
+  const titleColor = face ? { color: face.title } : null;
+  const chevronColor = face?.title ?? COLORS.textSecondary;
   const collapsedBackgroundColor = tintStyles.reviewItem.backgroundColor;
   const collapsedBorderColor = tintStyles.reviewItem.borderColor;
   const expandedBackgroundColor = tintStyles.chipActive.backgroundColor;
@@ -189,7 +196,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
   return (
     <Pressable
       onPress={handlePress}
-      style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
+      style={styles.pressable}
       hitSlop={12}
       accessibilityRole="button"
       accessibilityState={{ expanded: isExpanded }}
@@ -203,6 +210,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
       }
       testID={rowTestID}
     >
+      {({ pressed }) => (
       <Animated.View
         style={[
           styles.row,
@@ -210,12 +218,18 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
           isReducedMotion
             ? { paddingBottom: isExpanded ? SPACING.xl : SPACING.lg }
             : cardSizeStyle,
+          pressed ? RELIEF_PRESSED_STYLE : null,
         ]}
       >
+      <ReliefTone
+        color={face?.tone ?? COLORS.surfaceShade}
+        highlightColor={face?.highlight}
+        radius={RADII.prompt}
+      />
       <View style={styles.contentShell} onLayout={handleContentLayout}>
         <View style={styles.headerRow}>
           <View style={styles.rowIndexColumn}>
-            <Text style={[styles.rowIndex, isApprovedTone ? styles.rowIndexApproved : tintStyles.itemIndex]}>
+            <Text style={[styles.rowIndex, isApprovedTone ? styles.rowIndexApproved : tintStyles.itemIndex, titleColor]}>
               {cardNumberText}
             </Text>
           </View>
@@ -231,7 +245,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                 pointerEvents={isExpanded ? 'none' : 'auto'}
               >
                 <Text
-                  style={[styles.rowTitle, isApprovedTone ? styles.rowTitleApproved : null]}
+                  style={[styles.rowTitle, isApprovedTone ? styles.rowTitleApproved : null, titleColor]}
                   numberOfLines={2}
                 >
                   {card.tituloAcao}
@@ -260,7 +274,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
 
             {isBodyMounted ? (
               <Animated.View style={titleStyle}>
-                <Text style={[styles.expandedTitle, isApprovedTone ? styles.expandedTitleApproved : null]}>
+                <Text style={[styles.expandedTitle, isApprovedTone ? styles.expandedTitleApproved : null, titleColor]}>
                   {card.tituloAcao}
                 </Text>
               </Animated.View>
@@ -271,6 +285,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                 <ReviewFlaggedItemExpandedContent
                   card={card}
                   stepBadgeTintStyle={tintStyles.stepBadge}
+                  face={face}
                   testID={detailsTestID}
                   tone={tone}
                 />
@@ -285,7 +300,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                   <Path
                     d="M6 3.5 10.5 8 6 12.5"
                     fill="none"
-                    stroke={COLORS.textSecondary}
+                    stroke={chevronColor}
                     strokeWidth={1.8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -299,7 +314,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
                   <Path
                     d="M6 3.5 10.5 8 6 12.5"
                     fill="none"
-                    stroke={COLORS.textSecondary}
+                    stroke={chevronColor}
                     strokeWidth={1.8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -311,6 +326,7 @@ export const ReviewChecklistAccordionItem = React.memo(function ReviewChecklistA
         </View>
       </View>
       </Animated.View>
+      )}
     </Pressable>
   );
 });
@@ -320,8 +336,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   row: {
-    borderRadius: RADII.lg,
-    borderWidth: 1,
+    ...RELIEF_STYLE,
+    borderRadius: RADII.prompt,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
     overflow: 'hidden',
@@ -404,8 +420,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     top: 0,
-  },
-  pressed: {
-    opacity: 0.88,
   },
 });

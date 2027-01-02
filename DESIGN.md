@@ -3,39 +3,50 @@ name: MAGI Decks
 description: Warm paper diagnostic interface for job-search material reviews
 sourceOfTruth: GapAssessment/src/theme/tokens.ts
 colors:
-  ink: "#2A231E"
-  ember: "#93AD8F"
-  ember-glow: "rgba(88, 112, 82, 1)"
-  curriculo-surface: "#F8E8DB"
-  curriculo-surface-muted: "#F1D8C2"
-  curriculo-border: "#D8B594"
-  curriculo-accent: "#986245"
-  portfolio-surface: "#E5EBDD"
-  portfolio-surface-muted: "#D7E1CF"
-  portfolio-border: "#B7C2AE"
-  portfolio-accent: "#6E806A"
-  linkedin-surface: "#E2E9F1"
-  linkedin-surface-muted: "#D2DCE7"
-  linkedin-border: "#B0BEC9"
-  linkedin-accent: "#627487"
+  ink: "#171411"
+  curriculo-surface: "#EEBC4C"
+  curriculo-surface-muted: "#D9A232"
+  curriculo-border: "#A87F22"
+  curriculo-accent: "#7A5A06"
+  curriculo-on-surface: "#3D2E05"
+  portfolio-surface: "#F4A6C8"
+  portfolio-surface-muted: "#E385B0"
+  portfolio-border: "#C57B9C"
+  portfolio-accent: "#8E4969"
+  portfolio-on-surface: "#3A1A29"
+  linkedin-surface: "#096B97"
+  linkedin-surface-muted: "#07587B"
+  linkedin-border: "#3B93BC"
+  linkedin-accent: "#096B97"
+  linkedin-on-surface: "#FBF8F1"
   ash: "#9A8D82"
   ash-cool: "#A99D93"
-  singed: "#DCD1C7"
-  paper-burn: "#F4EEE7"
-  paper-singed: "#EDE5DA"
-  ritual-pause: "#FAF4EB"
-  inverse-text: "#F7F1E7"
+  singed: "#D9CCB0"
+  paper-burn: "#EFE4CD"
+  paper-singed: "#E4D8BE"
+  ritual-pause: "#FBF8F1"
+  inverse-text: "#FBF8F1"
   dark-surface: "#302722"
   heavy-rule: "#332A24"
-  success-surface: "#DDE8D8"
-  warning-surface: "#F1E5D6"
-  warning-fill: "#B6926E"
-  canvas: "#FAF3EA"
+  warning-surface: "#F8E1D3"
+  warning-shade: "#EBC9B3"
+  warning-fill: "#8A3F1C"
+  canvas: "#FBF8F1"
+  canvas-shade: "#E4D8BE"
   surface: "#FFFDF8"
-  text-muted: "#7C6F63"
-  text-secondary: "#695D52"
-  body-slate: "#544A42"
-  hairline: "#E4DAD0"
+  surface-shade: "#EFE4CD"
+  paper-card: "#EFE4CD"
+  paper-card-shade: "#CFC0A0"
+  button-fill: "#D9CCB0"
+  button-fill-shade: "#BFAF8A"
+  neutral-fill: "#E4D8BE"
+  neutral-edge: "#CFC0A0"
+  neutral-line: "#8F8168"
+  highlight-on-blue: "#3B93BC"
+  text-muted: "#50473A"
+  text-secondary: "#50473A"
+  body-slate: "#50473A"
+  hairline: "#D9CCB0"
 typography:
   screen-header-title:
     fontFamily: "WorkSans_600SemiBold"
@@ -63,6 +74,7 @@ rounded:
   md: "8px"
   lg: "10px"
   xl: "12px"
+  prompt: "16px"
   soft: "18px"
   soft-card: "24px"
   pill: "999px"
@@ -83,57 +95,78 @@ spacing:
   section: "40px"
 components:
   app-button-primary:
-    backgroundColor: "{colors.success-surface}"
-    borderColor: "{colors.ember}"
+    backgroundColor: "{colors.button-fill}"
+    toneColor: "{colors.button-fill-shade}"
+    borderColor: "{colors.ink}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
     minHeight: "48px"
   app-button-secondary:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.hairline}"
+    backgroundColor: "{colors.paper-card}"
+    toneColor: "{colors.paper-card-shade}"
+    borderColor: "{colors.ink}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
     minHeight: "48px"
   app-button-warning:
     backgroundColor: "{colors.warning-surface}"
-    borderColor: "{colors.warning-fill}"
-    textColor: "{colors.ink}"
+    toneColor: "{colors.warning-shade}"
+    borderColor: "{colors.ink}"
+    textColor: "{colors.warning-fill}"
+    rounded: "{rounded.xl}"
     minHeight: "48px"
   app-button-decision-yes:
-    backgroundColor: "{colors.success-surface}"
-    borderColor: "{colors.ember}"
+    backgroundColor: "{colors.canvas}"
+    toneColor: "{colors.canvas-shade}"
+    borderColor: "{colors.ink}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
     minHeight: "64px"
   app-button-decision-no:
-    backgroundColor: "{colors.warning-surface}"
-    borderColor: "{colors.warning-fill}"
+    backgroundColor: "{colors.button-fill}"
+    toneColor: "{colors.button-fill-shade}"
+    borderColor: "{colors.ink}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
     minHeight: "64px"
+  app-button-deck:
+    backgroundColor: "deck theme surface"
+    toneColor: "deck theme surface muted"
+    borderColor: "{colors.ink}"
+    textColor: "deck theme title"
+    minHeight: "48px"
   icon-button:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.hairline}"
+    backgroundColor: "{colors.paper-card}"
+    borderColor: "{colors.ink}"
     size: "44px"
   surface-card:
     backgroundColor: "{colors.surface}"
-    borderColor: "{colors.hairline}"
-    rounded: "{rounded.xl}"
+    toneColor: "{colors.surface-shade}"
+    borderColor: "{colors.ink}"
+    rounded: "{rounded.soft-card}"
   stacked-paper-card:
-    backSecondary: "{colors.paper-burn}"
-    backPrimary: "{colors.canvas}"
+    backPrimary: "{colors.paper-card}"
     frontSurface: "{colors.surface}"
+    borderColor: "{colors.ink}"
+    rounded: "{rounded.prompt}"
   state-card:
-    backgroundColor: "{colors.surface}"
-    borderColor: "{colors.hairline}"
-    rounded: "{rounded.xl}"
+    backgroundColor: "{colors.paper-card}"
+    toneColor: "{colors.paper-card-shade}"
+    borderColor: "{colors.ink}"
+    rounded: "{rounded.soft-card}"
   deck-summary-card:
     backgroundColor: "deck theme surface"
-    borderColor: "deck theme border"
-    rounded: "{rounded.xl}"
+    toneColor: "deck theme surface muted"
+    borderColor: "{colors.ink}"
+    rounded: "{rounded.soft-card}"
   review-action-card:
     backgroundColor: "{colors.surface}"
-    borderColor: "{colors.hairline}"
-    rounded: "{rounded.xl}"
+    borderColor: "{colors.ink}"
+    rounded: "{rounded.prompt}"
   segmented-progress:
-    activeFill: "{colors.ember}"
-    idleFill: "{colors.singed}"
+    activeFill: "{colors.ink}"
+    idleFill: "{colors.paper-card}"
+    borderColor: "{colors.ink}"
     height: "8px"
   prompt-intro-block:
     titleRole: "{typography.prompt-title}"
@@ -161,31 +194,37 @@ components:
 
 ## Visual System
 
-- Pale canvas background
-- Quiet bordered surfaces
+- Flat cream canvas, no background gradients
+- Ink outlines and filled deck colors
 - One font family: Work Sans
 - Restrained motion
-- Deck-specific tints
-- Success and warning fills only when state earns them
+
+## Relief
+
+Source: `GapAssessment/src/theme/relief.ts` and `components/ui/ReliefTone.tsx`.
+
+- Applies to cards, text buttons and the selected tab
+- Outline 2.5 in ink, ink base 3 below, second tone 7 at the bottom and 3 on the right, hard shadow 4/7 in ink at 16%, no blur
+- Pressed: face moves down 3 and covers the base
+- Flat, no base: icon buttons, arrows, tab track, badges, progress bars
+- Question card: fixed 330, title 24/30, body 15/22, never shrinks
 
 ## Core Tokens
 
-- Ink: `#2A231E`
-- Canvas: `#FAF3EA`
+- Ink: `#171411`
+- Canvas: `#FBF8F1`
 - Surface: `#FFFDF8`
-- Paper burn: `#F4EEE7`
-- Paper singed: `#EDE5DA`
-- Hairline: `#E4DAD0`
-- Ember: `#93AD8F`
-- Success surface: `#DDE8D8`
-- Warning surface: `#F1E5D6`
-- Warning fill: `#B6926E`
+- Paper card: `#EFE4CD`
+- Button fill: `#D9CCB0`
+- Hairline: `#D9CCB0`
+- Warning surface: `#F8E1D3`
+- Warning text: `#8A3F1C`
 
 ## Deck Themes
 
-- `curriculo`: surface `#F8E8DB`, muted `#F1D8C2`, border `#D8B594`, accent `#986245`
-- `portfolio`: surface `#E5EBDD`, muted `#D7E1CF`, border `#B7C2AE`, accent `#6E806A`
-- `linkedin`: surface `#E2E9F1`, muted `#D2DCE7`, border `#B0BEC9`, accent `#627487`
+- `curriculo`: surface `#EEBC4C`, muted `#D9A232`, border `#A87F22`, accent `#7A5A06`, on surface `#3D2E05`
+- `portfolio`: surface `#F4A6C8`, muted `#E385B0`, border `#C57B9C`, accent `#8E4969`, on surface `#3A1A29`
+- `linkedin`: surface `#096B97`, muted `#07587B`, border `#3B93BC`, accent `#096B97`, on surface `#FBF8F1`
 - Never redefine deck themes locally
 
 ## Typography
@@ -194,6 +233,7 @@ components:
 - Screen header title: `32/38` semibold
 - Prompt title: `24/30` semibold
 - Compact prompt title: `20/26`
+- Button label: `15` bold, `16` on decision buttons
 - Body: `14/22` regular
 - Label: `13/18` semibold
 - Prompt intro block = title -> divider -> body with `12px` top padding
@@ -207,6 +247,7 @@ components:
   - `warning`: destructive or needs-attention confirmation
   - `decisionYes`: binary completed response
   - `decisionNo`: binary needs-work response
+  - `deck`: action that leads into a deck, filled with that deck's color
   - `icon`: compact navigation or menu action
 - New visual button variant needs named product role first
 - Cards and surfaces:
@@ -243,9 +284,9 @@ components:
 
 ## Rules
 
-- Prefer borders, paper layers, and deck tints before heavier effects
+- Depth comes from the relief only: no blurred shadows or elevation
 - Use deck accents for identity, not semantic answer state
-- Use semantic success and warning surfaces for answers and recovery actions
+- Use the warning surface only for destructive actions
 - Keep copy short, diagnostic, and concrete
 - Preserve reduced motion handling on every animated screen
 

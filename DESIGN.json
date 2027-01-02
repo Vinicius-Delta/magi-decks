@@ -8,50 +8,54 @@
       "deckThemes": "GapAssessment/src/theme/deckThemes.ts"
     },
     "colorMeta": {
-      "ink": { "role": "base", "displayName": "Ink", "canonical": "#2A231E" },
-      "ember": { "role": "accent", "displayName": "Ember", "canonical": "#93AD8F" },
-      "canvas": { "role": "surface", "displayName": "Canvas", "canonical": "#FAF3EA" },
+      "ink": { "role": "base", "displayName": "Ink", "canonical": "#171411" },
+      "canvas": { "role": "surface", "displayName": "Canvas", "canonical": "#FBF8F1" },
       "surface": { "role": "surface", "displayName": "Surface", "canonical": "#FFFDF8" },
-      "paperBurn": { "role": "surface", "displayName": "Paper Burn", "canonical": "#F4EEE7" },
-      "paperSinged": { "role": "surface", "displayName": "Paper Singed", "canonical": "#EDE5DA" },
-      "hairline": { "role": "border", "displayName": "Hairline", "canonical": "#E4DAD0" },
-      "successSurface": { "role": "state", "displayName": "Success Surface", "canonical": "#DDE8D8" },
-      "warningSurface": { "role": "state", "displayName": "Warning Surface", "canonical": "#F1E5D6" },
-      "warningFill": { "role": "state", "displayName": "Warning Fill", "canonical": "#B6926E" },
-      "curriculoSurface": { "role": "deck", "displayName": "Curriculo Surface", "canonical": "#F8E8DB" },
-      "curriculoSurfaceMuted": { "role": "deck", "displayName": "Curriculo Surface Muted", "canonical": "#F1D8C2" },
-      "curriculoBorder": { "role": "deck", "displayName": "Curriculo Border", "canonical": "#D8B594" },
-      "curriculoAccent": { "role": "deck", "displayName": "Curriculo Accent", "canonical": "#986245" },
-      "portfolioSurface": { "role": "deck", "displayName": "Portfolio Surface", "canonical": "#E5EBDD" },
-      "portfolioSurfaceMuted": { "role": "deck", "displayName": "Portfolio Surface Muted", "canonical": "#D7E1CF" },
-      "portfolioBorder": { "role": "deck", "displayName": "Portfolio Border", "canonical": "#B7C2AE" },
-      "portfolioAccent": { "role": "deck", "displayName": "Portfolio Accent", "canonical": "#6E806A" },
-      "linkedinSurface": { "role": "deck", "displayName": "LinkedIn Surface", "canonical": "#E2E9F1" },
-      "linkedinSurfaceMuted": { "role": "deck", "displayName": "LinkedIn Surface Muted", "canonical": "#D2DCE7" },
-      "linkedinBorder": { "role": "deck", "displayName": "LinkedIn Border", "canonical": "#B0BEC9" },
-      "linkedinAccent": { "role": "deck", "displayName": "LinkedIn Accent", "canonical": "#627487" }
+      "paperBurn": { "role": "surface", "displayName": "Paper Burn", "canonical": "#EFE4CD" },
+      "paperSinged": { "role": "surface", "displayName": "Paper Singed", "canonical": "#E4D8BE" },
+      "hairline": { "role": "border", "displayName": "Hairline", "canonical": "#D9CCB0" },
+      "warningShade": { "role": "state", "displayName": "Warning Shade", "canonical": "#EBC9B3" },
+      "buttonFill": { "role": "surface", "displayName": "Button Fill", "canonical": "#D9CCB0" },
+      "paperCard": { "role": "surface", "displayName": "Paper Card", "canonical": "#EFE4CD" },
+      "warningSurface": { "role": "state", "displayName": "Warning Surface", "canonical": "#F8E1D3" },
+      "warningFill": { "role": "state", "displayName": "Warning Fill", "canonical": "#8A3F1C" },
+      "curriculoSurface": { "role": "deck", "displayName": "Curriculo Surface", "canonical": "#EEBC4C" },
+      "curriculoSurfaceMuted": { "role": "deck", "displayName": "Curriculo Surface Muted", "canonical": "#D9A232" },
+      "curriculoBorder": { "role": "deck", "displayName": "Curriculo Border", "canonical": "#A87F22" },
+      "curriculoAccent": { "role": "deck", "displayName": "Curriculo Accent", "canonical": "#7A5A06" },
+      "portfolioSurface": { "role": "deck", "displayName": "Portfolio Surface", "canonical": "#F4A6C8" },
+      "portfolioSurfaceMuted": { "role": "deck", "displayName": "Portfolio Surface Muted", "canonical": "#E385B0" },
+      "portfolioBorder": { "role": "deck", "displayName": "Portfolio Border", "canonical": "#C57B9C" },
+      "portfolioAccent": { "role": "deck", "displayName": "Portfolio Accent", "canonical": "#8E4969" },
+      "linkedinSurface": { "role": "deck", "displayName": "LinkedIn Surface", "canonical": "#096B97" },
+      "linkedinSurfaceMuted": { "role": "deck", "displayName": "LinkedIn Surface Muted", "canonical": "#07587B" },
+      "linkedinBorder": { "role": "deck", "displayName": "LinkedIn Border", "canonical": "#3B93BC" },
+      "linkedinAccent": { "role": "deck", "displayName": "LinkedIn Accent", "canonical": "#096B97" }
     },
     "deckThemes": [
       {
         "id": "curriculo",
-        "surface": "#F8E8DB",
-        "surfaceMuted": "#F1D8C2",
-        "border": "#D8B594",
-        "accent": "#986245"
+        "surface": "#EEBC4C",
+        "surfaceMuted": "#D9A232",
+        "border": "#A87F22",
+        "accent": "#7A5A06",
+        "onSurface": "#3D2E05"
       },
       {
         "id": "portfolio",
-        "surface": "#E5EBDD",
-        "surfaceMuted": "#D7E1CF",
-        "border": "#B7C2AE",
-        "accent": "#6E806A"
+        "surface": "#F4A6C8",
+        "surfaceMuted": "#E385B0",
+        "border": "#C57B9C",
+        "accent": "#8E4969",
+        "onSurface": "#3A1A29"
       },
       {
         "id": "linkedin",
-        "surface": "#E2E9F1",
-        "surfaceMuted": "#D2DCE7",
-        "border": "#B0BEC9",
-        "accent": "#627487"
+        "surface": "#096B97",
+        "surfaceMuted": "#07587B",
+        "border": "#3B93BC",
+        "accent": "#096B97",
+        "onSurface": "#FBF8F1"
       }
     ],
     "typographyMeta": {
@@ -67,19 +71,19 @@
       "name": "App Button Primary",
       "kind": "button",
       "refersTo": "app-button-primary",
-      "description": "Forward action. Uses success surface fill, ember border, dark ink text, and a 48px minimum hit target."
+      "description": "Forward action. Uses button fill, ink relief, bold ink text, and a 48px minimum hit target."
     },
     {
       "name": "App Button Secondary",
       "kind": "button",
       "refersTo": "app-button-secondary",
-      "description": "Back, cancel, return, and neutral action. Uses surface fill and hairline border."
+      "description": "Back, cancel, return, and neutral action. Uses paper card fill and ink relief."
     },
     {
       "name": "App Button Warning",
       "kind": "button",
       "refersTo": "app-button-warning",
-      "description": "Needs-attention or destructive confirmation action. Uses warning surface and warning border."
+      "description": "Needs-attention or destructive confirmation action. Uses warning surface, ink relief, and warning text."
     },
     {
       "name": "Decision Button Yes",
@@ -152,7 +156,7 @@
     "northStar": "Warm Diagnostic Stack",
     "overview": "MAGI Decks should feel like a compact diagnostic instrument built from paper, ink, and restrained signals. The UI is warm, direct, and finite. It is not a coaching product, not a job tracker, and not an AI assistant shell. Production token values come from tokens.ts, production deck identity comes from deckThemes.ts, and shared component roles come from src/components/ui.",
     "keyCharacteristics": [
-      "Warm paper canvas with dark ink structure",
+      "Flat cream canvas, ink outlines, filled deck colors, and a printed relief on cards and text buttons",
       "Shared production button and card roles instead of screen-local skins",
       "Centralized deck identity for curriculo, portfolio, and linkedin",
       "Checklist accordion as the production review layout",
@@ -178,7 +182,7 @@
     "dos": [
       "Do keep production screens on the shared UI vocabulary.",
       "Do use deckThemes.ts for deck identity and tokens.ts for token values.",
-      "Do keep success and warning fills semantic rather than decorative.",
+      "Do keep the warning fill for destructive actions only.",
       "Do keep copy concise, diagnostic, and action-oriented."
     ],
     "donts": [

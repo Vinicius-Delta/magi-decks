@@ -67,29 +67,29 @@ describe('onboarding flow conformance', () => {
 
     const firstStepSegments = getAllByTestId('onboarding-progress-segment');
     expect(firstStepSegments).toHaveLength(3);
-    expect(StyleSheet.flatten(firstStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
-    expect(StyleSheet.flatten(firstStepSegments[1].props.style).backgroundColor).toBe(COLORS.singed);
-    expect(StyleSheet.flatten(firstStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
+    expect(StyleSheet.flatten(firstStepSegments[0].props.style).backgroundColor).toBe(COLORS.curriculoSurface);
+    expect(StyleSheet.flatten(firstStepSegments[1].props.style).backgroundColor).toBe(COLORS.buttonFill);
+    expect(StyleSheet.flatten(firstStepSegments[2].props.style).backgroundColor).toBe(COLORS.buttonFill);
 
     fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.ember)
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.portfolioSurface)
     );
 
     const secondStepSegments = getAllByTestId('onboarding-progress-segment');
-    expect(StyleSheet.flatten(secondStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
-    expect(StyleSheet.flatten(secondStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
-    expect(StyleSheet.flatten(secondStepSegments[2].props.style).backgroundColor).toBe(COLORS.singed);
+    expect(StyleSheet.flatten(secondStepSegments[0].props.style).backgroundColor).toBe(COLORS.curriculoSurface);
+    expect(StyleSheet.flatten(secondStepSegments[1].props.style).backgroundColor).toBe(COLORS.portfolioSurface);
+    expect(StyleSheet.flatten(secondStepSegments[2].props.style).backgroundColor).toBe(COLORS.buttonFill);
 
     fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.ember)
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.linkedinSurface)
     );
 
     const thirdStepSegments = getAllByTestId('onboarding-progress-segment');
-    expect(StyleSheet.flatten(thirdStepSegments[0].props.style).backgroundColor).toBe(COLORS.ember);
-    expect(StyleSheet.flatten(thirdStepSegments[1].props.style).backgroundColor).toBe(COLORS.ember);
-    expect(StyleSheet.flatten(thirdStepSegments[2].props.style).backgroundColor).toBe(COLORS.ember);
+    expect(StyleSheet.flatten(thirdStepSegments[0].props.style).backgroundColor).toBe(COLORS.curriculoSurface);
+    expect(StyleSheet.flatten(thirdStepSegments[1].props.style).backgroundColor).toBe(COLORS.portfolioSurface);
+    expect(StyleSheet.flatten(thirdStepSegments[2].props.style).backgroundColor).toBe(COLORS.linkedinSurface);
 
     fireEvent.press(getByTestId('onboarding-primary-action'));
 
@@ -146,8 +146,9 @@ describe('onboarding flow conformance', () => {
     expect(getByText('sem atalhos. comece pelo começo.')).toBeTruthy();
     expect(triggerSonicFeedback).not.toHaveBeenCalled();
 
+    // The hint leaves the screen after 2.5 s.
     act(() => {
-      jest.advanceTimersByTime(2000);
+      jest.advanceTimersByTime(2500);
     });
 
     expect(queryByTestId('onboarding-reverse-swipe-hint')).toBeNull();
@@ -288,11 +289,11 @@ describe('onboarding flow conformance', () => {
 
     fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.ember)
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[1].props.style).backgroundColor).toBe(COLORS.portfolioSurface)
     );
     fireEvent.press(getByTestId('onboarding-primary-action'));
     await waitFor(
-      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.ember)
+      () => expect(StyleSheet.flatten(getAllByTestId('onboarding-progress-segment')[2].props.style).backgroundColor).toBe(COLORS.linkedinSurface)
     );
 
     fireEvent.press(getByTestId('onboarding-primary-action'));
